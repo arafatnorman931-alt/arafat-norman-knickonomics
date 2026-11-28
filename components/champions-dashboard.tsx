@@ -12,8 +12,13 @@ import { StaffEarnings } from '@/components/staff-earnings'
 import { InflationCalculator, SeasonCompare } from '@/components/inflation-tools'
 
 const TOP_N = 10
-const CURRENT_SALARIES: Record<string, number[]> = {"Stephen Curry":[62587158,55700000,60156000],"Nikola Jokic":[59033114,62841702],"Jayson Tatum":[58456566,62786682,67116798,71446914],"Giannis Antetokounmpo":[58456566,62786682],"Anthony Davis":[58456566,62786682],"Kawhi Leonard":[50300000,56097561,58902439],"Klay Thompson":[13260317,5880000],"Draymond Green":[27678571],"Andrew Wiggins":[30169644,16346154,17653846],"Jordan Poole":[34044642],"Jamal Murray":[50105628,53817156,57528684],"Aaron Gordon":[33658037,36350680,39043323],"Jaylen Brown":[57078728,61015192,64951656],"Derrick White":[30348000,32596000,34844000],"Jrue Holiday":[34800000,37200000],"Karl-Anthony Towns":[57078728,61015192],"OG Anunoby":[42500000,45431034,48362068],"Mikal Bridges":[33482145,36160714,38839285,41517856],"Kevin Durant":[43902439,46097561],"Al Horford":[6822000,7163100],"Jimmy Butler":[56832773],"Payton Pritchard":[7767857,8303571,21228200,22926456]}
-function currentSalary(name: string) { return CURRENT_SALARIES[name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')] }
+type HistoricalContract = { name: string; team: string; signed: string; start: number; salaries: number[]; total: number; guaranteed: number; source: string }
+const HISTORICAL_CONTRACTS: HistoricalContract[] = [
+  { name: 'Stephen Curry', team: 'Golden State Warriors', signed: 'July 6, 2017', start: 2017, salaries: [34682550,37457154,40231758,43006362,45780966], total: 201158790, guaranteed: 201158790, source: 'https://www.salaryswish.com/players/stephen-curry' },
+]
+function contractFor(name: string, endYear: number) {
+  return HISTORICAL_CONTRACTS.find(c => c.name === name && endYear > c.start && endYear <= c.start + c.salaries.length)
+}
 
 function Stat({ label, value, note, accent }: { label: string; value: string; note?: string; accent?: boolean }) {
   return (
@@ -303,7 +308,30 @@ export function ChampionsDashboard() {
             <li key={`${p.id}-${p.onRoster}`} className="p-4 md:px-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-medium">{p.name}</p>
+                  <details key={champion.season + ':' + p.id} className="group">
+                    <summary className="cursor-pointer font-medium underline decoration-dotted underline-offset-4">{p.name} <span className="text-xs text-slate-400">· Contract</span></summary>
+                    {(() => {
+                      const contract = contractFor(p.name, champion.endYear)
+                      return <div className="mt-3 space-y-2 rounded-lg border border-white/10 p-3 text-sm">
+                        {contract ? <>
+                          <p>{contract.team} · Signed {contract.signed}</p>
+                          <p className="font-semibold">{contract.salaries.length} years · {usd.format(contract.total)}</p>
+                          <p>Guaranteed: {usd.format(contract.guaranteed)}</p>
+                          <p className="text-xs text-slate-400">Scheduled base salary, not after-tax earnings.</p>
+                          {contract.salaries.map((salary, i) => {
+                            const year = contract.start + i
+                            const selected = year + 1 === champion.endYear
+                            return <div key={year} className={selected ? 'rounded bg-white/10 p-2 font-semibold' : 'p-2 text-slate-300'}>{year}–{String(year + 1).slice(-2)}: {usd.format(salary)}{selected ? ' · Selected championship season' : ''}</div>
+                          })}
+                          <a href={contract.source} target="_blank" rel="noopener noreferrer" className="underline">Full reported contract details</a>
+                        </> : <>
+                          <p>Selected season: {champion.season} · {p.salary === null ? 'Salary unavailable' : usd.format(p.salary)}</p>
+                          <p className="text-slate-400">Historical contract terms have not been verified. A single season salary does not establish total contract value.</p>
+                          <a href={champion.salarySource.url} target="_blank" rel="noopener noreferrer" className="underline">Season salary source</a>
+                        </>}
+                      </div>
+                    })()}
+                  </details>
                   <p className="text-xs text-slate-400">
                     {p.onRoster
                       ? [p.position, p.number && `#${p.number}`].filter(Boolean).join(' · ')
@@ -325,16 +353,6 @@ export function ChampionsDashboard() {
                   )}
                 </div>
               </div>
-              {currentSalary(p.name) && (
-                <div className="mt-3 rounded-lg border border-white/10 p-3 text-sm">
-                  <p className="font-semibold">2026–27 scheduled salary: {usd.format(currentSalary(p.name)![0])}</p>
-                  <p className="mt-1 text-slate-300">Listed salary schedule: {currentSalary(p.name)!.length} season(s) from 2026–27</p>
-                  {currentSalary(p.name)!.map((amount, i) => <p key={i} className="text-slate-300">{2026+i}–{String(27+i)}: {usd.format(amount)}</p>)}
-                  <p className="mt-1">Total listed future salaries: {usd.format(currentSalary(p.name)!.reduce((sum, amount) => sum + amount, 0))}</p>
-                  <p className="text-xs text-slate-400">May include options or multiple contracts; not original total contract value or guaranteed money.</p>
-                  <a className="text-xs underline" href="https://www.basketball-reference.com/contracts/players.html" target="_blank" rel="noopener noreferrer">Contract salary source · Nov 27, 2026</a>
-                </div>
-              )}
               {p.salary !== null && topSalary > 0 && (
                 <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
                   <div
