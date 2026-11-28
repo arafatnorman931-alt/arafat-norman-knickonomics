@@ -3,7 +3,7 @@ import { ChampionsDashboard } from '@/components/champions-dashboard'
 const highlights = [
   { value: '30', label: 'Championship seasons' },
   { value: 'Salaries', label: 'Player & staff pay' },
-  { value: '2026 $', label: 'BLS CPI-adjusted' },
+  { value: '2026', label: 'BLS CPI-adjusted' },
   { value: 'Attendance', label: 'Arena attendance' },
 ]
 
