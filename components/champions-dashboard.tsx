@@ -14,12 +14,13 @@ import { InflationCalculator, SeasonCompare } from '@/components/inflation-tools
 const TOP_N = 10
 type HistoricalContract = { name: string; team: string; signed: string; start: number; salaries: number[]; total: number; guaranteed: number; source: string }
 const HISTORICAL_CONTRACTS: HistoricalContract[] = [
+  { name: 'Nikola Jokic', team: 'Denver Nuggets', signed: 'July 8, 2018', start: 2018, salaries: [24605181,26573595,28542009,30510423,32478837], total: 147710049, guaranteed: 142710045, source: 'https://www.salaryswish.com/players/nikola-jokic' },
   { name: 'Klay Thompson', team: 'Golden State Warriors', signed: '2019', start: 2019, salaries: [32742000,35361360,37980720,40600080,43219440], total: 189903600, guaranteed: 189903600, source: 'https://boardroom.tv/klay-thompson-contract-salary-warriors/' },
   { name: 'Draymond Green', team: 'Golden State Warriors', signed: '2019 extension', start: 2020, salaries: [22246956,24026712,25806469,27586225], total: 99666362, guaranteed: 72080137, source: 'https://boardroom.tv/warriors-contracts-salary-cap-2022-2023/' },
   { name: 'Stephen Curry', team: 'Golden State Warriors', signed: 'July 6, 2017', start: 2017, salaries: [34682550,37457154,40231758,43006362,45780966], total: 201158790, guaranteed: 201158790, source: 'https://www.salaryswish.com/players/stephen-curry' },
 ]
 function contractFor(name: string, endYear: number) {
-  return HISTORICAL_CONTRACTS.find(c => c.name === name && endYear > c.start && endYear <= c.start + c.salaries.length)
+  return HISTORICAL_CONTRACTS.find(c => c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === name.normalize('NFD').replace(/[\u0300-\u036f]/g, '') && endYear > c.start && endYear <= c.start + c.salaries.length)
 }
 
 function Stat({ label, value, note, accent }: { label: string; value: string; note?: string; accent?: boolean }) {
@@ -319,7 +320,7 @@ export function ChampionsDashboard() {
                           <p>{contract.team} · Signed {contract.signed}</p>
                           <p className="font-semibold">{contract.salaries.length} years · {usd.format(contract.total)}</p>
                           <p>{contract.name === "Draymond Green" ? "Final season was a player option; scheduled amount was not necessarily earned." : "Guaranteed: " + usd.format(contract.guaranteed)}</p>
-                          <p className="text-xs text-slate-400">Scheduled base salary, not after-tax earnings.</p>
+                          <p className="text-xs text-slate-400">Scheduled base salary, not after-tax earnings. Original contract value may include incentives beyond base salary.</p>
                           {contract.salaries.map((salary, i) => {
                             const year = contract.start + i
                             const selected = year + 1 === champion.endYear
@@ -328,7 +329,7 @@ export function ChampionsDashboard() {
                           <a href={contract.source} target="_blank" rel="noopener noreferrer" className="underline">Full reported contract details</a>
                         </> : <>
                           <p>Selected season: {champion.season} · {p.salary === null ? 'Salary unavailable' : usd.format(p.salary)}</p>
-                          <p className="text-slate-400">Historical contract terms have not been verified. A single season salary does not establish total contract value.</p>
+                          <p className="text-slate-400">Full contract not yet in our database. Explore the player’s historical signing and salary records below.</p><a className="block underline" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/search?q=" + encodeURIComponent(p.name + " " + champion.season + " NBA contract salary signing history Spotrac SalarySwish RealGM")}>Find historical contract records</a>
                           <a href={champion.salarySource.url} target="_blank" rel="noopener noreferrer" className="underline">Season salary source</a>
                         </>}
                       </div>
