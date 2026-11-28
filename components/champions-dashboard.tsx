@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
+import { teamRevenue, staffPay } from '@/lib/finance'
 import { championSeasons } from '@/lib/champions'
 import { CPI_2026, CPI_2026_LATEST_MONTH, CPI_SOURCE_URL, cpiFor } from '@/lib/cpi'
 import { num, summarize, usd } from '@/lib/payroll'
@@ -193,6 +194,62 @@ export function ChampionsDashboard() {
               This season ended in 2026, so its original and 2026-dollar values are almost the same.
             </p>
           )}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
+        <h3 className="text-xl font-semibold" style={{ color: theme.accent }}>Business &amp; arena finances</h3>
+        <p className="mt-2 text-sm text-slate-300">Original-season dollars. Unverified figures are not zero. Franchise, arena and owner accounts are distinct.</p>
+        {([
+          ['Attendance', [
+            ['Regular-season home attendance', champion.attendance === null ? 'Not available' : num.format(champion.attendance)],
+            ['Playoff home attendance', 'Not yet verified'],
+            ['Regular-season ticket revenue', 'Not yet verified'],
+            ['Playoff ticket revenue', 'Not yet verified'],
+          ]],
+          ['Team income statement', [
+            ['Total revenue', teamRevenue(champion.season) ? usd.format(teamRevenue(champion.season)!.amount) + ' (published estimate)' : 'Not yet verified'],
+            ['Player payroll', usd.format(summary.payroll) + ' · ' + summary.payrollLabel],
+            ['Coach compensation', staffPay(champion.season, 'coach').amount === null ? 'Not disclosed' : usd.format(staffPay(champion.season, 'coach').amount!) + ' (estimate)'],
+            ['Executive compensation', staffPay(champion.season, 'executive').amount === null ? 'Not disclosed' : usd.format(staffPay(champion.season, 'executive').amount!) + ' (estimate)'],
+            ['Total expenses', 'Not yet verified'],
+            ['Operating income', 'Not yet verified'],
+            ['Net income', 'Not yet verified'],
+          ]],
+          ['Team balance sheet', [
+            ['Total assets', 'Not yet verified'],
+            ['Total liabilities', 'Not yet verified'],
+            ['Book equity', 'Not yet verified'],
+          ]],
+          ['Arena economics', [
+            ['Arena', champion.arena],
+            ['Arena revenue', 'Not yet verified'],
+            ['Arena expenses', 'Not yet verified'],
+            ['Arena assets', 'Not yet verified'],
+            ['Construction cost', 'Not yet verified'],
+          ]],
+          ['Owner investments', [
+            ['Ownership group', 'Not yet verified'],
+            ['Franchise valuation', 'Not yet verified'],
+            ['Owner capital contributions', 'Not yet verified'],
+            ['Owner distributions', 'Not yet verified'],
+          ]],
+        ] as [string, string[][]][]).map(([heading, rows]) => (
+          <div key={heading} className="mt-5 rounded-xl border border-white/10 p-4">
+            <h4 className="font-semibold">{heading}</h4>
+            <dl className="mt-2 divide-y divide-white/10">
+              {rows.map(([label, value]) => (
+                <div key={label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-sm">
+                  <dt className="text-slate-300">{label}</dt><dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+        <p className="mt-4 text-xs text-slate-400">Payroll is not total operating expense. Franchise valuation is not book equity. Arena revenue may overlap with team revenue.</p>
+        <div className="mt-3 flex flex-wrap gap-3 text-xs">
+          <a className="underline" href={champion.rosterSourceUrl} target="_blank" rel="noopener noreferrer">Attendance source</a>
+          {teamRevenue(champion.season) && <a className="underline" href={teamRevenue(champion.season)!.source.url} target="_blank" rel="noopener noreferrer">Revenue source</a>}
         </div>
       </section>
 
