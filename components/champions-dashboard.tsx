@@ -14,6 +14,8 @@ import { InflationCalculator, SeasonCompare } from '@/components/inflation-tools
 const TOP_N = 10
 type HistoricalContract = { name: string; team: string; signed: string; start: number; salaries: number[]; total: number; guaranteed: number; source: string }
 const HISTORICAL_CONTRACTS: HistoricalContract[] = [
+  { name: 'Klay Thompson', team: 'Golden State Warriors', signed: '2019', start: 2019, salaries: [32742000,35361360,37980720,40600080,43219440], total: 189903600, guaranteed: 189903600, source: 'https://boardroom.tv/klay-thompson-contract-salary-warriors/' },
+  { name: 'Draymond Green', team: 'Golden State Warriors', signed: '2019 extension', start: 2020, salaries: [22246956,24026712,25806469,27586225], total: 99666362, guaranteed: 72080137, source: 'https://boardroom.tv/warriors-contracts-salary-cap-2022-2023/' },
   { name: 'Stephen Curry', team: 'Golden State Warriors', signed: 'July 6, 2017', start: 2017, salaries: [34682550,37457154,40231758,43006362,45780966], total: 201158790, guaranteed: 201158790, source: 'https://www.salaryswish.com/players/stephen-curry' },
 ]
 function contractFor(name: string, endYear: number) {
@@ -316,7 +318,7 @@ export function ChampionsDashboard() {
                         {contract ? <>
                           <p>{contract.team} · Signed {contract.signed}</p>
                           <p className="font-semibold">{contract.salaries.length} years · {usd.format(contract.total)}</p>
-                          <p>Guaranteed: {usd.format(contract.guaranteed)}</p>
+                          <p>{contract.name === "Draymond Green" ? "Final season was a player option; scheduled amount was not necessarily earned." : "Guaranteed: " + usd.format(contract.guaranteed)}</p>
                           <p className="text-xs text-slate-400">Scheduled base salary, not after-tax earnings.</p>
                           {contract.salaries.map((salary, i) => {
                             const year = contract.start + i
