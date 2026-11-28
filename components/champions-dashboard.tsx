@@ -203,7 +203,7 @@ export function ChampionsDashboard() {
         {([
           ['Attendance', [
             ['Regular-season home attendance', champion.attendance === null ? 'Not available' : num.format(champion.attendance)],
-            ['Playoff home attendance', 'Not yet verified'],
+            ['Playoff home attendance', champion.season === '2021–22' ? '216,768 (12 home games)' : 'Not yet verified'],
             ['Regular-season ticket revenue', 'Not yet verified'],
             ['Playoff ticket revenue', 'Not yet verified'],
           ]],
@@ -212,8 +212,8 @@ export function ChampionsDashboard() {
             ['Player payroll', usd.format(summary.payroll) + ' · ' + summary.payrollLabel],
             ['Coach compensation', staffPay(champion.season, 'coach').amount === null ? 'Not disclosed' : usd.format(staffPay(champion.season, 'coach').amount!) + ' (estimate)'],
             ['Executive compensation', staffPay(champion.season, 'executive').amount === null ? 'Not disclosed' : usd.format(staffPay(champion.season, 'executive').amount!) + ' (estimate)'],
-            ['Total expenses', 'Not yet verified'],
-            ['Operating income', 'Not yet verified'],
+            ['Implied costs before interest, taxes, depreciation and amortization', champion.season === '2021–22' ? '$559,000,000 (calculated)' : 'Not yet verified'], ['EBITDA margin', champion.season === '2021–22' ? '26.9% (calculated)' : 'Not yet verified'],
+            ['Operating income (EBITDA)', champion.season === '2021–22' ? '$206,000,000 (Forbes estimate)' : 'Not yet verified'],
             ['Net income', 'Not yet verified'],
           ]],
           ['Team balance sheet', [
@@ -223,22 +223,23 @@ export function ChampionsDashboard() {
           ]],
           ['Arena economics', [
             ['Arena', champion.arena],
-            ['Arena revenue', 'Not yet verified'],
+            ['Arena sponsorships and advertising', champion.season === '2021–22' ? '$150,000,000 (Forbes estimate)' : 'Not yet verified'], ['Premium seating revenue', champion.season === '2021–22' ? 'Over $250,000,000 (Forbes estimate)' : 'Not yet verified'],
             ['Arena expenses', 'Not yet verified'],
             ['Arena assets', 'Not yet verified'],
             ['Construction cost', 'Not yet verified'],
           ]],
           ['Owner investments', [
-            ['Ownership group', 'Not yet verified'],
-            ['Franchise valuation', 'Not yet verified'],
+            ['Ownership group', champion.season === '2021–22' ? 'Joe Lacob and Peter Guber' : 'Not yet verified'],
+            ['Franchise valuation', champion.season === '2021–22' ? '$7,000,000,000 (October 2022 Forbes estimate)' : 'Not yet verified'],
             ['Owner capital contributions', 'Not yet verified'],
             ['Owner distributions', 'Not yet verified'],
           ]],
         ] as [string, string[][]][]).map(([heading, rows]) => (
           <div key={heading} className="mt-5 rounded-xl border border-white/10 p-4">
             <h4 className="font-semibold">{heading}</h4>
+            {rows.every(([, value]) => value === "Not yet verified") && <p className="mt-2 text-sm text-slate-400">No sourced figures currently available.</p>}
             <dl className="mt-2 divide-y divide-white/10">
-              {rows.map(([label, value]) => (
+              {rows.filter(([, value]) => value !== "Not yet verified").map(([label, value]) => (
                 <div key={label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-sm">
                   <dt className="text-slate-300">{label}</dt><dd className="font-medium">{value}</dd>
                 </div>
@@ -246,9 +247,10 @@ export function ChampionsDashboard() {
             </dl>
           </div>
         ))}
-        <p className="mt-4 text-xs text-slate-400">Payroll is not total operating expense. Franchise valuation is not book equity. Arena revenue may overlap with team revenue.</p>
+        <p className="mt-4 text-xs text-slate-400">Unverified fields are omitted; missing figures are not zero. Payroll is not total operating expense. Franchise valuation is not book equity. Arena revenue may overlap with team revenue.</p>
         <div className="mt-3 flex flex-wrap gap-3 text-xs">
           <a className="underline" href={champion.rosterSourceUrl} target="_blank" rel="noopener noreferrer">Attendance source</a>
+          {champion.season === "2021–22" && <><a className="underline" href="https://www.forbes.com/sites/mikeozanian/2022/10/27/nba-team-values-2022-for-the-first-time-in-two-decades-the-top-spot-goes-to-a-franchise-thats-not-the-knicks-or-lakers/" target="_blank" rel="noopener noreferrer">Forbes financial estimates</a><a className="underline" href="https://en.wikipedia.org/wiki/2021%E2%80%9322_Golden_State_Warriors_season#Playoffs" target="_blank" rel="noopener noreferrer">Playoff attendance game log</a></>}
           {teamRevenue(champion.season) && <a className="underline" href={teamRevenue(champion.season)!.source.url} target="_blank" rel="noopener noreferrer">Revenue source</a>}
         </div>
       </section>
