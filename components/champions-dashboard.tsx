@@ -38,7 +38,66 @@ function Stat({ label, value, note, accent }: { label: string; value: string; no
   )
 }
 
+
+const comparisonEntries = championSeasons.flatMap(s => s.players.map(p => ({ key: s.season + ':' + p.id, s, p })))
+const money = (n: number | null | undefined) => n == null ? 'Not verified' : num.format(Math.round(n))
+function PlayerComparison({ left, right, setLeft, setRight }: { left: string; right: string; setLeft: (v: string) => void; setRight: (v: string) => void }) {
+  const [queries, setQueries] = useState(['', ''])
+  const entries = [left, right].map(key => comparisonEntries.find(e => e.key === key))
+  const adjusted = entries.map(e => e && e.p.salary !== null ? e.p.salary * CPI_2026 / (cpiFor(e.s.endYear) ?? CPI_2026) : null)
+  return <section id="compare-players" className="scroll-mt-4 rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6">
+    <h3 className="text-xl font-semibold">Compare Players — contracts &amp; salaries</h3>
+    <p className="mt-2 text-sm text-slate-300">Choose any two player-season entries. All amounts are USD; 2026 figures use provisional CPI. Contract schedules are not necessarily actual earnings.</p>
+    <div className="mt-4 grid grid-cols-2 gap-2 md:gap-5">
+      {entries.map((entry, i) => {
+        const setter = i === 0 ? setLeft : setRight
+        const options = comparisonEntries.filter(e => e.key === entry?.key || (e.p.name + ' ' + e.s.team + ' ' + e.s.season).toLowerCase().includes(queries[i].toLowerCase()))
+        const contract = entry ? contractFor(entry.p.name, entry.s.endYear) : undefined
+        const history = entry ? comparisonEntries.filter(e => e.p.id === entry.p.id).sort((a,b) => a.s.endYear-b.s.endYear) : []
+        const payroll = entry?.s.reportedPayroll?.amount ?? (entry?.s.payrollStatus === 'complete' ? entry.s.players.reduce((sum,p) => sum + (p.salary ?? 0),0) : null)
+        return <div key={i} className="min-w-0 space-y-3 rounded-xl border border-white/10 p-2 md:p-4" style={{borderTop: '4px solid ' + (entry ? teamTheme(entry.s.abbr).accent : '#888')}}>
+          <label className="block text-sm font-semibold">Player {i+1}<input className="mt-1 w-full rounded border border-white/20 bg-slate-950 p-2 text-sm" placeholder="Search name or team" value={queries[i]} onChange={e => setQueries(q => q.map((v,j) => i===j ? e.target.value : v))}/></label>
+          <select aria-label={'Select player '+(i+1)} className="w-full rounded border border-white/20 bg-slate-950 p-2 text-sm" value={entry?.key ?? ''} onChange={e=>setter(e.target.value)}>
+            <option value="">Select player</option>
+            {options.map(e=><option key={e.key} value={e.key}>{e.p.name} — {e.s.season} {e.s.abbr}</option>)}
+          </select>
+          {entry && <>
+            <h4 className="break-words text-lg font-bold">{entry.p.name}</h4><p className="text-xs text-slate-300">{entry.s.team} · {entry.s.season}</p>
+            <dl className="space-y-3 text-sm">
+              {[
+                ['Season salary', money(entry.p.salary)],
+                ['Salary in 2026 dollars',money(adjusted[i])],
+                ['Share of team payroll', payroll && entry.p.salary !== null ? (entry.p.salary/payroll*100).toFixed(2)+'%' : 'Not verified'],
+                ['Contract signed',contract?.signed ?? 'Not verified'],
+                ['Contract team',contract?.team ?? 'Not verified'],
+                ['Total contract value',money(contract?.total)],
+                ['Contract length',contract ? contract.salaries.length+' years' : 'Not verified'],
+                ['Average annual value',contract ? money(contract.total/contract.salaries.length) : 'Not verified'],
+                ['Reported guarantee',money(contract?.guaranteed)],
+              ].map(([label,value])=><div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="break-words font-semibold tabular-nums">{value}</dd></div>)}
+            </dl>
+            <a className="block text-xs underline" href={entry.s.salarySource.url} target="_blank" rel="noreferrer">Salary source</a>
+            <h5 className="font-semibold">Original contract schedule</h5>
+            {contract ? <><p className="text-xs text-slate-400">Scheduled amounts may include option years; not necessarily earned.</p>{contract.salaries.map((v,j)=><div key={j} className="flex flex-wrap justify-between gap-1 text-xs"><span>{contract.start+j}–{String(contract.start+j+1).slice(-2)}</span><span>{money(v)}</span></div>)}<a className="text-xs underline" href={contract.source} target="_blank" rel="noreferrer">Contract source</a></> : <p className="text-xs text-slate-400">Contract terms not yet available.</p>}
+            <h5 className="font-semibold">Championship database salary history</h5>
+            {history.map(e=><div key={e.key} className="text-xs"><a className="underline" href={e.s.salarySource.url} target="_blank" rel="noreferrer">{e.s.season} {e.s.abbr}</a><div>{money(e.p.salary)}</div></div>)}
+            <p className="text-xs text-slate-400">Not a complete career earnings record.</p>
+          </>}
+        </div>
+      })}
+    </div>
+    {adjusted[0] != null && adjusted[1] != null && <div className="mt-4 rounded-lg bg-white/5 p-3 text-sm">
+      <p className="font-semibold">2026-dollar salary difference: {money(Math.abs(adjusted[0]-adjusted[1]))}</p>
+      {adjusted.map((v,i)=><div key={i} className="mt-2"><p className="text-xs">{entries[i]?.p.name}: {money(v)}</p><div className="h-2 rounded bg-white/10"><div className="h-2 rounded" style={{width: ((v ?? 0)/Math.max(1,adjusted[0] ?? 0,adjusted[1] ?? 0)*100)+'%',backgroundColor:entries[i] ? teamTheme(entries[i]!.s.abbr).accent : '#888'}}/></div></div>)}
+      {adjusted[1] > 0 && <p className="mt-2 text-xs">Player 1 vs player 2: {((adjusted[0]/adjusted[1]-1)*100).toFixed(1)}%</p>}
+    </div>}
+  </section>
+}
+
 export function ChampionsDashboard() {
+  const [left, setLeft] = useState(comparisonEntries[0]?.key ?? '')
+  const [right, setRight] = useState(comparisonEntries[1]?.key ?? '')
+  const [nextSide, setNextSide] = useState(0)
   const [seasonKey, setSeasonKey] = useState(championSeasons[0].season)
   const [showAllPlayers, setShowAllPlayers] = useState(false)
 
@@ -103,6 +162,7 @@ export function ChampionsDashboard() {
 
   return (
     <div className="flex flex-col gap-7" style={style}>
+      <a href="#compare-players" className="self-start rounded-xl border border-white/20 px-4 py-2 font-semibold">Compare Players</a>
       {/* Season selector */}
       <div className="flex flex-col gap-2">
         <label htmlFor="season-select" className="text-sm font-semibold">
@@ -334,7 +394,7 @@ export function ChampionsDashboard() {
                         </>}
                       </div>
                     })()}
-                  </details>
+                  </details><button type="button" className="mt-1 block text-xs underline" onClick={() => { const key = champion.season + ':' + p.id; if (nextSide === 0) setLeft(key); else setRight(key); setNextSide(1-nextSide); document.getElementById('compare-players')?.scrollIntoView({behavior:'smooth'}); }}>Compare as player {nextSide+1}</button>
                   <p className="text-xs text-slate-400">
                     {p.onRoster
                       ? [p.position, p.number && `#${p.number}`].filter(Boolean).join(' · ')
@@ -385,6 +445,7 @@ export function ChampionsDashboard() {
         </div>
       </section>
 
+      <PlayerComparison left={left} right={right} setLeft={setLeft} setRight={setRight} />
       <StaffEarnings season={champion} theme={theme} />
 
       <div className="grid gap-7 xl:grid-cols-2">
