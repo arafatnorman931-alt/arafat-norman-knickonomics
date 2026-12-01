@@ -7,12 +7,19 @@ const examples = [
  {name:'Allen Iverson',start:2000, salaries:[9000000,10130000,11250000,12375000,13500000,14625000,16453125,17184375],team:'Philadelphia / Denver'},
  {name:'James Harden',start:2014,salaries:[13701250,14728844,15756438,26540100,28299399,30421854,38199000],team:'Houston Rockets'}
 ].flatMap(p=>p.salaries.map((salary,i)=>({name:p.name,id:p.name,year:p.start+i,season:(p.start+i-1)+'–'+String(p.start+i).slice(-2),team:p.team,salary,source:'https://www.google.com/search?q='+encodeURIComponent(p.name+' historical NBA salary HoopsHype')})))
-const records = [...championshipRecords.filter(p=>!examples.some(e=>e.name===p.name&&e.year===p.year)),...examples]
+const sourced = [
+{name:'Chris Paul',start:2014,salaries:[18668431,20068563,21468696,22868827,24599495,35654150,38506482,41358814,30800000],teams:['Los Angeles Clippers','Los Angeles Clippers','Los Angeles Clippers','Los Angeles Clippers','Houston Rockets','Houston Rockets','Oklahoma City Thunder','Phoenix Suns','Phoenix Suns'],source:'https://www.basketball-reference.com/players/p/paulch01.html'},
+{name:'Damian Lillard',start:2013,salaries:[3065040,3202920,3340920,4236287,24328425,26153057,27977689,29802321,31626953,39344900],teams:['Portland Trail Blazers'],source:'https://www.basketball-reference.com/players/l/lillada01.html'},
+{name:'Joel Embiid',start:2015,salaries:[4427640,4626960,4826160,6100266,25467250,25785591,29542010,31579390,33616770,47607350,51415938,55224526],teams:['Philadelphia 76ers'],source:'https://salarysport.com/basketball/player/joel-embiid/'},
+{name:'John Stockton',start:1985,salaries:[null,150000,null,278000,300000,1050000,2000000,2100000,2200000,2400000,2600000,2800000,6000000,5000000,4000000,11000000,11000000,7000000,7875000],teams:['Utah Jazz'],source:'https://fanspo.com/nba/players/john-stockton/304/contract'},
+{name:'Karl Malone',start:1986,salaries:[225000,null,835000,1350000,1800000,2260000,2556000,2854000,null,null,null,4657000,null,null,null,null,null,19250000],teams:['Utah Jazz'],source:'https://www.basketball-reference.com/players/m/malonka01.html'}
+].flatMap(p=>p.salaries.map((salary,i)=>({name:p.name,id:p.name,year:p.start+i,season:(p.start+i-1)+'–'+String(p.start+i).slice(-2),team:p.teams[i]||p.teams[0],salary,source:p.name==='Karl Malone'&&p.start+i===1997?'https://groups.google.com/g/rec.sport.basketball.pro/c/7Jd9ggQPG7A':p.source})))
+const records = [...championshipRecords.filter(p=>![...examples,...sourced].some(e=>e.name===p.name&&e.year===p.year&&e.salary!==null)),...examples,...sourced.filter(e=>e.salary!==null||!championshipRecords.some(p=>p.name===e.name&&p.year===e.year))]
 const names = [...new Set(records.map(p=>p.name))].sort()
 const fmt = (n:number) => Math.round(n).toLocaleString('en-US')
 function Player({name,setName}:{name:string;setName:(v:string)=>void}){
- const [start,setStart]=useState(2000)
- const [end,setEnd]=useState(2020)
+ const [start,setStart]=useState(1985)
+ const [end,setEnd]=useState(2026)
  const matches=records.filter(p=>p.name.toLowerCase()===name.trim().toLowerCase()&&p.year>=start&&p.year<=end).sort((a,b)=>a.year-b.year)
  const known=matches.filter(p=>typeof p.salary==='number')
  const total=known.reduce((sum,p)=>sum+(p.salary??0),0)
@@ -31,5 +38,5 @@ function Player({name,setName}:{name:string;setName:(v:string)=>void}){
 export default function PlayersPage(){
  const [left,setLeft]=useState('James Harden')
  const [right,setRight]=useState('Allen Iverson')
- return <main className="mx-auto max-w-7xl px-4 py-8 md:px-8"><nav className="flex flex-wrap gap-4 text-sm"><a href="/" className="underline">Championship dashboard</a><span aria-current="page">NBA Player Financial Database</span></nav><h1 className="mt-8 text-3xl font-bold md:text-5xl">NBA Player Financial Database</h1><p className="mt-3 text-slate-300">Compare any two NBA players by name. Choose independent career periods, including two periods for the same player. Coverage includes championship records and provisional Harden and Iverson examples; other players can be entered for research.</p><div className="mt-6 grid grid-cols-2 gap-2 md:gap-6"><Player name={left} setName={setLeft}/><Player name={right} setName={setRight}/></div><p className="mt-5 text-xs text-slate-400">Amounts in USD. 2026 purchasing power uses provisional BLS CPI. Available season salaries are not complete career earnings.</p></main>
+ return <main className="mx-auto max-w-7xl px-4 py-8 md:px-8"><nav className="flex flex-wrap gap-4 text-sm"><a href="/" className="underline">Championship dashboard</a><span aria-current="page">NBA Player Financial Database</span></nav><h1 className="mt-8 text-3xl font-bold md:text-5xl">NBA Player Financial Database</h1><p className="mt-3 text-slate-300">Compare any two NBA players by name. Choose independent career periods, including two periods for the same player. Coverage includes championship records, sourced star salary histories, and provisional Harden and Iverson examples; other players can be entered for research.</p><div className="mt-6 grid grid-cols-2 gap-2 md:gap-6"><Player name={left} setName={setLeft}/><Player name={right} setName={setRight}/></div><p className="mt-5 text-xs text-slate-400">Amounts in USD. 2026 purchasing power uses provisional BLS CPI. Available season salaries are not complete career earnings.</p></main>
 }
