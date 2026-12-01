@@ -15,7 +15,8 @@ export default function Page() {
           <a href="/" className="flex min-h-11 items-center text-base font-semibold tracking-tight text-foreground">
             Arafat Analytics
           </a>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="/players" className="rounded-full border border-white/20 px-3 py-2 text-sm font-medium">Player Financial Database</a>
             <a
               href="#about"
               className="hidden min-h-11 items-center rounded-full px-4 text-sm font-medium text-foreground/80 hover:text-foreground sm:inline-flex"
