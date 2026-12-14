@@ -41,7 +41,9 @@ statements mark them unavailable rather than inventing them.
 | Data | Source |
 | --- | --- |
 | Champions, rosters, coaches, executives, records, playoff results, attendance | Basketball-Reference team pages |
-| Player salaries | HoopsHype, Spotrac, Basketball-Reference salary tables |
+| Player salaries | HoopsHype, Spotrac, Basketball-Reference salary tables; Patricia Bender's NBA salary archive (2000–01 to 2015–16) and SalarySwish (2018–19 on), added per player in `lib/salary-additions.ts` |
+| Champions' luxury-tax bills | Mark Deeks' official-figure compilation (via Sky Sport, ShamSports), ESPN/RealGM, Spotrac via Bleacher Report |
+| Title-season revenue, operating income and value (2009–10 onward) | Forbes lists, cited from news coverage of each list (CBS/AP, NBC Sports, ESPN, Reuters and others) |
 | Revenue, operating income (EBITDA), franchise value — all 30 teams, 2024–25 and 2025–26 | Forbes NBA valuations (Oct 2025 and Oct 16, 2026 lists) |
 | 2021–22 Warriors revenue, EBITDA, sponsorship, value | Forbes (Oct 2022), CBS News |
 | Ownership purchase prices | AP, CBS News, ESPN/ABC, Fortune, NBC News, SI, Al Jazeera, Deseret News (linked per transaction) |
@@ -66,6 +68,7 @@ components/
   staff-earnings.tsx, inflation-tools.tsx, finance-charts.tsx
 lib/
   champions.ts             30-season roster & salary dataset
+  salary-additions.ts      Later-verified salaries, each with its own source and note
   season-results.ts        Records, playoff records, Finals results
   season-finance.ts        Season business figures & reported luxury tax
   franchises.ts            All 30 teams: Forbes figures, owners, sourced acquisitions

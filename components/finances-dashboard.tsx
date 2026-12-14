@@ -405,7 +405,19 @@ export function FinancesDashboard() {
             })()}
             format="pct"
           />
-          <FigureRow name="Arena ownership" figure={unavailable(`${team.arena}: ownership/lease terms not yet sourced`)} />
+          {team.arenaOwner ? (
+            <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+              <dt className="text-sm text-slate-300">Arena ownership</dt>
+              <dd className="flex flex-col items-start gap-1 text-sm sm:items-end sm:text-right">
+                <span className="flex flex-wrap items-center gap-2 font-semibold">
+                  {team.arena}: {team.arenaOwner.text} <DataBadge label="Reported" />
+                </span>
+                <SourceLink {...team.arenaOwner.source} />
+              </dd>
+            </div>
+          ) : (
+            <FigureRow name="Arena ownership" figure={unavailable(`${team.arena}: ownership/lease terms not yet sourced`)} />
+          )}
           <FigureRow name="Ownership spending (capital contributions)" figure={unavailable('Not publicly disclosed')} />
         </dl>
 

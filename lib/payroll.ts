@@ -40,14 +40,18 @@ export type PayrollSummary = {
   verifiedCount: number
   missingCount: number
   playerCount: number
+  /** Two-way players listed but excluded from payroll. */
+  twoWayCount: number
   factor: number
   payroll2026: number
 }
 
 export function summarize(season: ChampionSeason): PayrollSummary {
-  const verified = season.players.filter((p) => p.salary !== null)
+  // Two-way contracts are not CBA team salary, so they are shown per player but kept out of payroll.
+  const standard = season.players.filter((p) => !p.twoWay)
+  const verified = standard.filter((p) => p.salary !== null)
   const itemized = verified.reduce((sum, p) => sum + (p.salary ?? 0), 0)
-  const missingCount = season.players.length - verified.length
+  const missingCount = standard.length - verified.length
   const factor = inflationFactor(season.endYear)
 
   let payroll = itemized
@@ -70,6 +74,7 @@ export function summarize(season: ChampionSeason): PayrollSummary {
     verifiedCount: verified.length,
     missingCount,
     playerCount: season.players.length,
+    twoWayCount: season.players.length - standard.length,
     factor,
     payroll2026: payroll * factor,
   }
