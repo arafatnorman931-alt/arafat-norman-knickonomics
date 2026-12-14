@@ -93,7 +93,7 @@ export function SiteSearch() {
         role="combobox"
         aria-expanded={open && results.length > 0}
         aria-controls="site-search-results"
-        className="h-11 w-36 rounded-xl border border-white/15 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-[var(--team-accent)] sm:w-56"
+        className="h-11 w-32 rounded-xl border border-white/15 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-[var(--team-accent)] sm:w-56"
       />
       {open && q.trim() && (
         <ul

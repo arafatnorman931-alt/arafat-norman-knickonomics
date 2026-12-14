@@ -61,7 +61,8 @@ export function MoneyFlow({
 
   return (
     <figure className="w-full">
-      <svg viewBox={`-4 -8 ${W + 8} ${H + 16}`} className="h-auto w-full" role="img" aria-labelledby="flow-title flow-desc">
+      <div className="overflow-x-auto">
+      <svg viewBox={`-4 -8 ${W + 8} ${H + 16}`} className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="flow-title flow-desc">
         <title id="flow-title">Money flow through the organization</title>
         <desc id="flow-desc">
           Revenue streams on the left flow into the team; expenses and operating income flow out on the right. Band widths are proportional to dollars.
@@ -101,8 +102,9 @@ export function MoneyFlow({
           </g>
         ))}
       </svg>
+      </div>
       <figcaption className="mt-2 text-xs text-slate-400">
-        Small items may be unlabelled in the diagram; the tables beside it list every line. Blue = revenue, team colour =
+        Scroll sideways on a phone. Small items may be unlabelled in the diagram; the tables beside it list every line. Blue = revenue, team colour =
         expenses, green = operating income, red = operating loss covered by owners.
       </figcaption>
     </figure>

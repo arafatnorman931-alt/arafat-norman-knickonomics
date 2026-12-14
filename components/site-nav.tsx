@@ -26,7 +26,8 @@ export function SiteNav() {
             style={{ background: 'linear-gradient(135deg, var(--team-primary), var(--team-secondary))' }}
           />
           <span>
-            Arafat Analytics <span className="font-normal text-slate-400">· Champonomics</span>
+            Arafat Analytics
+            <span className="hidden font-normal text-slate-400 sm:inline">· Champonomics</span>
           </span>
         </a>
         <ul className="ml-auto hidden items-center gap-1 lg:flex">
