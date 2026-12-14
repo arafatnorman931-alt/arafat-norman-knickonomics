@@ -7,6 +7,8 @@
 // 2025 annual average is the BLS average of the 11 available months.
 
 export const CPI_ANNUAL: Record<number, number> = {
+  // 1985 is included only to adjust the 1985 Bulls purchase price.
+  1985: 107.6,
   1997: 160.5, 1998: 163.0, 1999: 166.6, 2000: 172.2, 2001: 177.1,
   2002: 179.9, 2003: 184.0, 2004: 188.9, 2005: 195.3, 2006: 201.6,
   2007: 207.342, 2008: 215.303, 2009: 214.537, 2010: 218.056, 2011: 224.939,
