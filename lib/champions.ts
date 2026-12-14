@@ -17,6 +17,12 @@ export type ChampionPlayer = {
   salary: number | null
   /** False when the player was paid that season but is not on the season roster. */
   onRoster: boolean
+  /** Per-player source when it differs from the season's salarySource (see lib/salary-additions.ts). */
+  salarySource?: SourceRef
+  /** Context for the figure: prorated, mid-season trade, lockout season, etc. */
+  salaryNote?: string
+  /** Two-way contract: shown individually but excluded from team payroll (not CBA team salary). */
+  twoWay?: boolean
 }
 
 export type SourceRef = { label: string; url: string }
@@ -1790,8 +1796,8 @@ export const championSeasons: ChampionSeason[] = [
     "coach": "David Blatt / Tyronn Lue",
     "executive": "David Griffin",
     "arena": "Quicken Loans Arena",
-    "attendance": null,
-    "attendanceRank": null,
+    "attendance": 843042,
+    "attendanceRank": "2nd of 30",
     "attendanceNote": null,
     "rosterSourceUrl": "https://www.basketball-reference.com/teams/CLE/2016.html",
     "salarySource": {
@@ -4871,3 +4877,6 @@ export const championSeasons: ChampionSeason[] = [
     ]
   }
 ]
+
+import { applySalaryAdditions } from '@/lib/salary-additions'
+applySalaryAdditions(championSeasons)

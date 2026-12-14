@@ -61,6 +61,8 @@ export type Franchise = {
   forbes: Partial<Record<ForbesSeason, ForbesYear>>
   /** Ownership transactions with a sourced price. Empty when none could be verified. */
   acquisitions: Acquisition[]
+  /** Who owns the arena, where sourced. */
+  arenaOwner?: { text: string; source: Source }
 }
 
 const M = 1_000_000
@@ -110,9 +112,21 @@ export const FRANCHISES: Franchise[] = [
   { abbr: 'HOU', name: 'Houston Rockets', owners: 'Tilman Fertitta', arena: 'Toyota Center', forbes: { '2025–26': f(6.6 * B, 523, 178), '2024–25': f(5.9 * B, 467, 191) }, acquisitions: [] },
   { abbr: 'BKN', name: 'Brooklyn Nets', owners: 'Joseph Tsai', arena: 'Barclays Center', forbes: { '2025–26': f(6.5 * B, 467, 119), '2024–25': f(5.6 * B, 402, 50) }, acquisitions: [] },
   { abbr: 'PHI', name: 'Philadelphia 76ers', owners: 'Josh Harris, David Blitzer', arena: 'Xfinity Mobile Arena', forbes: { '2025–26': f(6.4 * B, 529, 224), '2024–25': f(5.45 * B, 472, 204) }, acquisitions: [] },
-  { abbr: 'MIA', name: 'Miami Heat', owners: 'Micky Arison', arena: 'Kaseya Center', forbes: { '2025–26': f(6.1 * B, 414, 97), '2024–25': f(5.7 * B, 417, 110) }, acquisitions: [] },
+  {
+    abbr: 'MIA', name: 'Miami Heat', owners: 'Micky Arison', arena: 'Kaseya Center',
+    forbes: { '2025–26': f(6.1 * B, 414, 97), '2024–25': f(5.7 * B, 417, 110) },
+    acquisitions: [
+      { year: 1988, buyer: 'Arison family', price: 33 * M, basis: 'Reported purchase price of the 1988 expansion franchise', source: { label: 'CBS News Miami', url: 'https://www.cbsnews.com/amp/miami/news/miami-heat-among-11-nba-teams-with-estimated-worth-of-over-1-billion' } },
+    ],
+  },
   { abbr: 'PHX', name: 'Phoenix Suns', owners: 'Mat Ishbia, Justin Ishbia', arena: 'Mortgage Matchup Center', forbes: { '2025–26': f(6 * B, 545, 231), '2024–25': f(5.425 * B, 455, -33) }, acquisitions: [] },
-  { abbr: 'TOR', name: 'Toronto Raptors', owners: 'Rogers Communications, Larry Tanenbaum', arena: 'Scotiabank Arena', forbes: { '2025–26': f(5.9 * B, 423, 139), '2024–25': f(5.4 * B, 380, 136) }, acquisitions: [] },
+  {
+    abbr: 'TOR', name: 'Toronto Raptors', owners: 'Rogers Communications, Larry Tanenbaum', arena: 'Scotiabank Arena',
+    forbes: { '2025–26': f(5.9 * B, 423, 139), '2024–25': f(5.4 * B, 380, 136) },
+    acquisitions: [
+      { year: 1998, buyer: 'Maple Leaf Sports & Entertainment', price: 350 * M, basis: 'Most recent sale price as listed by Marquette University’s National Sports Law Institute (currency not stated)', source: { label: 'Marquette University Law School — franchise sales', url: 'https://law.marquette.edu/assets/sports-law/pdf/sports-facility-reports/franchisesales.2.1.pdf' } },
+    ],
+  },
   {
     abbr: 'DAL', name: 'Dallas Mavericks', owners: 'Dumont family (controlling), Mark Cuban', arena: 'American Airlines Center',
     forbes: { '2025–26': f(5.8 * B, 407, 44), '2024–25': f(5.1 * B, 407, 87) },
@@ -122,7 +136,13 @@ export const FRANCHISES: Franchise[] = [
     ],
   },
   { abbr: 'ATL', name: 'Atlanta Hawks', owners: 'Tony Ressler', arena: 'State Farm Arena', forbes: { '2025–26': f(5.7 * B, 528, 226), '2024–25': f(5 * B, 477, 203) }, acquisitions: [] },
-  { abbr: 'SAS', name: 'San Antonio Spurs', owners: 'Peter J. Holt, Sixth Street', arena: 'Frost Bank Center', forbes: { '2025–26': f(5.6 * B, 474, 171), '2024–25': f(4.4 * B, 401, 151) }, acquisitions: [] },
+  {
+    abbr: 'SAS', name: 'San Antonio Spurs', owners: 'Peter J. Holt, Sixth Street', arena: 'Frost Bank Center',
+    forbes: { '2025–26': f(5.6 * B, 474, 171), '2024–25': f(4.4 * B, 401, 151) },
+    acquisitions: [
+      { year: 1996, buyer: 'Holt family', price: 76 * M, basis: 'Approximate valuation when the Holts took control (Sportico, via Bleacher Report)', source: { label: 'Bleacher Report', url: 'https://bleacherreport.com/articles/2889595-report-spurs-selling-minority-ownership-stake-100-committed-to-san-antonio' } },
+    ],
+  },
   {
     abbr: 'CLE', name: 'Cleveland Cavaliers', owners: 'Dan Gilbert', arena: 'Rocket Arena',
     forbes: { '2025–26': f(5.5 * B, 512, 48), '2024–25': f(4.8 * B, 440, 127) },
@@ -131,7 +151,14 @@ export const FRANCHISES: Franchise[] = [
     ],
   },
   { abbr: 'WAS', name: 'Washington Wizards', owners: 'Ted Leonsis', arena: 'Capital One Arena', forbes: { '2025–26': f(5.2 * B, 447, 167), '2024–25': f(4.7 * B, 389, 135) }, acquisitions: [] },
-  { abbr: 'DEN', name: 'Denver Nuggets', owners: 'E. Stanley Kroenke', arena: 'Ball Arena', forbes: { '2025–26': f(5.15 * B, 408, 124), '2024–25': f(4.6 * B, 364, 67) }, acquisitions: [] },
+  {
+    abbr: 'DEN', name: 'Denver Nuggets', owners: 'E. Stanley Kroenke', arena: 'Ball Arena',
+    arenaOwner: { text: 'Kroenke Sports & Entertainment (same ownership as the team)', source: { label: 'Wikipedia — Stan Kroenke', url: 'https://en.wikipedia.org/wiki/Stan_Kroenke' } },
+    forbes: { '2025–26': f(5.15 * B, 408, 124), '2024–25': f(4.6 * B, 364, 67) },
+    acquisitions: [
+      { year: 2000, buyer: 'Stan Kroenke', price: 450 * M, basis: 'Package price for the Nuggets, NHL Avalanche and Pepsi Center (now Ball Arena) together', source: { label: 'CBS News / AP', url: 'https://www.cbsnews.com/news/wal-mart-heir-buys-avs-nugs' } },
+    ],
+  },
   {
     abbr: 'OKC', name: 'Oklahoma City Thunder', owners: 'Clay Bennett, George Kaiser, Aubrey McClendon estate', arena: 'Paycom Center',
     forbes: { '2025–26': f(4.9 * B, 392, 112), '2024–25': f(4.35 * B, 357, 114) },

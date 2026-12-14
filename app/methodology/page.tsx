@@ -15,6 +15,9 @@ const SOURCES = [
   { label: 'Basketball-Reference', url: 'https://www.basketball-reference.com/', use: 'Rosters, coaches, executives, records, playoff results, attendance' },
   { label: 'HoopsHype salaries', url: 'https://hoopshype.com/salaries/', use: 'Historical player salaries and team payrolls' },
   { label: 'Spotrac', url: 'https://www.spotrac.com/nba/', use: 'Team payrolls and luxury-tax estimates' },
+  { label: 'Patricia Bender NBA salary archive', url: 'https://www.eskimo.com/~pbender/', use: 'Player salaries for title seasons 2000–01 to 2015–16 (cross-checked against existing entries)' },
+  { label: 'SalarySwish', url: 'https://www.salaryswish.com/', use: 'Player contracts for title seasons 2018–19 onward, including two-way deals' },
+  { label: 'Mark Deeks luxury-tax data (via Sky Sport, ShamSports, ESPN)', url: 'https://sport.sky.it/nba/2022/10/16/nba-luxury-tax-storia-classifica', use: 'Official luxury-tax bills of every champion since 2002–03' },
   { label: FORBES_LISTS['2025–26'].source.label, url: FORBES_LISTS['2025–26'].source.url, use: '2025–26 revenue, operating income and value for all 30 teams' },
   { label: FORBES_LISTS['2024–25'].source.label, url: FORBES_LISTS['2024–25'].source.url, use: '2024–25 revenue, operating income and value for all 30 teams' },
   { label: 'U.S. Bureau of Labor Statistics CPI-U', url: CPI_SOURCE_URL, use: 'Inflation adjustment' },
@@ -69,6 +72,11 @@ export default function MethodologyPage() {
       </Section>
 
       <Section id="forbes" title="Revenue, operating income and franchise value">
+        <p className="mb-2">
+          Forbes lists published before October 2021 used the previous season&apos;s financials (the January 2016 list
+          reflects 2014–15). Each historical figure is matched to the season it describes, and its value comes from that
+          same list. Older figures are cited from news coverage of each Forbes list, linked beside every number.
+        </p>
         <p>
           Team-level revenue, operating income and value are Forbes estimates. Forbes revenue is net of revenue sharing
           and arena debt service; operating income is earnings before interest, taxes, depreciation and amortization
@@ -104,6 +112,13 @@ export default function MethodologyPage() {
           any salary is missing. Staff pay appears only where a contract was reported by a major outlet, converted to a
           per-season average and labelled Estimated. Other staff categories are Data unavailable.
         </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Players traded during a title season keep their full-season salary, with a note.</li>
+          <li>Partial-season contracts (10-day, late signings) show the prorated amount actually earned.</li>
+          <li>2011–12 salaries are full contract amounts; that lockout season paid 66 of 82 games.</li>
+          <li>Two-way contracts are listed per player but excluded from payroll, because they are not CBA team salary.</li>
+          <li>Players bought out elsewhere and re-signed for a prorated minimum stay unavailable rather than showing another team&apos;s contract.</li>
+        </ul>
       </Section>
 
       <Section id="causation" title="Correlation is not causation">

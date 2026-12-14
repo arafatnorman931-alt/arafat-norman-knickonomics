@@ -277,7 +277,7 @@ export function ChampionsDashboard() {
 
           <p className="mt-4 text-sm text-slate-300">
             {summary.playerCount} players listed · {summary.verifiedCount} salaries verified · {summary.missingCount} not
-            verified
+            verified{summary.twoWayCount > 0 && ` · ${summary.twoWayCount} two-way (excluded from payroll)`}
           </p>
           {!summary.isFullTotal && (
             <p className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/10 p-3 text-sm text-amber-100">
@@ -445,9 +445,25 @@ export function ChampionsDashboard() {
                         ≈ {usd.format(p.salary * summary.factor)} <span className="text-xs">in 2026</span>
                       </p>
                       <p className="text-xs tabular-nums text-slate-400">
-                        {summary.payroll > 0 ? `${((p.salary / summary.payroll) * 100).toFixed(1)}% of payroll` : ''}
-                        {!summary.isFullTotal && ' (partial base)'}
+                        {p.twoWay
+                          ? 'Two-way: not in team payroll'
+                          : summary.payroll > 0
+                            ? `${((p.salary / summary.payroll) * 100).toFixed(1)}% of payroll${summary.isFullTotal ? '' : ' (partial base)'}`
+                            : ''}
                       </p>
+                      {(p.salaryNote || p.salarySource) && (
+                        <p className="max-w-[16rem] text-[11px] text-slate-400 sm:ml-auto">
+                          {p.salaryNote}
+                          {p.salarySource && (
+                            <>
+                              {p.salaryNote ? ' · ' : ''}
+                              <a href={p.salarySource.url} target="_blank" rel="noopener noreferrer" className="underline">
+                                Source
+                              </a>
+                            </>
+                          )}
+                        </p>
+                      )}
                     </>
                   )}
                 </div>
