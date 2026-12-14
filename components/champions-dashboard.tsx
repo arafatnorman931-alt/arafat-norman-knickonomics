@@ -2,11 +2,15 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
-import { teamRevenue, staffPay } from '@/lib/finance'
+import { staffPay } from '@/lib/finance'
+import { seasonBusiness } from '@/lib/season-finance'
+import { seasonResult, winPct } from '@/lib/season-results'
+import { ratio } from '@/lib/data-labels'
+import { FigureRow, LabelLegend } from '@/components/data-badge'
 import { championSeasons } from '@/lib/champions'
 import { CPI_2026, CPI_2026_LATEST_MONTH, CPI_SOURCE_URL, cpiFor } from '@/lib/cpi'
 import { num, summarize, usd } from '@/lib/payroll'
-import { teamTheme } from '@/lib/teams'
+import { applyTeamTheme, teamTheme } from '@/lib/teams'
 import { PayrollTimeline, ThenVsNowBars } from '@/components/finance-charts'
 import { StaffEarnings } from '@/components/staff-earnings'
 import { InflationCalculator, SeasonCompare } from '@/components/inflation-tools'
@@ -101,6 +105,12 @@ export function ChampionsDashboard() {
   const [seasonKey, setSeasonKey] = useState(championSeasons[0].season)
   const [showAllPlayers, setShowAllPlayers] = useState(false)
 
+  // Deep links from search: /?season=2021–22
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('season')
+    if (wanted && championSeasons.some((s) => s.season === wanted)) setSeasonKey(wanted)
+  }, [])
+
   const index = Math.max(0, championSeasons.findIndex((s) => s.season === seasonKey))
   const champion = championSeasons[index]
   const theme = teamTheme(champion.abbr)
@@ -108,13 +118,15 @@ export function ChampionsDashboard() {
 
   // Re-theme the whole page (background gradient, nav, focus rings) for the selected champion.
   useEffect(() => {
-    const root = document.documentElement
-    root.style.setProperty('--team-primary', theme.primary)
-    root.style.setProperty('--team-secondary', theme.secondary)
-    root.style.setProperty('--team-accent', theme.accent)
-    root.style.setProperty('--team-muted', theme.muted)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.primary)
-  }, [theme.primary, theme.secondary, theme.accent, theme.muted])
+    applyTeamTheme(theme)
+    // Keep the URL shareable without adding history entries.
+    const url = new URL(window.location.href)
+    url.searchParams.set('season', champion.season)
+    window.history.replaceState(null, '', url.toString())
+  }, [theme.primary, theme.secondary, theme.accent, theme.muted, champion.season]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const result = seasonResult(champion.season)
+  const business = seasonBusiness(champion)
 
   const style = {
     '--team-primary': theme.primary,
@@ -243,6 +255,26 @@ export function ChampionsDashboard() {
             />
           </div>
 
+          {result && (
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Stat
+                label="Regular-season record"
+                value={`${result.wins}-${result.losses}`}
+                note={`${(winPct(result) * 100).toFixed(1)}% win rate${result.note ? ` · ${result.note}` : ''}`}
+              />
+              <Stat
+                label="Playoff record"
+                value={`${result.playoffWins}-${result.playoffLosses}`}
+                note={`Finals: beat ${result.finalsOpponent} ${result.finalsScore}`}
+              />
+              <Stat
+                label="Payroll per regular-season win"
+                value={usd.format(summary.payroll2026 / result.wins)}
+                note={`2026 dollars · Estimated${summary.isFullTotal ? '' : ' from a partial payroll'}`}
+              />
+            </div>
+          )}
+
           <p className="mt-4 text-sm text-slate-300">
             {summary.playerCount} players listed · {summary.verifiedCount} salaries verified · {summary.missingCount} not
             verified
@@ -268,61 +300,61 @@ export function ChampionsDashboard() {
       </section>
 
       <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
-        <h3 className="text-xl font-semibold" style={{ color: theme.accent }}>Business &amp; arena finances</h3>
-        <p className="mt-2 text-sm text-slate-300">Original-season dollars. Unverified figures are not zero. Franchise, arena and owner accounts are distinct.</p>
-        {([
-          ['Attendance', [
-            ['Regular-season home attendance', champion.attendance === null ? 'Not available' : num.format(champion.attendance)],
-            ['Playoff home attendance', champion.season === '2021–22' ? '216,768 (12 home games)' : 'Not yet verified'],
-            ['Regular-season ticket revenue', 'Not yet verified'],
-            ['Playoff ticket revenue', 'Not yet verified'],
-          ]],
-          ['Team income statement', [
-            ['Total revenue', teamRevenue(champion.season) ? usd.format(teamRevenue(champion.season)!.amount) + ' (published estimate)' : 'Not yet verified'],
-            ['Player payroll', usd.format(summary.payroll) + ' · ' + summary.payrollLabel],
-            ['Coach compensation', staffPay(champion.season, 'coach').amount === null ? 'Not disclosed' : usd.format(staffPay(champion.season, 'coach').amount!) + ' (estimate)'],
-            ['Executive compensation', staffPay(champion.season, 'executive').amount === null ? 'Not disclosed' : usd.format(staffPay(champion.season, 'executive').amount!) + ' (estimate)'],
-            ['Implied costs before interest, taxes, depreciation and amortization', champion.season === '2021–22' ? '$559,000,000 (calculated)' : 'Not yet verified'], ['EBITDA margin', champion.season === '2021–22' ? '26.9% (calculated)' : 'Not yet verified'],
-            ['Operating income (EBITDA)', champion.season === '2021–22' ? '$206,000,000 (Forbes estimate)' : 'Not yet verified'],
-            ['Net income', 'Not yet verified'],
-          ]],
-          ['Team balance sheet', [
-            ['Total assets', 'Not yet verified'],
-            ['Total liabilities', 'Not yet verified'],
-            ['Book equity', 'Not yet verified'],
-          ]],
-          ['Arena economics', [
-            ['Arena', champion.arena],
-            ['Arena sponsorships and advertising', champion.season === '2021–22' ? '$150,000,000 (Forbes estimate)' : 'Not yet verified'], ['Premium seating revenue', champion.season === '2021–22' ? 'Over $250,000,000 (Forbes estimate)' : 'Not yet verified'],
-            ['Arena expenses', 'Not yet verified'],
-            ['Arena assets', 'Not yet verified'],
-            ['Construction cost', 'Not yet verified'],
-          ]],
-          ['Owner investments', [
-            ['Ownership group', champion.season === '2021–22' ? 'Joe Lacob and Peter Guber' : 'Not yet verified'],
-            ['Franchise valuation', champion.season === '2021–22' ? '$7,000,000,000 (October 2022 Forbes estimate)' : 'Not yet verified'],
-            ['Owner capital contributions', 'Not yet verified'],
-            ['Owner distributions', 'Not yet verified'],
-          ]],
-        ] as [string, string[][]][]).map(([heading, rows]) => (
-          <div key={heading} className="mt-5 rounded-xl border border-white/10 p-4">
-            <h4 className="font-semibold">{heading}</h4>
-            {rows.every(([, value]) => value === "Not yet verified") && <p className="mt-2 text-sm text-slate-400">No sourced figures currently available.</p>}
-            <dl className="mt-2 divide-y divide-white/10">
-              {rows.filter(([, value]) => value !== "Not yet verified").map(([label, value]) => (
-                <div key={label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-sm">
-                  <dt className="text-slate-300">{label}</dt><dd className="font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 className="text-xl font-semibold" style={{ color: theme.accent }}>Championship-season business figures</h3>
+            <p className="mt-1 text-sm text-slate-300">
+              Original-season dollars. Missing figures are labelled, never shown as zero.
+            </p>
           </div>
-        ))}
-        <p className="mt-4 text-xs text-slate-400">Unverified fields are omitted; missing figures are not zero. Payroll is not total operating expense. Franchise valuation is not book equity. Arena revenue may overlap with team revenue.</p>
-        <div className="mt-3 flex flex-wrap gap-3 text-xs">
-          <a className="underline" href={champion.rosterSourceUrl} target="_blank" rel="noopener noreferrer">Attendance source</a>
-          {champion.season === "2021–22" && <><a className="underline" href="https://www.forbes.com/sites/mikeozanian/2022/10/27/nba-team-values-2022-for-the-first-time-in-two-decades-the-top-spot-goes-to-a-franchise-thats-not-the-knicks-or-lakers/" target="_blank" rel="noopener noreferrer">Forbes financial estimates</a><a className="underline" href="https://en.wikipedia.org/wiki/2021%E2%80%9322_Golden_State_Warriors_season#Playoffs" target="_blank" rel="noopener noreferrer">Playoff attendance game log</a></>}
-          {teamRevenue(champion.season) && <a className="underline" href={teamRevenue(champion.season)!.source.url} target="_blank" rel="noopener noreferrer">Revenue source</a>}
+          <a href={`/finances?team=${champion.abbr}`} className="rounded-full border border-white/20 px-4 py-2 text-sm hover:border-[var(--team-accent)]">
+            Full {champion.abbr} franchise finances →
+          </a>
         </div>
+        <div className="mt-3"><LabelLegend /></div>
+        <dl className="mt-3 divide-y divide-white/10">
+          <FigureRow name="Team revenue" figure={business.revenue} />
+          <FigureRow name="Operating income (EBITDA)" figure={business.operatingIncome} />
+          <FigureRow
+            name="Operating margin"
+            figure={(() => {
+              const m = ratio(business.operatingIncome.value, business.revenue.value)
+              return m === null
+                ? { value: null, label: 'Data unavailable' as const, note: 'Needs both revenue and operating income' }
+                : { value: m, label: 'Estimated' as const, method: 'Operating income ÷ revenue' }
+            })()}
+            format="pct"
+          />
+          <FigureRow
+            name="Player payroll ÷ revenue"
+            figure={(() => {
+              const m = ratio(summary.payroll, business.revenue.value)
+              return m === null
+                ? { value: null, label: 'Data unavailable' as const, note: 'Needs season revenue' }
+                : { value: m, label: 'Estimated' as const, method: `Player payroll ÷ revenue${summary.isFullTotal ? '' : ' (partial payroll, so understated)'}` }
+            })()}
+            format="pct"
+          />
+          <FigureRow name="Luxury tax paid" figure={business.luxuryTax} />
+          <FigureRow name="Franchise value" figure={business.franchiseValue} />
+          {business.extras.map((x) => (
+            <FigureRow key={x.label} name={x.label} figure={x.figure} />
+          ))}
+          <FigureRow
+            name="Regular-season home attendance"
+            figure={
+              champion.attendance === null
+                ? { value: null, label: 'Data unavailable', note: 'Not verified for this season' }
+                : { value: champion.attendance, label: 'Reported', period: `${champion.season} regular season`, note: `${champion.attendanceRank} in NBA`, source: { label: 'Basketball-Reference', url: champion.rosterSourceUrl } }
+            }
+            format="number"
+          />
+        </dl>
+        <p className="mt-4 text-xs text-slate-400">
+          Forbes revenue is net of revenue sharing; operating income is Forbes&apos; EBITDA estimate. Franchise value is a
+          market estimate, not balance-sheet equity. Interest, taxes, depreciation and net income are not published for
+          NBA teams, so net income is not shown.
+        </p>
       </section>
 
       {/* Player salary chart */}
@@ -361,7 +393,7 @@ export function ChampionsDashboard() {
       </section>
 
       {/* Roster list */}
-      <section className="overflow-hidden rounded-2xl border border-white/15 bg-slate-950/80">
+      <section id="roster" className="scroll-mt-20 overflow-hidden rounded-2xl border border-white/15 bg-slate-950/80">
         <div className="border-b border-white/10 p-5 md:p-6">
           <h3 className="text-xl font-semibold">Championship roster &amp; salaries</h3>
           <p className="mt-1 text-sm text-slate-300">Original-season salary and its 2026 purchasing power.</p>
@@ -412,6 +444,10 @@ export function ChampionsDashboard() {
                       <p className="text-sm tabular-nums text-slate-300">
                         ≈ {usd.format(p.salary * summary.factor)} <span className="text-xs">in 2026</span>
                       </p>
+                      <p className="text-xs tabular-nums text-slate-400">
+                        {summary.payroll > 0 ? `${((p.salary / summary.payroll) * 100).toFixed(1)}% of payroll` : ''}
+                        {!summary.isFullTotal && ' (partial base)'}
+                      </p>
                     </>
                   )}
                 </div>
@@ -448,7 +484,7 @@ export function ChampionsDashboard() {
       <PlayerComparison left={left} right={right} setLeft={setLeft} setRight={setRight} />
       <StaffEarnings season={champion} theme={theme} />
 
-      <div className="grid gap-7 xl:grid-cols-2">
+      <div id="inflation-tools" className="grid scroll-mt-20 gap-7 xl:grid-cols-2">
         <InflationCalculator selectedSeason={champion.season} />
         <SeasonCompare selectedSeason={champion.season} />
       </div>
@@ -490,7 +526,7 @@ export function ChampionsDashboard() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li><strong className="text-white">Original amount</strong>: the salary or payroll as reported for that season.</li>
           <li><strong className="text-white">In 2026 dollars</strong>: original × (2026 CPI-U ÷ CPI-U for the year the season ended).</li>
-          <li><strong className="text-white">Reported estimate</strong>: staff pay or team revenue reported by news outlets or Forbes, not official figures.</li>
+          <li><strong className="text-white">Reported / Estimated / Benchmark / Assumption / Data unavailable</strong>: every business figure carries one of these labels. See the <a className="underline" href="/methodology#labels">methodology page</a>.</li>
           <li><strong className="text-white">Not verified / not disclosed</strong>: no reliable figure was found. Nothing is guessed.</li>
         </ul>
         <h4 className="mt-5 font-semibold text-white">Sources</h4>

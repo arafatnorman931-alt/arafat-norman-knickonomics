@@ -2,13 +2,23 @@
 
 import { ExternalLink } from 'lucide-react'
 import type { ChampionSeason } from '@/lib/champions'
-import { staffPay, teamRevenue } from '@/lib/finance'
+import { staffPay } from '@/lib/finance'
+import { summarize } from '@/lib/payroll'
+import { DataBadge } from '@/components/data-badge'
 import { to2026 } from '@/lib/cpi'
 import { usd } from '@/lib/payroll'
 import type { TeamTheme } from '@/lib/teams'
 import { ThenVsNowBars } from '@/components/finance-charts'
 
 type Props = { season: ChampionSeason; theme: TeamTheme }
+
+const OTHER_STAFF = [
+  'Assistant coaches',
+  'General manager & other team executives',
+  'Trainers & medical staff',
+  'Basketball operations employees (scouting, analytics, player development)',
+  'Business-side employees',
+]
 
 function SourceLink({ label, url }: { label: string; url: string }) {
   return (
@@ -51,7 +61,8 @@ export function StaffEarnings({ season, theme }: Props) {
       adjusted: to2026(r.pay.amount as number, season.endYear),
       flagged: true,
     }))
-  const revenue = teamRevenue(season.season)
+  const payroll = summarize(season)
+  const disclosedStaff = rows.reduce((sum, r) => sum + (r.pay.amount ?? 0), 0)
 
   return (
     <section
@@ -61,7 +72,7 @@ export function StaffEarnings({ season, theme }: Props) {
     >
       <div className="border-b border-white/10 p-5 md:p-6">
         <h3 id="staff-heading" className="text-xl font-semibold">
-          Staff earnings &amp; team revenue
+          Staff earnings &amp; personnel expenses
         </h3>
         <p className="mt-1 text-sm text-slate-300">
           Coaches and executives for the {season.season} {season.team}. NBA teams do not publish staff pay, so
@@ -115,33 +126,45 @@ export function StaffEarnings({ season, theme }: Props) {
       )}
 
       <div className="border-t border-white/10 p-4 md:p-6">
-        <p className="text-xs uppercase tracking-wider text-slate-400">Team revenue, {season.season}</p>
-        {revenue ? (
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <Badge kind="estimate" />
-              <p className="mt-2 text-2xl font-bold tabular-nums">{usd.format(revenue.amount)}</p>
-              <p className="text-xs text-slate-400">Original-season revenue</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <span className="inline-flex rounded-full border border-sky-300/40 bg-sky-300/10 px-2 py-0.5 text-[11px] font-medium text-sky-200">
-                Inflation-adjusted
+        <p className="text-xs uppercase tracking-wider text-slate-400">Other staff categories</p>
+        <ul className="mt-2 divide-y divide-white/10 text-sm">
+          {OTHER_STAFF.map((role) => (
+            <li key={role} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="text-slate-300">{role}</span>
+              <span className="flex items-center gap-2">
+                <span className="italic text-slate-400">Data unavailable</span>
+                <DataBadge label="Data unavailable" />
               </span>
-              <p className="mt-2 text-2xl font-bold tabular-nums">
-                {usd.format(to2026(revenue.amount, season.endYear))}
-              </p>
-              <p className="text-xs text-slate-400">In 2026 dollars</p>
-            </div>
-            <p className="text-xs text-slate-400 sm:col-span-2">
-              {revenue.basis} Source: <SourceLink {...revenue.source} />
-            </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-slate-400">
+          Teams do not disclose these payrolls and no reliable public figures exist, so they are left blank rather than
+          estimated. Model them as assumptions in the <a href="/simulator" className="underline">simulator</a>.
+        </p>
+      </div>
+
+      <div className="border-t border-white/10 p-4 md:p-6">
+        <p className="text-xs uppercase tracking-wider text-slate-400">Personnel expense totals, {season.season}</p>
+        <dl className="mt-2 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <dt className="text-xs text-slate-400">Player compensation</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums">{usd.format(payroll.payroll)}</dd>
+            <dd className="text-xs text-slate-400">{payroll.payrollLabel}</dd>
           </div>
-        ) : (
-          <p className="mt-2 text-sm text-slate-300">
-            No verified revenue figure is available for this season. Team revenue is private; this site shows it
-            only where a published estimate could be checked, and does not fill the gap with a guess.
-          </p>
-        )}
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <dt className="text-xs text-slate-400">Disclosed staff compensation</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums">{disclosedStaff > 0 ? usd.format(disclosedStaff) : 'Data unavailable'}</dd>
+            <dd className="text-xs text-slate-400">
+              {disclosedStaff > 0 ? 'Estimated: reported head-coach/executive pay only; all other staff unavailable' : 'No staff pay disclosed for this season'}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <dt className="text-xs text-slate-400">Combined personnel (known items)</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums">{usd.format(payroll.payroll + disclosedStaff)}</dd>
+            <dd className="text-xs text-slate-400">A floor, not a total: excludes undisclosed staff pay</dd>
+          </div>
+        </dl>
       </div>
     </section>
   )

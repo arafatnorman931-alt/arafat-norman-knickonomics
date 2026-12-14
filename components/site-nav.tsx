@@ -1,0 +1,69 @@
+'use client'
+
+import { useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { SiteSearch } from '@/components/site-search'
+
+export const NAV_LINKS = [
+  { href: '/', label: 'Champions' },
+  { href: '/finances', label: 'Team Finances' },
+  { href: '/compare', label: 'Compare' },
+  { href: '/simulator', label: 'Simulator' },
+  { href: '/players', label: 'Players' },
+  { href: '/methodology', label: 'Methodology' },
+  { href: '/about', label: 'About' },
+]
+
+export function SiteNav() {
+  const [open, setOpen] = useState(false)
+  return (
+    <nav aria-label="Primary" className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur">
+      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-3 px-4 py-2 md:px-8">
+        <a href="/" className="flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold tracking-tight">
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-full transition-colors duration-500"
+            style={{ background: 'linear-gradient(135deg, var(--team-primary), var(--team-secondary))' }}
+          />
+          <span>
+            Arafat Analytics
+            <span className="hidden font-normal text-slate-400 sm:inline">· Champonomics</span>
+          </span>
+        </a>
+        <ul className="ml-auto hidden items-center gap-1 lg:flex">
+          {NAV_LINKS.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} className="rounded-full px-3 py-2 text-sm text-slate-200 hover:bg-white/10 hover:text-white">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="ml-auto lg:ml-2">
+          <SiteSearch />
+        </div>
+        <button
+          type="button"
+          className="grid size-11 place-items-center rounded-xl border border-white/15 lg:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+        </button>
+      </div>
+      {open && (
+        <ul id="mobile-nav" className="grid grid-cols-2 gap-1 border-t border-white/10 px-4 py-3 lg:hidden">
+          {NAV_LINKS.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} className="block min-h-11 rounded-lg px-3 py-3 text-sm hover:bg-white/10">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
+  )
+}
