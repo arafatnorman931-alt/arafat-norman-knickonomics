@@ -6,7 +6,7 @@ import { FORBES_LISTS, FRANCHISES, franchise } from '@/lib/franchises'
 import { usd } from '@/lib/payroll'
 import { defaultInputs, simulate, type SimInputs } from '@/lib/simulator'
 import { applyTeamTheme, teamTheme } from '@/lib/teams'
-import { DataBadge, SourceLink, formatValue } from '@/components/data-badge'
+import { DataBadge, SourceLink, formatAccounting, formatValue } from '@/components/data-badge'
 import { MoneyFlow } from '@/components/money-flow'
 
 type NumKey = { [K in keyof SimInputs]: SimInputs[K] extends number ? K : never }[keyof SimInputs]
@@ -79,7 +79,7 @@ export function FinancialSimulator() {
   const team = franchise(abbr) ?? FRANCHISES[0]
   const reportedRevenue = team.forbes['2025–26']?.revenue ?? null
   const reportedOI = team.forbes['2025–26']?.operatingIncome ?? null
-  const [inputs, setInputs] = useState<SimInputs>(() => defaultInputs(reportedRevenue))
+  const [inputs, setInputs] = useState<SimInputs>(() => defaultInputs(reportedRevenue, reportedOI))
   const theme = teamTheme(team.abbr)
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function FinancialSimulator() {
 
   useEffect(() => {
     applyTeamTheme(theme)
-    setInputs(defaultInputs(team.forbes['2025–26']?.revenue ?? null))
+    setInputs(defaultInputs(team.forbes['2025–26']?.revenue ?? null, team.forbes['2025–26']?.operatingIncome ?? null))
   }, [team.abbr]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const r = useMemo(() => simulate(inputs), [inputs])
@@ -100,8 +100,9 @@ export function FinancialSimulator() {
       <section className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
         <p>
           <DataBadge label="Assumption" /> Every input below is a hypothetical modelling assumption, not {team.name}&apos;s
-          actual figure. Defaults use one reported anchor — the team&apos;s Forbes 2025–26 revenue — and “Other operating
-          revenue” is set so the default revenue total matches it. The national media default is an Estimated per-team
+          actual figure. Defaults are anchored to two reported figures — the team&apos;s Forbes 2025–26 revenue and operating
+          income. The split across line items uses assumed shares, and the “other” lines absorb any remainder so the
+          default totals match Forbes. The national media default is an Estimated per-team
           average of the $76B, 11-year deal.
         </p>
       </section>
@@ -122,7 +123,7 @@ export function FinancialSimulator() {
         </div>
         <button
           type="button"
-          onClick={() => setInputs(defaultInputs(reportedRevenue))}
+          onClick={() => setInputs(defaultInputs(reportedRevenue, reportedOI))}
           className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm hover:border-[var(--team-accent)]"
         >
           <RotateCcw className="size-4" aria-hidden="true" /> Reset assumptions
@@ -150,8 +151,8 @@ export function FinancialSimulator() {
       <p className="-mt-4 text-xs text-slate-400">
         Reference: Forbes reports {team.name} 2025–26 operating income of{' '}
         {reportedOI === null ? 'n/a' : formatValue(reportedOI)} on revenue of {reportedRevenue === null ? 'n/a' : formatValue(reportedRevenue)}{' '}
-        <DataBadge label="Reported" /> (<SourceLink {...FORBES_LISTS['2025–26'].source} />). The simulator&apos;s default
-        expenses are generic assumptions, so its profit will not match Forbes until you tune them.
+        <DataBadge label="Reported" /> (<SourceLink {...FORBES_LISTS['2025–26'].source} />). At default settings the
+        model reproduces those two totals; the split between line items is assumed.
       </p>
 
       <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
@@ -202,22 +203,22 @@ export function FinancialSimulator() {
       <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
         <h2 className="text-lg font-semibold">Modelled income statement</h2>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[480px] text-sm">
+          <table className="w-full text-sm">
             <tbody className="divide-y divide-white/10">
               {r.revenue.map((l) => (
-                <tr key={l.key}><th scope="row" className="py-1.5 text-left font-normal text-slate-300">{l.label}</th><td className="py-1.5 text-right tabular-nums">{formatValue(l.value)}</td></tr>
+                <tr key={l.key}><th scope="row" className="py-1.5 text-left font-normal text-slate-300">{l.label}</th><td className="whitespace-nowrap py-1.5 pl-3 text-right tabular-nums">{formatValue(l.value)}</td></tr>
               ))}
-              <tr className="font-semibold"><th scope="row" className="py-2 text-left">Total revenue</th><td className="py-2 text-right tabular-nums">{formatValue(r.totalRevenue)}</td></tr>
+              <tr className="font-semibold"><th scope="row" className="py-2 text-left">Total revenue</th><td className="whitespace-nowrap py-2 pl-3 text-right tabular-nums">{formatValue(r.totalRevenue)}</td></tr>
               {r.expenses.map((l) => (
                 <tr key={l.key}>
                   <th scope="row" className="py-1.5 text-left font-normal text-slate-300">
-                    {l.label} <span className="text-xs text-slate-500">({l.group === 'basketball' ? 'basketball ops' : 'business ops'})</span>
+                    {l.label} <span className="hidden text-xs text-slate-500 sm:inline">({l.group === 'basketball' ? 'basketball ops' : 'business ops'})</span>
                   </th>
-                  <td className="py-1.5 text-right tabular-nums">({formatValue(l.value)})</td>
+                  <td className="whitespace-nowrap py-1.5 pl-3 text-right tabular-nums">({formatValue(l.value)})</td>
                 </tr>
               ))}
-              <tr className="font-semibold"><th scope="row" className="py-2 text-left">Total operating expenses</th><td className="py-2 text-right tabular-nums">({formatValue(r.totalExpenses)})</td></tr>
-              <tr className="text-base font-bold"><th scope="row" className="py-2 text-left">Operating income</th><td className="py-2 text-right tabular-nums">{formatValue(r.operatingIncome)}</td></tr>
+              <tr className="font-semibold"><th scope="row" className="py-2 text-left">Total operating expenses</th><td className="whitespace-nowrap py-2 pl-3 text-right tabular-nums">({formatValue(r.totalExpenses)})</td></tr>
+              <tr className="text-base font-bold"><th scope="row" className="py-2 text-left">Operating income</th><td className="whitespace-nowrap py-2 pl-3 text-right tabular-nums">{formatAccounting(r.operatingIncome)}</td></tr>
             </tbody>
           </table>
         </div>

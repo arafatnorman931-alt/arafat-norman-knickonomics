@@ -187,7 +187,7 @@ export function ChampionshipCompare() {
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={payrollChart} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
                     <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.08)" />
-                    <XAxis dataKey="label" stroke="rgba(226,232,240,0.7)" fontSize={12} />
+                    <XAxis dataKey="label" stroke="rgba(226,232,240,0.7)" fontSize={11} interval={0} />
                     <YAxis tickFormatter={(v) => usdCompact.format(Number(v))} stroke="rgba(226,232,240,0.6)" fontSize={12} width={64} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [usd.format(Number(v)), String(n)]} />
                     <Legend wrapperStyle={{ fontSize: 12, color: '#e2e8f0' }} />
@@ -203,7 +203,7 @@ export function ChampionshipCompare() {
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={winChart} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
                     <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.08)" />
-                    <XAxis dataKey="label" stroke="rgba(226,232,240,0.7)" fontSize={12} />
+                    <XAxis dataKey="label" stroke="rgba(226,232,240,0.7)" fontSize={11} interval={0} />
                     <YAxis domain={[0, 100]} unit="%" stroke="rgba(226,232,240,0.6)" fontSize={12} width={48} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [`${v}%`, String(n)]} />
                     <Legend wrapperStyle={{ fontSize: 12, color: '#e2e8f0' }} />

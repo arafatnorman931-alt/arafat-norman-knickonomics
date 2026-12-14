@@ -23,7 +23,7 @@ import { summarize, usd, usdCompact } from '@/lib/payroll'
 import { forbesFigures } from '@/lib/season-finance'
 import { NATIONAL_MEDIA_PER_TEAM } from '@/lib/simulator'
 import { applyTeamTheme, teamTheme } from '@/lib/teams'
-import { DataBadge, FigureRow, LabelLegend, Panel, SourceLink, formatValue } from '@/components/data-badge'
+import { DataBadge, FigureRow, LabelLegend, Panel, SourceLink, formatAccounting, formatValue } from '@/components/data-badge'
 
 const LATEST: ForbesSeason = '2025–26'
 const PRIOR: ForbesSeason = '2024–25'
@@ -243,7 +243,7 @@ export function FinancesDashboard() {
             <ResponsiveContainer width="100%" height={340}>
               <BarChart data={leagueBars} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
                 <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.08)" />
-                <XAxis dataKey="abbr" stroke="rgba(226,232,240,0.7)" fontSize={11} interval={0} />
+                <XAxis dataKey="abbr" stroke="rgba(226,232,240,0.7)" fontSize={11} interval={0} angle={-50} textAnchor="end" height={44} />
                 <YAxis tickFormatter={(v) => usdCompact.format(Number(v))} stroke="rgba(226,232,240,0.6)" fontSize={12} width={64} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [usd.format(Number(v)), String(n)]} />
                 <Legend wrapperStyle={{ fontSize: 12, color: '#e2e8f0' }} />
@@ -327,8 +327,8 @@ export function FinancesDashboard() {
                 <tr key={row.name}>
                   <th scope="row" className={`py-2 pr-4 text-left ${row.bold ? 'font-semibold text-white' : 'font-normal text-slate-300'}`}>{row.name}</th>
                   {row.vals.map((v, i) => (
-                    <td key={i} className={`py-2 pr-4 text-right tabular-nums ${v === null ? 'italic text-slate-500' : row.bold ? 'font-semibold' : ''}`}>
-                      {v === null ? 'Unavailable' : formatValue(v)}
+                    <td key={i} className={`whitespace-nowrap py-2 pr-4 text-right tabular-nums ${v === null ? 'italic text-slate-500' : row.bold ? 'font-semibold' : ''}`}>
+                      {v === null ? 'Unavailable' : formatAccounting(v)}
                     </td>
                   ))}
                   <td className="py-2 text-right"><DataBadge label={row.label} /></td>
@@ -360,7 +360,7 @@ export function FinancesDashboard() {
                 <tr key={row.name}>
                   <th scope="row" className="py-2 pr-4 text-left font-normal text-slate-300">{row.name}</th>
                   {row.vals.map((v, i) => (
-                    <td key={i} className={`py-2 pr-4 text-right tabular-nums ${v === null ? 'italic text-slate-500' : ''}`}>
+                    <td key={i} className={`whitespace-nowrap py-2 pr-4 text-right tabular-nums ${v === null ? 'italic text-slate-500' : ''}`}>
                       {v === null ? 'Unavailable' : formatValue(v, row.fmt)}
                     </td>
                   ))}

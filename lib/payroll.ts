@@ -7,12 +7,24 @@ export const usd = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 })
 
-export const usdCompact = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
+/**
+ * Compact dollars ($14B, $465.9M, $81.2K). Hand-rolled instead of Intl's compact notation, whose
+ * output can differ between Node (server render) and browsers, causing hydration mismatches.
+ */
+export const usdCompact = {
+  format(n: number): string {
+    const sign = n < 0 ? '-' : ''
+    const a = Math.abs(n)
+    const units: [number, string][] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]
+    for (const [v, s] of units) {
+      if (a >= v) return `${sign}$${trim((a / v).toFixed(1))}${s}`
+    }
+    return `${sign}$${Math.round(a)}`
+  },
+}
+function trim(x: string) {
+  return x.endsWith('.0') ? x.slice(0, -2) : x
+}
 
 export const num = new Intl.NumberFormat('en-US')
 

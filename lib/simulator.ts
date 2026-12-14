@@ -1,7 +1,7 @@
 // Hypothetical NBA team P&L model used by the interactive simulator.
-// Every input is an ASSUMPTION the user can change. Defaults are anchored to one reported
-// number — the team's Forbes 2025–26 revenue — plus documented league benchmarks, and an
-// "other revenue" line balances the default revenue mix back to that reported total.
+// Every input is an ASSUMPTION the user can change. Defaults are anchored to two reported numbers
+// — the team's Forbes 2025–26 revenue and operating income — plus the Estimated national-media
+// average. The split between line items uses the assumed REVENUE_MIX and COST_MIX shares.
 
 import { luxuryTax, TAX_LEVEL_2025_26, DEFAULT_BRACKET } from '@/lib/luxury-tax'
 
@@ -36,34 +36,56 @@ export type SimInputs = {
  */
 export const NATIONAL_MEDIA_PER_TEAM = Math.round(76_000_000_000 / 11 / 30)
 
-export function defaultInputs(reportedRevenue: number | null): SimInputs {
+/** Assumed split of non-national revenue and of non-payroll costs (illustrative, not reported). */
+export const REVENUE_MIX = { tickets: 0.3, sponsorship: 0.2, premiumAndConcessions: 0.15, localMedia: 0.05, merchandise: 0.03, parking: 0.02 }
+export const COST_MIX = { staffCompensation: 0.12, travel: 0.05, arenaOperations: 0.25, marketing: 0.08, administrative: 0.2 }
+const DEFAULT_PAYROLL = 175_000_000
+const DEFAULT_ATTENDANCE = 18_000
+const HOME_GAMES = 41
+
+export function defaultInputs(reportedRevenue: number | null, reportedOperatingIncome: number | null = null): SimInputs {
+  const revenue = reportedRevenue ?? 450_000_000
+  const local = Math.max(0, revenue - NATIONAL_MEDIA_PER_TEAM)
+  const avgTicketPrice = Math.max(20, Math.round((local * REVENUE_MIX.tickets) / (DEFAULT_ATTENDANCE * HOME_GAMES)))
+  const r = (k: keyof typeof REVENUE_MIX) => Math.round(local * REVENUE_MIX[k])
   const base: SimInputs = {
-    avgTicketPrice: 110,
-    attendancePerGame: 18_000,
-    homeGames: 41,
+    avgTicketPrice,
+    attendancePerGame: DEFAULT_ATTENDANCE,
+    homeGames: HOME_GAMES,
     nationalMedia: NATIONAL_MEDIA_PER_TEAM,
-    localMedia: 15_000_000,
-    sponsorship: 55_000_000,
-    premiumAndConcessions: 40_000_000,
-    merchandise: 8_000_000,
-    parking: 4_000_000,
+    localMedia: r('localMedia'),
+    sponsorship: r('sponsorship'),
+    premiumAndConcessions: r('premiumAndConcessions'),
+    merchandise: r('merchandise'),
+    parking: r('parking'),
     playoffRevenue: 0,
     otherRevenue: 0,
-    playerSalaries: 175_000_000,
-    staffCompensation: 30_000_000,
-    arenaOperations: 45_000_000,
-    travel: 12_000_000,
-    marketing: 15_000_000,
-    administrative: 30_000_000,
-    otherExpenses: 20_000_000,
+    playerSalaries: DEFAULT_PAYROLL,
+    staffCompensation: 0,
+    arenaOperations: 0,
+    travel: 0,
+    marketing: 0,
+    administrative: 0,
+    otherExpenses: 0,
     repeaterTaxpayer: false,
     taxLevel: TAX_LEVEL_2025_26,
     taxBracket: DEFAULT_BRACKET,
   }
-  if (reportedRevenue != null) {
-    const subtotal = revenueLines(base).reduce((s, l) => s + l.value, 0)
-    base.otherRevenue = Math.max(0, reportedRevenue - subtotal)
-  }
+  // "Other operating revenue" absorbs the remainder so default revenue equals the reported total.
+  const subtotal = revenueLines(base).reduce((sum, l) => sum + l.value, 0)
+  base.otherRevenue = Math.max(0, revenue - subtotal)
+
+  // Costs: payroll plus an assumed mix, balanced so default operating income equals the reported figure.
+  const expenses = reportedOperatingIncome != null ? revenue - reportedOperatingIncome : revenue * 0.75
+  const nonPayroll = Math.max(0, expenses - DEFAULT_PAYROLL)
+  const c = (k: keyof typeof COST_MIX) => Math.round(nonPayroll * COST_MIX[k])
+  base.staffCompensation = c('staffCompensation')
+  base.travel = c('travel')
+  base.arenaOperations = c('arenaOperations')
+  base.marketing = c('marketing')
+  base.administrative = c('administrative')
+  const assigned = expenseLines(base).filter((l) => l.key !== 'otherExp').reduce((sum, l) => sum + l.value, 0)
+  base.otherExpenses = Math.max(0, expenses - assigned)
   return base
 }
 

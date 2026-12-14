@@ -37,6 +37,11 @@ export function SourceLink({ label, url }: { label: string; url: string }) {
 
 type Format = 'usd' | 'pct' | 'number' | 'multiple'
 
+/** Accounting style for statements: negatives in parentheses. */
+export function formatAccounting(value: number): string {
+  return value < 0 ? `(${usd.format(Math.abs(value))})` : usd.format(value)
+}
+
 export function formatValue(value: number, format: Format = 'usd'): string {
   switch (format) {
     case 'pct':
@@ -57,9 +62,7 @@ export function FigureRow({ name, figure, format = 'usd' }: { name: string; figu
       <dt className="text-sm text-slate-300">{name}</dt>
       <dd className="flex flex-col items-start gap-1 sm:items-end sm:text-right">
         <span className="flex flex-wrap items-center gap-2">
-          <span className={figure.value === null ? 'text-sm italic text-slate-400' : 'font-semibold tabular-nums'}>
-            {figure.value === null ? 'Data unavailable' : formatValue(figure.value, format)}
-          </span>
+          {figure.value !== null && <span className="font-semibold tabular-nums">{formatValue(figure.value, format)}</span>}
           <DataBadge label={figure.label} />
         </span>
         <span className="text-xs text-slate-400">

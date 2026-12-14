@@ -4,12 +4,12 @@ import { usdCompact } from '@/lib/payroll'
 
 type Item = { key: string; label: string; value: number }
 
-const W = 760
+const W = 900
 const H = 380
 const NODE_W = 14
-const LEFT_X = 170
+const LEFT_X = 230
 const CENTER_X = W / 2 - NODE_W / 2
-const RIGHT_X = W - 170 - NODE_W
+const RIGHT_X = W - 230 - NODE_W
 const GAP = 3
 
 function layout(items: Item[], total: number, height: number) {
@@ -62,7 +62,7 @@ export function MoneyFlow({
   return (
     <figure className="w-full">
       <div className="overflow-x-auto">
-      <svg viewBox={`-4 -8 ${W + 8} ${H + 16}`} className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="flow-title flow-desc">
+      <svg viewBox={`-4 -8 ${W + 8} ${H + 16}`} className="h-auto w-full min-w-[720px]" role="img" aria-labelledby="flow-title flow-desc">
         <title id="flow-title">Money flow through the organization</title>
         <desc id="flow-desc">
           Revenue streams on the left flow into the team; expenses and operating income flow out on the right. Band widths are proportional to dollars.
