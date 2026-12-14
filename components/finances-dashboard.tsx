@@ -191,8 +191,15 @@ export function FinancesDashboard() {
             ].map((k) => (
               <div key={k.label} className="rounded-xl border border-white/10 bg-white/5 p-4">
                 <p className="text-sm text-slate-300">{k.label}</p>
-                <p className="mt-1 break-words text-2xl font-bold tabular-nums md:text-3xl">
-                  {k.fig && k.fig.value !== null ? formatValue(k.fig.value, k.fmt) : 'Data unavailable'}
+                <p
+                  className="mt-1 break-words text-2xl font-bold tabular-nums md:text-3xl"
+                  title={k.fig && k.fig.value !== null ? formatValue(k.fig.value, k.fmt) : undefined}
+                >
+                  {k.fig && k.fig.value !== null
+                    ? k.fmt === 'usd' && Math.abs(k.fig.value) >= 1e9
+                      ? usdCompact.format(k.fig.value)
+                      : formatValue(k.fig.value, k.fmt)
+                    : 'Data unavailable'}
                 </p>
                 <div className="mt-2">
                   <DataBadge label={k.fig?.label ?? 'Data unavailable'} />

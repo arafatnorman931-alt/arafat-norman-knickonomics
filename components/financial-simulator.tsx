@@ -214,7 +214,7 @@ export function FinancialSimulator() {
                   <th scope="row" className="py-1.5 text-left font-normal text-slate-300">
                     {l.label} <span className="hidden text-xs text-slate-500 sm:inline">({l.group === 'basketball' ? 'basketball ops' : 'business ops'})</span>
                   </th>
-                  <td className="whitespace-nowrap py-1.5 pl-3 text-right tabular-nums">({formatValue(l.value)})</td>
+                  <td className="whitespace-nowrap py-1.5 pl-3 text-right tabular-nums">{l.value === 0 ? formatValue(0) : `(${formatValue(l.value)})`}</td>
                 </tr>
               ))}
               <tr className="font-semibold"><th scope="row" className="py-2 text-left">Total operating expenses</th><td className="whitespace-nowrap py-2 pl-3 text-right tabular-nums">({formatValue(r.totalExpenses)})</td></tr>
