@@ -150,6 +150,21 @@ try {
   notices.push(`CDN check failed: ${e.message.slice(0, 120)}`)
 }
 
+// Live-data server routes (only against a real Next.js server, not the local harness).
+if (!process.env.HARNESS) {
+  for (const path of ['/api/nba/scoreboard', '/api/nba/schedule']) {
+    try {
+      const r = await fetch(BASE + path)
+      const j = await r.json()
+      const count = Array.isArray(j.data) ? j.data.length : j.data?.games?.length
+      notices.push(`${path}: HTTP ${r.status}, ${j.data ? `${count} games` : `no data (${j.error})`}, stale=${j.stale}`)
+      if (r.status === 200 && !j.fetchedAt) fail(`${path}: 200 without fetchedAt`)
+    } catch (e) {
+      notices.push(`${path}: request failed ${e.message}`)
+    }
+  }
+}
+
 for (const n of notices) console.log(`::notice::${n}`)
 console.log(failures.length ? `${failures.length} smoke-test failure(s)` : 'All smoke tests passed')
 process.exit(failures.length ? 1 : 0)
