@@ -100,6 +100,23 @@ try {
   await browser.close()
 }
 
+// Direct check of the NBA image CDN URL patterns used by lib/media.ts (diagnostic only).
+try {
+  const ctx = await (await import('node:module')).createRequire((process.env.PW_DIR ?? process.cwd()) + '/')('playwright').request.newContext()
+  for (const u of [
+    'https://cdn.nba.com/logos/nba/1610612752/primary/L/logo.svg',
+    'https://cdn.nba.com/logos/nba/1610612752/global/L/logo.svg',
+    'https://cdn.nba.com/headshots/nba/latest/260x190/1630217.png',
+    'https://cdn.nba.com/headshots/nba/latest/1040x760/1630217.png',
+  ]) {
+    const r = await ctx.get(u, { timeout: 20_000 }).catch((e) => ({ status: () => `error ${e.message.slice(0, 80)}`, headers: () => ({}) }))
+    notices.push(`CDN ${u.replace('https://cdn.nba.com', '')}: ${r.status()} ${r.headers()['content-type'] ?? ''}`)
+  }
+  await ctx.dispose()
+} catch (e) {
+  notices.push(`CDN check failed: ${e.message.slice(0, 120)}`)
+}
+
 for (const n of notices) console.log(`::notice::${n}`)
 console.log(failures.length ? `${failures.length} smoke-test failure(s)` : 'All smoke tests passed')
 process.exit(failures.length ? 1 : 0)
