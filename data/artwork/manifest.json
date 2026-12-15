@@ -4,14 +4,16 @@
  "label": "Illustrative AI artwork — not a photograph or a historical record.",
  "generation": {
   "provider": "Higgsfield",
-  "model": "auto (default image model)",
+  "model": "gpt_image_2_6 (Higgsfield default)",
   "aspectRatios": {
    "banner": "21:9 → cropped to 3:1",
    "mobile": "4:5"
   },
   "estimatedCreditsPerImage": 1,
-  "approved": false,
-  "note": "Generation requires the owner's approval. Run `node scripts/artwork.mjs` to print the plan."
+  "approved": true,
+  "note": "Generation requires the owner's approval. Run `node scripts/artwork.mjs` to print the plan.",
+  "approvedOn": "2026-12-14",
+  "creditsUsed": "≈46 (44 banners incl. 3 refused attempts, 1 test, 1 animation)"
  },
  "philosophy": "Cinematic 3:1 basketball banner for {name}. A large central portrait of {name} is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. {jersey}Team colours of {team}. Dramatic rim light, volumetric haze, creative visual effects. The headline \"{headline}\"{nick} is embedded in the artwork as bold typography. {facts}{concept}Illustrative artwork; do not add any statistics or text other than those listed.",
  "players": [
@@ -81,14 +83,27 @@
    "jerseys": [],
    "slug": "hardeja01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for James Harden. A large central portrait of James Harden is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate HOU jersey. Team colours of the Houston Rockets (red, silver, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"HE'S AVERAGING 40\" with the nickname \"The Beard\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 43.6 PPG over 14 games in January 2019; 36.1 PPG in 2018-19, the scoring title; Three consecutive scoring titles; 61 points vs. the Knicks, Jan 23, 2019; Averaged 40+ PPG over a 26-game stretch (as of Jan 23, 2019). Harden performs his signature stir-the-pot celebration. An invisible pot formed only by swirling red powder (no physical pot). The red powder spirals into the numbers of his verified scoring stretches. His signature step-back jumper is blended into the left side as part of the same scene. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for James Harden. A large central portrait of James Harden is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate HOU jersey. Team colours of the Houston Rockets (red, silver, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"HE'S AVERAGING 40\" with the nickname \"The Beard\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 43.6 PPG over 14 games in January 2019; 36.1 PPG in 2018-19, the scoring title; Three consecutive scoring titles; 61 points vs. the Knicks, Jan 23, 2019; Averaged 40+ PPG over a 26-game stretch (as of Jan 23, 2019). Harden performs his signature stir-the-pot celebration. An invisible pot formed only by swirling red powder (no physical pot). The red powder spirals into the numbers of his verified scoring stretches. His signature step-back jumper is blended into the left side as part of the same scene. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player James Harden in a historically accurate Houston Rockets jersey, colour palette red, silver and black. He performs his stir-the-pot celebration over an invisible pot made only of swirling red powder (no physical pot); the red powder spirals upward forming the numbers 43.6 and 36.1. His step-back jumper is blended into the left side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"HE'S AVERAGING 40\" and the smaller nickname \"The Beard\". Small secondary text: \"43.6 PPG · JAN 2019\"; \"36.1 PPG SCORING TITLE\"; \"3 STRAIGHT SCORING TITLES\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player James Harden in a historically accurate Houston Rockets jersey, colour palette red, silver and black. He performs his stir-the-pot celebration over an invisible pot made only of swirling red powder (no physical pot); the red powder spirals upward forming the numbers 43.6 and 36.1. His step-back jumper is blended into the left side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"HE'S AVERAGING 40\" and the smaller nickname \"The Beard\". Small secondary text: \"43.6 PPG · JAN 2019\"; \"36.1 PPG SCORING TITLE\"; \"3 STRAIGHT SCORING TITLES\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031249_34d5084a-a2cc-4f0d-81ff-ec10e74c0e0f.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031435_f7be3ec3-eb76-45b3-955d-1faaa490afe3.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "HE'S AVERAGING 40",
+    "The Beard",
+    "43.6 PPG · JAN 2019",
+    "36.1 PPG SCORING TITLE",
+    "3 STRAIGHT SCORING TITLES"
+   ]
   },
   {
    "id": "curryst01",
@@ -157,14 +172,27 @@
    "jerseys": [],
    "slug": "curryst01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Stephen Curry. A large central portrait of Stephen Curry is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate GSW jersey. Team colours of the Golden State Warriors (blue and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"GREATEST SHOOTER IN THE GALAXY\" with the nickname \"Chef Curry\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 402 three-pointers in 2015-16; 30.1 PPG in 2015-16; .504 / .454 / .908 — a 50-40-90 season; First unanimous MVP: 131 of 131 first-place votes (2015-16). Preserve the original cinematic Curry portrait as the centrepiece. Blended into the right side, a smaller scene of Curry shooting a basketball from the Moon toward Earth, with galaxies, stars and glowing ball trajectories in Golden State blue and gold. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Stephen Curry. A large central portrait of Stephen Curry is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate GSW jersey. Team colours of the Golden State Warriors (blue and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"GREATEST SHOOTER IN THE GALAXY\" with the nickname \"Chef Curry\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 402 three-pointers in 2015-16; 30.1 PPG in 2015-16; .504 / .454 / .908 — a 50-40-90 season; First unanimous MVP: 131 of 131 first-place votes (2015-16). Preserve the original cinematic Curry portrait as the centrepiece. Blended into the right side, a smaller scene of Curry shooting a basketball from the Moon toward Earth, with galaxies, stars and glowing ball trajectories in Golden State blue and gold. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Stephen Curry in a historically accurate Golden State Warriors jersey number 30, colour palette royal blue and gold. On the right side, blended in, a smaller scene of Curry shooting a basketball from the Moon toward Earth, among galaxies, stars and glowing ball trajectories. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"GREATEST SHOOTER IN THE GALAXY\" and the smaller nickname \"Chef Curry\". Small secondary text: \"402 THREES\"; \".504 / .454 / .908\"; \"UNANIMOUS MVP 2016\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Stephen Curry in a historically accurate Golden State Warriors jersey number 30, colour palette royal blue and gold. On the right side, blended in, a smaller scene of Curry shooting a basketball from the Moon toward Earth, among galaxies, stars and glowing ball trajectories. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"GREATEST SHOOTER IN THE GALAXY\" and the smaller nickname \"Chef Curry\". Small secondary text: \"402 THREES\"; \".504 / .454 / .908\"; \"UNANIMOUS MVP 2016\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_030929_5404d5b1-025b-45fc-9635-6931ced16990.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031435_6e9e5898-9c9e-4713-8e04-f48056cc32d4.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "GREATEST SHOOTER IN THE GALAXY",
+    "Chef Curry",
+    "402 THREES",
+    ".504 / .454 / .908",
+    "UNANIMOUS MVP 2016"
+   ]
   },
   {
    "id": "jordami01",
@@ -235,14 +263,27 @@
    ],
    "slug": "jordami01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Michael Jordan. A large central portrait of Michael Jordan is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate CHI jersey. Team colours of the Chicago Bulls (red, black, white). Dramatic rim light, volumetric haze, creative visual effects. The headline \"WHEN GRAVITY STOOD STILL\" with the nickname \"Air Jordan\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 6 NBA championships and 6 Finals MVPs; 10 scoring titles; 5 MVP awards; \"The Shot\" over Craig Ehlo, May 7, 1989 — 44 points in Game 5; Title-winning jumper over Bryon Russell, Game 6, 1998 Finals. A large central Jordan portrait. One side blends his leaping fist-pump celebration after The Shot against Cleveland in 1989; the other side blends his 1998 championship-winning shot in Utah. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Michael Jordan. A large central portrait of Michael Jordan is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate CHI jersey. Team colours of the Chicago Bulls (red, black, white). Dramatic rim light, volumetric haze, creative visual effects. The headline \"WHEN GRAVITY STOOD STILL\" with the nickname \"Air Jordan\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 6 NBA championships and 6 Finals MVPs; 10 scoring titles; 5 MVP awards; \"The Shot\" over Craig Ehlo, May 7, 1989 — 44 points in Game 5; Title-winning jumper over Bryon Russell, Game 6, 1998 Finals. A large central Jordan portrait. One side blends his leaping fist-pump celebration after The Shot against Cleveland in 1989; the other side blends his 1998 championship-winning shot in Utah. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Michael Jordan in a historically accurate Chicago Bulls jersey number 23, colour palette red, black and white. One side blends his leaping fist-pump celebration after The Shot in Cleveland, 1989; the other side blends his title-winning jump shot in the 1998 Finals. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"WHEN GRAVITY STOOD STILL\" and the smaller nickname \"Air Jordan\". Small secondary text: \"6× CHAMPION\"; \"10 SCORING TITLES\"; \"5× MVP\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Michael Jordan in a historically accurate Chicago Bulls jersey number 23, colour palette red, black and white. One side blends his leaping fist-pump celebration after The Shot in Cleveland, 1989; the other side blends his title-winning jump shot in the 1998 Finals. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"WHEN GRAVITY STOOD STILL\" and the smaller nickname \"Air Jordan\". Small secondary text: \"6× CHAMPION\"; \"10 SCORING TITLES\"; \"5× MVP\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031254_4f000e56-3c37-497c-90a5-4d10d6896809.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031432_0c380fb2-e36f-43e8-841a-4b4a547a7f5f.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "WHEN GRAVITY STOOD STILL",
+    "Air Jordan",
+    "6× CHAMPION",
+    "10 SCORING TITLES",
+    "5× MVP"
+   ]
   },
   {
    "id": "jamesle01",
@@ -297,14 +338,25 @@
    "jerseys": [],
    "slug": "jamesle01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for LeBron James. A large central portrait of LeBron James is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate CLE jersey. Team colours of the Cleveland Cavaliers (wine and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"BLOCKED BY JAMES!\" with the nickname \"King James\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 2016 Finals: 29.7 PPG, 11.3 RPG, 8.9 APG, 2.6 SPG, 2.3 BPG; Unanimous 2016 Finals MVP; First team to rally from 3-1 down in the Finals; Chase-down block on Andre Iguodala with Game 7 tied 89-89. A large central LeBron portrait with his chase-down block on Andre Iguodala in Game 7 of the 2016 Finals blended into the side. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for LeBron James. A large central portrait of LeBron James is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate CLE jersey. Team colours of the Cleveland Cavaliers (wine and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"BLOCKED BY JAMES!\" with the nickname \"King James\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 2016 Finals: 29.7 PPG, 11.3 RPG, 8.9 APG, 2.6 SPG, 2.3 BPG; Unanimous 2016 Finals MVP; First team to rally from 3-1 down in the Finals; Chase-down block on Andre Iguodala with Game 7 tied 89-89. A large central LeBron portrait with his chase-down block on Andre Iguodala in Game 7 of the 2016 Finals blended into the side. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player LeBron James in a historically accurate Cleveland Cavaliers jersey, colour palette wine and gold. His chase-down block on Andre Iguodala in Game 7 of the 2016 Finals is blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"BLOCKED BY JAMES!\" and the smaller nickname \"King James\". Small secondary text: \"29.7 / 11.3 / 8.9\"; \"2016 FINALS MVP\"; \"FIRST 3–1 COMEBACK\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player LeBron James in a historically accurate Cleveland Cavaliers jersey, colour palette wine and gold. His famous chase-down block from Game 7 of the 2016 Finals is blended in as a soaring silhouette pinning the ball to the backboard. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"BLOCKED BY JAMES!\" and the smaller nickname \"King James\". Small secondary text: \"29.7 / 11.3 / 8.9\"; \"2016 FINALS MVP\"; \"FIRST 3–1 COMEBACK\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {},
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "blocked-by-provider",
+   "artText": [
+    "BLOCKED BY JAMES!",
+    "King James",
+    "29.7 / 11.3 / 8.9",
+    "2016 FINALS MVP",
+    "FIRST 3–1 COMEBACK"
+   ],
+   "statusNote": "Higgsfield safety filter refused this player three times; coded banner used."
   },
   {
    "id": "paulch01",
@@ -335,14 +387,26 @@
    "jerseys": [],
    "slug": "paulch01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Chris Paul. A large central portrait of Chris Paul is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAC jersey. Team colours of the LA Clippers. Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE POINT GOD\" with the nickname \"CP3\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 12,552 career assists — 2nd all-time; Retired February 13, 2026. Chris Paul alone throwing a lob — no other players visible. Passing trajectories, court diagrams and assist statistics woven into the light trails. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Chris Paul. A large central portrait of Chris Paul is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAC jersey. Team colours of the LA Clippers. Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE POINT GOD\" with the nickname \"CP3\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 12,552 career assists — 2nd all-time; Retired February 13, 2026. Chris Paul alone throwing a lob — no other players visible. Passing trajectories, court diagrams and assist statistics woven into the light trails. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Chris Paul in a historically accurate LA Clippers jersey, colour palette red, blue and white. Chris Paul alone throwing a lob pass, no other players visible; glowing passing trajectories and court diagrams woven into the light trails. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE POINT GOD\" and the smaller nickname \"CP3\". Small secondary text: \"12,552 ASSISTS\"; \"2ND ALL-TIME\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Chris Paul in a historically accurate LA Clippers jersey, colour palette red, blue and white. Chris Paul alone throwing a lob pass, no other players visible; glowing passing trajectories and court diagrams woven into the light trails. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE POINT GOD\" and the smaller nickname \"CP3\". Small secondary text: \"12,552 ASSISTS\"; \"2ND ALL-TIME\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031252_f7d50194-3c96-4907-9e72-dac6aa4b4b0e.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031433_51debe86-9747-4932-aa0d-239848deaf88.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE POINT GOD",
+    "CP3",
+    "12,552 ASSISTS",
+    "2ND ALL-TIME"
+   ]
   },
   {
    "id": "bryanko01",
@@ -429,16 +493,30 @@
    ],
    "slug": "bryanko01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Kobe Bryant. A large central portrait of Kobe Bryant is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAL jersey. Team colours of the Los Angeles Lakers (purple and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"MAMBA MENTALITY\" with the nickname \"Black Mamba\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 81 points vs. Toronto, Jan 22, 2006; 28-of-46 FG, 7-of-13 3P, 18-of-20 FT in the 81-point game; 55 of the 81 came in the second half; 5 NBA championships; 2008 MVP. A No. 24 Kobe portrait as the centrepiece, with his No. 8 era blended into the side; his fadeaway and the 81-point night woven in. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Kobe Bryant. A large central portrait of Kobe Bryant is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAL jersey. Team colours of the Los Angeles Lakers (purple and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"MAMBA MENTALITY\" with the nickname \"Black Mamba\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 81 points vs. Toronto, Jan 22, 2006; 28-of-46 FG, 7-of-13 3P, 18-of-20 FT in the 81-point game; 55 of the 81 came in the second half; 5 NBA championships; 2008 MVP. A No. 24 Kobe portrait as the centrepiece, with his No. 8 era blended into the side; his fadeaway and the 81-point night woven in. Illustrative artwork; do not add any statistics or text other than those listed.",
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Kobe Bryant in a historically accurate Los Angeles Lakers jersey number 24, with his number 8 era echoed on the side, colour palette purple and gold. His fadeaway jumper and the 81-point night are woven into the sides. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"MAMBA MENTALITY\" and the smaller nickname \"Black Mamba\". Small secondary text: \"81 POINTS\"; \"5× CHAMPION\"; \"2008 MVP\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Kobe Bryant in a historically accurate Los Angeles Lakers jersey number 24, with his number 8 era echoed on the side, colour palette purple and gold. His fadeaway jumper and the 81-point night are woven into the sides. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"MAMBA MENTALITY\" and the smaller nickname \"Black Mamba\". Small secondary text: \"81 POINTS\"; \"5× CHAMPION\"; \"2008 MVP\". No other text, no watermark.",
     "animation": "Transparent-background animation asset: a realistic black mamba snake (olive-grey scales, inky black mouth interior) emerging from behind a circular portrait frame, wrapping once around the outside of the circle to form a closed ring, then holding still with subtle breathing and an occasional tongue flick. The centre of the frame stays empty and fully transparent. No lightning, no explosions, no person."
    },
    "assets": {
     "banner": null,
     "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031254_6a406cab-07df-4394-85bd-f8c788c5d564.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031432_fba846ba-2ac2-4ffa-a6cb-9479177be282.png",
+     "mambaAnimation": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031526_4c0298ee-5b2b-4e31-9123-da34cc32d717.gif"
+    },
+    "textCheck": null,
+    "reviewed": false,
     "mambaAnimation": null
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "MAMBA MENTALITY",
+    "Black Mamba",
+    "81 POINTS",
+    "5× CHAMPION",
+    "2008 MVP"
+   ]
   },
   {
    "id": "westbru01",
@@ -457,14 +535,23 @@
    "jerseys": [],
    "slug": "westbru01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Russell Westbrook. A large central portrait of Russell Westbrook is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate OKC jersey. Team colours of the Oklahoma City Thunder (blue, orange). Dramatic rim light, volumetric haze, creative visual effects. The headline \"TRIPLE-DOUBLE MACHINE\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Russell Westbrook. A large central portrait of Russell Westbrook is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate OKC jersey. Team colours of the Oklahoma City Thunder (blue, orange). Dramatic rim light, volumetric haze, creative visual effects. The headline \"TRIPLE-DOUBLE MACHINE\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Russell Westbrook in a historically accurate Oklahoma City Thunder jersey, colour palette blue and orange. Explosive drive to the rim and triple-double energy blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"TRIPLE-DOUBLE MACHINE\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Russell Westbrook in a historically accurate Oklahoma City Thunder jersey, colour palette blue and orange. Explosive drive to the rim and triple-double energy blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"TRIPLE-DOUBLE MACHINE\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031253_25285eb5-e704-4e55-80b8-f1a5e26bd972.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031434_94836d3b-ef7a-495f-80c0-067b2f58c5dc.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "TRIPLE-DOUBLE MACHINE"
+   ]
   },
   {
    "id": "chambwi01",
@@ -486,14 +573,24 @@
    "jerseys": [],
    "slug": "chambwi01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Wilt Chamberlain. A large central portrait of Wilt Chamberlain is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate PHW jersey. Team colours of the Philadelphia Warriors. Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE IMPOSSIBLE 100\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 100 points vs. the New York Knicks, March 2, 1962. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Wilt Chamberlain. A large central portrait of Wilt Chamberlain is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate PHW jersey. Team colours of the Philadelphia Warriors. Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE IMPOSSIBLE 100\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 100 points vs. the New York Knicks, March 2, 1962. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Wilt Chamberlain in a historically accurate Philadelphia Warriors jersey, colour palette royal blue and white. Vintage early-1960s arena atmosphere, the number 100 glowing in the haze. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE IMPOSSIBLE 100\". Small secondary text: \"100 POINTS · MARCH 2, 1962\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Wilt Chamberlain in a historically accurate Philadelphia Warriors jersey, colour palette royal blue and white. Vintage early-1960s arena atmosphere, the number 100 glowing in the haze. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE IMPOSSIBLE 100\". Small secondary text: \"100 POINTS · MARCH 2, 1962\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031250_669a9147-67d9-44b6-aeb7-ae29437f9cd8.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031434_3320aa39-36e9-44a8-97dd-017d245c6684.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE IMPOSSIBLE 100",
+    "100 POINTS · MARCH 2, 1962"
+   ]
   },
   {
    "id": "onealsh01",
@@ -507,14 +604,24 @@
    "jerseys": [],
    "slug": "onealsh01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Shaquille O'Neal. A large central portrait of Shaquille O'Neal is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAL jersey. Team colours of the Los Angeles Lakers (purple and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"UNSTOPPABLE FORCE\" with the nickname \"Shaq\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Shaquille O'Neal. A large central portrait of Shaquille O'Neal is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAL jersey. Team colours of the Los Angeles Lakers (purple and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"UNSTOPPABLE FORCE\" with the nickname \"Shaq\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Shaquille O'Neal in a historically accurate Los Angeles Lakers jersey, colour palette purple and gold. Thunderous dunk, the rim bending, blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"UNSTOPPABLE FORCE\" and the smaller nickname \"Shaq\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Shaquille O'Neal in a historically accurate Los Angeles Lakers jersey, colour palette purple and gold. Thunderous dunk, the rim bending, blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"UNSTOPPABLE FORCE\" and the smaller nickname \"Shaq\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031253_612f46d8-9d74-40e5-aa08-b1d49109c04e.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031434_1995a4f1-8992-4dbb-ad52-33d43cefadbf.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "UNSTOPPABLE FORCE",
+    "Shaq"
+   ]
   },
   {
    "id": "iversal01",
@@ -527,14 +634,23 @@
    "jerseys": [],
    "slug": "iversal01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Allen Iverson. A large central portrait of Allen Iverson is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate PHI jersey. Team colours of the Philadelphia 76ers (blue, red). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE ANSWER\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Allen Iverson. A large central portrait of Allen Iverson is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate PHI jersey. Team colours of the Philadelphia 76ers (blue, red). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE ANSWER\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Allen Iverson in a historically accurate Philadelphia 76ers jersey, colour palette blue, red and white. His crossover dribble blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE ANSWER\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Allen Iverson in a historically accurate Philadelphia 76ers jersey, colour palette blue, red and white. His crossover dribble blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE ANSWER\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031251_084125df-35d5-40bc-b91b-33e63f2c1bbf.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031435_dd8e3f7f-2073-4141-98f5-c31fc3dfad3a.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE ANSWER"
+   ]
   },
   {
    "id": "duranke01",
@@ -571,14 +687,24 @@
    "jerseys": [],
    "slug": "duranke01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Kevin Durant. A large central portrait of Kevin Durant is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate PHX jersey. Team colours of the Phoenix Suns (purple, orange). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE SLIM REAPER\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 50-40-90 in 2012-13 (.510/.416/.905) and 2022-23 (.560/.404/.919). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Kevin Durant. A large central portrait of Kevin Durant is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate PHX jersey. Team colours of the Phoenix Suns (purple, orange). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE SLIM REAPER\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 50-40-90 in 2012-13 (.510/.416/.905) and 2022-23 (.560/.404/.919). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Kevin Durant in a historically accurate Phoenix Suns jersey, colour palette purple and orange. Smooth high-release jumper blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE SLIM REAPER\". Small secondary text: \"50-40-90 ×2\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Kevin Durant in a historically accurate Phoenix Suns jersey, colour palette purple and orange. Smooth high-release jumper blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE SLIM REAPER\". Small secondary text: \"50-40-90 ×2\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031253_ea5ecf43-bebe-4368-84e7-4a764f666af2.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031433_09f5c876-bbbf-4ea9-ba99-30c0bb670373.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE SLIM REAPER",
+    "50-40-90 ×2"
+   ]
   },
   {
    "id": "rosede01",
@@ -608,14 +734,25 @@
    "jerseys": [],
    "slug": "rosede01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Derrick Rose. A large central portrait of Derrick Rose is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate CHI jersey. Team colours of the Chicago Bulls (red, black, white). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE YOUNGEST MVP\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: Youngest MVP in NBA history: 22 years, 191 days (2010-11); 25.0 PPG, 7.7 APG, 4.1 RPG in his MVP season. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Derrick Rose. A large central portrait of Derrick Rose is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate CHI jersey. Team colours of the Chicago Bulls (red, black, white). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE YOUNGEST MVP\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: Youngest MVP in NBA history: 22 years, 191 days (2010-11); 25.0 PPG, 7.7 APG, 4.1 RPG in his MVP season. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Derrick Rose in a historically accurate Chicago Bulls jersey, colour palette red, black and white. Acrobatic drive and layup blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE YOUNGEST MVP\". Small secondary text: \"MVP AT 22\"; \"25.0 PPG · 7.7 APG\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Derrick Rose in a historically accurate Chicago Bulls jersey, colour palette red, black and white. Acrobatic drive and layup blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE YOUNGEST MVP\". Small secondary text: \"MVP AT 22\"; \"25.0 PPG · 7.7 APG\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031250_6d142dfd-79c7-475d-828e-b5d1ed3aedce.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031503_12f4829e-2522-4fbd-8c5d-e4604fb1f4a5.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE YOUNGEST MVP",
+    "MVP AT 22",
+    "25.0 PPG · 7.7 APG"
+   ]
   },
   {
    "id": "lillada01",
@@ -628,14 +765,23 @@
    "jerseys": [],
    "slug": "lillada01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Damian Lillard. A large central portrait of Damian Lillard is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate POR jersey. Team colours of the Portland Trail Blazers (red, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"DAME TIME\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Damian Lillard. A large central portrait of Damian Lillard is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate POR jersey. Team colours of the Portland Trail Blazers (red, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"DAME TIME\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Damian Lillard in a historically accurate Portland Trail Blazers jersey, colour palette red, black and white. Deep logo three-pointer and his wrist-tap celebration blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"DAME TIME\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Damian Lillard in a historically accurate Portland Trail Blazers jersey, colour palette red, black and white. Deep logo three-pointer and his wrist-tap celebration blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"DAME TIME\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031252_39b0ab6d-03e4-41ff-bba2-25863a277255.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031502_8ae58967-2bec-45d8-8bdc-b01e1a694a0a.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "DAME TIME"
+   ]
   },
   {
    "id": "mcgratr01",
@@ -660,14 +806,24 @@
    "jerseys": [],
    "slug": "mcgratr01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Tracy McGrady. A large central portrait of Tracy McGrady is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate HOU jersey. Team colours of the Houston Rockets (red, silver, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"13 POINTS. 33 SECONDS.\" with the nickname \"T-Mac\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 13 points in the closing seconds to beat San Antonio 81-80, Dec 9, 2004. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Tracy McGrady. A large central portrait of Tracy McGrady is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate HOU jersey. Team colours of the Houston Rockets (red, silver, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"13 POINTS. 33 SECONDS.\" with the nickname \"T-Mac\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 13 points in the closing seconds to beat San Antonio 81-80, Dec 9, 2004. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Tracy McGrady in a historically accurate Houston Rockets jersey, colour palette red, silver and black. Rapid-fire three-pointers under a glowing game clock in the final seconds, blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"13 POINTS. 33 SECONDS.\" and the smaller nickname \"T-Mac\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Tracy McGrady in a historically accurate Houston Rockets jersey, colour palette red, silver and black. Rapid-fire three-pointers under a glowing game clock in the final seconds, blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"13 POINTS. 33 SECONDS.\" and the smaller nickname \"T-Mac\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031320_a9fb51e1-c0de-4797-963a-2f064aee5ae6.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031504_9daad7b3-6136-4866-9632-a42c406dfc3d.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "13 POINTS. 33 SECONDS.",
+    "T-Mac"
+   ]
   },
   {
    "id": "leonaka01",
@@ -701,14 +857,23 @@
    "jerseys": [],
    "slug": "leonaka01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Kawhi Leonard. A large central portrait of Kawhi Leonard is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate TOR jersey. Team colours of the Toronto Raptors (red, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"FOUR BOUNCES\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Kawhi Leonard. A large central portrait of Kawhi Leonard is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate TOR jersey. Team colours of the Toronto Raptors (red, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"FOUR BOUNCES\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Kawhi Leonard in a historically accurate Toronto Raptors jersey, colour palette red, black and silver. A buzzer-beater jump shot with the ball bouncing on the rim, crouched watching, blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"FOUR BOUNCES\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Kawhi Leonard in a historically accurate Toronto Raptors jersey, colour palette red, black and silver. A buzzer-beater jump shot with the ball bouncing on the rim, crouched watching, blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"FOUR BOUNCES\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031319_252938b5-7266-42f6-8570-ec9106f7e6e8.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031503_a0da33b8-2d0a-4c84-9e30-31dfa1fecb87.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "FOUR BOUNCES"
+   ]
   },
   {
    "id": "thompkl01",
@@ -738,14 +903,25 @@
    "jerseys": [],
    "slug": "thompkl01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Klay Thompson. A large central portrait of Klay Thompson is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate GSW jersey. Team colours of the Golden State Warriors (blue and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"37 IN ONE QUARTER\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: NBA-record 37 points in one quarter, Jan 23, 2015; 13-of-13 FG and 9-of-9 3P in the quarter. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Klay Thompson. A large central portrait of Klay Thompson is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate GSW jersey. Team colours of the Golden State Warriors (blue and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"37 IN ONE QUARTER\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: NBA-record 37 points in one quarter, Jan 23, 2015; 13-of-13 FG and 9-of-9 3P in the quarter. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Klay Thompson in a historically accurate Golden State Warriors jersey, colour palette royal blue and gold. A blazing quarter of perfect shooting, ball trajectories glowing. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"37 IN ONE QUARTER\". Small secondary text: \"13/13 FG · 9/9 3PT\"; \"JAN 23, 2015\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Klay Thompson in a historically accurate Golden State Warriors jersey, colour palette royal blue and gold. A blazing quarter of perfect shooting, ball trajectories glowing. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"37 IN ONE QUARTER\". Small secondary text: \"13/13 FG · 9/9 3PT\"; \"JAN 23, 2015\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031320_3e4c6925-fa18-4031-ac15-d25e9c6c8144.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031505_3dd5b1c6-94c4-4291-93a2-54d895d0889d.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "37 IN ONE QUARTER",
+    "13/13 FG · 9/9 3PT",
+    "JAN 23, 2015"
+   ]
   },
   {
    "id": "jokicni01",
@@ -767,14 +943,24 @@
    "jerseys": [],
    "slug": "jokicni01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Nikola Jokić. A large central portrait of Nikola Jokić is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate DEN jersey. Team colours of the Denver Nuggets (navy, gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE BASKETBALL GENIUS\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 2023-24 MVP (79 first-place votes). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Nikola Jokić. A large central portrait of Nikola Jokić is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate DEN jersey. Team colours of the Denver Nuggets (navy, gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE BASKETBALL GENIUS\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 2023-24 MVP (79 first-place votes). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Nikola Jokić in a historically accurate Denver Nuggets jersey, colour palette navy and gold. No-look pass and calm genius, glowing passing lanes like a chessboard. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE BASKETBALL GENIUS\". Small secondary text: \"2024 MVP\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Nikola Jokić in a historically accurate Denver Nuggets jersey, colour palette navy and gold. No-look pass and calm genius, glowing passing lanes like a chessboard. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE BASKETBALL GENIUS\". Small secondary text: \"2024 MVP\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031318_313c9f63-e94d-40bc-9b10-7e2be12ad9b4.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031504_febc62c0-2206-4062-bcd4-71e143936def.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE BASKETBALL GENIUS",
+    "2024 MVP"
+   ]
   },
   {
    "id": "antetgi01",
@@ -806,14 +992,26 @@
    "jerseys": [],
    "slug": "antetgi01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Giannis Antetokounmpo. A large central portrait of Giannis Antetokounmpo is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate MIL jersey. Team colours of the Milwaukee Bucks (green, cream). Dramatic rim light, volumetric haze, creative visual effects. The headline \"50 FOR THE CROWN\" with the nickname \"The Greek Freak\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 50 points, 14 rebounds, 5 blocks in the 2021 title-clinching Game 6; 2021 Finals MVP: 35.2 PPG in the series. Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Giannis Antetokounmpo. A large central portrait of Giannis Antetokounmpo is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate MIL jersey. Team colours of the Milwaukee Bucks (green, cream). Dramatic rim light, volumetric haze, creative visual effects. The headline \"50 FOR THE CROWN\" with the nickname \"The Greek Freak\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: 50 points, 14 rebounds, 5 blocks in the 2021 title-clinching Game 6; 2021 Finals MVP: 35.2 PPG in the series. Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Giannis Antetokounmpo in a historically accurate Milwaukee Bucks jersey, colour palette green and cream. Huge block and dunk from the 2021 Finals clincher blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"50 FOR THE CROWN\" and the smaller nickname \"The Greek Freak\". Small secondary text: \"50 PTS · 14 REB · 5 BLK\"; \"2021 FINALS MVP\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Giannis Antetokounmpo in a historically accurate Milwaukee Bucks jersey, colour palette green and cream. Huge block and dunk from the 2021 Finals clincher blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"50 FOR THE CROWN\" and the smaller nickname \"The Greek Freak\". Small secondary text: \"50 PTS · 14 REB · 5 BLK\"; \"2021 FINALS MVP\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031317_a6eb3965-1e1e-4373-a7ea-af7a0b00f322.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031505_2a373540-c0b7-44b7-a1ab-d0e64e5cdc2e.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "50 FOR THE CROWN",
+    "The Greek Freak",
+    "50 PTS · 14 REB · 5 BLK",
+    "2021 FINALS MVP"
+   ]
   },
   {
    "id": "johnsma02",
@@ -826,14 +1024,23 @@
    "jerseys": [],
    "slug": "johnsma02",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Magic Johnson. A large central portrait of Magic Johnson is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAL jersey. Team colours of the Los Angeles Lakers (purple and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"SHOWTIME\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Magic Johnson. A large central portrait of Magic Johnson is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate LAL jersey. Team colours of the Los Angeles Lakers (purple and gold). Dramatic rim light, volumetric haze, creative visual effects. The headline \"SHOWTIME\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Magic Johnson in a historically accurate Los Angeles Lakers jersey, colour palette purple and gold. Showtime fast break and no-look pass blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"SHOWTIME\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Magic Johnson in a historically accurate Los Angeles Lakers jersey, colour palette purple and gold. Showtime fast break and no-look pass blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"SHOWTIME\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031320_4fb3bb38-f1f7-495d-9c2f-0af4509d678b.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031500_c60c2876-b31f-4a57-a93d-dd1403c1199c.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "SHOWTIME"
+   ]
   },
   {
    "id": "birdla01",
@@ -870,14 +1077,24 @@
    "jerseys": [],
    "slug": "birdla01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Larry Bird. A large central portrait of Larry Bird is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate BOS jersey. Team colours of the Boston Celtics (green, white). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE ORIGINAL 50-40-90\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: First 50-40-90 seasons: 1986-87 (.525/.400/.910) and 1987-88 (.527/.414/.916). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Larry Bird. A large central portrait of Larry Bird is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate BOS jersey. Team colours of the Boston Celtics (green, white). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE ORIGINAL 50-40-90\" is embedded in the artwork as bold typography. Verified statistics embedded as typography: First 50-40-90 seasons: 1986-87 (.525/.400/.910) and 1987-88 (.527/.414/.916). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Larry Bird in a historically accurate Boston Celtics jersey, colour palette green and white. Classic jump shot from the 1980s blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE ORIGINAL 50-40-90\". Small secondary text: \"1986-87 · 1987-88\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Larry Bird in a historically accurate Boston Celtics jersey, colour palette green and white. Classic jump shot from the 1980s blended into the sides. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE ORIGINAL 50-40-90\". Small secondary text: \"1986-87 · 1987-88\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031318_61552949-ed2c-442d-88f8-1d837290749f.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031500_98689ffe-69f6-40ae-a051-b28cca811e26.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE ORIGINAL 50-40-90",
+    "1986-87 · 1987-88"
+   ]
   },
   {
    "id": "duncati01",
@@ -890,14 +1107,23 @@
    "jerseys": [],
    "slug": "duncati01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Tim Duncan. A large central portrait of Tim Duncan is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate SAS jersey. Team colours of the San Antonio Spurs (black, silver). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE BIG FUNDAMENTAL\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Tim Duncan. A large central portrait of Tim Duncan is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate SAS jersey. Team colours of the San Antonio Spurs (black, silver). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE BIG FUNDAMENTAL\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Tim Duncan in a historically accurate San Antonio Spurs jersey, colour palette black and silver. Bank shot off the glass blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE BIG FUNDAMENTAL\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Tim Duncan in a historically accurate San Antonio Spurs jersey, colour palette black and silver. Bank shot off the glass blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE BIG FUNDAMENTAL\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031319_99c62b13-02a7-44af-b1a8-5b76e33807db.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031504_a8e076d3-8b88-423b-a382-6f8ed6b48d8d.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE BIG FUNDAMENTAL"
+   ]
   },
   {
    "id": "olajuha01",
@@ -910,14 +1136,23 @@
    "jerseys": [],
    "slug": "olajuha01",
    "prompts": {
-    "banner": "Cinematic 3:1 basketball banner for Hakeem Olajuwon. A large central portrait of Hakeem Olajuwon is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. Historically accurate HOU jersey. Team colours of the Houston Rockets (red, silver, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE DREAM\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed.",
-    "mobile": "Cinematic 4:5 portrait-format basketball banner for Hakeem Olajuwon. A large central portrait of Hakeem Olajuwon is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into above and below the portrait as one continuous painted scene — not separate pictures placed side by side. Historically accurate HOU jersey. Team colours of the Houston Rockets (red, silver, black). Dramatic rim light, volumetric haze, creative visual effects. The headline \"THE DREAM\" is embedded in the artwork as bold typography. No statistics embedded (none verified yet). Illustrative artwork; do not add any statistics or text other than those listed."
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Hakeem Olajuwon in a historically accurate Houston Rockets jersey, colour palette red, silver and black. The Dream Shake post move blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE DREAM\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Hakeem Olajuwon in a historically accurate Houston Rockets jersey, colour palette red, silver and black. The Dream Shake post move blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"THE DREAM\". No other text, no watermark."
    },
    "assets": {
     "banner": null,
-    "mobile": null
+    "mobile": null,
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031318_a917cbe1-94d1-4f16-82d6-b9c4853e4889.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031504_83e77ca7-633a-4b2f-9200-dd278556eb93.png"
+    },
+    "textCheck": null,
+    "reviewed": false
    },
-   "status": "prompt-ready"
+   "status": "generated",
+   "artText": [
+    "THE DREAM"
+   ]
   }
  ]
 }

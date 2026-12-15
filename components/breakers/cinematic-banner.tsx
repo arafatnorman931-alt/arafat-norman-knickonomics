@@ -1,7 +1,7 @@
 'use client'
 
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
-import { verifiedFacts, type BreakerPlayer, type Era } from '@/lib/artwork'
+import { publishableArtwork, verifiedFacts, type BreakerPlayer, type Era } from '@/lib/artwork'
 import { franchiseAbbr } from '@/lib/media'
 import { teamTheme } from '@/lib/teams'
 
@@ -18,13 +18,14 @@ export function CinematicBanner({ player, era, priority = false }: { player: Bre
   const left = facts.slice(0, Math.ceil(facts.length / 2))
   const right = facts.slice(Math.ceil(facts.length / 2))
 
-  if (player.assets.banner) {
+  const art = publishableArtwork(player)
+  if (art) {
     return (
       <figure className="relative overflow-hidden rounded-2xl border border-white/10">
         <picture>
-          {player.assets.mobile && <source media="(max-width: 639px)" srcSet={player.assets.mobile} />}
+          {art.mobile && <source media="(max-width: 639px)" srcSet={art.mobile} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={player.assets.banner} alt={`${player.name} — ${player.headline} (illustrative artwork)`} className="aspect-[4/5] w-full object-cover sm:aspect-[3/1]" loading={priority ? 'eager' : 'lazy'} decoding="async" />
+          <img src={art.banner} alt={`${player.name} — ${player.headline} (illustrative artwork)`} className="aspect-[4/5] w-full object-cover sm:aspect-[3/1]" loading={priority ? 'eager' : 'lazy'} decoding="async" />
         </picture>
         <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white">Illustrative AI artwork</figcaption>
       </figure>
@@ -80,7 +81,7 @@ export function CinematicBanner({ player, era, priority = false }: { player: Bre
           {facts.slice(0, 3).map((f) => <li key={f.text}>{f.text}</li>)}
         </ul>
       </figcaption>
-      <span className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[10px] text-white/80">Coded banner · AI artwork pending approval</span>
+      <span className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[10px] text-white/80">{player.status === 'blocked-by-provider' ? 'Coded banner · AI artwork unavailable' : player.assets.source?.banner ? 'Coded banner · AI artwork awaiting text check' : 'Coded banner'}</span>
     </figure>
   )
 }

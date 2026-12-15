@@ -32,20 +32,20 @@ Last updated: 2026-12-14 (branch `feature/fifty-forty-ninety-and-financial-db`, 
 | `/analytic-breakers` section, player roster, profiles | ✅ | 22 players from the artwork manifest |
 | Asset manifest (names, IDs, seasons, teams, headlines, verified stats, prompts, asset paths) | ✅ | `data/artwork/manifest.json` |
 | Coded cinematic banner (3:1 desktop, responsive mobile) used until generated art exists | ✅ | Team colours, headshot, verified stats only |
-| Higgsfield-generated banners | ⛔ | Awaiting owner approval (credits + likeness/rights decision) |
+| Higgsfield-generated banners | 🟡 | Approved 2026-12-14; 21 of 22 players generated in 3:1 and 4:5 (≈46 credits). LeBron James refused by the provider's safety filter (coded banner). Published only after the OCR text check in `.github/workflows/artwork.yml` passes or the owner sets `reviewed: true` |
 | Verified stats/headlines for featured players | 🟡 | Each fact has a source in the manifest; unverified facts are hidden |
 
 ### 2. Personalised artwork (Harden, Curry, Jordan, LeBron, Paul, Kobe + 16 more)
 | Item | Status | Notes |
 | --- | --- | --- |
 | Prompts written per player | ✅ | In manifest; generic "philosophy" template for every player |
-| Images generated | ⛔ | Approval required |
+| Images generated | 🟡 | 21/22 generated; see the row above |
 
 ### 3. Kobe Bryant interactive Black Mamba headshot
 | Item | Status | Notes |
 | --- | --- | --- |
 | Click-triggered snake frame (emerge → wrap → hold; breathing; tongue flick) | ✅ | Coded SVG animation; Kobe never animated; reduced-motion shows the finished frame |
-| Higgsfield transparent snake asset | ⏳ | Optional upgrade; awaiting approval |
+| Higgsfield transparent snake asset | 🟡 | Generated (GIF) and stored at `/artwork/bryanko01/mamba.gif`; the interaction keeps the coded SVG because a looping GIF would keep circling, which the spec forbids |
 
 ### 4. Historical player eras
 | Item | Status | Notes |
@@ -105,10 +105,10 @@ Last updated: 2026-12-14 (branch `feature/fifty-forty-ninety-and-financial-db`, 
 | Item | Status | Notes |
 | --- | --- | --- |
 | Manifest + prompt builder script (`scripts/artwork.mjs`) | ✅ | Prints prompts and cost plan; generation is manual and approval-gated |
-| Optimised responsive assets (WebP, 3:1 + mobile crop) | ⏳ | After generation |
+| Optimised responsive assets (WebP, 3:1 + mobile crop) | ✅ | `scripts/process-artwork.py` via the artwork workflow |
 | "Illustrative artwork" labels | ✅ | Rendered on every generated banner |
 
 ## Blockers needing the owner
-1. Approve Higgsfield generation (≈1 credit per image on the default model at 21:9; ~22 players × desktop + mobile ≈ 44+ credits; plus era variants). Also confirm you are comfortable publishing AI likenesses of real players and NBA marks.
+1. Review any banner whose OCR text check fails (Actions → Process artwork summary); set `assets.reviewed: true` in the manifest to publish it. Era-variant banners are not generated yet (needs a further approval).
 2. Create a Supabase project and add the two env vars in Vercel/Netlify; run the SQL migration.
 3. Reference video methodology for the 50–40–90 ranking.

@@ -231,10 +231,16 @@ test('schedule fallback scoreboard picks today (Eastern) with scores', () => {
 
 // ——— Analytic Breakers manifest ———
 const art = await import('./artwork.mjs')
+const artLib = await import('@/lib/artwork')
 const manifest = JSON.parse(readFileSync(resolve(ROOT, 'data/artwork/manifest.json'), 'utf8'))
 test('artwork manifest: every shown fact is sourced; no unverified fact in prompts', () => eq(art.validateManifest(manifest), []))
-test('artwork manifest: generation not approved; every player has a known team colour', () => {
-  eq(manifest.generation.approved, false)
+test('artwork manifest: published images require a passed text check or owner review', () => {
+  ok(manifest.players.every((p) => !p.assets.banner || p.assets.textCheck || p.assets.reviewed), 'image without check')
+  const p = { ...manifest.players[0], assets: { banner: '/artwork/x/banner.webp', mobile: null, textCheck: { passed: false, missing: ['x'] } } }
+  eq(artLib.publishableArtwork(p), null)
+  eq(artLib.publishableArtwork({ ...p, assets: { ...p.assets, reviewed: true } }).banner, '/artwork/x/banner.webp')
+})
+test('artwork manifest: every player has a known team colour', () => {
   const missing = manifest.players.filter((p) => !media.franchiseAbbr(p.team)).map((p) => p.name)
   eq(missing, [])
 })

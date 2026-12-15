@@ -19,14 +19,26 @@ export type BreakerPlayer = {
   jerseys: { number: string; source: { label: string; url: string }; note?: string }[]
   eras: Era[]
   prompts: { banner: string; mobile: string; animation?: string }
-  assets: { banner: string | null; mobile: string | null; mambaAnimation?: string | null }
+  /** Exact text requested in the artwork: headline, nickname and verified stats only. */
+  artText?: string[]
+  assets: {
+    banner: string | null
+    mobile: string | null
+    mambaAnimation?: string | null
+    source?: { banner?: string; mobile?: string; mambaAnimation?: string }
+    /** OCR check of the embedded text against artText (scripts/process-artwork.py). */
+    textCheck?: { passed: boolean; missing: string[] } | null
+    /** Set to true by the owner after checking an image by eye. */
+    reviewed?: boolean
+  }
   status: string
+  statusNote?: string
 }
 export type Manifest = {
   version: number
   updated: string
   label: string
-  generation: { provider: string; model: string; estimatedCreditsPerImage: number; approved: boolean; note: string }
+  generation: { provider: string; model: string; estimatedCreditsPerImage: number; approved: boolean; note: string; creditsUsed?: string }
   players: BreakerPlayer[]
 }
 
@@ -36,3 +48,9 @@ export const BREAKERS = ARTWORK.players
 export const verifiedFacts = (p: BreakerPlayer) => p.facts.filter((f) => f.verified && f.source)
 export const pendingFacts = (p: BreakerPlayer) => p.facts.filter((f) => !f.verified)
 export const breakerBySlug = (slug: string) => BREAKERS.find((p) => p.slug === slug)
+
+/** Generated artwork is shown only once its embedded text is verified (OCR) or reviewed by the owner. */
+export function publishableArtwork(p: BreakerPlayer): { banner: string; mobile: string | null } | null {
+  const ok = p.assets.textCheck?.passed || p.assets.reviewed
+  return ok && p.assets.banner ? { banner: p.assets.banner, mobile: p.assets.mobile } : null
+}
