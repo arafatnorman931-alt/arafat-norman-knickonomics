@@ -398,8 +398,8 @@
     "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player LeBron James in a historically accurate Cleveland Cavaliers jersey, colour palette wine and gold. His famous chase-down block from Game 7 of the 2016 Finals is blended in as a soaring silhouette pinning the ball to the backboard. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"BLOCKED BY JAMES!\" and the smaller nickname \"King James\". Small secondary text: \"29.7 / 11.3 / 8.9\"; \"2016 FINALS MVP\"; \"FIRST 3–1 COMEBACK\". No other text, no watermark."
    },
    "assets": {
-    "banner": null,
-    "mobile": null,
+    "banner": "/artwork/jamesle01/banner.webp",
+    "mobile": "/artwork/jamesle01/mobile.webp",
     "source": {
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035936_b742934e-a90e-4fe6-83b0-72a670acc23e.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035936_1492f615-ae42-4023-8d88-9fa6a4c3f67d.png"
@@ -407,7 +407,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "mobile: 29.7 / 11.3 / 8.9"
      ]
     },
     "reviewed": true,
