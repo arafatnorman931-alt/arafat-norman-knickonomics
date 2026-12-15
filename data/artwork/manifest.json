@@ -6,7 +6,7 @@
   "provider": "Higgsfield",
   "model": "gpt_image_2_6 (Higgsfield default)",
   "aspectRatios": {
-   "banner": "21:9 → cropped to 3:1",
+   "banner": "21:9 (shown uncropped so titles are not cut off)",
    "mobile": "4:5"
   },
   "estimatedCreditsPerImage": 1,

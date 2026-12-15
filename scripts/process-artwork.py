@@ -91,7 +91,7 @@ def main() -> int:
         slug = p["slug"]
         d = OUT / slug
         missing_all = []
-        for kind, size, ratio in (("banner", (1800, 600), 3.0), ("mobile", (800, 1000), 0.8)):
+        for kind, size, ratio in (("banner", (1800, 772), 21 / 9), ("mobile", (800, 1000), 0.8)):
             if not src.get(kind):
                 continue
             raw = Image.open(io.BytesIO(fetch(src[kind]))).convert("RGB")
