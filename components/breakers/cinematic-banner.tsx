@@ -32,7 +32,7 @@ export function CinematicBanner({ player, era, priority = false }: { player: Bre
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={art.banner} alt={`${player.name} — ${player.headline} (illustrative artwork)`} className="aspect-[4/5] w-full object-cover sm:aspect-[21/9]" style={FEATHER} loading={priority ? 'eager' : 'lazy'} decoding="async" />
         </picture>
-        <figcaption className="absolute bottom-4 right-6 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white">Illustrative AI artwork</figcaption>
+        <figcaption className="mt-1 text-right text-[10px] text-white/60">Illustrative AI artwork</figcaption>
       </figure>
     )
   }
