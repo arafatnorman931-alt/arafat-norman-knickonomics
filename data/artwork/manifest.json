@@ -25,6 +25,11 @@
    "completed": 37,
    "flagged": 5,
    "note": "Seamless photo compositing (feathered edges, gradient masks, atmospheric smoke) requested by the owner. Where the filter refused the composite, the earlier photoreal image is kept: Kobe Bryant (desktop and mobile), Magic Johnson (mobile). Michael Jordan stays illustrated."
+  },
+  "ownerReview": {
+   "date": "2026-12-15",
+   "approved": 21,
+   "note": "Owner approved all generated banners after viewing the gallery (likeness and text)."
   }
  },
  "philosophy": "Cinematic 3:1 basketball banner for {name}. A large central portrait of {name} is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. {jersey}Team colours of {team}. Dramatic rim light, volumetric haze, creative visual effects. The headline \"{headline}\"{nick} is embedded in the artwork as bold typography. {facts}{concept}Illustrative artwork; do not add any statistics or text other than those listed.",
@@ -105,7 +110,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034322_8d6d0b58-920c-4d86-ad08-3babe337098d.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034426_1e2eea0c-34f6-4f16-bd8f-1dc5c4d1c3e1.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -205,7 +210,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034320_502c8cd8-a52b-4332-b79b-8b5a07402ed4.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034428_1ead39b3-6978-4277-8157-326296eb668a.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -316,7 +321,7 @@
       "mobile: 5× MVP"
      ]
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "illustrated"
    },
    "status": "generated",
@@ -441,7 +446,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034319_bd08cd09-cdfa-47a6-b263-cb8993e99bb2.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034425_aadb06a5-e91a-4c22-b451-239e4c1b6653.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -561,7 +566,7 @@
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_033950_8b8f3c78-c0b8-4c4b-bb14-7ced272a1de7.png",
      "mambaAnimation": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031526_4c0298ee-5b2b-4e31-9123-da34cc32d717.gif"
     },
-    "reviewed": false,
+    "reviewed": true,
     "mambaAnimation": "/artwork/bryanko01/mamba.gif",
     "style": "photoreal",
     "textCheck": {
@@ -610,7 +615,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034320_1108fdf4-a79e-4e8c-88f5-51854f6b8008.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034426_5eb2e113-a38d-412d-8e9f-07209dcde104.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -656,7 +661,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034319_52ca3e0f-a9c3-4d95-8dc2-35ad5b81e38a.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034428_f877700e-2cd4-4a29-bb75-014a6a95cedb.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -694,7 +699,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034322_08c77185-cbcf-4966-a3d9-0bba05c5ce38.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034427_2fb8eb61-058b-4f2c-9528-3169f4f92c45.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -734,7 +739,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034321_a35f75e7-8b01-4d6a-b526-a0b4f6078cc6.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034427_8b82a87e-ddac-4894-86a2-ddf7ece80dbe.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -802,7 +807,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034319_2b3e71b7-e79f-49ac-809a-9aa8518d99cd.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034431_f8ffa286-3203-44ab-afbd-1ea5e1533f92.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -858,7 +863,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034320_2f221f42-425d-451f-ae30-28eaeae54366.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034426_36bf943f-c528-4a77-ade1-4e7bcc507054.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -896,7 +901,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034354_950ab404-f4cc-4d1c-93d2-fd12aa70c95e.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034458_ff810cf8-99a7-4c2f-aff7-6bdbd7ab3fa5.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -945,7 +950,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_ecd5b1f8-6354-43d3-aec4-d7c8863d8d99.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034500_da2b9164-2ab3-4933-91f0-bccfcd7db107.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1005,7 +1010,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_a83d1d9a-6f80-44cb-aa07-8eacd6fccd10.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034459_bfb97c1f-6489-4759-90a6-c9c798053867.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1059,7 +1064,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034350_c039170f-5fa4-4822-bf27-50a6aa276028.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034456_fa3c4425-ef5f-4bd6-bd66-7b12ee29b5ab.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1106,7 +1111,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_46d734c3-ca14-4f4b-a346-fac46ab547ce.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034458_f1439362-cc26-44bc-afce-c01c69ad2484.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1163,7 +1168,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034353_c4c80efd-f0be-4e9d-a9bc-c56d3985d9f0.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034457_39600d91-b513-4b53-8d11-b4a4d8cfed20.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1205,7 +1210,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_05c28413-844f-462e-be90-f0a63d03efeb.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_033834_74235c08-e15d-4756-bcd6-37823c13c853.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1266,7 +1271,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034354_1c92cecb-1a7f-43dc-97e9-5c04f69c6b84.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034459_cee0b937-d574-4e11-a47a-fb0d676aad35.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1304,7 +1309,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034350_bed72c5a-412b-47b9-8142-b90e73e39012.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034456_4b3b96af-6655-4991-92e9-b78862bf84da.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
@@ -1340,7 +1345,7 @@
      "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034350_67a6bc0f-4775-49b4-8fe4-456304ce4d82.png",
      "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034459_8b55dadf-a269-4094-b1b4-c085577b6fc6.png"
     },
-    "reviewed": false,
+    "reviewed": true,
     "style": "photoreal",
     "textCheck": {
      "passed": false,
