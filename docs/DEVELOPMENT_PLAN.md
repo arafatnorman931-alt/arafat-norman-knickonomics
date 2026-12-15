@@ -32,7 +32,7 @@ Last updated: 2026-12-14 (branch `feature/fifty-forty-ninety-and-financial-db`, 
 | `/analytic-breakers` section, player roster, profiles | ✅ | 22 players from the artwork manifest |
 | Asset manifest (names, IDs, seasons, teams, headlines, verified stats, prompts, asset paths) | ✅ | `data/artwork/manifest.json` |
 | Coded cinematic banner (3:1 desktop, responsive mobile) used until generated art exists | ✅ | Team colours, headshot, verified stats only |
-| Higgsfield-generated banners | 🟡 | Approved 2026-12-14; 21 of 22 players generated in 3:1 and 4:5 (≈46 credits). LeBron James refused by the provider's safety filter (coded banner). Published only after the OCR text check in `.github/workflows/artwork.yml` passes or the owner sets `reviewed: true` |
+| Higgsfield-generated banners | 🟡 | 2026-12-15: regenerated as photorealistic at the owner's request (seamless composites, feathered/gradient-masked edges, atmospheric smoke; no panels). 20 of 22 players photoreal. Kevin Durant shows his OKC, Golden State and Brooklyn primes (no Phoenix). Michael Jordan's photoreal version and LeBron James were refused by the provider's safety filter (Jordan keeps the earlier illustrated banner, LeBron the coded one). Published only after the OCR text check in `.github/workflows/artwork.yml` passes or the owner sets `reviewed: true` |
 | Verified stats/headlines for featured players | 🟡 | Each fact has a source in the manifest; unverified facts are hidden |
 
 ### 2. Personalised artwork (Harden, Curry, Jordan, LeBron, Paul, Kobe + 16 more)

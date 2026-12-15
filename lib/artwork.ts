@@ -30,7 +30,11 @@ export type BreakerPlayer = {
     textCheck?: { passed: boolean; missing: string[] } | null
     /** Set to true by the owner after checking an image by eye. */
     reviewed?: boolean
+    /** Rendering style of the generated images (the owner asked for photorealistic banners). */
+    style?: 'photoreal' | 'illustrated'
   }
+  /** Set when the provider refused the photorealistic version. */
+  photoStatus?: string
   status: string
   statusNote?: string
 }
