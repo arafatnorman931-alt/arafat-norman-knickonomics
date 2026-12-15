@@ -13,7 +13,7 @@
   "approved": true,
   "note": "Generation requires the owner's approval. Run `node scripts/artwork.mjs` to print the plan.",
   "approvedOn": "2026-12-14",
-  "creditsUsed": "≈133 (≈46 illustrated + 40 photoreal + 37 seamless composites + 10 on Nano Banana / Cinema Studio for Jordan and LeBron; refused attempts returned no image)",
+  "creditsUsed": "≈137 (≈46 illustrated + 40 photoreal + 37 seamless composites + 14 on Nano Banana / Cinema Studio for Jordan and LeBron; refused attempts returned no image)",
   "photorealPass": {
    "date": "2026-12-15",
    "completed": 40,
@@ -309,27 +309,18 @@
     "banner": "/artwork/jordami01/banner.webp",
     "mobile": "/artwork/jordami01/mobile.webp",
     "source": {
-     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035537_ed41312c-63da-4bcb-9718-9d4225aac7f4.png",
-     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035540_db3abb14-a1c9-4fa3-8501-6c96d6bcbcfb.png"
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040646_b8a4e6cb-c8ed-4f5f-b371-646259845c2f.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040647_d32673b1-c2a9-4d20-aa28-ba96ee5d7a58.png"
     },
     "textCheck": {
      "passed": false,
      "missing": [
-      "banner: Air Jordan",
-      "banner: 6× CHAMPION",
-      "banner: 10 SCORING TITLES",
-      "banner: 5× MVP",
-      "mobile: Air Jordan"
+      "pending: new composite not yet processed"
      ]
     },
     "reviewed": true,
     "style": "photoreal",
-    "compositing": "seamless",
-    "alternates": {
-     "model": "cinematic_studio_2_5",
-     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035536_52d2a79f-5fc0-46be-8642-cddcd8b75329.png",
-     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035536_4fca643d-af3f-4f6c-ad08-ba0b58d06eae.png"
-    }
+    "compositing": "seamless"
    },
    "status": "generated",
    "artText": [
@@ -339,7 +330,7 @@
     "10 SCORING TITLES",
     "5× MVP"
    ],
-   "statusNote": "Photoreal banner made with Nano Banana after the default model refused it; owner asked for the painted version to be fixed."
+   "statusNote": "Multi-era career photo composite (Nano Banana), original artwork in the style the owner chose."
   },
   {
    "id": "jamesle01",
@@ -401,13 +392,13 @@
     "banner": "/artwork/jamesle01/banner.webp",
     "mobile": "/artwork/jamesle01/mobile.webp",
     "source": {
-     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035936_b742934e-a90e-4fe6-83b0-72a670acc23e.png",
-     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035936_1492f615-ae42-4023-8d88-9fa6a4c3f67d.png"
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040647_5277adf4-24c1-401c-b78b-c240afc676be.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040646_2f4442d5-bf1e-4c92-a548-8775f4009b48.png"
     },
     "textCheck": {
      "passed": false,
      "missing": [
-      "mobile: 29.7 / 11.3 / 8.9"
+      "pending: new composite not yet processed"
      ]
     },
     "reviewed": true,
@@ -422,7 +413,7 @@
     "2016 FINALS MVP",
     "FIRST 3–1 COMEBACK"
    ],
-   "statusNote": "Made with Nano Banana after the default model refused this player."
+   "statusNote": "Multi-era career photo composite (Nano Banana), original artwork in the style the owner chose. Includes the 2016 Finals Game 7 chase-down block on Andre Iguodala."
   },
   {
    "id": "paulch01",
