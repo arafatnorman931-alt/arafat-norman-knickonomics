@@ -104,7 +104,12 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: HE'S AVERAGING 40",
+      "banner: The Beard",
+      "banner: 43.6 PPG · JAN 2019",
+      "mobile: HE'S AVERAGING 40",
+      "mobile: The Beard",
+      "mobile: 43.6 PPG · JAN 2019"
      ]
     }
    },
@@ -199,7 +204,12 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: GREATEST SHOOTER IN THE GALAXY",
+      "banner: Chef Curry",
+      "banner: .504 / .454 / .908",
+      "mobile: GREATEST SHOOTER IN THE GALAXY",
+      "mobile: Chef Curry",
+      "mobile: .504 / .454 / .908"
      ]
     }
    },
@@ -430,7 +440,11 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: CP3",
+      "banner: 12,552 ASSISTS",
+      "banner: 2ND ALL-TIME",
+      "mobile: THE POINT GOD",
+      "mobile: CP3"
      ]
     }
    },
@@ -545,7 +559,10 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: Black Mamba",
+      "banner: 81 POINTS",
+      "banner: 2008 MVP",
+      "mobile: Black Mamba"
      ]
     }
    },
@@ -590,7 +607,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: TRIPLE-DOUBLE MACHINE",
+      "mobile: TRIPLE-DOUBLE MACHINE"
      ]
     }
    },
@@ -632,10 +650,8 @@
     "reviewed": false,
     "style": "photoreal",
     "textCheck": {
-     "passed": false,
-     "missing": [
-      "pending: photoreal images not yet processed"
-     ]
+     "passed": true,
+     "missing": []
     }
    },
    "status": "generated",
@@ -671,7 +687,10 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: UNSTOPPABLE FORCE",
+      "banner: Shaq",
+      "mobile: UNSTOPPABLE FORCE",
+      "mobile: Shaq"
      ]
     }
    },
@@ -707,7 +726,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: THE ANSWER",
+      "mobile: THE ANSWER"
      ]
     }
    },
@@ -773,7 +793,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "mobile: THE SLIM REAPER"
      ]
     }
    },
@@ -826,7 +846,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "mobile: THE YOUNGEST MVP"
      ]
     }
    },
@@ -863,7 +883,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: DAME TIME",
+      "mobile: DAME TIME"
      ]
     }
    },
@@ -910,7 +931,10 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: 13 POINTS. 33 SECONDS.",
+      "banner: T-Mac",
+      "mobile: 13 POINTS. 33 SECONDS.",
+      "mobile: T-Mac"
      ]
     }
    },
@@ -967,7 +991,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "mobile: FOUR BOUNCES"
      ]
     }
    },
@@ -1019,7 +1043,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "mobile: 37 IN ONE QUARTER",
+      "mobile: JAN 23, 2015"
      ]
     }
    },
@@ -1065,7 +1090,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: THE BASKETBALL GENIUS"
      ]
     }
    },
@@ -1120,7 +1145,9 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: 50 PTS · 14 REB · 5 BLK",
+      "mobile: 50 FOR THE CROWN",
+      "mobile: The Greek Freak"
      ]
     }
    },
@@ -1158,7 +1185,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: SHOWTIME",
+      "mobile: SHOWTIME"
      ]
     }
    },
@@ -1217,7 +1245,9 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: 1986-87 · 1987-88",
+      "mobile: THE ORIGINAL 50-40-90",
+      "mobile: 1986-87 · 1987-88"
      ]
     }
    },
@@ -1253,7 +1283,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "banner: THE BIG FUNDAMENTAL",
+      "mobile: THE BIG FUNDAMENTAL"
      ]
     }
    },
@@ -1288,7 +1319,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: photoreal images not yet processed"
+      "mobile: THE DREAM"
      ]
     }
    },
