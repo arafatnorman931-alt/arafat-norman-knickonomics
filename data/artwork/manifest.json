@@ -110,7 +110,11 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: HE'S AVERAGING 40",
+      "banner: The Beard",
+      "mobile: HE'S AVERAGING 40",
+      "mobile: The Beard",
+      "mobile: 43.6 PPG · JAN 2019"
      ]
     },
     "compositing": "seamless"
@@ -206,7 +210,11 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: GREATEST SHOOTER IN THE GALAXY",
+      "banner: Chef Curry",
+      "banner: .504 / .454 / .908",
+      "mobile: GREATEST SHOOTER IN THE GALAXY",
+      "mobile: Chef Curry"
      ]
     },
     "compositing": "seamless"
@@ -438,7 +446,12 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: CP3",
+      "banner: 2ND ALL-TIME",
+      "mobile: THE POINT GOD",
+      "mobile: CP3",
+      "mobile: 12,552 ASSISTS",
+      "mobile: 2ND ALL-TIME"
      ]
     },
     "compositing": "seamless"
@@ -602,7 +615,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: TRIPLE-DOUBLE MACHINE",
+      "mobile: TRIPLE-DOUBLE MACHINE"
      ]
     },
     "compositing": "seamless"
@@ -647,7 +661,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: 100 POINTS · MARCH 2, 1962"
      ]
     },
     "compositing": "seamless"
@@ -685,7 +699,10 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: UNSTOPPABLE FORCE",
+      "banner: Shaq",
+      "mobile: UNSTOPPABLE FORCE",
+      "mobile: Shaq"
      ]
     },
     "compositing": "seamless"
@@ -722,7 +739,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: THE ANSWER",
+      "mobile: THE ANSWER"
      ]
     },
     "compositing": "seamless"
@@ -789,7 +807,9 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: THE SLIM REAPER",
+      "banner: 50-40-90 ×2",
+      "mobile: THE SLIM REAPER"
      ]
     },
     "compositing": "seamless"
@@ -843,7 +863,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: THE YOUNGEST MVP"
      ]
     },
     "compositing": "seamless"
@@ -881,7 +901,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: DAME TIME",
+      "mobile: DAME TIME"
      ]
     },
     "compositing": "seamless"
@@ -929,7 +950,9 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: 13 POINTS. 33 SECONDS.",
+      "mobile: 13 POINTS. 33 SECONDS.",
+      "mobile: T-Mac"
      ]
     },
     "compositing": "seamless"
@@ -987,7 +1010,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: FOUR BOUNCES",
+      "mobile: FOUR BOUNCES"
      ]
     },
     "compositing": "seamless"
@@ -1040,7 +1064,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: 37 IN ONE QUARTER"
      ]
     },
     "compositing": "seamless"
@@ -1087,7 +1111,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: 2024 MVP",
+      "mobile: THE BASKETBALL GENIUS"
      ]
     },
     "compositing": "seamless"
@@ -1143,7 +1168,10 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: 50 FOR THE CROWN",
+      "banner: The Greek Freak",
+      "mobile: 50 PTS · 14 REB · 5 BLK",
+      "mobile: 2021 FINALS MVP"
      ]
     },
     "compositing": "seamless"
@@ -1182,7 +1210,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: SHOWTIME",
+      "mobile: SHOWTIME"
      ]
     },
     "compositing": "partial"
@@ -1242,7 +1271,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: 1986-87 · 1987-88",
+      "mobile: THE ORIGINAL 50-40-90"
      ]
     },
     "compositing": "seamless"
@@ -1279,7 +1309,7 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: THE BIG FUNDAMENTAL"
      ]
     },
     "compositing": "seamless"
@@ -1315,7 +1345,8 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: THE DREAM",
+      "mobile: THE DREAM"
      ]
     },
     "compositing": "seamless"
