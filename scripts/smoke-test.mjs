@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Browser smoke tests against a running site (CI runs it against `next start`).
+//   BASE_URL=http://127.0.0.1:3000 PW_DIR=/path/with/playwright node scripts/smoke-test.mjs
+// Checks every page on a phone and a desktop viewport: loads, no JavaScript errors, no sideways
+// page scroll, key content present; plus a few interactions. Failures print as GitHub annotations.
+
+import { createRequire } from 'node:module'
+
+const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:3000'
+const require = createRequire((process.env.PW_DIR ?? process.cwd()) + '/')
+const { chromium } = require('playwright')
+// HARNESS=1 maps routes to a single-page test harness (index.html?route=…) instead of real paths.
+const url = (path) => {
+  if (!process.env.HARNESS) return BASE + path
+  const [p, q = ''] = path.split('?')
+  const route = { '/': 'home', '/fifty-forty-ninety': 'fifty', '/players': 'players' }[p]
+  return route ? `${BASE}/index.html?route=${route}${q ? '&' + q : ''}` : null
+}
+
+const PAGES = [
+  { path: '/', text: 'What does it cost to build an NBA champion?' },
+  { path: '/fifty-forty-ninety', text: 'The 50–40–90 Club' },
+  { path: '/players', text: 'NBA Player Financial Database' },
+  { path: '/finances', text: null },
+  { path: '/compare', text: null },
+  { path: '/simulator', text: null },
+  { path: '/methodology', text: 'How every number is sourced and calculated' },
+  { path: '/about', text: null },
+]
+const VIEWPORTS = [
+  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: 'desktop', viewport: { width: 1366, height: 900 } },
+]
+
+const failures = []
+const notices = []
+const fail = (msg) => {
+  failures.push(msg)
+  console.log(`::error::${msg}`)
+}
+
+const browser = await chromium.launch()
+try {
+  for (const vp of VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch })
+    for (const pg of PAGES) {
+      const target = url(pg.path)
+      if (!target) continue
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => {
+        if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text())
+      })
+      const res = await page.goto(target, { waitUntil: 'networkidle', timeout: 45_000 })
+      if (!res || res.status() >= 400) fail(`${pg.path} (${vp.name}): HTTP ${res?.status()}`)
+      await page.waitForTimeout(300)
+      if (pg.text && !(await page.getByText(pg.text, { exact: false }).first().isVisible().catch(() => false))) fail(`${pg.path} (${vp.name}): missing "${pg.text}"`)
+      const overflow = await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)
+      if (overflow > 1) fail(`${pg.path} (${vp.name}): page scrolls sideways by ${overflow}px`)
+      for (const e of errors) fail(`${pg.path} (${vp.name}): JS error: ${e.slice(0, 200)}`)
+      await page.close()
+    }
+
+    // ——— Interactions ———
+    const target = url('/fifty-forty-ninety')
+    if (target) {
+      const page = await ctx.newPage()
+      await page.goto(target, { waitUntil: 'networkidle' })
+      const members = await page.locator('#club ol > li').count()
+      if (members !== 14) fail(`50–40–90 (${vp.name}): expected 14 member cards, found ${members}`)
+      await page.locator('#profiles').getByRole('button', { name: /Steve Nash/ }).first().click()
+      await page.waitForTimeout(300)
+      const heading = await page.locator('#profiles h3').first().textContent()
+      if (!heading?.includes('Steve Nash')) fail(`50–40–90 (${vp.name}): profile did not switch to Steve Nash (got "${heading}")`)
+      await page.getByLabel('Include seasons below today').check()
+      await page.locator('#compare select').first().selectOption({ index: 3 })
+      const rows = await page.locator('#compare table tbody tr').count()
+      if (rows !== 3) fail(`50–40–90 (${vp.name}): comparison table should have 3 rows, found ${rows}`)
+      // Images: logos/headshots should load from the NBA CDN (warn only: the CDN is outside our control).
+      const loaded = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length)
+      const total = await page.evaluate(() => document.images.length)
+      notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded`)
+      if (total > 0 && loaded === 0) console.log(`::warning::50–40–90 (${vp.name}): no NBA CDN images loaded (fallback badges shown)`)
+      await page.close()
+    }
+    const home = url('/?season=2015–16')
+    if (home) {
+      const page = await ctx.newPage()
+      await page.goto(home, { waitUntil: 'networkidle' })
+      const val = await page.locator('#season-select').inputValue()
+      if (val !== '2015–16') fail(`home (${vp.name}): deep link selected ${val}`)
+      const logoOk = await page.evaluate(() => [...document.images].some((i) => i.src.includes('/logos/nba/') && i.complete && i.naturalWidth > 0))
+      notices.push(`home (${vp.name}): team logo ${logoOk ? 'loaded' : 'not loaded'}`)
+      await page.close()
+    }
+    await ctx.close()
+  }
+} finally {
+  await browser.close()
+}
+
+for (const n of notices) console.log(`::notice::${n}`)
+console.log(failures.length ? `${failures.length} smoke-test failure(s)` : 'All smoke tests passed')
+process.exit(failures.length ? 1 : 0)

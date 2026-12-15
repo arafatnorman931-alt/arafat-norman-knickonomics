@@ -14,6 +14,8 @@ import { applyTeamTheme, teamTheme } from '@/lib/teams'
 import { PayrollTimeline, ThenVsNowBars } from '@/components/finance-charts'
 import { StaffEarnings } from '@/components/staff-earnings'
 import { InflationCalculator, SeasonCompare } from '@/components/inflation-tools'
+import { PlayerHeadshot, TeamLogo } from '@/components/media'
+import { CURRENT_CAP, CURRENT_CAP_SEASON, SALARY_CAP_SOURCE, capFor, capShare, toCurrentCapDollars } from '@/lib/salary-cap'
 
 const TOP_N = 10
 type HistoricalContract = { name: string; team: string; signed: string; start: number; salaries: number[]; total: number; guaranteed: number; source: string }
@@ -227,7 +229,10 @@ export function ChampionsDashboard() {
           <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: theme.accent }}>
             {champion.season} NBA champion
           </p>
-          <h2 className="mt-2 text-2xl font-bold md:text-4xl">{champion.team}</h2>
+          <h2 className="mt-2 flex items-center gap-3 text-2xl font-bold md:text-4xl">
+            <TeamLogo team={champion.abbr} size={52} />
+            <span>{champion.team}</span>
+          </h2>
           <p className="mt-2 text-sm text-slate-300">
             Head coach {champion.coach} · Lead executive {champion.executive} · {champion.arena}
           </p>
@@ -271,6 +276,23 @@ export function ChampionsDashboard() {
                 label="Payroll per regular-season win"
                 value={usd.format(summary.payroll2026 / result.wins)}
                 note={`2026 dollars · Estimated${summary.isFullTotal ? '' : ' from a partial payroll'}`}
+              />
+            </div>
+          )}
+
+          {capFor(champion.season) !== null && (
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Stat label={`${champion.season} salary cap`} value={usd.format(capFor(champion.season)!)} note={`Source: ${SALARY_CAP_SOURCE.label}`} />
+              <Stat
+                label="Payroll as % of salary cap"
+                value={`${((capShare(summary.payroll, champion.season) ?? 0) * 100).toFixed(1)}%`}
+                note={summary.isFullTotal ? 'Estimated · payroll ÷ cap' : 'Estimated · partial payroll, so understated'}
+              />
+              <Stat
+                label={`Payroll in ${CURRENT_CAP_SEASON} cap dollars`}
+                value={usd.format(toCurrentCapDollars(summary.payroll, champion.season) ?? 0)}
+                note={`Same cap share × ${usd.format(CURRENT_CAP)} (${CURRENT_CAP_SEASON} cap) · Estimated`}
+                accent
               />
             </div>
           )}
@@ -396,12 +418,17 @@ export function ChampionsDashboard() {
       <section id="roster" className="scroll-mt-20 overflow-hidden rounded-2xl border border-white/15 bg-slate-950/80">
         <div className="border-b border-white/10 p-5 md:p-6">
           <h3 className="text-xl font-semibold">Championship roster &amp; salaries</h3>
-          <p className="mt-1 text-sm text-slate-300">Original-season salary and its 2026 purchasing power.</p>
+          <p className="mt-1 text-sm text-slate-300">
+            Original-season salary, its 2026 purchasing power (CPI-U), and its share of that season&apos;s salary cap restated
+            at the {CURRENT_CAP_SEASON} cap. Photos: NBA.com (initials shown when no verified photo is available).
+          </p>
         </div>
         <ul className="divide-y divide-white/10">
           {players.map((p) => (
             <li key={`${p.id}-${p.onRoster}`} className="p-4 md:px-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3">
+                <PlayerHeadshot id={p.id} name={p.name} team={champion.abbr} size={44} className="mt-0.5" />
                 <div className="min-w-0">
                   <details key={champion.season + ':' + p.id} className="group">
                     <summary className="cursor-pointer font-medium underline decoration-dotted underline-offset-4">{p.name} <span className="text-xs text-slate-400">· Contract</span></summary>
@@ -433,9 +460,13 @@ export function ChampionsDashboard() {
                       : 'On payroll only (waived, traded or retired; not on season roster)'}
                   </p>
                 </div>
+                </div>
                 <div className="text-right">
                   {p.salary === null ? (
-                    <p className="text-sm italic text-slate-300">Salary not verified</p>
+                    <>
+                      <p className="text-sm italic text-slate-300">Salary not verified</p>
+                      {p.salaryNote && <p className="max-w-[16rem] text-[11px] text-slate-400 sm:ml-auto">{p.salaryNote}</p>}
+                    </>
                   ) : (
                     <>
                       <p className="font-semibold tabular-nums">
@@ -444,6 +475,11 @@ export function ChampionsDashboard() {
                       <p className="text-sm tabular-nums text-slate-300">
                         ≈ {usd.format(p.salary * summary.factor)} <span className="text-xs">in 2026</span>
                       </p>
+                      {capShare(p.salary, champion.season) !== null && (
+                        <p className="text-xs tabular-nums text-slate-400" title="Share of that season's salary cap, applied to the 2026–27 cap (Estimated)">
+                          {((capShare(p.salary, champion.season) ?? 0) * 100).toFixed(1)}% of cap ≈ {usd.format(toCurrentCapDollars(p.salary, champion.season) ?? 0)} in {CURRENT_CAP_SEASON} cap $
+                        </p>
+                      )}
                       <p className="text-xs tabular-nums text-slate-400">
                         {p.twoWay
                           ? 'Two-way: not in team payroll'

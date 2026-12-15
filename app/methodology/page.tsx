@@ -5,6 +5,9 @@ import { LABEL_DESCRIPTIONS, type DataLabel } from '@/lib/data-labels'
 import { FORBES_LISTS } from '@/lib/franchises'
 import { REPEATER_RATES, STANDARD_RATES, TAX_LEVEL_2025_26 } from '@/lib/luxury-tax'
 import { usd } from '@/lib/payroll'
+import { CURRENT_CAP, CURRENT_CAP_SEASON, CURRENT_CAP_SOURCE, SALARY_CAP_SOURCE } from '@/lib/salary-cap'
+import { MEMBERS_SOURCE } from '@/lib/shooting/history'
+import { RANKING_FORMULA } from '@/lib/shooting/ranking'
 
 export const metadata: Metadata = {
   title: 'Methodology & Sources | Champonomics',
@@ -21,6 +24,11 @@ const SOURCES = [
   { label: FORBES_LISTS['2025–26'].source.label, url: FORBES_LISTS['2025–26'].source.url, use: '2025–26 revenue, operating income and value for all 30 teams' },
   { label: FORBES_LISTS['2024–25'].source.label, url: FORBES_LISTS['2024–25'].source.url, use: '2024–25 revenue, operating income and value for all 30 teams' },
   { label: 'U.S. Bureau of Labor Statistics CPI-U', url: CPI_SOURCE_URL, use: 'Inflation adjustment' },
+  { label: SALARY_CAP_SOURCE.label, url: SALARY_CAP_SOURCE.url, use: 'Salary cap by season, 1984–85 to 2026–27 (cap share and cap-dollar figures)' },
+  { label: CURRENT_CAP_SOURCE.label, url: CURRENT_CAP_SOURCE.url, use: '2026–27 salary cap ($164.961M)' },
+  { label: 'Basketball-Reference player pages and season totals', url: 'https://www.basketball-reference.com/', use: '50–40–90 makes, attempts and games; daily current-season totals' },
+  { label: MEMBERS_SOURCE.label, url: MEMBERS_SOURCE.url, use: 'List of official 50–40–90 seasons and qualification rules' },
+  { label: 'NBA.com stats and image CDN', url: 'https://www.nba.com/stats', use: 'Fallback current-season totals, player index for headshot IDs, team logos and player headshots' },
   { label: 'ShamSports CBA Glossary (luxury tax)', url: 'https://www.shamsports.com/cbaglossary/luxurytax.htm', use: '2023 CBA tax rates' },
   { label: 'Sheppard Mullin — 2023 CBA summary', url: 'https://www.sheppard.com/insights/blogs/from-soft-caps-to-hard-lines-how-the-nbas-latest-cba-reshapes-spending-and-teambuilding-strategy', use: '2025–26 tax level' },
 ]
@@ -119,6 +127,52 @@ export default function MethodologyPage() {
           <li>Two-way contracts are listed per player but excluded from payroll, because they are not CBA team salary.</li>
           <li>Players bought out elsewhere and re-signed for a prorated minimum stay unavailable rather than showing another team&apos;s contract.</li>
         </ul>
+      </Section>
+
+      <Section id="salary-cap" title="Cap-adjusted salaries">
+        <p>
+          Share of cap = salary ÷ that season&apos;s salary cap. {CURRENT_CAP_SEASON} cap dollars = share of cap ×{' '}
+          {usd.format(CURRENT_CAP)} (the {CURRENT_CAP_SEASON} cap). <DataBadge label="Estimated" />
+        </p>
+        <p className="mt-2">
+          Cap dollars answer a different question from CPI dollars: not &ldquo;what is this money worth today?&rdquo; but
+          &ldquo;how big a slice of a team&apos;s spending room was this contract?&rdquo;. Because league revenue (and so the
+          cap) grew much faster than prices, cap dollars are usually far higher than CPI dollars for older seasons. A
+          payroll above 100% of the cap is normal for contenders; the cap is soft.
+        </p>
+      </Section>
+
+      <Section id="fifty-forty-ninety" title="50–40–90 Club">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>A 50–40–90 season: FG% ≥ .500, 3P% ≥ .400 and FT% ≥ .900 on the published three-decimal figures, in one regular season.</li>
+          <li>Official seasons follow {MEMBERS_SOURCE.label}; every season&apos;s makes and attempts are copied from Basketball-Reference and checked by the identity points = 2 × FG + 3P + FT.</li>
+          <li>&ldquo;Qualified&rdquo; uses today&apos;s minimums (300 FG, 82 3P, 125 FT made), prorated for shortened seasons. Earlier eras used other minimums, so older near misses are judged by today&apos;s rule.</li>
+          <li>In the current season a player is &ldquo;on pace&rdquo; when his makes clear the minimums prorated by the most games any player has played so far (a proxy for team games).</li>
+          <li>&ldquo;Makes short&rdquo; = the fewest misses that would have had to go in, with the same attempts, to reach the published threshold.</li>
+          <li>Near-miss lists cover the full careers of the tracked shooters, not every season in NBA history.</li>
+        </ul>
+        <p className="mt-3 rounded-lg border border-amber-300/40 bg-amber-300/10 p-3 text-amber-50">
+          <strong>Temporary ranking formula.</strong> {RANKING_FORMULA.summary} It is a placeholder written by
+          Champonomics and does not come from the reference video, which could not be accessed when it was built.
+        </p>
+      </Section>
+
+      <Section id="automation" title="Automatic updates">
+        <p>
+          A GitHub Actions workflow runs every morning. It downloads current-season totals (Basketball-Reference first,
+          NBA.com stats as a fallback; no paid APIs), validates them — at least 150 players, makes never above attempts,
+          points reconciling exactly, no collapse in player count — and only then commits the new snapshot. If every
+          source fails, the site keeps showing the last verified snapshot with its date. The same job refreshes the map of
+          NBA player IDs used for headshots.
+        </p>
+      </Section>
+
+      <Section id="images" title="Logos and headshots">
+        <p>
+          Team logos and player headshots load from the NBA&apos;s public image CDN for identification. A headshot is shown
+          only when the player&apos;s NBA ID was matched by name and career years; otherwise, or if an image fails to load,
+          the site shows the player&apos;s initials or the team code in team colours — never a guessed photo.
+        </p>
       </Section>
 
       <Section id="causation" title="Correlation is not causation">

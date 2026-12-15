@@ -15,11 +15,12 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/finances` | **Team finances for all 30 franchises** — revenue dashboard with benchmarks, all-team revenue/operating-income chart, basketball vs business expenses, estimated income statement and ratios, balance-sheet availability, ownership transactions with CPI-adjusted price and implied appreciation, and a value-vs-revenue scatter with correlation (no causal claims). Deep link: `/finances?team=GSW`. |
 | `/compare` | **Championship comparison** — pick up to 4 champions; side-by-side table (every cell labelled) plus payroll and win-rate charts. Deep link: `/compare?seasons=2025–26,1996–97`. |
 | `/simulator` | **Financial simulator** — adjust ticket price, attendance, media, sponsorship, salaries and operating costs; revenue, expenses, luxury tax (2023 CBA rates), margin and payroll-to-revenue recalculate live, with a money-flow diagram and modelled income statement. |
-| `/players` | Player financial database and two-player salary comparison. |
+| `/players` | Player financial database and two-player salary comparison (verified totals; unverified figures labelled and excluded), CPI and salary-cap adjusted. |
+| `/fifty-forty-ninety` | **50–40–90 Club** — all 14 official seasons with makes/attempts and minimums, all-time closest misses, active members, active-player near-miss leaderboard, current-season race (auto-updated daily), player profiles with season charts, and season-vs-season comparison. Deep links: `?player=nashst01`, `?compare=curryst01\|2015–16,nashst01\|2006–07`. |
 | `/methodology` | Data labels, CPI method, Forbes definitions, luxury-tax method, formulas and primary sources. |
 | `/about` | About the creator. |
 
-Global search (top bar) finds seasons, all 30 teams, every championship player and pages. The site re-themes to
+Global search (top bar) finds seasons, all 30 teams, every championship player, 50–40–90 shooters and pages. Rosters and the 50–40–90 pages show NBA.com team logos and player headshots (initials when no verified photo ID exists). The site re-themes to
 the selected team's colours on every page.
 
 ## Data integrity rules
@@ -51,6 +52,10 @@ statements mark them unavailable rather than inventing them.
 | Luxury-tax rates and 2025–26 tax level | 2023 CBA via ShamSports CBA Glossary; Sheppard Mullin |
 | Coach pay (estimates) | AP, ESPN, CBS News, SNY contract reports |
 | Inflation | U.S. Bureau of Labor Statistics CPI-U (all items, U.S. city average, NSA) |
+| Salary cap 1984–85 to 2026–27 (cap-adjusted salaries) | SalarySwish salary-cap history; NBA announcement for 2026–27 |
+| 50–40–90 makes/attempts | Basketball-Reference player pages (retrieved Dec 2026); official seasons per Wikipedia's 50–40–90 club list |
+| Current-season totals (daily) | Basketball-Reference season totals, NBA.com stats as fallback |
+| Logos, headshots, player IDs | NBA.com image CDN and player index |
 
 ## Project structure
 
@@ -79,7 +84,42 @@ lib/
   data-labels.ts           Label types and safe ratio/CAGR helpers
   payroll.ts               Payroll summaries & formatting
   teams.ts                 Colours for all 30 teams + theme application
+  salary-cap.ts            Cap by season, cap share, cap-dollar conversion
+  media.ts                 NBA team IDs, logo/headshot URLs
+  shooting/core.ts         50–40–90 maths: thresholds, minimums, makes short
+  shooting/history.ts      Verified career shooting totals + official member list
+  shooting/ranking.ts      TEMPORARY ranking formula (replace here)
+  shooting/data.ts         Leaderboards, active players, current-season race
+components/shooting/       50–40–90 page, shot bars, profile chart
+components/media.tsx       TeamLogo / PlayerHeadshot with fallbacks
+data/
+  current-season.json      Current-season totals (written by the daily workflow)
+  nba-player-ids.json      Basketball-Reference → NBA person IDs (headshots)
+scripts/
+  update-current-season.mjs  Fetch + validate + write current-season totals
+  update-player-ids.mjs      Build the headshot ID map from the NBA player index
+  test.mjs                   Data/calculation tests (pnpm test)
+  smoke-test.mjs             Browser smoke tests, phone + desktop (CI)
+.github/workflows/
+  update-stats.yml         Daily data update (commits only validated data)
+  ci.yml                   Tests, type check, production build, smoke tests on every PR
 ```
+
+## Automatic updates
+
+`.github/workflows/update-stats.yml` runs every morning (and on demand from the Actions tab → *Update stats* →
+*Run workflow*). It fetches current-season totals, validates them (150+ players, makes ≤ attempts, points reconcile
+exactly, no collapse in player count), runs the test suite, and commits `data/` only if everything passes. If every
+source fails, nothing is committed and the site keeps the last verified snapshot. Free sources only; no API keys.
+
+The first run after merging also fills `data/nba-player-ids.json`, which turns initials into NBA.com headshots.
+
+## 50–40–90 ranking formula (temporary)
+
+The leaderboards use a placeholder formula in `lib/shooting/ranking.ts` written for this site. It is **not** the
+methodology from the reference video, which could not be accessed when this was built. To replace it, edit
+`RANKING_FORMULA`, `proximity()` and `composite()` there; every leaderboard and the explanation on the page update
+from that one file.
 
 ## Updating the data (works from an iPhone)
 
@@ -99,6 +139,8 @@ Each commit to `main` redeploys on Vercel automatically.
 pnpm install
 pnpm dev     # http://localhost:3000
 pnpm build
+pnpm test        # data + calculation tests (no extra dependencies)
+pnpm typecheck
 ```
 
 Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts 3 · Vercel (free tier). No paid APIs or databases.

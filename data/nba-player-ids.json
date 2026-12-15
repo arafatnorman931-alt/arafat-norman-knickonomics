@@ -1,0 +1,8 @@
+{
+  "generatedAt": null,
+  "source": "Seed: IDs confirmed by hand from NBA.com headshot URLs. Rebuilt from the NBA player index by scripts/update-player-ids.mjs.",
+  "ids": {
+    "brogdma01": 1627763,
+    "banede01": 1630217
+  }
+}

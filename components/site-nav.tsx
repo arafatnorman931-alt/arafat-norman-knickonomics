@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   { href: '/compare', label: 'Compare' },
   { href: '/simulator', label: 'Simulator' },
   { href: '/players', label: 'Players' },
+  { href: '/fifty-forty-ninety', label: '50-40-90' },
   { href: '/methodology', label: 'Methodology' },
   { href: '/about', label: 'About' },
 ]
@@ -30,21 +31,21 @@ export function SiteNav() {
             <span className="hidden font-normal text-slate-400 sm:inline">· Champonomics</span>
           </span>
         </a>
-        <ul className="ml-auto hidden items-center gap-1 lg:flex">
+        <ul className="ml-auto hidden items-center gap-0.5 xl:flex">
           {NAV_LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-full px-3 py-2 text-sm text-slate-200 hover:bg-white/10 hover:text-white">
+              <a href={l.href} className="whitespace-nowrap rounded-full px-2.5 py-2 text-sm text-slate-200 hover:bg-white/10 hover:text-white">
                 {l.label}
               </a>
             </li>
           ))}
         </ul>
-        <div className="ml-auto lg:ml-2">
+        <div className="ml-auto xl:ml-2">
           <SiteSearch />
         </div>
         <button
           type="button"
-          className="grid size-11 place-items-center rounded-xl border border-white/15 lg:hidden"
+          className="grid size-11 place-items-center rounded-xl border border-white/15 xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -54,7 +55,7 @@ export function SiteNav() {
         </button>
       </div>
       {open && (
-        <ul id="mobile-nav" className="grid grid-cols-2 gap-1 border-t border-white/10 px-4 py-3 lg:hidden">
+        <ul id="mobile-nav" className="grid grid-cols-2 gap-1 border-t border-white/10 px-4 py-3 sm:grid-cols-4 xl:hidden">
           {NAV_LINKS.map((l) => (
             <li key={l.href}>
               <a href={l.href} className="block min-h-11 rounded-lg px-3 py-3 text-sm hover:bg-white/10">

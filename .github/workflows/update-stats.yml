@@ -1,0 +1,71 @@
+name: Update stats
+
+# Daily refresh of current-season shooting totals (50–40–90 race) and NBA headshot IDs.
+# Free sources only (Basketball-Reference, NBA.com stats); no API keys or paid services.
+# If no source passes validation, nothing is committed and the site keeps the last verified
+# snapshot in data/current-season.json.
+
+on:
+  schedule:
+    - cron: '23 10 * * *' # 10:23 UTC daily (5:23 am New York time in winter), after the night's games
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Source order (comma-separated: bref, nba)'
+        required: false
+        default: 'bref,nba'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update current-season stats
+        id: stats
+        continue-on-error: true
+        env:
+          STATS_SOURCES: ${{ inputs.sources || 'bref,nba' }}
+        run: node scripts/update-current-season.mjs
+
+      - name: Update NBA player IDs (headshots)
+        id: ids
+        continue-on-error: true
+        run: node --import ./scripts/lib/register.mjs scripts/update-player-ids.mjs
+
+      - name: Validate data (tests)
+        run: node --import ./scripts/lib/register.mjs scripts/test.mjs
+
+      - name: Commit verified changes
+        run: |
+          if git diff --quiet -- data; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "data: daily stats update $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Stats update"
+            echo "- Current-season stats: ${{ steps.stats.outcome }}"
+            echo "- Headshot IDs: ${{ steps.ids.outcome }}"
+            echo "A failed source keeps the last verified snapshot; see the step logs for the reason."
+          } >> "$GITHUB_STEP_SUMMARY"
