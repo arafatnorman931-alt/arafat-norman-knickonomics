@@ -315,7 +315,9 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: WHEN GRAVITY STOOD STILL",
+      "mobile: WHEN GRAVITY STOOD STILL",
+      "mobile: 6× CHAMPION"
      ]
     },
     "reviewed": true,
@@ -398,7 +400,9 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: BLOCKED BY JAMES!",
+      "banner: 29.7 / 11.3 / 8.9",
+      "mobile: BLOCKED BY JAMES!"
      ]
     },
     "reviewed": true,
