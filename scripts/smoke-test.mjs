@@ -67,6 +67,10 @@ try {
     if (target) {
       const page = await ctx.newPage()
       const cdn = {}
+      let cdnRequests = 0
+      const cdnFailures = new Set()
+      page.on('request', (r) => { if (r.url().includes('cdn.nba.com')) cdnRequests++ })
+      page.on('requestfailed', (r) => { if (r.url().includes('cdn.nba.com')) cdnFailures.add(r.failure()?.errorText) })
       page.on('response', (r) => {
         if (r.url().includes('cdn.nba.com')) cdn[r.status()] = (cdn[r.status()] ?? 0) + 1
       })
@@ -85,7 +89,8 @@ try {
       const loaded = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length)
       const total = await page.evaluate(() => document.images.length)
       const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length)
-      notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded, ${broken} broken; CDN responses ${JSON.stringify(cdn)}`)
+      const sample = await page.evaluate(() => [...document.images].filter((i) => i.getClientRects().length > 0).slice(0, 2).map((i) => `${i.currentSrc || i.src} loading=${i.loading} complete=${i.complete} w=${i.naturalWidth} top=${Math.round(i.getBoundingClientRect().top)}`).join(' | '))
+      notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded, ${broken} broken; CDN requests ${cdnRequests}, responses ${JSON.stringify(cdn)}, failures ${JSON.stringify([...cdnFailures])}; visible sample: ${sample}`)
       if (broken > 0) fail(`50–40–90 (${vp.name}): ${broken} broken images were not replaced by fallbacks`)
       if (total > 0 && loaded === 0) console.log(`::warning::50–40–90 (${vp.name}): no NBA CDN images loaded (fallback badges shown)`)
       await page.close()
