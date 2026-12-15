@@ -122,3 +122,11 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Kobe Bryant Black Mamba frame: settled breathing and occasional tongue flick (motion-safe only). */
+@media (prefers-reduced-motion: no-preference) {
+  .mamba-breathe { animation: mamba-breathe 3.6s ease-in-out infinite; }
+  .mamba-tongue { animation: mamba-tongue 5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+}
+@keyframes mamba-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012); } }
+@keyframes mamba-tongue { 0%, 86%, 100% { opacity: 0; transform: scaleX(0.4); } 89%, 95% { opacity: 1; transform: scaleX(1); } }

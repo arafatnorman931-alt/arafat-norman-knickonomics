@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
+import { PLAYERS as SHOOTERS } from '@/lib/shooting/history'
+import { BREAKERS } from '@/lib/artwork'
 
 type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page' }
 
@@ -12,6 +14,11 @@ const PAGES: Result[] = [
   { title: 'Compare champions', subtitle: 'Side-by-side championship economics', href: '/compare', kind: 'Page' },
   { title: 'Financial simulator', subtitle: 'Model revenue, costs and profit', href: '/simulator', kind: 'Page' },
   { title: 'Inflation calculator', subtitle: 'CPI-U adjusted dollars', href: '/#inflation-tools', kind: 'Page' },
+  { title: 'The Analytic Breakers', subtitle: 'Cinematic player banners and verified feats', href: '/analytic-breakers', kind: 'Page' },
+  { title: 'NBA stats center', subtitle: 'Live scores, box scores, schedule, leaders', href: '/stats', kind: 'Page' },
+  { title: 'NBA awards', subtitle: 'Voting history, races, fan vote', href: '/awards', kind: 'Page' },
+  { title: '50–40–90 Club', subtitle: 'Members, near misses, current-season race', href: '/fifty-forty-ninety', kind: 'Page' },
+  { title: 'Player financial database', subtitle: 'Salaries and career periods', href: '/players', kind: 'Page' },
   { title: 'Methodology & sources', subtitle: 'Data labels, CPI, Forbes definitions', href: '/methodology', kind: 'Page' },
   { title: 'About the creator', subtitle: 'Arafat Norman', href: '/about', kind: 'Page' },
 ]
@@ -44,7 +51,14 @@ function buildIndex(): Result[] {
       })
     }
   }
-  return [...PAGES, ...teams, ...seasons, ...players]
+  const shooters: Result[] = SHOOTERS.map((p) => ({
+    title: p.name,
+    subtitle: '50–40–90 shooting profile',
+    href: `/fifty-forty-ninety?player=${p.id}#profiles`,
+    kind: 'Player',
+  }))
+  const breakers: Result[] = BREAKERS.map((b) => ({ title: b.name, subtitle: `Analytic Breakers · ${b.headline}`, href: `/analytic-breakers?player=${b.slug}`, kind: 'Player' }))
+  return [...PAGES, ...teams, ...seasons, ...breakers, ...shooters, ...players]
 }
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

@@ -1,0 +1,26 @@
+{
+  "season": "2026–27",
+  "updatedAt": "2026-12-14T00:00:00Z",
+  "coverage": "seed",
+  "coverageNote": "Seed snapshot entered by hand from Basketball-Reference: every player on the 2026–27 totals page (first 198 rows by points) shooting at least .470 / .370 / .850 with 40+ three-point attempts, plus tracked near-miss shooters from their player pages. The daily GitHub Actions update replaces this with the full league table.",
+  "source": {
+    "label": "Basketball-Reference 2026–27 player totals",
+    "url": "https://www.basketball-reference.com/leagues/NBA_2027_totals.html"
+  },
+  "players": [
+    { "playerId": "murraja01", "name": "Jamal Murray", "team": "DEN", "g": 22, "fg": 192, "fga": 379, "tp": 69, "tpa": 155, "ft": 116, "fta": 130, "pts": 569, "asOf": "2026-12-13" },
+    { "playerId": "duranke01", "name": "Kevin Durant", "team": "HOU", "g": 24, "fg": 166, "fga": 316, "tp": 42, "tpa": 98, "ft": 137, "fta": 155, "pts": 511, "asOf": "2026-12-13" },
+    { "playerId": "dosunay01", "name": "Ayo Dosunmu", "team": "MIN", "g": 26, "fg": 183, "fga": 361, "tp": 58, "tpa": 133, "ft": 50, "fta": 58, "pts": 474, "asOf": "2026-12-13" },
+    { "playerId": "reaveau01", "name": "Austin Reaves", "team": "LAL", "g": 18, "fg": 146, "fga": 299, "tp": 42, "tpa": 113, "ft": 107, "fta": 119, "pts": 441, "asOf": "2026-12-13" },
+    { "playerId": "curryst01", "name": "Stephen Curry", "team": "GSW", "g": 13, "fg": 110, "fga": 212, "tp": 61, "tpa": 127, "ft": 91, "fta": 93, "pts": 372, "asOf": "2026-12-13" },
+    { "playerId": "spencca01", "name": "Cam Spencer", "team": "MEM", "g": 26, "fg": 121, "fga": 229, "tp": 55, "tpa": 110, "ft": 49, "fta": 52, "pts": 346, "asOf": "2026-12-13" },
+    { "playerId": "larsspe01", "name": "Pelle Larsson", "team": "MIA", "g": 20, "fg": 70, "fga": 142, "tp": 24, "tpa": 62, "ft": 54, "fta": 60, "pts": null, "asOf": "2026-12-13" },
+    { "playerId": "stirtbe01", "name": "Bennett Stirtz", "team": "OKC", "g": 24, "fg": 73, "fga": 155, "tp": 46, "tpa": 103, "ft": 17, "fta": 20, "pts": null, "asOf": "2026-12-13" },
+    { "playerId": "irvinky01", "name": "Kyrie Irving", "team": "DAL", "g": 19, "fg": 136, "fga": 320, "tp": 51, "tpa": 156, "ft": 60, "fta": 68, "pts": 383, "asOf": "2026-12-14", "sourceUrl": "https://www.basketball-reference.com/players/i/irvinky01.html" },
+    { "playerId": "gilgesh01", "name": "Shai Gilgeous-Alexander", "team": "OKC", "g": 23, "fg": 258, "fga": 553, "tp": 55, "tpa": 148, "ft": 149, "fta": 178, "pts": 720, "asOf": "2026-12-14", "sourceUrl": "https://www.basketball-reference.com/players/g/gilgesh01.html" },
+    { "playerId": "banede01", "name": "Desmond Bane", "team": "ORL", "g": 22, "fg": 136, "fga": 315, "tp": 91, "tpa": 212, "ft": 51, "fta": 59, "pts": 414, "asOf": "2026-12-14", "sourceUrl": "https://www.basketball-reference.com/players/b/banede01.html" },
+    { "playerId": "lavinza01", "name": "Zach LaVine", "team": "SAC", "g": 17, "fg": 118, "fga": 238, "tp": 45, "tpa": 115, "ft": 64, "fta": 77, "pts": 345, "asOf": "2026-12-14", "sourceUrl": "https://www.basketball-reference.com/players/l/lavinza01.html" },
+    { "playerId": "middlkh01", "name": "Khris Middleton", "team": "WAS", "g": 17, "fg": 22, "fga": 50, "tp": 11, "tpa": 26, "ft": 9, "fta": 13, "pts": 64, "asOf": "2026-12-14", "sourceUrl": "https://www.basketball-reference.com/players/m/middlkh01.html" },
+    { "playerId": "leonaka01", "name": "Kawhi Leonard", "team": "TOR", "g": 2, "fg": 12, "fga": 37, "tp": 4, "tpa": 14, "ft": 11, "fta": 11, "pts": 39, "asOf": "2026-12-14", "sourceUrl": "https://www.basketball-reference.com/players/l/leonaka01.html" }
+  ]
+}

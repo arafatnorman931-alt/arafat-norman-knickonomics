@@ -1,0 +1,1377 @@
+{
+ "version": 1,
+ "updated": "2026-12-15",
+ "label": "Illustrative AI artwork — not a photograph or a historical record.",
+ "generation": {
+  "provider": "Higgsfield",
+  "model": "gpt_image_2_6 (Higgsfield default)",
+  "aspectRatios": {
+   "banner": "21:9 (shown uncropped so titles are not cut off)",
+   "mobile": "4:5"
+  },
+  "estimatedCreditsPerImage": 1,
+  "approved": true,
+  "note": "Generation requires the owner's approval. Run `node scripts/artwork.mjs` to print the plan.",
+  "approvedOn": "2026-12-14",
+  "creditsUsed": "≈137 (≈46 illustrated + 40 photoreal + 37 seamless composites + 14 on Nano Banana / Cinema Studio for Jordan and LeBron; refused attempts returned no image)",
+  "photorealPass": {
+   "date": "2026-12-15",
+   "completed": 40,
+   "flagged": 9,
+   "note": "Photorealistic regeneration requested by the owner. Jordan (4 attempts) and LeBron were blocked by the provider safety filter; Jordan keeps his illustrated banner."
+  },
+  "compositePass": {
+   "date": "2026-12-15",
+   "completed": 37,
+   "flagged": 5,
+   "note": "Seamless photo compositing (feathered edges, gradient masks, atmospheric smoke) requested by the owner. Where the filter refused the composite, the earlier photoreal image is kept: Kobe Bryant (desktop and mobile), Magic Johnson (mobile). Michael Jordan was made on Nano Banana after the default model refused him."
+  },
+  "ownerReview": {
+   "date": "2026-12-15",
+   "approved": 21,
+   "note": "Owner approved all generated banners after viewing the gallery (likeness and text)."
+  }
+ },
+ "philosophy": "Cinematic 3:1 basketball banner for {name}. A large central portrait of {name} is the focal point. Iconic career moments, signature moves and celebrations are blended seamlessly into both sides as one continuous painted scene — not separate pictures placed side by side. {jersey}Team colours of {team}. Dramatic rim light, volumetric haze, creative visual effects. The headline \"{headline}\"{nick} is embedded in the artwork as bold typography. {facts}{concept}Illustrative artwork; do not add any statistics or text other than those listed.",
+ "players": [
+  {
+   "id": "hardeja01",
+   "name": "James Harden",
+   "headline": "HE'S AVERAGING 40",
+   "nickname": "The Beard",
+   "team": "HOU",
+   "tier": "featured",
+   "facts": [
+    {
+     "text": "43.6 PPG over 14 games in January 2019",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: 2018-19 scoring champion James Harden",
+      "url": "https://www.nba.com/news/2018-19-nba-scoring-champion-james-harden"
+     }
+    },
+    {
+     "text": "36.1 PPG in 2018-19, the scoring title",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: 2018-19 scoring champion James Harden",
+      "url": "https://www.nba.com/news/2018-19-nba-scoring-champion-james-harden"
+     }
+    },
+    {
+     "text": "Three consecutive scoring titles",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: 2018-19 scoring champion James Harden",
+      "url": "https://www.nba.com/news/2018-19-nba-scoring-champion-james-harden"
+     }
+    },
+    {
+     "text": "61 points vs. the Knicks, Jan 23, 2019",
+     "verified": true,
+     "source": {
+      "label": "Audacy: Harden named West Player of the Month (Jan 2019)",
+      "url": "https://www.audacy.com/sportsradio610/articles/harden-named-western-conference-player-of-the-month-0"
+     }
+    },
+    {
+     "text": "Averaged 40+ PPG over a 26-game stretch (as of Jan 23, 2019)",
+     "verified": true,
+     "source": {
+      "label": "ABC13/ESPN: numbers from Harden's hot streak",
+      "url": "https://abc13.com/post/the-must-see-numbers-from-james-hardens-incredible-hot-streak/5102111/"
+     }
+    },
+    {
+     "text": "2017-18 MVP",
+     "verified": false,
+     "note": "Not yet verified; hidden on the site and excluded from prompts."
+    }
+   ],
+   "eras": [
+    {
+     "id": "houston",
+     "label": "Houston peak",
+     "season": "2018–19",
+     "team": "HOU",
+     "kind": "record"
+    }
+   ],
+   "jerseys": [],
+   "slug": "hardeja01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player James Harden in a historically accurate Houston Rockets jersey, colour palette red, silver and black. He performs his stir-the-pot celebration over an invisible pot made only of swirling red powder (no physical pot); the red powder spirals upward forming the numbers 43.6 and 36.1. His step-back jumper is blended into the left side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"HE'S AVERAGING 40\" and the smaller nickname \"The Beard\". Small secondary text: \"43.6 PPG · JAN 2019\"; \"36.1 PPG SCORING TITLE\"; \"3 STRAIGHT SCORING TITLES\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player James Harden in a historically accurate Houston Rockets jersey, colour palette red, silver and black. He performs his stir-the-pot celebration over an invisible pot made only of swirling red powder (no physical pot); the red powder spirals upward forming the numbers 43.6 and 36.1. His step-back jumper is blended into the left side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"HE'S AVERAGING 40\" and the smaller nickname \"The Beard\". Small secondary text: \"43.6 PPG · JAN 2019\"; \"36.1 PPG SCORING TITLE\"; \"3 STRAIGHT SCORING TITLES\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/hardeja01/banner.webp",
+    "mobile": "/artwork/hardeja01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034322_8d6d0b58-920c-4d86-ad08-3babe337098d.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034426_1e2eea0c-34f6-4f16-bd8f-1dc5c4d1c3e1.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: HE'S AVERAGING 40",
+      "banner: The Beard",
+      "mobile: HE'S AVERAGING 40",
+      "mobile: The Beard",
+      "mobile: 43.6 PPG · JAN 2019"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "HE'S AVERAGING 40",
+    "The Beard",
+    "43.6 PPG · JAN 2019",
+    "36.1 PPG SCORING TITLE",
+    "3 STRAIGHT SCORING TITLES"
+   ]
+  },
+  {
+   "id": "curryst01",
+   "name": "Stephen Curry",
+   "headline": "GREATEST SHOOTER IN THE GALAXY",
+   "nickname": "Chef Curry",
+   "team": "GSW",
+   "tier": "featured",
+   "facts": [
+    {
+     "text": "402 three-pointers in 2015-16",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: Stephen Curry",
+      "url": "https://www.basketball-reference.com/players/c/curryst01.html"
+     }
+    },
+    {
+     "text": "30.1 PPG in 2015-16",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: Stephen Curry",
+      "url": "https://www.basketball-reference.com/players/c/curryst01.html"
+     }
+    },
+    {
+     "text": ".504 / .454 / .908 — a 50-40-90 season",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: Stephen Curry",
+      "url": "https://www.basketball-reference.com/players/c/curryst01.html"
+     }
+    },
+    {
+     "text": "First unanimous MVP: 131 of 131 first-place votes (2015-16)",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: 2015-16 awards voting",
+      "url": "https://www.basketball-reference.com/awards/awards_2016.html"
+     }
+    }
+   ],
+   "eras": [
+    {
+     "id": "rookie",
+     "label": "Rookie",
+     "season": "2009–10",
+     "team": "GSW",
+     "kind": "rookie"
+    },
+    {
+     "id": "mvp",
+     "label": "Unanimous MVP",
+     "season": "2015–16",
+     "team": "GSW",
+     "kind": "mvp"
+    },
+    {
+     "id": "title-2022",
+     "label": "2022 champion",
+     "season": "2021–22",
+     "team": "GSW",
+     "kind": "championship"
+    }
+   ],
+   "jerseys": [],
+   "slug": "curryst01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Stephen Curry in a historically accurate Golden State Warriors jersey number 30, colour palette royal blue and gold. On the right side, blended in, a smaller scene of Curry shooting a basketball from the Moon toward Earth, among galaxies, stars and glowing ball trajectories. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"GREATEST SHOOTER IN THE GALAXY\" and the smaller nickname \"Chef Curry\". Small secondary text: \"402 THREES\"; \".504 / .454 / .908\"; \"UNANIMOUS MVP 2016\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Stephen Curry in a historically accurate Golden State Warriors jersey number 30, colour palette royal blue and gold. On the right side, blended in, a smaller scene of Curry shooting a basketball from the Moon toward Earth, among galaxies, stars and glowing ball trajectories. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"GREATEST SHOOTER IN THE GALAXY\" and the smaller nickname \"Chef Curry\". Small secondary text: \"402 THREES\"; \".504 / .454 / .908\"; \"UNANIMOUS MVP 2016\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/curryst01/banner.webp",
+    "mobile": "/artwork/curryst01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034320_502c8cd8-a52b-4332-b79b-8b5a07402ed4.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034428_1ead39b3-6978-4277-8157-326296eb668a.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: GREATEST SHOOTER IN THE GALAXY",
+      "banner: Chef Curry",
+      "banner: .504 / .454 / .908",
+      "mobile: GREATEST SHOOTER IN THE GALAXY",
+      "mobile: Chef Curry"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "GREATEST SHOOTER IN THE GALAXY",
+    "Chef Curry",
+    "402 THREES",
+    ".504 / .454 / .908",
+    "UNANIMOUS MVP 2016"
+   ]
+  },
+  {
+   "id": "jordami01",
+   "name": "Michael Jordan",
+   "headline": "WHEN GRAVITY STOOD STILL",
+   "nickname": "Air Jordan",
+   "team": "CHI",
+   "tier": "featured",
+   "facts": [
+    {
+     "text": "6 NBA championships and 6 Finals MVPs",
+     "verified": true,
+     "source": {
+      "label": "CBS Sports: Michael Jordan's top 10 NBA moments",
+      "url": "https://www.cbssports.com/nba/news/michael-jordans-top-10-nba-moments-from-the-flu-game-to-the-shrug-a-look-at-m-j-s-legendary-highlights"
+     }
+    },
+    {
+     "text": "10 scoring titles",
+     "verified": true,
+     "source": {
+      "label": "CBS Sports: Michael Jordan's top 10 NBA moments",
+      "url": "https://www.cbssports.com/nba/news/michael-jordans-top-10-nba-moments-from-the-flu-game-to-the-shrug-a-look-at-m-j-s-legendary-highlights"
+     }
+    },
+    {
+     "text": "5 MVP awards",
+     "verified": true,
+     "source": {
+      "label": "ESPN: Michael Jordan by the numbers",
+      "url": "https://www.espn.com/blog/truehoop/post/_/id/54577/michael-jordan-by-the-numbers"
+     }
+    },
+    {
+     "text": "\"The Shot\" over Craig Ehlo, May 7, 1989 — 44 points in Game 5",
+     "verified": true,
+     "source": {
+      "label": "ESPN: Michael Jordan by the numbers",
+      "url": "https://www.espn.com/blog/truehoop/post/_/id/54577/michael-jordan-by-the-numbers"
+     }
+    },
+    {
+     "text": "Title-winning jumper over Bryon Russell, Game 6, 1998 Finals",
+     "verified": true,
+     "source": {
+      "label": "ESPN: Michael Jordan by the numbers",
+      "url": "https://www.espn.com/blog/truehoop/post/_/id/54577/michael-jordan-by-the-numbers"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [
+    {
+     "number": "23",
+     "source": {
+      "label": "ESPN: Michael Jordan by the numbers",
+      "url": "https://www.espn.com/blog/truehoop/post/_/id/54577/michael-jordan-by-the-numbers"
+     }
+    },
+    {
+     "number": "45",
+     "source": {
+      "label": "ESPN: Michael Jordan by the numbers",
+      "url": "https://www.espn.com/blog/truehoop/post/_/id/54577/michael-jordan-by-the-numbers"
+     },
+     "note": "Comeback number before returning to 23"
+    }
+   ],
+   "slug": "jordami01",
+   "prompts": {
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player Michael Jordan in a historically accurate Chicago Bulls jersey number 23, colour palette red, black and white. One side blends his leaping fist-pump celebration after The Shot in Cleveland, 1989; the other side blends his title-winning jump shot in the 1998 Finals. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"WHEN GRAVITY STOOD STILL\" and the smaller nickname \"Air Jordan\". Small secondary text: \"6× CHAMPION\"; \"10 SCORING TITLES\"; \"5× MVP\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player Michael Jordan in a historically accurate Chicago Bulls jersey number 23, colour palette red, black and white. One side blends his leaping fist-pump celebration after The Shot in Cleveland, 1989; the other side blends his title-winning jump shot in the 1998 Finals. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"WHEN GRAVITY STOOD STILL\" and the smaller nickname \"Air Jordan\". Small secondary text: \"6× CHAMPION\"; \"10 SCORING TITLES\"; \"5× MVP\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/jordami01/banner.webp",
+    "mobile": "/artwork/jordami01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040646_b8a4e6cb-c8ed-4f5f-b371-646259845c2f.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040647_d32673b1-c2a9-4d20-aa28-ba96ee5d7a58.png"
+    },
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: WHEN GRAVITY STOOD STILL",
+      "mobile: WHEN GRAVITY STOOD STILL",
+      "mobile: 6× CHAMPION"
+     ]
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "WHEN GRAVITY STOOD STILL",
+    "Air Jordan",
+    "6× CHAMPION",
+    "10 SCORING TITLES",
+    "5× MVP"
+   ],
+   "statusNote": "Multi-era career photo composite (Nano Banana), original artwork in the style the owner chose."
+  },
+  {
+   "id": "jamesle01",
+   "name": "LeBron James",
+   "headline": "BLOCKED BY JAMES!",
+   "nickname": "King James",
+   "team": "CLE",
+   "tier": "featured",
+   "facts": [
+    {
+     "text": "2016 Finals: 29.7 PPG, 11.3 RPG, 8.9 APG, 2.6 SPG, 2.3 BPG",
+     "verified": true,
+     "source": {
+      "label": "CBS Sports: LeBron wins third Finals MVP",
+      "url": "https://www.cbssports.com/nba/news/lebron-james-wins-third-finals-mvp-now-trails-only-michael-jordan"
+     }
+    },
+    {
+     "text": "Unanimous 2016 Finals MVP",
+     "verified": true,
+     "source": {
+      "label": "ESPN via ABC7: LeBron unanimous Finals MVP",
+      "url": "https://abc7news.com/post/lebron-james-named-unanimous-finals-mvp-after-cavs-game-7-win/1392659/"
+     }
+    },
+    {
+     "text": "First team to rally from 3-1 down in the Finals",
+     "verified": true,
+     "source": {
+      "label": "ESPN via ABC7: LeBron unanimous Finals MVP",
+      "url": "https://abc7news.com/post/lebron-james-named-unanimous-finals-mvp-after-cavs-game-7-win/1392659/"
+     }
+    },
+    {
+     "text": "Chase-down block on Andre Iguodala with Game 7 tied 89-89",
+     "verified": true,
+     "source": {
+      "label": "ESPN via ABC7: LeBron unanimous Finals MVP",
+      "url": "https://abc7news.com/post/lebron-james-named-unanimous-finals-mvp-after-cavs-game-7-win/1392659/"
+     }
+    }
+   ],
+   "eras": [
+    {
+     "id": "2016",
+     "label": "2016 champion",
+     "season": "2015–16",
+     "team": "CLE",
+     "kind": "championship"
+    }
+   ],
+   "jerseys": [],
+   "slug": "jamesle01",
+   "prompts": {
+    "banner": "Cinematic illustrated basketball banner. Large central portrait of NBA player LeBron James in a historically accurate Cleveland Cavaliers jersey, colour palette wine and gold. His chase-down block on Andre Iguodala in Game 7 of the 2016 Finals is blended into the side. Everything is one continuous painted scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"BLOCKED BY JAMES!\" and the smaller nickname \"King James\". Small secondary text: \"29.7 / 11.3 / 8.9\"; \"2016 FINALS MVP\"; \"FIRST 3–1 COMEBACK\". No other text, no watermark.",
+    "mobile": "Cinematic illustrated vertical basketball poster. Large central portrait of NBA player LeBron James in a historically accurate Cleveland Cavaliers jersey, colour palette wine and gold. His famous chase-down block from Game 7 of the 2016 Finals is blended in as a soaring silhouette pinning the ball to the backboard. Everything is one continuous painted scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Dramatic rim light, volumetric haze, glowing particles. Bold title text \"BLOCKED BY JAMES!\" and the smaller nickname \"King James\". Small secondary text: \"29.7 / 11.3 / 8.9\"; \"2016 FINALS MVP\"; \"FIRST 3–1 COMEBACK\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/jamesle01/banner.webp",
+    "mobile": "/artwork/jamesle01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040647_5277adf4-24c1-401c-b78b-c240afc676be.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_040646_2f4442d5-bf1e-4c92-a548-8775f4009b48.png"
+    },
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: BLOCKED BY JAMES!",
+      "banner: 29.7 / 11.3 / 8.9",
+      "mobile: BLOCKED BY JAMES!"
+     ]
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "BLOCKED BY JAMES!",
+    "King James",
+    "29.7 / 11.3 / 8.9",
+    "2016 FINALS MVP",
+    "FIRST 3–1 COMEBACK"
+   ],
+   "statusNote": "Multi-era career photo composite (Nano Banana), original artwork in the style the owner chose. Includes the 2016 Finals Game 7 chase-down block on Andre Iguodala."
+  },
+  {
+   "id": "paulch01",
+   "name": "Chris Paul",
+   "headline": "THE POINT GOD",
+   "nickname": "CP3",
+   "team": "LAC",
+   "tier": "featured",
+   "facts": [
+    {
+     "text": "12,552 career assists — 2nd all-time",
+     "verified": true,
+     "source": {
+      "label": "Bolavip: Chris Paul retires with 12,552 assists",
+      "url": "https://bolavip.com/en/nba/chris-paul-retires-with-12552-assists-in-his-nba-career-how-many-does-lebron-james-need-to-catch-him"
+     }
+    },
+    {
+     "text": "Retired February 13, 2026",
+     "verified": true,
+     "source": {
+      "label": "Bolavip: Chris Paul retires with 12,552 assists",
+      "url": "https://bolavip.com/en/nba/chris-paul-retires-with-12552-assists-in-his-nba-career-how-many-does-lebron-james-need-to-catch-him"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "paulch01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Chris Paul in a historically accurate LA Clippers jersey, colour palette red, blue and white. Chris Paul alone throwing a lob pass, no other players visible; glowing passing trajectories and court diagrams woven into the light trails. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE POINT GOD\" and the smaller nickname \"CP3\". Small secondary text: \"12,552 ASSISTS\"; \"2ND ALL-TIME\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Chris Paul in a historically accurate LA Clippers jersey, colour palette red, blue and white. Chris Paul alone throwing a lob pass, no other players visible; glowing passing trajectories and court diagrams woven into the light trails. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE POINT GOD\" and the smaller nickname \"CP3\". Small secondary text: \"12,552 ASSISTS\"; \"2ND ALL-TIME\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/paulch01/banner.webp",
+    "mobile": "/artwork/paulch01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034319_bd08cd09-cdfa-47a6-b263-cb8993e99bb2.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034425_aadb06a5-e91a-4c22-b451-239e4c1b6653.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: CP3",
+      "banner: 2ND ALL-TIME",
+      "mobile: THE POINT GOD",
+      "mobile: CP3",
+      "mobile: 12,552 ASSISTS",
+      "mobile: 2ND ALL-TIME"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE POINT GOD",
+    "CP3",
+    "12,552 ASSISTS",
+    "2ND ALL-TIME"
+   ]
+  },
+  {
+   "id": "bryanko01",
+   "name": "Kobe Bryant",
+   "headline": "MAMBA MENTALITY",
+   "nickname": "Black Mamba",
+   "team": "LAL",
+   "tier": "featured",
+   "facts": [
+    {
+     "text": "81 points vs. Toronto, Jan 22, 2006",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Kobe Bryant's 81 points",
+      "url": "https://www.nba.com/history/top-moments/2006-kobe-bryant-81-points"
+     }
+    },
+    {
+     "text": "28-of-46 FG, 7-of-13 3P, 18-of-20 FT in the 81-point game",
+     "verified": true,
+     "source": {
+      "label": "theScore: Kobe's 81-point performance",
+      "url": "https://thescore.com/nba/news/1214661"
+     }
+    },
+    {
+     "text": "55 of the 81 came in the second half",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Kobe Bryant's 81 points",
+      "url": "https://www.nba.com/history/top-moments/2006-kobe-bryant-81-points"
+     }
+    },
+    {
+     "text": "5 NBA championships",
+     "verified": true,
+     "source": {
+      "label": "ESPN: How Kobe made history with 81",
+      "url": "https://www.espn.com/espn/feature/story/_/id/14609380/how-los-angeles-lakers-kobe-bryant-made-history-81-point-game"
+     }
+    },
+    {
+     "text": "2008 MVP",
+     "verified": true,
+     "source": {
+      "label": "theScore: Kobe's 81-point performance",
+      "url": "https://thescore.com/nba/news/1214661"
+     }
+    }
+   ],
+   "eras": [
+    {
+     "id": "no8",
+     "label": "No. 8 era",
+     "season": null,
+     "team": "LAL",
+     "kind": "prime",
+     "jersey": "8"
+    },
+    {
+     "id": "no24",
+     "label": "No. 24 era",
+     "season": null,
+     "team": "LAL",
+     "kind": "prime",
+     "jersey": "24"
+    }
+   ],
+   "jerseys": [
+    {
+     "number": "8",
+     "source": {
+      "label": "ESPN: How Kobe made history with 81",
+      "url": "https://www.espn.com/espn/feature/story/_/id/14609380/how-los-angeles-lakers-kobe-bryant-made-history-81-point-game"
+     }
+    },
+    {
+     "number": "24",
+     "source": {
+      "label": "ESPN: How Kobe made history with 81",
+      "url": "https://www.espn.com/espn/feature/story/_/id/14609380/how-los-angeles-lakers-kobe-bryant-made-history-81-point-game"
+     }
+    }
+   ],
+   "slug": "bryanko01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Kobe Bryant in a historically accurate Los Angeles Lakers jersey number 24, with his number 8 era echoed on the side, colour palette purple and gold. His fadeaway jumper and the 81-point night are woven into the sides. Everything is one continuous photorealistic scene with signature moves and celebrations blending into both sides — no separate panels, frames or collage borders. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"MAMBA MENTALITY\" and the smaller nickname \"Black Mamba\". Small secondary text: \"81 POINTS\"; \"5× CHAMPION\"; \"2008 MVP\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Kobe Bryant in a historically accurate Los Angeles Lakers jersey number 24, with his number 8 era echoed on the side, colour palette purple and gold. His fadeaway jumper and the 81-point night are woven into the sides. Everything is one continuous photorealistic scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"MAMBA MENTALITY\" and the smaller nickname \"Black Mamba\". Small secondary text: \"81 POINTS\"; \"5× CHAMPION\"; \"2008 MVP\". No other text, no watermark.",
+    "animation": "Transparent-background animation asset: a realistic black mamba snake (olive-grey scales, inky black mouth interior) emerging from behind a circular portrait frame, wrapping once around the outside of the circle to form a closed ring, then holding still with subtle breathing and an occasional tongue flick. The centre of the frame stays empty and fully transparent. No lightning, no explosions, no person."
+   },
+   "assets": {
+    "banner": "/artwork/bryanko01/banner.webp",
+    "mobile": "/artwork/bryanko01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_033645_d32f1732-cf53-4e22-abe8-f29d37528664.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_033950_8b8f3c78-c0b8-4c4b-bb14-7ced272a1de7.png",
+     "mambaAnimation": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031526_4c0298ee-5b2b-4e31-9123-da34cc32d717.gif"
+    },
+    "reviewed": true,
+    "mambaAnimation": "/artwork/bryanko01/mamba.gif",
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: Black Mamba",
+      "banner: 81 POINTS",
+      "banner: 2008 MVP",
+      "mobile: Black Mamba"
+     ]
+    }
+   },
+   "status": "generated",
+   "artText": [
+    "MAMBA MENTALITY",
+    "Black Mamba",
+    "81 POINTS",
+    "5× CHAMPION",
+    "2008 MVP"
+   ]
+  },
+  {
+   "id": "westbru01",
+   "name": "Russell Westbrook",
+   "headline": "TRIPLE-DOUBLE MACHINE",
+   "team": "OKC",
+   "tier": "legend",
+   "facts": [
+    {
+     "text": "Career triple-double record",
+     "verified": false,
+     "note": "Not yet verified; hidden on the site and excluded from prompts."
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "westbru01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Russell Westbrook in a historically accurate Oklahoma City Thunder jersey, colour palette blue and orange. Explosive drive to the rim and triple-double energy blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"TRIPLE-DOUBLE MACHINE\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Russell Westbrook in a historically accurate Oklahoma City Thunder jersey, colour palette blue and orange. Explosive drive to the rim and triple-double energy blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"TRIPLE-DOUBLE MACHINE\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/westbru01/banner.webp",
+    "mobile": "/artwork/westbru01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034320_1108fdf4-a79e-4e8c-88f5-51854f6b8008.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034426_5eb2e113-a38d-412d-8e9f-07209dcde104.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: TRIPLE-DOUBLE MACHINE",
+      "mobile: TRIPLE-DOUBLE MACHINE"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "TRIPLE-DOUBLE MACHINE"
+   ]
+  },
+  {
+   "id": "chambwi01",
+   "name": "Wilt Chamberlain",
+   "headline": "THE IMPOSSIBLE 100",
+   "team": "PHW",
+   "tier": "legend",
+   "facts": [
+    {
+     "text": "100 points vs. the New York Knicks, March 2, 1962",
+     "verified": true,
+     "source": {
+      "label": "AP via AOL: Kobe Bryant scores 81 (Wilt record note)",
+      "url": "https://www.aol.com/articles/ap-kobe-bryant-scores-81-171133786.html"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "chambwi01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Wilt Chamberlain in a historically accurate Philadelphia Warriors jersey, colour palette royal blue and white. Vintage early-1960s arena atmosphere, the number 100 glowing in the haze. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE IMPOSSIBLE 100\". Small secondary text: \"100 POINTS · MARCH 2, 1962\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Wilt Chamberlain in a historically accurate Philadelphia Warriors jersey, colour palette royal blue and white. Vintage early-1960s arena atmosphere, the number 100 glowing in the haze. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE IMPOSSIBLE 100\". Small secondary text: \"100 POINTS · MARCH 2, 1962\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/chambwi01/banner.webp",
+    "mobile": "/artwork/chambwi01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034319_52ca3e0f-a9c3-4d95-8dc2-35ad5b81e38a.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034428_f877700e-2cd4-4a29-bb75-014a6a95cedb.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: 100 POINTS · MARCH 2, 1962"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE IMPOSSIBLE 100",
+    "100 POINTS · MARCH 2, 1962"
+   ]
+  },
+  {
+   "id": "onealsh01",
+   "name": "Shaquille O'Neal",
+   "headline": "UNSTOPPABLE FORCE",
+   "nickname": "Shaq",
+   "team": "LAL",
+   "tier": "legend",
+   "facts": [],
+   "eras": [],
+   "jerseys": [],
+   "slug": "onealsh01",
+   "prompts": {
+    "banner": "Photorealistic cinematic basketball banner in the style of a professional sports photograph. Portrait of Shaquille O'Neal in a gold Los Angeles Lakers jersey, big smile, with a powerful dunk in the background. Purple and gold palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"UNSTOPPABLE FORCE\" and the smaller nickname \"Shaq\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical basketball poster in the style of a professional sports photograph. Portrait of Shaquille O'Neal in a gold Los Angeles Lakers jersey, big smile, with a powerful dunk in the background. Purple and gold palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"UNSTOPPABLE FORCE\" and the smaller nickname \"Shaq\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/onealsh01/banner.webp",
+    "mobile": "/artwork/onealsh01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034322_08c77185-cbcf-4966-a3d9-0bba05c5ce38.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034427_2fb8eb61-058b-4f2c-9528-3169f4f92c45.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: UNSTOPPABLE FORCE",
+      "banner: Shaq",
+      "mobile: UNSTOPPABLE FORCE",
+      "mobile: Shaq"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "UNSTOPPABLE FORCE",
+    "Shaq"
+   ]
+  },
+  {
+   "id": "iversal01",
+   "name": "Allen Iverson",
+   "headline": "THE ANSWER",
+   "team": "PHI",
+   "tier": "legend",
+   "facts": [],
+   "eras": [],
+   "jerseys": [],
+   "slug": "iversal01",
+   "prompts": {
+    "banner": "Photorealistic cinematic basketball banner in the style of a professional sports photograph. Portrait of Allen Iverson in a Philadelphia 76ers jersey, determined expression, arena lights behind him, with his crossover dribble in the background. Blue, red and white palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"THE ANSWER\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical basketball poster in the style of a professional sports photograph. Portrait of Allen Iverson in a Philadelphia 76ers jersey, determined expression, arena lights behind him, with his crossover dribble in the background. Blue, red and white palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"THE ANSWER\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/iversal01/banner.webp",
+    "mobile": "/artwork/iversal01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034321_a35f75e7-8b01-4d6a-b526-a0b4f6078cc6.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034427_8b82a87e-ddac-4894-86a2-ddf7ece80dbe.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: THE ANSWER",
+      "mobile: THE ANSWER"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE ANSWER"
+   ]
+  },
+  {
+   "id": "duranke01",
+   "name": "Kevin Durant",
+   "headline": "THE SLIM REAPER",
+   "team": "GSW",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "50-40-90 in 2012-13 (.510/.416/.905) and 2022-23 (.560/.404/.919)",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: Kevin Durant",
+      "url": "https://www.basketball-reference.com/players/d/duranke01.html"
+     }
+    }
+   ],
+   "eras": [
+    {
+     "id": "okc",
+     "label": "Oklahoma City (50-40-90)",
+     "season": "2012–13",
+     "team": "OKC",
+     "kind": "record"
+    },
+    {
+     "id": "gsw",
+     "label": "Golden State",
+     "season": "2017–18",
+     "team": "GSW",
+     "kind": "championship"
+    },
+    {
+     "id": "bkn",
+     "label": "Brooklyn",
+     "season": "2020–21",
+     "team": "BKN",
+     "kind": "prime"
+    }
+   ],
+   "jerseys": [],
+   "slug": "duranke01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Kevin Durant. His three prime eras blend seamlessly across the scene: Oklahoma City Thunder (blue and orange) on the left, Golden State Warriors (royal blue and gold) in the centre background, Brooklyn Nets (black and white) on the right, each with his smooth high-release jump shot, in historically accurate jerseys of those teams. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE SLIM REAPER\". Small secondary text: \"50-40-90 ×2\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Kevin Durant. His three prime eras blend seamlessly above and below the portrait: Oklahoma City Thunder (blue and orange) at the top, Golden State Warriors (royal blue and gold) in the middle background, Brooklyn Nets (black and white) at the bottom, each with his smooth high-release jump shot, in historically accurate jerseys of those teams. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE SLIM REAPER\". Small secondary text: \"50-40-90 ×2\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/duranke01/banner.webp",
+    "mobile": "/artwork/duranke01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034319_2b3e71b7-e79f-49ac-809a-9aa8518d99cd.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034431_f8ffa286-3203-44ab-afbd-1ea5e1533f92.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: THE SLIM REAPER",
+      "banner: 50-40-90 ×2",
+      "mobile: THE SLIM REAPER"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE SLIM REAPER",
+    "50-40-90 ×2"
+   ]
+  },
+  {
+   "id": "rosede01",
+   "name": "Derrick Rose",
+   "headline": "THE YOUNGEST MVP",
+   "team": "CHI",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "Youngest MVP in NBA history: 22 years, 191 days (2010-11)",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Rose youngest MVP (2011)",
+      "url": "https://www.nba.com/news/history-top-moments-rose-youngest-mvp-2011"
+     }
+    },
+    {
+     "text": "25.0 PPG, 7.7 APG, 4.1 RPG in his MVP season",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Rose youngest MVP (2011)",
+      "url": "https://www.nba.com/news/history-top-moments-rose-youngest-mvp-2011"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "rosede01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Derrick Rose in a historically accurate Chicago Bulls jersey, colour palette red, black and white. Acrobatic drive and layup blended into the side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE YOUNGEST MVP\". Small secondary text: \"MVP AT 22\"; \"25.0 PPG · 7.7 APG\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Derrick Rose in a historically accurate Chicago Bulls jersey, colour palette red, black and white. Acrobatic drive and layup blended into the side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE YOUNGEST MVP\". Small secondary text: \"MVP AT 22\"; \"25.0 PPG · 7.7 APG\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/rosede01/banner.webp",
+    "mobile": "/artwork/rosede01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034320_2f221f42-425d-451f-ae30-28eaeae54366.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034426_36bf943f-c528-4a77-ade1-4e7bcc507054.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: THE YOUNGEST MVP"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE YOUNGEST MVP",
+    "MVP AT 22",
+    "25.0 PPG · 7.7 APG"
+   ]
+  },
+  {
+   "id": "lillada01",
+   "name": "Damian Lillard",
+   "headline": "DAME TIME",
+   "team": "POR",
+   "tier": "star",
+   "facts": [],
+   "eras": [],
+   "jerseys": [],
+   "slug": "lillada01",
+   "prompts": {
+    "banner": "Photorealistic cinematic basketball banner in the style of a professional sports photograph. Portrait of Damian Lillard in a red and black Portland Trail Blazers jersey, calm confident expression, with a long-range jump shot and him tapping his wrist in the background. Red, black and white palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"DAME TIME\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical basketball poster in the style of a professional sports photograph. Portrait of Damian Lillard in a red and black Portland Trail Blazers jersey, calm confident expression, with a long-range jump shot and him tapping his wrist in the background. Red, black and white palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"DAME TIME\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/lillada01/banner.webp",
+    "mobile": "/artwork/lillada01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034354_950ab404-f4cc-4d1c-93d2-fd12aa70c95e.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034458_ff810cf8-99a7-4c2f-aff7-6bdbd7ab3fa5.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: DAME TIME",
+      "mobile: DAME TIME"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "DAME TIME"
+   ]
+  },
+  {
+   "id": "mcgratr01",
+   "name": "Tracy McGrady",
+   "headline": "13 POINTS. 33 SECONDS.",
+   "nickname": "T-Mac",
+   "team": "HOU",
+   "tier": "legend",
+   "facts": [
+    {
+     "text": "13 points in the closing seconds to beat San Antonio 81-80, Dec 9, 2004",
+     "verified": true,
+     "source": {
+      "label": "UPI: Houston 81, San Antonio 80 (Dec 9, 2004)",
+      "url": "https://www.upi.com/Sports_News/2004/12/09/NBA-Houston-81-San-Antonio-80/89511102653279/"
+     },
+     "note": "Timing is reported as 33 seconds (UPI, NBA.com video) and 35 seconds (Houston Chronicle, NBA Hall of Fame profile)"
+    }
+   ],
+   "headlineNote": "Sources differ between 33 and 35 seconds; the headline follows UPI and NBA.com video.",
+   "eras": [],
+   "jerseys": [],
+   "slug": "mcgratr01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Tracy McGrady in a historically accurate Houston Rockets jersey, colour palette red, silver and black. Rapid-fire three-pointers under a glowing game clock in the final seconds, blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"13 POINTS. 33 SECONDS.\" and the smaller nickname \"T-Mac\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Tracy McGrady in a historically accurate Houston Rockets jersey, colour palette red, silver and black. Rapid-fire three-pointers under a glowing game clock in the final seconds, blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"13 POINTS. 33 SECONDS.\" and the smaller nickname \"T-Mac\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/mcgratr01/banner.webp",
+    "mobile": "/artwork/mcgratr01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_ecd5b1f8-6354-43d3-aec4-d7c8863d8d99.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034500_da2b9164-2ab3-4933-91f0-bccfcd7db107.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: 13 POINTS. 33 SECONDS.",
+      "mobile: 13 POINTS. 33 SECONDS.",
+      "mobile: T-Mac"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "13 POINTS. 33 SECONDS.",
+    "T-Mac"
+   ]
+  },
+  {
+   "id": "leonaka01",
+   "name": "Kawhi Leonard",
+   "headline": "FOUR BOUNCES",
+   "team": "TOR",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "2019 Game 7 buzzer-beater vs. Philadelphia that bounced four times",
+     "verified": false,
+     "note": "Not yet verified; hidden on the site and excluded from prompts."
+    }
+   ],
+   "eras": [
+    {
+     "id": "sas",
+     "label": "San Antonio",
+     "season": "2015–16",
+     "team": "SAS",
+     "kind": "prime"
+    },
+    {
+     "id": "lac",
+     "label": "LA Clippers",
+     "season": "2023–24",
+     "team": "LAC",
+     "kind": "prime"
+    }
+   ],
+   "jerseys": [],
+   "slug": "leonaka01",
+   "prompts": {
+    "banner": "Photorealistic cinematic basketball banner in the style of a professional sports photograph. Portrait of Kawhi Leonard in a Toronto Raptors jersey, calm stoic expression, with a jump shot and a ball on the rim in the background. Red, black and silver palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"FOUR BOUNCES\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical basketball poster in the style of a professional sports photograph. Portrait of Kawhi Leonard in a Toronto Raptors jersey, calm stoic expression, with a jump shot and a ball on the rim in the background. Red, black and silver palette. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Shallow depth of field, rim light. Bold title text \"FOUR BOUNCES\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/leonaka01/banner.webp",
+    "mobile": "/artwork/leonaka01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_a83d1d9a-6f80-44cb-aa07-8eacd6fccd10.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034459_bfb97c1f-6489-4759-90a6-c9c798053867.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: FOUR BOUNCES",
+      "mobile: FOUR BOUNCES"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "FOUR BOUNCES"
+   ]
+  },
+  {
+   "id": "thompkl01",
+   "name": "Klay Thompson",
+   "headline": "37 IN ONE QUARTER",
+   "team": "GSW",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "NBA-record 37 points in one quarter, Jan 23, 2015",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Klay's 37-point quarter",
+      "url": "https://www.nba.com/warriors/news-blogs/tdiwh-klay37"
+     }
+    },
+    {
+     "text": "13-of-13 FG and 9-of-9 3P in the quarter",
+     "verified": true,
+     "source": {
+      "label": "Sky Sports: Klay Thompson's record quarter",
+      "url": "https://www.skysports.com/nba/news/12040/11963955/remembering-klay-thompsons-record-breaking-37-point-quarter"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "thompkl01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Klay Thompson in a historically accurate Golden State Warriors jersey, colour palette royal blue and gold. A blazing quarter of perfect shooting, ball trajectories glowing. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"37 IN ONE QUARTER\". Small secondary text: \"13/13 FG · 9/9 3PT\"; \"JAN 23, 2015\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Klay Thompson in a historically accurate Golden State Warriors jersey, colour palette royal blue and gold. A blazing quarter of perfect shooting, ball trajectories glowing. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"37 IN ONE QUARTER\". Small secondary text: \"13/13 FG · 9/9 3PT\"; \"JAN 23, 2015\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/thompkl01/banner.webp",
+    "mobile": "/artwork/thompkl01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034350_c039170f-5fa4-4822-bf27-50a6aa276028.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034456_fa3c4425-ef5f-4bd6-bd66-7b12ee29b5ab.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: 37 IN ONE QUARTER"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "37 IN ONE QUARTER",
+    "13/13 FG · 9/9 3PT",
+    "JAN 23, 2015"
+   ]
+  },
+  {
+   "id": "jokicni01",
+   "name": "Nikola Jokić",
+   "headline": "THE BASKETBALL GENIUS",
+   "team": "DEN",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "2023-24 MVP (79 first-place votes)",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: 2023-24 awards voting",
+      "url": "https://www.basketball-reference.com/awards/awards_2024.html"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "jokicni01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Nikola Jokić in a historically accurate Denver Nuggets jersey, colour palette navy and gold. No-look pass and calm genius, glowing passing lanes like a chessboard. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE BASKETBALL GENIUS\". Small secondary text: \"2024 MVP\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Nikola Jokić in a historically accurate Denver Nuggets jersey, colour palette navy and gold. No-look pass and calm genius, glowing passing lanes like a chessboard. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE BASKETBALL GENIUS\". Small secondary text: \"2024 MVP\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/jokicni01/banner.webp",
+    "mobile": "/artwork/jokicni01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_46d734c3-ca14-4f4b-a346-fac46ab547ce.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034458_f1439362-cc26-44bc-afce-c01c69ad2484.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: 2024 MVP",
+      "mobile: THE BASKETBALL GENIUS"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE BASKETBALL GENIUS",
+    "2024 MVP"
+   ]
+  },
+  {
+   "id": "antetgi01",
+   "name": "Giannis Antetokounmpo",
+   "headline": "50 FOR THE CROWN",
+   "nickname": "The Greek Freak",
+   "team": "MIL",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "50 points, 14 rebounds, 5 blocks in the 2021 title-clinching Game 6",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Giannis 50 in Game 6",
+      "url": "https://www.nba.com/news/nba-twitter-reacts-to-bucks-winning-title"
+     }
+    },
+    {
+     "text": "2021 Finals MVP: 35.2 PPG in the series",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: 2021 Finals Game 6 recap",
+      "url": "https://www.nba.com/news/the-wrap-full-coverage-from-game-6-of-the-2021-nba-finals"
+     },
+     "note": "Rebounding is reported as 13.1 (NBA.com) and 13.2 (theScore, CBS), so it is omitted."
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "antetgi01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Giannis Antetokounmpo in a historically accurate Milwaukee Bucks jersey, colour palette green and cream. Huge block and dunk from the 2021 Finals clincher blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"50 FOR THE CROWN\" and the smaller nickname \"The Greek Freak\". Small secondary text: \"50 PTS · 14 REB · 5 BLK\"; \"2021 FINALS MVP\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Giannis Antetokounmpo in a historically accurate Milwaukee Bucks jersey, colour palette green and cream. Huge block and dunk from the 2021 Finals clincher blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"50 FOR THE CROWN\" and the smaller nickname \"The Greek Freak\". Small secondary text: \"50 PTS · 14 REB · 5 BLK\"; \"2021 FINALS MVP\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/antetgi01/banner.webp",
+    "mobile": "/artwork/antetgi01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034353_c4c80efd-f0be-4e9d-a9bc-c56d3985d9f0.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034457_39600d91-b513-4b53-8d11-b4a4d8cfed20.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: 50 FOR THE CROWN",
+      "banner: The Greek Freak",
+      "mobile: 50 PTS · 14 REB · 5 BLK",
+      "mobile: 2021 FINALS MVP"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "50 FOR THE CROWN",
+    "The Greek Freak",
+    "50 PTS · 14 REB · 5 BLK",
+    "2021 FINALS MVP"
+   ]
+  },
+  {
+   "id": "johnsma02",
+   "name": "Magic Johnson",
+   "headline": "SHOWTIME",
+   "team": "LAL",
+   "tier": "legend",
+   "facts": [],
+   "eras": [],
+   "jerseys": [],
+   "slug": "johnsma02",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Magic Johnson in a historically accurate Los Angeles Lakers jersey, colour palette purple and gold. Showtime fast break and no-look pass blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"SHOWTIME\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Magic Johnson in a historically accurate Los Angeles Lakers jersey, colour palette purple and gold. Showtime fast break and no-look pass blended into the sides. Everything is one continuous photorealistic scene with signature moves and celebrations blending in above and below the portrait — no separate panels, frames or collage borders. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"SHOWTIME\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/johnsma02/banner.webp",
+    "mobile": "/artwork/johnsma02/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034352_05c28413-844f-462e-be90-f0a63d03efeb.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_033834_74235c08-e15d-4756-bcd6-37823c13c853.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: SHOWTIME",
+      "mobile: SHOWTIME"
+     ]
+    },
+    "compositing": "partial"
+   },
+   "status": "generated",
+   "artText": [
+    "SHOWTIME"
+   ]
+  },
+  {
+   "id": "birdla01",
+   "name": "Larry Bird",
+   "headline": "THE ORIGINAL 50-40-90",
+   "team": "BOS",
+   "tier": "legend",
+   "facts": [
+    {
+     "text": "First 50-40-90 seasons: 1986-87 (.525/.400/.910) and 1987-88 (.527/.414/.916)",
+     "verified": true,
+     "source": {
+      "label": "Basketball-Reference: Larry Bird",
+      "url": "https://www.basketball-reference.com/players/b/birdla01.html"
+     }
+    }
+   ],
+   "eras": [
+    {
+     "id": "1987",
+     "label": "50-40-90 (1986-87)",
+     "season": "1986–87",
+     "team": "BOS",
+     "kind": "record"
+    },
+    {
+     "id": "1988",
+     "label": "50-40-90 (1987-88)",
+     "season": "1987–88",
+     "team": "BOS",
+     "kind": "record"
+    }
+   ],
+   "jerseys": [],
+   "slug": "birdla01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Larry Bird in a historically accurate Boston Celtics jersey, colour palette green and white. Classic jump shot from the 1980s blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE ORIGINAL 50-40-90\". Small secondary text: \"1986-87 · 1987-88\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Larry Bird in a historically accurate Boston Celtics jersey, colour palette green and white. Classic jump shot from the 1980s blended into the sides. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE ORIGINAL 50-40-90\". Small secondary text: \"1986-87 · 1987-88\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/birdla01/banner.webp",
+    "mobile": "/artwork/birdla01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034354_1c92cecb-1a7f-43dc-97e9-5c04f69c6b84.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034459_cee0b937-d574-4e11-a47a-fb0d676aad35.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: 1986-87 · 1987-88",
+      "mobile: THE ORIGINAL 50-40-90"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE ORIGINAL 50-40-90",
+    "1986-87 · 1987-88"
+   ]
+  },
+  {
+   "id": "duncati01",
+   "name": "Tim Duncan",
+   "headline": "THE BIG FUNDAMENTAL",
+   "team": "SAS",
+   "tier": "legend",
+   "facts": [],
+   "eras": [],
+   "jerseys": [],
+   "slug": "duncati01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Tim Duncan in a historically accurate San Antonio Spurs jersey, colour palette black and silver. Bank shot off the glass blended into the side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE BIG FUNDAMENTAL\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Tim Duncan in a historically accurate San Antonio Spurs jersey, colour palette black and silver. Bank shot off the glass blended into the side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE BIG FUNDAMENTAL\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/duncati01/banner.webp",
+    "mobile": "/artwork/duncati01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034350_bed72c5a-412b-47b9-8142-b90e73e39012.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034456_4b3b96af-6655-4991-92e9-b78862bf84da.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: THE BIG FUNDAMENTAL"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE BIG FUNDAMENTAL"
+   ]
+  },
+  {
+   "id": "olajuha01",
+   "name": "Hakeem Olajuwon",
+   "headline": "THE DREAM",
+   "team": "HOU",
+   "tier": "legend",
+   "facts": [],
+   "eras": [],
+   "jerseys": [],
+   "slug": "olajuha01",
+   "prompts": {
+    "banner": "Photorealistic cinematic sports banner, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Hakeem Olajuwon in a historically accurate Houston Rockets jersey, colour palette red, silver and black. The Dream Shake post move blended into the side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE DREAM\". No other text, no watermark.",
+    "mobile": "Photorealistic cinematic vertical sports poster, shot like a real professional photograph. Large central realistic photographic portrait with an accurate true-to-life likeness of NBA player Hakeem Olajuwon in a historically accurate Houston Rockets jersey, colour palette red, silver and black. The Dream Shake post move blended into the side. Seamless cinematic photo compositing: the central portrait and the surrounding action shots melt into one another through feathered edges, soft gradient masks and drifting atmospheric smoke and haze, so every figure fades naturally into the next — no visible borders, hard edges, rectangular cutouts, panels or frames. Real arena lighting, 85mm lens, shallow depth of field, natural skin texture, dramatic rim light, subtle haze. Bold title text \"THE DREAM\". No other text, no watermark."
+   },
+   "assets": {
+    "banner": "/artwork/olajuha01/banner.webp",
+    "mobile": "/artwork/olajuha01/mobile.webp",
+    "source": {
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034350_67a6bc0f-4775-49b4-8fe4-456304ce4d82.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_034459_8b55dadf-a269-4094-b1b4-c085577b6fc6.png"
+    },
+    "reviewed": true,
+    "style": "photoreal",
+    "textCheck": {
+     "passed": false,
+     "missing": [
+      "banner: THE DREAM",
+      "mobile: THE DREAM"
+     ]
+    },
+    "compositing": "seamless"
+   },
+   "status": "generated",
+   "artText": [
+    "THE DREAM"
+   ]
+  }
+ ]
+}

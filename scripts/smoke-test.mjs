@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+// Browser smoke tests against a running site (CI runs it against `next start`).
+//   BASE_URL=http://127.0.0.1:3000 PW_DIR=/path/with/playwright node scripts/smoke-test.mjs
+// Checks every page on a phone and a desktop viewport: loads, no JavaScript errors, no sideways
+// page scroll, key content present; plus a few interactions. Failures print as GitHub annotations.
+
+import { createRequire } from 'node:module'
+
+const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:3000'
+const require = createRequire((process.env.PW_DIR ?? process.cwd()) + '/')
+const { chromium } = require('playwright')
+// HARNESS=1 maps routes to a single-page test harness (index.html?route=…) instead of real paths.
+const url = (path) => {
+  if (!process.env.HARNESS) return BASE + path
+  const [p, q = ''] = path.split('?')
+  const route = { '/': 'home', '/fifty-forty-ninety': 'fifty', '/players': 'players', '/analytic-breakers': 'breakers', '/stats': 'stats', '/awards': 'awards' }[p]
+  return route ? `${BASE}/index.html?route=${route}${q ? '&' + q : ''}` : null
+}
+
+const PAGES = [
+  { path: '/', text: 'What does it cost to build an NBA champion?' },
+  { path: '/fifty-forty-ninety', text: 'The 50–40–90 Club' },
+  { path: '/players', text: 'NBA Player Financial Database' },
+  { path: '/analytic-breakers', text: 'The Analytic Breakers' },
+  { path: '/stats', text: 'NBA stats center' },
+  { path: '/awards', text: 'NBA award voting' },
+  { path: '/finances', text: null },
+  { path: '/compare', text: null },
+  { path: '/simulator', text: null },
+  { path: '/methodology', text: 'How every number is sourced and calculated' },
+  { path: '/about', text: null },
+]
+const VIEWPORTS = [
+  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: 'desktop', viewport: { width: 1366, height: 900 } },
+]
+
+const failures = []
+const notices = []
+const fail = (msg) => {
+  failures.push(msg)
+  console.log(`::error::${msg}`)
+}
+
+const browser = await chromium.launch()
+try {
+  for (const vp of VIEWPORTS) {
+    const ctx = await browser.newContext({ viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch })
+    for (const pg of PAGES) {
+      const target = url(pg.path)
+      if (!target) continue
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => {
+        if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text())
+      })
+      const res = await page.goto(target, { waitUntil: 'networkidle', timeout: 45_000 })
+      if (!res || res.status() >= 400) fail(`${pg.path} (${vp.name}): HTTP ${res?.status()}`)
+      await page.waitForTimeout(300)
+      if (pg.text && !(await page.getByText(pg.text, { exact: false }).first().isVisible().catch(() => false))) fail(`${pg.path} (${vp.name}): missing "${pg.text}"`)
+      const overflow = await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)
+      if (overflow > 1) fail(`${pg.path} (${vp.name}): page scrolls sideways by ${overflow}px`)
+      for (const e of errors) fail(`${pg.path} (${vp.name}): JS error: ${e.slice(0, 200)}`)
+      await page.close()
+    }
+
+    // ——— Interactions ———
+    const target = url('/fifty-forty-ninety')
+    if (target) {
+      const page = await ctx.newPage()
+      const cdn = {}
+      let cdnRequests = 0
+      const cdnFailures = new Set()
+      page.on('request', (r) => { if (r.url().includes('cdn.nba.com')) cdnRequests++ })
+      page.on('requestfailed', (r) => { if (r.url().includes('cdn.nba.com')) cdnFailures.add(r.failure()?.errorText) })
+      page.on('response', (r) => {
+        if (r.url().includes('cdn.nba.com')) cdn[r.status()] = (cdn[r.status()] ?? 0) + 1
+      })
+      await page.goto(target, { waitUntil: 'networkidle' })
+      const members = await page.locator('#club ol > li').count()
+      if (members !== 14) fail(`50–40–90 (${vp.name}): expected 14 member cards, found ${members}`)
+      await page.locator('#profiles').getByRole('button', { name: /Steve Nash/ }).first().click()
+      await page.waitForTimeout(300)
+      const heading = await page.locator('#profiles h3').first().textContent()
+      if (!heading?.includes('Steve Nash')) fail(`50–40–90 (${vp.name}): profile did not switch to Steve Nash (got "${heading}")`)
+      await page.getByLabel('Include seasons below today').check()
+      await page.locator('#compare select').first().selectOption({ index: 3 })
+      const rows = await page.locator('#compare table tbody tr').count()
+      if (rows !== 3) fail(`50–40–90 (${vp.name}): comparison table should have 3 rows, found ${rows}`)
+      // Images: logos/headshots should load from the NBA CDN (warn only: the CDN is outside our control).
+      const loaded = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length)
+      const total = await page.evaluate(() => document.images.length)
+      const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length)
+      const sample = await page.evaluate(() => [...document.images].filter((i) => i.getClientRects().length > 0).slice(0, 2).map((i) => `${i.currentSrc || i.src} loading=${i.loading} complete=${i.complete} w=${i.naturalWidth} top=${Math.round(i.getBoundingClientRect().top)}`).join(' | '))
+      notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded, ${broken} broken; CDN requests ${cdnRequests}, responses ${JSON.stringify(cdn)}, failures ${JSON.stringify([...cdnFailures])}; visible sample: ${sample}`)
+      if (broken > 0) fail(`50–40–90 (${vp.name}): ${broken} broken images were not replaced by fallbacks`)
+      // The NBA image CDN refuses headless browsers on CI servers (HTTP/2 protocol error), so zero loads here is
+      // expected; what matters is that every image shows its fallback instead of an empty box (checked above).
+      await page.close()
+    }
+    const breakers = url('/analytic-breakers?player=bryanko01')
+    if (breakers) {
+      const page = await ctx.newPage()
+      await page.goto(breakers, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: /Show Kobe/ }).click()
+      await page.waitForTimeout(2600)
+      const ring = await page.locator('[aria-label*="framed by a black mamba"]').count()
+      if (ring !== 1) fail(`Breakers (${vp.name}): Black Mamba frame did not complete`)
+      await page.close()
+    }
+    const awards = url('/awards')
+    if (awards) {
+      const page = await ctx.newPage()
+      await page.goto(awards, { waitUntil: 'networkidle' })
+      const total = await page.locator('tfoot td').nth(1).textContent()
+      if (total?.trim() !== '100.00%') fail(`Awards (${vp.name}): vote shares total "${total}" instead of 100.00%`)
+      await page.close()
+    }
+    const home = url('/?season=2015–16')
+    if (home) {
+      const page = await ctx.newPage()
+      await page.goto(home, { waitUntil: 'networkidle' })
+      const val = await page.locator('#season-select').inputValue()
+      if (val !== '2015–16') fail(`home (${vp.name}): deep link selected ${val}`)
+      const logoOk = await page.evaluate(() => [...document.images].some((i) => i.src.includes('/logos/nba/') && i.complete && i.naturalWidth > 0))
+      notices.push(`home (${vp.name}): team logo ${logoOk ? 'loaded' : 'not loaded'}`)
+      await page.close()
+    }
+    await ctx.close()
+  }
+} finally {
+  await browser.close()
+}
+
+// Direct check of the NBA image CDN URL patterns used by lib/media.ts (diagnostic only).
+try {
+  const ctx = await (await import('node:module')).createRequire((process.env.PW_DIR ?? process.cwd()) + '/')('playwright').request.newContext()
+  for (const u of [
+    'https://cdn.nba.com/logos/nba/1610612752/primary/L/logo.svg',
+    'https://cdn.nba.com/logos/nba/1610612752/global/L/logo.svg',
+    'https://cdn.nba.com/headshots/nba/latest/260x190/1630217.png',
+    'https://cdn.nba.com/headshots/nba/latest/1040x760/1630217.png',
+  ]) {
+    const r = await ctx.get(u, { timeout: 20_000 }).catch((e) => ({ status: () => `error ${e.message.slice(0, 80)}`, headers: () => ({}) }))
+    notices.push(`CDN ${u.replace('https://cdn.nba.com', '')}: ${r.status()} ${r.headers()['content-type'] ?? ''}`)
+  }
+  await ctx.dispose()
+} catch (e) {
+  notices.push(`CDN check failed: ${e.message.slice(0, 120)}`)
+}
+
+// Live-data server routes (only against a real Next.js server, not the local harness).
+if (!process.env.HARNESS) {
+  for (const path of ['/api/nba/scoreboard', '/api/nba/schedule']) {
+    try {
+      const r = await fetch(BASE + path)
+      const j = await r.json()
+      const count = Array.isArray(j.data) ? j.data.length : j.data?.games?.length
+      notices.push(`${path}: HTTP ${r.status}, ${j.data ? `${count} games` : `no data (${j.error})`}, stale=${j.stale}`)
+      if (r.status === 200 && !j.fetchedAt) fail(`${path}: 200 without fetchedAt`)
+    } catch (e) {
+      notices.push(`${path}: request failed ${e.message}`)
+    }
+  }
+}
+
+for (const n of notices) console.log(`::notice::${n}`)
+console.log(failures.length ? `${failures.length} smoke-test failure(s)` : 'All smoke tests passed')
+process.exit(failures.length ? 1 : 0)

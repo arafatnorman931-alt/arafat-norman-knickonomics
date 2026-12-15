@@ -774,7 +774,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Chris Chiozza",
         "position": "PG",
         "number": "2",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -790,7 +791,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Jeff Dowtin Jr.",
         "position": "PG",
         "number": "21",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -1011,7 +1013,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Justin Jackson",
         "position": "SF",
         "number": "44",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -1075,7 +1078,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Axel Toupane",
         "position": "SF",
         "number": "66",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -1120,7 +1124,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Kostas Antetokounmpo",
         "position": "PF",
         "number": "37",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -1136,7 +1141,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Devontae Cacok",
         "position": "C",
         "number": "12",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -1373,7 +1379,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Jordan Loyd",
         "position": "PG",
         "number": "8",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -1506,7 +1513,8 @@ export const championSeasons: ChampionSeason[] = [
         "name": "Chris Boucher",
         "position": "PF",
         "number": "25",
-        "salary": 0,
+        "salary": null,
+        "salaryNote": "The original dataset listed $0, which is not a real NBA salary; shown as not verified until a source is found.",
         "onRoster": true
       },
       {
@@ -4880,3 +4888,8 @@ export const championSeasons: ChampionSeason[] = [
 
 import { applySalaryAdditions } from '@/lib/salary-additions'
 applySalaryAdditions(championSeasons)
+
+// Keep payrollStatus consistent with the data: "complete" only when every listed salary is verified.
+for (const s of championSeasons) {
+  s.payrollStatus = s.players.every((p) => p.salary !== null) ? 'complete' : 'partial'
+}
