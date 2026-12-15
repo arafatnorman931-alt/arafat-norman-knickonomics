@@ -220,6 +220,15 @@ test('schedule window and delayed flag', () => {
   eq(live.isDelayed(new Date(Date.now() - 5 * 60_000).toISOString()), true)
 })
 
+test('schedule fallback scoreboard picks today (Eastern) with scores', () => {
+  const sb = live.scoreboardFromSchedule({ leagueSchedule: { gameDates: [
+    { gameDate: '12/14/2026 00:00:00', games: [{ gameId: 'x', gameDateEst: '2026-12-14T00:00:00Z', gameStatus: 3, gameStatusText: 'Final', homeTeam: { teamTricode: 'NYK', score: 110 }, awayTeam: { teamTricode: 'BOS', score: 104 } }] },
+    { gameDate: '12/15/2026 00:00:00', games: [{ gameId: 'y', gameDateEst: '2026-12-15T00:00:00Z', gameStatus: 1, homeTeam: {}, awayTeam: {} }] },
+  ] } }, '2026-12-14')
+  eq(sb.games.map((g) => [g.gameId, g.status, g.home.score, g.away.score]), [['x', 'final', 110, 104]])
+  eq(live.easternDate(new Date('2026-12-15T03:00:00Z')), '2026-12-14')
+})
+
 // ——— Analytic Breakers manifest ———
 const art = await import('./artwork.mjs')
 const manifest = JSON.parse(readFileSync(resolve(ROOT, 'data/artwork/manifest.json'), 'utf8'))

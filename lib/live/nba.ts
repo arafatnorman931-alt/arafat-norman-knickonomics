@@ -131,3 +131,37 @@ export function isDelayed(fetchedAt: string, now = Date.now()): boolean {
   const t = Date.parse(fetchedAt)
   return !Number.isFinite(t) || now - t > DELAYED_AFTER_MS
 }
+
+/** "Today" in New York (NBA schedule dates are Eastern). */
+export function easternDate(d = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+}
+
+/**
+ * Fallback scoreboard built from the season schedule feed, which carries each game's status and
+ * score but refreshes less often than the live feed. Always served as delayed.
+ */
+export function scoreboardFromSchedule(json: any, dateEt: string): { gameDate: string; games: LiveGame[] } {
+  const dates = json?.leagueSchedule?.gameDates
+  if (!Array.isArray(dates)) throw new Error('Unexpected schedule format')
+  const [y, m, d] = dateEt.split('-')
+  const label = `${m}/${d}/${y}`
+  const games: LiveGame[] = []
+  for (const day of dates) {
+    for (const g of Array.isArray(day?.games) ? day.games : []) {
+      const est = str(g?.gameDateEst).slice(0, 10)
+      if (est !== dateEt && !str(day?.gameDate).startsWith(label)) continue
+      games.push({
+        gameId: str(g.gameId),
+        status: g.gameStatus === 2 ? 'live' : g.gameStatus === 3 ? 'final' : 'scheduled',
+        statusText: str(g.gameStatusText).trim(),
+        period: null,
+        clock: null,
+        startUtc: str(g.gameDateTimeUTC) || null,
+        home: team(g.homeTeam),
+        away: team(g.awayTeam),
+      })
+    }
+  }
+  return { gameDate: dateEt, games }
+}
