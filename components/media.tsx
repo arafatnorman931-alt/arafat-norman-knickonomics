@@ -5,68 +5,77 @@ import { franchiseAbbr, headshotUrl, initials, teamLogoUrl } from '@/lib/media'
 import { teamTheme } from '@/lib/teams'
 
 /**
- * Marks an image as failed when it broke before React hydrated (its onError never reached us):
- * after mount, a complete image with no pixels is a failed load.
+ * Image that starts hidden over a fallback and is revealed only once it has really loaded.
+ * If the request fails, stalls, or is blocked without firing an error event, the fallback stays.
+ * Also catches images that finished (or broke) before React hydrated.
  */
-function useBrokenImageCheck(setFailed: (v: boolean) => void) {
+function useImageState() {
   const ref = useRef<HTMLImageElement | null>(null)
+  const [state, setState] = useState<'pending' | 'loaded' | 'failed'>('pending')
   useEffect(() => {
     const img = ref.current
-    if (img && img.complete && img.naturalWidth === 0 && img.naturalHeight === 0) setFailed(true)
-  }, [setFailed])
-  return ref
+    if (!img || !img.complete) return
+    setState(img.naturalWidth > 0 ? 'loaded' : 'failed')
+  }, [])
+  return {
+    ref,
+    state,
+    onLoad: () => setState('loaded'),
+    onError: () => setState('failed'),
+  }
 }
 
-/** NBA team logo; falls back to the team code in its colours if the image is unavailable. */
+/** NBA team logo; the team code in its colours shows until (unless) the logo loads. */
 export function TeamLogo({ team, size = 28, className = '' }: { team: string; size?: number; className?: string }) {
-  const [failed, setFailed] = useState(false)
-  const ref = useBrokenImageCheck(setFailed)
+  const img = useImageState()
   const url = teamLogoUrl(team)
   const abbr = franchiseAbbr(team) ?? team
-  if (!url || failed) {
-    const t = teamTheme(abbr)
-    if (size < 22) {
-      return (
-        <span
-          role="img"
-          aria-label={abbr}
-          title={abbr}
-          className={`inline-block shrink-0 rounded-full ${className}`}
-          style={{ width: size * 0.7, height: size * 0.7, background: t.primary, border: `2px solid ${t.secondary}` }}
-        />
-      )
-    }
-    return (
+  const t = teamTheme(abbr)
+  const showImage = url && img.state !== 'failed'
+  const fallback =
+    size < 22 ? (
+      <span className="block rounded-full" style={{ width: size * 0.7, height: size * 0.7, background: t.primary, border: `2px solid ${t.secondary}` }} />
+    ) : (
       <span
-        aria-label={`${abbr} logo unavailable`}
-        className={`inline-grid shrink-0 place-items-center rounded-full text-[10px] font-bold ${className}`}
-        style={{ width: size, height: size, background: t.primary, color: '#fff', border: `2px solid ${t.secondary}` }}
+        className="grid h-full w-full place-items-center rounded-full text-[10px] font-bold"
+        style={{ background: t.primary, color: '#fff', border: `2px solid ${t.secondary}` }}
       >
         {abbr.slice(0, 3)}
       </span>
     )
-  }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      ref={ref}
-      src={url}
-      alt={`${abbr} logo`}
-      referrerPolicy="no-referrer"
-      width={size}
-      height={size}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className={`shrink-0 object-contain ${className}`}
+    <span
+      role="img"
+      aria-label={`${abbr} logo`}
+      title={abbr}
+      className={`relative inline-grid shrink-0 place-items-center ${className}`}
       style={{ width: size, height: size }}
-    />
+    >
+      {img.state !== 'loaded' && fallback}
+      {showImage && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          ref={img.ref}
+          src={url}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={img.onLoad}
+          onError={img.onError}
+          className="absolute inset-0 h-full w-full object-contain transition-opacity duration-300"
+          style={{ opacity: img.state === 'loaded' ? 1 : 0 }}
+        />
+      )}
+    </span>
   )
 }
 
 /**
  * Player headshot from the NBA CDN, cropped to a circle on a team-colour background.
- * Without a verified NBA person ID (or if the image fails) it shows the player's initials.
+ * Initials show without a verified NBA person ID, while loading, or if the image fails.
  */
 export function PlayerHeadshot({
   id,
@@ -83,38 +92,35 @@ export function PlayerHeadshot({
   nbaId?: number | null
   className?: string
 }) {
-  const [failed, setFailed] = useState(false)
-  const ref = useBrokenImageCheck(setFailed)
+  const img = useImageState()
   const url = headshotUrl(id, nbaId)
   const t = teamTheme(franchiseAbbr(team ?? '') ?? 'NYK')
-  const ring = { width: size, height: size, background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }
-  if (!url || failed) {
-    return (
-      <span
-        role="img"
-        aria-label={`${name} (no photo available)`}
-        className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white ${className}`}
-        style={{ ...ring, fontSize: Math.max(11, size * 0.34) }}
-      >
-        <span style={{ textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{initials(name)}</span>
-      </span>
-    )
-  }
+  const showImage = url && img.state !== 'failed'
   return (
-    <span className={`inline-block shrink-0 overflow-hidden rounded-full ${className}`} style={ring}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={ref}
-        src={url}
-        alt={name}
-        referrerPolicy="no-referrer"
-        width={size}
-        height={size}
-        loading="lazy"
-        decoding="async"
-        onError={() => setFailed(true)}
-        className="h-full w-full object-cover object-top"
-      />
+    <span
+      role="img"
+      aria-label={img.state === 'loaded' ? name : `${name} (no photo available)`}
+      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white ${className}`}
+      style={{ width: size, height: size, background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})`, fontSize: Math.max(11, size * 0.34) }}
+    >
+      {img.state !== 'loaded' && <span style={{ textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{initials(name)}</span>}
+      {showImage && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          ref={img.ref}
+          src={url}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={img.onLoad}
+          onError={img.onError}
+          className="absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300"
+          style={{ opacity: img.state === 'loaded' ? 1 : 0 }}
+        />
+      )}
     </span>
   )
 }

@@ -92,7 +92,8 @@ try {
       const sample = await page.evaluate(() => [...document.images].filter((i) => i.getClientRects().length > 0).slice(0, 2).map((i) => `${i.currentSrc || i.src} loading=${i.loading} complete=${i.complete} w=${i.naturalWidth} top=${Math.round(i.getBoundingClientRect().top)}`).join(' | '))
       notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded, ${broken} broken; CDN requests ${cdnRequests}, responses ${JSON.stringify(cdn)}, failures ${JSON.stringify([...cdnFailures])}; visible sample: ${sample}`)
       if (broken > 0) fail(`50–40–90 (${vp.name}): ${broken} broken images were not replaced by fallbacks`)
-      if (total > 0 && loaded === 0) console.log(`::warning::50–40–90 (${vp.name}): no NBA CDN images loaded (fallback badges shown)`)
+      // The NBA image CDN refuses headless browsers on CI servers (HTTP/2 protocol error), so zero loads here is
+      // expected; what matters is that every image shows its fallback instead of an empty box (checked above).
       await page.close()
     }
     const home = url('/?season=2015–16')
