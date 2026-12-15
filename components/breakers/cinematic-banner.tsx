@@ -5,6 +5,10 @@ import { publishableArtwork, verifiedFacts, type BreakerPlayer, type Era } from 
 import { franchiseAbbr } from '@/lib/media'
 import { teamTheme } from '@/lib/teams'
 
+// Two gradient masks intersected: soft fade on all four edges, no visible border.
+const FEATHER_MASK = 'linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent)'
+const FEATHER = { maskImage: FEATHER_MASK, WebkitMaskImage: FEATHER_MASK, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' } as const
+
 /**
  * A player's cinematic banner: 3:1 on tablets/desktop, 4:5 on phones.
  * Shows the generated Higgsfield artwork when the manifest has it (labelled illustrative);
@@ -21,13 +25,14 @@ export function CinematicBanner({ player, era, priority = false }: { player: Bre
   const art = publishableArtwork(player)
   if (art) {
     return (
-      <figure className="relative overflow-hidden rounded-2xl border border-white/10">
+      <figure className="relative">
         <picture>
           {art.mobile && <source media="(max-width: 639px)" srcSet={art.mobile} />}
+          {/* Feathered edges: the artwork fades into the page instead of ending in a hard rectangle. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={art.banner} alt={`${player.name} — ${player.headline} (illustrative artwork)`} className="aspect-[4/5] w-full object-cover sm:aspect-[3/1]" loading={priority ? 'eager' : 'lazy'} decoding="async" />
+          <img src={art.banner} alt={`${player.name} — ${player.headline} (illustrative artwork)`} className="aspect-[4/5] w-full object-cover sm:aspect-[3/1]" style={FEATHER} loading={priority ? 'eager' : 'lazy'} decoding="async" />
         </picture>
-        <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white">Illustrative AI artwork</figcaption>
+        <figcaption className="absolute bottom-4 right-6 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white">Illustrative AI artwork</figcaption>
       </figure>
     )
   }
