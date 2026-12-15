@@ -315,7 +315,11 @@
     "textCheck": {
      "passed": false,
      "missing": [
-      "pending: new composite not yet processed"
+      "banner: Air Jordan",
+      "banner: 6× CHAMPION",
+      "banner: 10 SCORING TITLES",
+      "banner: 5× MVP",
+      "mobile: Air Jordan"
      ]
     },
     "reviewed": true,
