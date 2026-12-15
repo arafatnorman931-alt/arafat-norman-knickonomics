@@ -66,6 +66,10 @@ try {
     const target = url('/fifty-forty-ninety')
     if (target) {
       const page = await ctx.newPage()
+      const cdn = {}
+      page.on('response', (r) => {
+        if (r.url().includes('cdn.nba.com')) cdn[r.status()] = (cdn[r.status()] ?? 0) + 1
+      })
       await page.goto(target, { waitUntil: 'networkidle' })
       const members = await page.locator('#club ol > li').count()
       if (members !== 14) fail(`50–40–90 (${vp.name}): expected 14 member cards, found ${members}`)
@@ -80,7 +84,9 @@ try {
       // Images: logos/headshots should load from the NBA CDN (warn only: the CDN is outside our control).
       const loaded = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length)
       const total = await page.evaluate(() => document.images.length)
-      notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded`)
+      const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length)
+      notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded, ${broken} broken; CDN responses ${JSON.stringify(cdn)}`)
+      if (broken > 0) fail(`50–40–90 (${vp.name}): ${broken} broken images were not replaced by fallbacks`)
       if (total > 0 && loaded === 0) console.log(`::warning::50–40–90 (${vp.name}): no NBA CDN images loaded (fallback badges shown)`)
       await page.close()
     }

@@ -1,12 +1,26 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { franchiseAbbr, headshotUrl, initials, teamLogoUrl } from '@/lib/media'
 import { teamTheme } from '@/lib/teams'
+
+/**
+ * Marks an image as failed when it broke before React hydrated (its onError never reached us):
+ * after mount, a complete image with no pixels is a failed load.
+ */
+function useBrokenImageCheck(setFailed: (v: boolean) => void) {
+  const ref = useRef<HTMLImageElement | null>(null)
+  useEffect(() => {
+    const img = ref.current
+    if (img && img.complete && img.naturalWidth === 0 && img.naturalHeight === 0) setFailed(true)
+  }, [setFailed])
+  return ref
+}
 
 /** NBA team logo; falls back to the team code in its colours if the image is unavailable. */
 export function TeamLogo({ team, size = 28, className = '' }: { team: string; size?: number; className?: string }) {
   const [failed, setFailed] = useState(false)
+  const ref = useBrokenImageCheck(setFailed)
   const url = teamLogoUrl(team)
   const abbr = franchiseAbbr(team) ?? team
   if (!url || failed) {
@@ -35,8 +49,10 @@ export function TeamLogo({ team, size = 28, className = '' }: { team: string; si
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={ref}
       src={url}
       alt={`${abbr} logo`}
+      referrerPolicy="no-referrer"
       width={size}
       height={size}
       loading="lazy"
@@ -68,6 +84,7 @@ export function PlayerHeadshot({
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
+  const ref = useBrokenImageCheck(setFailed)
   const url = headshotUrl(id, nbaId)
   const t = teamTheme(franchiseAbbr(team ?? '') ?? 'NYK')
   const ring = { width: size, height: size, background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }
@@ -87,8 +104,10 @@ export function PlayerHeadshot({
     <span className={`inline-block shrink-0 overflow-hidden rounded-full ${className}`} style={ring}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={ref}
         src={url}
         alt={name}
+        referrerPolicy="no-referrer"
         width={size}
         height={size}
         loading="lazy"
