@@ -179,3 +179,79 @@ export function seasonEndYear(season: string): number {
 export function toSiteSeason(s: string): string {
   return s.replace('-', '–')
 }
+
+// ——— Shots needed (no double counting) ———
+//
+// Two separate questions, both answered from exact makes and attempts:
+//   1. Past misses → makes: how many of the season's missed shots would have had to go in
+//      (attempts unchanged).
+//   2. Future consecutive makes: how many made shots in a row, added to the season, would get
+//      there (attempts grow with makes).
+// Three-pointers are field goals, so every made three raises 3P% AND FG%. The cheapest route
+// therefore uses threes first; the extra field goals needed (if any) can be twos.
+// Total shots = max(threes needed, field goals needed) + free throws needed.
+//
+// `mode`: 'published' judges the three-decimal figure the league publishes (.4996 → .500, the
+// official rule); 'exact' requires the unrounded ratio itself to reach 50/40/90.
+
+export type ThresholdMode = 'published' | 'exact'
+
+function reaches(m: number, a: number, t: number, mode: ThresholdMode): boolean {
+  if (a === 0) return false
+  // Integer arithmetic for 'exact' avoids floating-point error: m/a ≥ t ⇔ 1000·m ≥ (1000·t)·a.
+  return mode === 'published' ? round3(m / a) >= t : 1000 * m >= Math.round(t * 1000) * a
+}
+
+/** Fewest misses that would have had to go in (attempts fixed). null if no attempts; Infinity if impossible. */
+export function conversionsNeeded(m: number, a: number, t: number, mode: ThresholdMode = 'published'): number | null {
+  if (a === 0) return null
+  for (let k = 0; k <= a - m; k++) if (reaches(m + k, a, t, mode)) return k
+  return Infinity
+}
+
+/** Fewest consecutive future makes (each adds one make and one attempt). */
+export function consecutiveMakesNeeded(m: number, a: number, t: number, mode: ThresholdMode = 'published'): number {
+  if (reaches(m, a, t, mode)) return 0
+  // (m+n)/(a+n) ≥ t  ⇔  n ≥ (t·a − m)/(1 − t); refine for rounding at the boundary.
+  let n = Math.max(0, Math.floor((t * a - m) / (1 - t)) - 2)
+  while (!reaches(m + n, a + n, t, mode)) n++
+  while (n > 0 && reaches(m + n - 1, a + n - 1, t, mode)) n--
+  return n
+}
+
+export type ShotsNeeded = {
+  threes: number
+  /** Extra two-point field goals beyond the threes. */
+  twos: number
+  freeThrows: number
+  total: number
+}
+
+function combine(fgNeed: number, tpNeed: number, ftNeed: number): ShotsNeeded {
+  const twos = Math.max(0, fgNeed - tpNeed)
+  return { threes: tpNeed, twos, freeThrows: ftNeed, total: tpNeed + twos + ftNeed }
+}
+
+/** Past missed shots that would have had to be makes, threes counted once for both FG% and 3P%. */
+export function pastShotsNeeded(line: ShootingLine, mode: ThresholdMode = 'published'): ShotsNeeded | null {
+  const tp = conversionsNeeded(line.tp, line.tpa, THRESHOLDS.tp, mode)
+  const fg = conversionsNeeded(line.fg, line.fga, THRESHOLDS.fg, mode)
+  const ft = conversionsNeeded(line.ft, line.fta, THRESHOLDS.ft, mode)
+  if (tp === null || fg === null || ft === null || !Number.isFinite(tp) || !Number.isFinite(fg) || !Number.isFinite(ft)) return null
+  // Converting a missed three also converts a missed field goal: the FG requirement may already be met.
+  return combine(fg, tp, ft)
+}
+
+/** Consecutive future makes needed, threes counted once for both FG% and 3P%. */
+export function futureShotsNeeded(line: ShootingLine, mode: ThresholdMode = 'published'): ShotsNeeded | null {
+  if (line.fga === 0 || line.tpa === 0 || line.fta === 0) return null
+  const tp = consecutiveMakesNeeded(line.tp, line.tpa, THRESHOLDS.tp, mode)
+  // Each made three is also a made field goal attempt, so after `tp` threes the FG line is (fg+tp)/(fga+tp).
+  const fgAfterThrees = consecutiveMakesNeeded(line.fg + tp, line.fga + tp, THRESHOLDS.fg, mode)
+  const ft = consecutiveMakesNeeded(line.ft, line.fta, THRESHOLDS.ft, mode)
+  return { threes: tp, twos: fgAfterThrees, freeThrows: ft, total: tp + fgAfterThrees + ft }
+}
+
+export function meetsAllExact(line: ShootingLine): boolean {
+  return reaches(line.fg, line.fga, THRESHOLDS.fg, 'exact') && reaches(line.tp, line.tpa, THRESHOLDS.tp, 'exact') && reaches(line.ft, line.fta, THRESHOLDS.ft, 'exact')
+}

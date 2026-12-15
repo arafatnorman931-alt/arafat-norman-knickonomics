@@ -5,7 +5,7 @@ import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { ProfileChart } from '@/components/shooting/profile-chart'
 import { ShortCell, ShotBar } from '@/components/shooting/shot-bars'
 import { franchiseAbbr } from '@/lib/media'
-import { KINDS, KIND_LABEL, MINIMUMS_PER_82, THRESHOLDS, fmtPct, minimumsFor, pctOf, ppg, qualification, type Kind } from '@/lib/shooting/core'
+import { KINDS, KIND_LABEL, MINIMUMS_PER_82, THRESHOLDS, fmtPct, futureShotsNeeded, meetsAllExact, minimumsFor, pastShotsNeeded, pctOf, ppg, qualification, type Kind, type ShootingLine, type ShotsNeeded, type ThresholdMode } from '@/lib/shooting/core'
 import { MEMBER_NOTES, NEAR_MISS_MAX_SHORTFALL, bestSeason, buildDataset, seasonsFor } from '@/lib/shooting/data'
 import { MEMBERS_SOURCE } from '@/lib/shooting/history'
 import { RANKING_FORMULA, byProximity, type Ranked } from '@/lib/shooting/ranking'
@@ -14,6 +14,7 @@ import { applyTeamTheme, teamTheme } from '@/lib/teams'
 const SECTIONS = [
   { id: 'club', label: 'Club' },
   { id: 'near-misses', label: 'Near misses' },
+  { id: 'never', label: 'Never qualified' },
   { id: 'active', label: 'Active players' },
   { id: 'race', label: 'Season race' },
   { id: 'profiles', label: 'Profiles' },
@@ -32,6 +33,40 @@ const fmtDate = (iso: string) => {
 function kindColors(team: string): Record<Kind, string> {
   const t = themeFor(team)
   return { fg: t.accent, tp: '#38bdf8', ft: '#f472b6' }
+}
+
+function describe(n: ShotsNeeded | null): string {
+  if (!n) return '—'
+  if (n.total === 0) return 'none'
+  const parts = [n.threes && `${n.threes} three${n.threes === 1 ? '' : 's'}`, n.twos && `${n.twos} other FG`, n.freeThrows && `${n.freeThrows} FT`].filter(Boolean)
+  return `${n.total} (${parts.join(' + ')})`
+}
+
+function ShotsNeededCell({ line, mode }: { line: ShootingLine; mode: ThresholdMode }) {
+  const past = pastShotsNeeded(line, mode)
+  const future = futureShotsNeeded(line, mode)
+  if (past?.total === 0) return <span className="text-emerald-300">At or above</span>
+  return (
+    <span className="block text-xs leading-snug">
+      <span className="block"><span className="text-slate-400">Misses → makes:</span> <strong className="tabular-nums">{describe(past)}</strong></span>
+      <span className="block"><span className="text-slate-400">Makes in a row:</span> <strong className="tabular-nums">{describe(future)}</strong></span>
+    </span>
+  )
+}
+
+function ModeToggle({ mode, setMode }: { mode: ThresholdMode; setMode: (m: ThresholdMode) => void }) {
+  return (
+    <fieldset className="flex flex-wrap items-center gap-2 text-sm">
+      <legend className="sr-only">Threshold rule for shots needed</legend>
+      <span className="text-slate-400">Shots needed using:</span>
+      {(['published', 'exact'] as const).map((m) => (
+        <label key={m} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 ${mode === m ? 'border-[var(--team-accent)] bg-white/10' : 'border-white/20'}`}>
+          <input type="radio" name="threshold-mode" className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
+          {m === 'published' ? 'Official (3-decimal) rule' : 'Exact totals (≥ 50.000%)'}
+        </label>
+      ))}
+    </fieldset>
+  )
 }
 
 function Card({ id, title, subtitle, children }: { id: string; title: string; subtitle?: React.ReactNode; children: React.ReactNode }) {
@@ -74,7 +109,7 @@ function Badge({ tone, children }: { tone: 'good' | 'warn' | 'muted' | 'info'; c
   return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>
 }
 
-function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress = false, initial = 12 }: { rows: Ranked[]; onOpen: (id: string) => void; showQualified?: boolean; caption: string; inProgress?: boolean; initial?: number }) {
+function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress = false, initial = 12, mode = 'published' }: { rows: Ranked[]; onOpen: (id: string) => void; showQualified?: boolean; caption: string; inProgress?: boolean; initial?: number; mode?: ThresholdMode }) {
   const [all, setAll] = useState(false)
   if (rows.length === 0) return <p className="text-sm text-slate-400">No seasons match.</p>
   const shown = all ? rows : rows.slice(0, initial)
@@ -90,8 +125,12 @@ function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress 
       </span>
     )
   }
-  const shortBy = (r: Ranked) =>
-    r.member ? <span className="text-emerald-300">At or above</span> : <>{fmt1(r.shortfall)} pts<span className="block text-[11px] text-slate-400">{r.makesShortTotal} make{r.makesShortTotal === 1 ? '' : 's'}</span></>
+  const shortBy = (r: Ranked) => (
+    <>
+      {!r.member && <span className="block tabular-nums">{fmt1(r.shortfall)} pts short</span>}
+      <ShotsNeededCell line={r} mode={mode} />
+    </>
+  )
   return (
     <div>
       {/* Phones: one card per season */}
@@ -109,18 +148,15 @@ function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress 
                 <span className="text-lg font-bold tabular-nums">{r.proximity ?? '—'}</span>
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-4 gap-2 pl-8 text-sm">
+            <div className="mt-2 grid grid-cols-3 gap-2 pl-8 text-sm">
               {KINDS.map((k) => (
                 <div key={k}>
                   <span className="block text-[10px] uppercase text-slate-400">{KIND_LABEL[k]}</span>
                   <ShortCell line={r} kind={k} />
                 </div>
               ))}
-              <div className="text-xs">
-                <span className="block text-[10px] uppercase text-slate-400">Short by</span>
-                {shortBy(r)}
-              </div>
             </div>
+            <div className="mt-2 pl-8 text-xs">{shortBy(r)}</div>
           </li>
         ))}
       </ol>
@@ -133,7 +169,7 @@ function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress 
               <th scope="col" className="w-10 py-2 pr-2">#</th>
               <th scope="col" className="py-2 pr-3">Player · season</th>
               {KINDS.map((k) => <th key={k} scope="col" className="py-2 pr-3">{KIND_LABEL[k]}</th>)}
-              <th scope="col" className="py-2 pr-3">Short by</th>
+              <th scope="col" className="py-2 pr-3">Shots needed</th>
               <th scope="col" className="py-2 pr-3">PPG</th>
               <th scope="col" className="py-2 pr-1 text-right" title={RANKING_FORMULA.name}>Proximity*</th>
             </tr>
@@ -186,6 +222,7 @@ function MemberCard({ r, rank, onOpen }: { r: Ranked; rank: number; onOpen: (id:
         </div>
         <p className="mt-3 text-xs text-slate-400">
           {fmt1(ppg(r))} PPG · {r.g} G · composite* {r.composite ?? '—'}
+          {!meetsAllExact(r) && <span className="block text-amber-200">Qualifies on the published three-decimal figure only (exact totals fall just short)</span>}
           {note && <span className="block text-slate-300">{note}</span>}
         </p>
       </div>
@@ -199,6 +236,7 @@ export function FiftyFortyNinety() {
   const [profileQuery, setProfileQuery] = useState('')
   const [includeUnqualified, setIncludeUnqualified] = useState(false)
   const [bestOnly, setBestOnly] = useState(true)
+  const [mode, setMode] = useState<ThresholdMode>('published')
   const allRows = useMemo(() => [...data.history, ...data.current], [data])
   const [left, setLeft] = useState(keyOf(data.members.find((r) => r.playerId === 'curryst01') ?? data.members[0]))
   const [right, setRight] = useState(keyOf(data.nearMisses[0] ?? data.members[1]))
@@ -237,6 +275,21 @@ export function FiftyFortyNinety() {
   const activeBest = bestOnly
     ? data.activeNearMisses.filter((r, i, arr) => arr.findIndex((x) => x.playerId === r.playerId) === i)
     : data.activeNearMisses
+
+  const neverQualified = useMemo(() => {
+    const memberIds = new Set(data.members.map((m) => m.playerId))
+    const ids = [...new Set(data.history.map((r) => r.playerId))].filter((id) => !memberIds.has(id))
+    return ids
+      .map((id) => {
+        const rows = data.history.filter((r) => r.playerId === id)
+        const sum = (k: 'g' | 'fg' | 'fga' | 'tp' | 'tpa' | 'ft' | 'fta') => rows.reduce((t, r) => t + r[k], 0)
+        const career: ShootingLine = { g: sum('g'), fg: sum('fg'), fga: sum('fga'), tp: sum('tp'), tpa: sum('tpa'), ft: sum('ft'), fta: sum('fta'), pts: null }
+        const best = bestSeason(rows)
+        return { player: data.players.find((p) => p.id === id)!, career, best }
+      })
+      .filter((x) => x.player)
+      .sort((a, b) => (b.best?.proximity ?? -1) - (a.best?.proximity ?? -1))
+  }, [data])
 
   const file = data.currentFile
   const pickerRows = useMemo(() => [...allRows].sort((a, b) => a.name.localeCompare(b.name) || b.season.localeCompare(a.season)), [allRows])
@@ -311,17 +364,42 @@ export function FiftyFortyNinety() {
       <Card
         id="near-misses"
         title="All-time closest misses"
-        subtitle={<>Qualified seasons within {NEAR_MISS_MAX_SHORTFALL} percentage points (combined) of 50/40/90, closest first. “−n” = misses that would have had to go in.</>}
+        subtitle={<>Qualified seasons within {NEAR_MISS_MAX_SHORTFALL} percentage points (combined) of 50/40/90, closest first. “Misses → makes” = missed shots that would have had to go in; “makes in a row” = consecutive future makes needed. A three counts once, for both FG% and 3P%.</>}
       >
+        <div className="mb-3"><ModeToggle mode={mode} setMode={setMode} /></div>
         <label className="mb-3 flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" className="size-5 accent-[var(--team-accent)]" checked={includeUnqualified} onChange={(e) => setIncludeUnqualified(e.target.checked)} />
           Include seasons below today&apos;s volume minimums
         </label>
-        <LeaderTable rows={nearRows} onOpen={openProfile} showQualified caption="All-time near-miss 50–40–90 seasons" />
+        <LeaderTable rows={nearRows} onOpen={openProfile} showQualified mode={mode} caption="All-time near-miss 50–40–90 seasons" />
         <p className="mt-3 text-xs text-slate-400">
           Coverage: the {new Set(data.history.map((r) => r.playerId)).size} tracked shooters&apos; full careers ({data.history.length} seasons), not every NBA season ever. Run the
           historical scan in the update workflow to widen it. Ties break on fewer makes short, then composite score.
         </p>
+      </Card>
+
+      <Card id="never" title="Greatest shooters who never made it" subtitle="Tracked shooters with no official 50–40–90 season: career shooting and their closest qualified season.">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {neverQualified.map(({ player, career, best }) => (
+            <li key={player.id} className="rounded-xl border border-white/10 bg-white/5 p-3">
+              <div className="flex items-center gap-2">
+                <PlayerHeadshot id={player.id} name={player.name} team={player.team} size={40} />
+                <div className="min-w-0">
+                  <button type="button" onClick={() => openProfile(player.id)} className="block truncate text-left font-medium underline decoration-dotted underline-offset-4">{player.name}</button>
+                  <p className="text-xs text-slate-400">Career {fmtPct(pctOf(career, 'fg'))} / {fmtPct(pctOf(career, 'tp'))} / {fmtPct(pctOf(career, 'ft'))} · {career.g} G</p>
+                </div>
+              </div>
+              {best ? (
+                <p className="mt-2 text-sm">
+                  Closest: <strong>{best.season}</strong> {fmtPct(pctOf(best, 'fg'))} / {fmtPct(pctOf(best, 'tp'))} / {fmtPct(pctOf(best, 'ft'))}
+                  <span className="block text-xs text-slate-300">{fmt1(best.shortfall)} pts short · {describe(pastShotsNeeded(best, mode))} past misses</span>
+                </p>
+              ) : (
+                <p className="mt-2 text-xs text-slate-400">No season met today&apos;s volume minimums.</p>
+              )}
+            </li>
+          ))}
+        </ul>
       </Card>
 
       <Card id="active" title="Active players" subtitle="Active = has played in 2026–27 (per the current-season data).">
@@ -342,7 +420,7 @@ export function FiftyFortyNinety() {
           </label>
         </div>
         <div className="mt-3">
-          <LeaderTable rows={activeBest} onOpen={openProfile} caption="Active players' closest 50–40–90 misses" />
+          <LeaderTable rows={activeBest} onOpen={openProfile} mode={mode} caption="Active players' closest 50–40–90 misses" />
         </div>
       </Card>
 
@@ -358,7 +436,7 @@ export function FiftyFortyNinety() {
         }
       >
         {file.coverage !== 'full' && file.coverageNote && <p className="mb-3 rounded-lg border border-sky-300/30 bg-sky-300/5 p-3 text-xs text-sky-100">{file.coverageNote}</p>}
-        <LeaderTable rows={data.race} onOpen={openProfile} inProgress initial={15} caption={`${file.season} season 50–40–90 race`} />
+        <LeaderTable rows={data.race} onOpen={openProfile} inProgress initial={15} mode={mode} caption={`${file.season} season 50–40–90 race`} />
         <p className="mt-3 text-xs text-slate-400">In-progress numbers change nightly. Each row is as of its own date (hover the source on a profile). Percentages early in a season swing on small samples.</p>
       </Card>
 

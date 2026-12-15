@@ -13,7 +13,7 @@ const { chromium } = require('playwright')
 const url = (path) => {
   if (!process.env.HARNESS) return BASE + path
   const [p, q = ''] = path.split('?')
-  const route = { '/': 'home', '/fifty-forty-ninety': 'fifty', '/players': 'players' }[p]
+  const route = { '/': 'home', '/fifty-forty-ninety': 'fifty', '/players': 'players', '/analytic-breakers': 'breakers', '/stats': 'stats', '/awards': 'awards' }[p]
   return route ? `${BASE}/index.html?route=${route}${q ? '&' + q : ''}` : null
 }
 
@@ -21,6 +21,9 @@ const PAGES = [
   { path: '/', text: 'What does it cost to build an NBA champion?' },
   { path: '/fifty-forty-ninety', text: 'The 50–40–90 Club' },
   { path: '/players', text: 'NBA Player Financial Database' },
+  { path: '/analytic-breakers', text: 'The Analytic Breakers' },
+  { path: '/stats', text: 'NBA stats center' },
+  { path: '/awards', text: 'NBA award voting' },
   { path: '/finances', text: null },
   { path: '/compare', text: null },
   { path: '/simulator', text: null },
@@ -94,6 +97,24 @@ try {
       if (broken > 0) fail(`50–40–90 (${vp.name}): ${broken} broken images were not replaced by fallbacks`)
       // The NBA image CDN refuses headless browsers on CI servers (HTTP/2 protocol error), so zero loads here is
       // expected; what matters is that every image shows its fallback instead of an empty box (checked above).
+      await page.close()
+    }
+    const breakers = url('/analytic-breakers?player=bryanko01')
+    if (breakers) {
+      const page = await ctx.newPage()
+      await page.goto(breakers, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: /Show Kobe/ }).click()
+      await page.waitForTimeout(2600)
+      const ring = await page.locator('[aria-label*="framed by a black mamba"]').count()
+      if (ring !== 1) fail(`Breakers (${vp.name}): Black Mamba frame did not complete`)
+      await page.close()
+    }
+    const awards = url('/awards')
+    if (awards) {
+      const page = await ctx.newPage()
+      await page.goto(awards, { waitUntil: 'networkidle' })
+      const total = await page.locator('tfoot td').nth(1).textContent()
+      if (total?.trim() !== '100.00%') fail(`Awards (${vp.name}): vote shares total "${total}" instead of 100.00%`)
       await page.close()
     }
     const home = url('/?season=2015–16')

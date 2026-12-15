@@ -344,7 +344,8 @@ export const PLAYERS: TrackedPlayer[] = [
   {
     id: 'paulch01',
     name: 'Chris Paul',
-    statusNote: 'No 2026–27 games recorded',
+    statusNote: 'Retired February 13, 2026 (12,552 career assists, 2nd all-time)',
+    statusSource: { label: 'Bolavip', url: 'https://bolavip.com/en/nba/chris-paul-retires-with-12552-assists-in-his-nba-career-how-many-does-lebron-james-need-to-catch-him' },
     rows: [
       ['2005-06', 'NOK', 78, 407, 947, 50, 177, 394, 465, 1258],
       ['2006-07', 'NOK', 64, 381, 871, 50, 143, 292, 357, 1104],

@@ -16,6 +16,9 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/compare` | **Championship comparison** — pick up to 4 champions; side-by-side table (every cell labelled) plus payroll and win-rate charts. Deep link: `/compare?seasons=2025–26,1996–97`. |
 | `/simulator` | **Financial simulator** — adjust ticket price, attendance, media, sponsorship, salaries and operating costs; revenue, expenses, luxury tax (2023 CBA rates), margin and payroll-to-revenue recalculate live, with a money-flow diagram and modelled income statement. |
 | `/players` | Player financial database and two-player salary comparison (verified totals; unverified figures labelled and excluded), CPI and salary-cap adjusted. |
+| `/analytic-breakers` | **The Analytic Breakers** — 22 players with cinematic banners (coded in team colours until Higgsfield artwork is approved), verified sourced feats, career-era selector (team colours, jersey, stats, salary, cap share, awards), and Kobe Bryant's click-triggered Black Mamba headshot frame (reduced-motion aware). Deep link: `?player=bryanko01`. |
+| `/stats` | **Stats center** — live scores and box scores (server routes proxying NBA.com live data, 20 s cache, last-update time and "Delayed" labels), next 7 days' schedule, current-season leaders (per game/totals). |
+| `/awards` | **Award voting** — complete historical ballots (every vote-getter, points, first-place votes, vote share to 0.01% by largest remainder, summing to exactly 100.00%), leaderboards, current races with official / expert / analytical / fan rankings kept separate, Supabase fan voting. |
 | `/fifty-forty-ninety` | **50–40–90 Club** — all 14 official seasons with makes/attempts and minimums, all-time closest misses, active members, active-player near-miss leaderboard, current-season race (auto-updated daily), player profiles with season charts, and season-vs-season comparison. Deep links: `?player=nashst01`, `?compare=curryst01\|2015–16,nashst01\|2006–07`. |
 | `/methodology` | Data labels, CPI method, Forbes definitions, luxury-tax method, formulas and primary sources. |
 | `/about` | About the creator. |
@@ -104,6 +107,23 @@ scripts/
   update-stats.yml         Daily data update (commits only validated data)
   ci.yml                   Tests, type check, production build, smoke tests on every PR
 ```
+
+## Development plan
+
+The full roadmap, with completed / in-progress / pending / blocked status for every feature, lives in
+[`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md). Update it as features move.
+
+## Community voting (Supabase)
+
+1. Create a free Supabase project and run `supabase/migrations/0001_community_votes.sql` in its SQL editor.
+2. In Authentication → Providers enable Email (magic link) and add the site URL to the redirect allow-list.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel (and Netlify) and redeploy.
+Until then the fan-vote panel says it is not configured and shows no numbers.
+
+## Artwork (Higgsfield)
+
+`node scripts/artwork.mjs` validates `data/artwork/manifest.json` (every displayed fact needs a source; unverified
+facts never reach a prompt) and prints the generation plan and credit estimate. Generation is approval-gated.
 
 ## Automatic updates
 

@@ -23,7 +23,7 @@ export const NBA_TEAM_IDS: Record<string, number> = {
 const ALIASES: Record<string, string> = {
   BRK: 'BKN', NJN: 'BKN', PHO: 'PHX', SEA: 'OKC', NOH: 'NOP', NOK: 'NOP', NOR: 'NOP',
   CHO: 'CHA', CHH: 'CHA', CHB: 'CHA', VAN: 'MEM', WSB: 'WAS', KCK: 'SAC', SDC: 'LAC', GS: 'GSW',
-  SA: 'SAS', NY: 'NYK', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS',
+  SA: 'SAS', NY: 'NYK', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS', PHW: 'GSW', SFW: 'GSW',
 }
 
 /** Normalises a team code; multi-team rows ("2TM", "BRK/PHO") return the last team listed. */

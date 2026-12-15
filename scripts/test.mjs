@@ -107,6 +107,30 @@ test('Calderón 2007–08 hit the percentages but missed today’s 3P and FT min
   eq(core.qualification(r).filter((q) => !q.qualified).map((q) => q.kind), ['tp', 'ft'])
 })
 
+test('shots needed: a converted three counts once for FG% and 3P% (no double counting)', () => {
+  // FG 495/1000 needs 5 conversions; 3P 38/100 needs 2. Two missed threes → makes also add 2 FG.
+  const line = { g: 1, fg: 495, fga: 1000, tp: 38, tpa: 100, ft: 90, fta: 100, pts: null }
+  eq(core.pastShotsNeeded(line), { threes: 2, twos: 3, freeThrows: 0, total: 5 })
+  eq(core.pastShotsNeeded({ ...line, fg: 499, fga: 1000 }), { threes: 2, twos: 0, freeThrows: 0, total: 2 })
+})
+test('future consecutive makes: threes also raise FG%', () => {
+  const line = { g: 1, fg: 45, fga: 100, tp: 30, tpa: 80, ft: 9, fta: 10, pts: null }
+  const f = core.futureShotsNeeded(line, 'exact')
+  // 3P: (30+n)/(80+n) ≥ .4 → n ≥ 3.33 → 4. FG after 4 threes: 49/104 → need (49+k)/(104+k) ≥ .5 → k = 6.
+  eq(f, { threes: 4, twos: 6, freeThrows: 0, total: 10 })
+})
+test('exact mode is stricter than the published rule', () => {
+  const line = { g: 1, fg: 4996, fga: 10000, tp: 40, tpa: 100, ft: 90, fta: 100, pts: null }
+  ok(core.meetsAll(line), 'published should pass')
+  ok(!core.meetsAllExact(line), 'exact should fail')
+  eq(core.pastShotsNeeded(line, 'exact').total, 4)
+})
+test('Nash 2006–07: one past free throw, or two straight future free throws', () => {
+  const r = rows.find((x) => x.playerId === 'nashst01' && x.season === '2006–07')
+  eq(core.pastShotsNeeded(r).total, 1)
+  eq(core.futureShotsNeeded(r).freeThrows, 2)
+})
+
 // ——— Temporary ranking formula ———
 test('formula is flagged temporary and not from the reference video', () => {
   eq(ranking.RANKING_FORMULA.isTemporary, true)
@@ -130,6 +154,80 @@ test('near misses are sorted closest first and exclude members', () => {
 test('active members: Curry, Durant and Irving (Brogdon retired 2025)', () => {
   const ds = data.buildDataset()
   eq([...new Set(ds.activeMembers.map((r) => r.name))].sort(), ['Kevin Durant', 'Kyrie Irving', 'Stephen Curry'])
+})
+
+// ——— Award voting ———
+const awardsP = await import('@/lib/awards/percentages')
+const awardsA = await import('@/lib/awards/analysis')
+test('largest remainder: always sums to exactly 100.00% (10,000 hundredths)', () => {
+  for (const v of [[1, 1, 1], [939, 634, 569, 250, 117, 89, 1, 1], [2, 2, 2, 1], [5], [1, 0, 0], [333, 333, 334]]) {
+    const h = awardsP.largestRemainder(v)
+    eq(h.reduce((a, b) => a + b, 0), 10000, `values ${v}`)
+  }
+  eq(awardsP.largestRemainder([1, 1, 1]), [3334, 3333, 3333])
+})
+test('every loaded award vote is complete and its shares sum to 100.00%', () => {
+  for (const v of awardsA.allScored()) {
+    ok(v.completeness.complete, `${v.award} ${v.season}: ${v.completeness.reason}`)
+    eq(v.candidates.reduce((s, c) => s + c.shareHundredths, 0), 10000, `${v.award} ${v.season}`)
+  }
+})
+test('incomplete records are never normalised', () => {
+  const v = awardsA.scoreVote({ award: 'mvp', season: 'test', pointsMax: 1000, source: { label: '', url: '' }, candidates: [
+    { rank: '1', name: 'A', id: 'a', age: 1, team: 'X', first: 60, points: 900, g: 1, pts: 1, trb: 1, ast: 1 },
+    { rank: '2', name: 'B', id: 'b', age: 1, team: 'X', first: 40, points: 800, g: 1, pts: 1, trb: 1, ast: 1 },
+  ] })
+  eq(v.completeness.complete, false)
+  ok(v.candidates.every((c) => c.shareHundredths === null), 'incomplete record got percentages')
+})
+test('2015–16 MVP: Curry unanimous (131 of 131 first-place votes)', () => {
+  const v = awardsA.allScored().find((x) => x.award === 'mvp' && x.season === '2015–16')
+  eq([v.completeness.voters, v.candidates[0].first, v.candidates[0].shareOfMax], [131, 131, 1])
+})
+test('community poll shares sum to 100.00% and are null with no votes', () => {
+  eq(awardsP.pollShares([0, 0]), [null, null])
+  eq(awardsP.pollShares([2, 1]).reduce((a, b) => a + b, 0), 10000)
+})
+
+// ——— Live data normalisers ———
+const live = await import('@/lib/live/nba')
+test('scoreboard normaliser', () => {
+  const sb = live.normalizeScoreboard({ scoreboard: { gameDate: '2026-12-14', games: [
+    { gameId: '0022600400', gameStatus: 2, gameStatusText: 'Q3 5:32 ', period: 3, gameClock: 'PT05M32.00S', gameTimeUTC: '2026-12-15T00:30:00Z',
+      homeTeam: { teamTricode: 'NYK', teamCity: 'New York', teamName: 'Knicks', score: 80, wins: 18, losses: 7, periods: [{ period: 1, score: 30 }] },
+      awayTeam: { teamTricode: 'BOS', teamCity: 'Boston', teamName: 'Celtics', score: 77, wins: 15, losses: 10, periods: [] } },
+    { gameId: '0022600401', gameStatus: 1, gameStatusText: '7:30 pm ET', homeTeam: {}, awayTeam: {} },
+  ] } })
+  eq(sb.games[0].status, 'live')
+  eq(sb.games[0].clock, '5:32')
+  eq(sb.games[0].home, { tricode: 'NYK', name: 'New York Knicks', score: 80, wins: 18, losses: 7, periods: [30] })
+  eq(sb.games[1].home.score, null)
+  let threw = false
+  try { live.normalizeScoreboard({}) } catch { threw = true }
+  ok(threw, 'bad format accepted')
+})
+test('box score normaliser keeps missing stats as null', () => {
+  const b = live.normalizeBoxscore({ game: { gameId: '1', gameStatusText: 'Final', homeTeam: { teamTricode: 'NYK', players: [{ personId: 1, name: 'A', starter: '1', played: '1', statistics: { points: 30, minutes: 'PT36M05.00S' } }] }, awayTeam: { teamTricode: 'BOS', players: [] } } })
+  eq([b.home.players[0].pts, b.home.players[0].minutes, b.home.players[0].reb, b.home.players[0].starter], [30, '36:05', null, true])
+})
+test('schedule window and delayed flag', () => {
+  const s = live.normalizeSchedule({ leagueSchedule: { gameDates: [{ games: [
+    { gameId: 'a', gameDateTimeUTC: '2026-12-15T00:00:00Z', homeTeam: { teamTricode: 'NYK' }, awayTeam: { teamTricode: 'BOS' } },
+    { gameId: 'b', gameDateTimeUTC: '2026-12-30T00:00:00Z', homeTeam: {}, awayTeam: {} },
+  ] }] } }, '2026-12-14T00:00:00Z', 7)
+  eq(s.map((g) => g.gameId), ['a'])
+  eq(live.isDelayed(new Date(Date.now() - 60_000).toISOString()), false)
+  eq(live.isDelayed(new Date(Date.now() - 5 * 60_000).toISOString()), true)
+})
+
+// ——— Analytic Breakers manifest ———
+const art = await import('./artwork.mjs')
+const manifest = JSON.parse(readFileSync(resolve(ROOT, 'data/artwork/manifest.json'), 'utf8'))
+test('artwork manifest: every shown fact is sourced; no unverified fact in prompts', () => eq(art.validateManifest(manifest), []))
+test('artwork manifest: generation not approved; every player has a known team colour', () => {
+  eq(manifest.generation.approved, false)
+  const missing = manifest.players.filter((p) => !media.franchiseAbbr(p.team)).map((p) => p.name)
+  eq(missing, [])
 })
 
 // ——— Current-season file ———

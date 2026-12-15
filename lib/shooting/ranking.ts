@@ -18,7 +18,7 @@
 //                  + volumeWeight × points per game
 //    Used to order club members and the current-season race.
 
-import { KINDS, isQualified, makesShort, marginPoints, meetsAll, ppg, shortfallPoints, type PlayerSeason, type ShootingLine } from '@/lib/shooting/core'
+import { KINDS, isQualified, marginPoints, meetsAll, pastShotsNeeded, ppg, shortfallPoints, type PlayerSeason, type ShootingLine } from '@/lib/shooting/core'
 
 export const RANKING_FORMULA = {
   id: 'champonomics-temp-v0',
@@ -64,14 +64,9 @@ export function composite(line: ShootingLine): number | null {
   return Math.round((m + RANKING_FORMULA.weights.volume * p) * 100) / 100
 }
 
+/** Past misses that would have had to be makes, counting each three once (it lifts FG% and 3P%). */
 export function totalMakesShort(line: ShootingLine): number | null {
-  let sum = 0
-  for (const k of KINDS) {
-    const v = makesShort(line, k)
-    if (v === null) return null
-    sum += v
-  }
-  return sum
+  return pastShotsNeeded(line)?.total ?? null
 }
 
 export type Ranked = PlayerSeason & {
