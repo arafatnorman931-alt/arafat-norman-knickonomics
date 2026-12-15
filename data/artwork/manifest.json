@@ -24,7 +24,7 @@
    "date": "2026-12-15",
    "completed": 37,
    "flagged": 5,
-   "note": "Seamless photo compositing (feathered edges, gradient masks, atmospheric smoke) requested by the owner. Where the filter refused the composite, the earlier photoreal image is kept: Kobe Bryant (desktop and mobile), Magic Johnson (mobile). Michael Jordan stays illustrated."
+   "note": "Seamless photo compositing (feathered edges, gradient masks, atmospheric smoke) requested by the owner. Where the filter refused the composite, the earlier photoreal image is kept: Kobe Bryant (desktop and mobile), Magic Johnson (mobile). Michael Jordan was made on Nano Banana after the default model refused him."
   },
   "ownerReview": {
    "date": "2026-12-15",
@@ -309,20 +309,23 @@
     "banner": "/artwork/jordami01/banner.webp",
     "mobile": "/artwork/jordami01/mobile.webp",
     "source": {
-     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031254_4f000e56-3c37-497c-90a5-4d10d6896809.png",
-     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_031432_0c380fb2-e36f-43e8-841a-4b4a547a7f5f.png"
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035537_ed41312c-63da-4bcb-9718-9d4225aac7f4.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035540_db3abb14-a1c9-4fa3-8501-6c96d6bcbcfb.png"
     },
     "textCheck": {
      "passed": false,
      "missing": [
-      "banner: WHEN GRAVITY STOOD STILL",
-      "mobile: WHEN GRAVITY STOOD STILL",
-      "mobile: Air Jordan",
-      "mobile: 5× MVP"
+      "pending: new composite not yet processed"
      ]
     },
     "reviewed": true,
-    "style": "illustrated"
+    "style": "photoreal",
+    "compositing": "seamless",
+    "alternates": {
+     "model": "cinematic_studio_2_5",
+     "banner": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035536_52d2a79f-5fc0-46be-8642-cddcd8b75329.png",
+     "mobile": "https://d8j0ntlcm91z4.cloudfront.net/user_3LWTKCssHL1vva6Z3hMHZHSKY5n/hf_20261215_035536_4fca643d-af3f-4f6c-ad08-ba0b58d06eae.png"
+    }
    },
    "status": "generated",
    "artText": [
@@ -332,7 +335,7 @@
     "10 SCORING TITLES",
     "5× MVP"
    ],
-   "photoStatus": "blocked-by-provider"
+   "statusNote": "Photoreal banner made with Nano Banana after the default model refused it; owner asked for the painted version to be fixed."
   },
   {
    "id": "jamesle01",
