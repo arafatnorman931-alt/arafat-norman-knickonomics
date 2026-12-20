@@ -8,6 +8,7 @@ export const NAV_LINKS = [
   { href: '/', label: 'Champions', desktop: true },
   { href: '/analytic-breakers', label: 'Breakers', desktop: true },
   { href: '/stats', label: 'Stats', desktop: true },
+  { href: '/nba-model', label: 'NBA Model', desktop: true },
   { href: '/analytics-lab', label: 'Analytics Lab', desktop: false },
   { href: '/awards', label: 'Awards', desktop: true },
   { href: '/fifty-forty-ninety', label: '50-40-90', desktop: true },

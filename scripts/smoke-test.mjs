@@ -24,6 +24,7 @@ const PAGES = [
   { path: '/analytic-breakers', text: 'The Analytic Breakers' },
   { path: '/stats', text: 'NBA stats center' },
   { path: '/analytics-lab', text: 'NBA Analytics Lab' },
+  { path: '/nba-model', text: 'NBA Player Model' },
   { path: '/awards', text: 'NBA award voting' },
   { path: '/finances', text: null },
   { path: '/compare', text: null },
