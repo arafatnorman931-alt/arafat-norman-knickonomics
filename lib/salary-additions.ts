@@ -64,6 +64,7 @@ export const SALARY_ADDITIONS: Addition[] = [
   { season: '2023–24', name: 'JD Davison', salary: 559_782, source: swish('jd-davison'), note: TWO_WAY, twoWay: true },
   { season: '2023–24', name: 'Drew Peterson', salary: 559_782, source: swish('drew-peterson'), note: `${TWO_WAY}; rest-of-season deal`, twoWay: true },
   // 2022–23 Nuggets
+  { season: '2022–23', name: 'Bones Hyland', salary: 2_151_520, source: swish('nahshon-bones-hyland'), note: TRADED + '; base salary, not cap hit' },
   { season: '2022–23', name: 'Davon Reed', salary: 1_902_133, source: swish('davon-reed'), note: TRADED },
   { season: '2022–23', name: 'Jack White', salary: 508_891, source: swish('jack-white'), note: TWO_WAY, twoWay: true },
   // 2020–21 Bucks
@@ -72,6 +73,7 @@ export const SALARY_ADDITIONS: Addition[] = [
   { season: '2020–21', name: 'D.J. Wilson', salary: 4_548_280, source: swish('dj-wilson'), note: TRADED },
   { season: '2020–21', name: 'Jaylen Adams', salary: 449_155, source: swish('jaylen-adams'), note: `${TWO_WAY}; waived Mar 4, 2021`, twoWay: true },
   // 2018–19 Raptors
+  { season: '2018–19', name: 'Malachi Richardson', salary: 1_569_360, source: {label:'Sportsnet contract report',url:'https://www.sportsnet.ca/basketball/nba/person-interest-new-toronto-raptors-guard-malachi-richardson/'}, note: TRADED },
   { season: '2018–19', name: 'Jonas Valančiūnas', salary: 16_539_326, source: swish('jonas-valanciunas'), note: TRADED },
   { season: '2018–19', name: 'Greg Monroe', salary: 2_165_481, source: swish('greg-monroe'), note: TRADED },
   { season: '2018–19', name: 'Delon Wright', salary: 2_536_898, source: swish('delon-wright'), note: TRADED },
@@ -256,3 +258,4 @@ export function applySalaryAdditions(seasons: ChampionSeason[]): { applied: numb
   }
   return { applied, unmatched }
 }
+

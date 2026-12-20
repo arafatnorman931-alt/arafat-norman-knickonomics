@@ -470,8 +470,57 @@ test('approved data rejects missing permission, duplicate records and invalid me
   eq(research.approvedDatasets(JSON.parse(readFileSync(resolve(ROOT,'data/analytics-approved.json'),'utf8'))).length>=0,true)
 })
 
+// ——— Targeted coverage review ———
+const reviewed=await import('@/lib/reviewed-facts')
+const labData=await import('@/lib/analytics-lab/data')
+const business=await import('@/lib/season-finance')
+const finance=await import('@/lib/finance')
+test('reviewed salary matches exact player, team and season, excluding combined rows',()=>{
+  eq(reviewed.REVIEWED_CURRENT_CONTRACTS.length,9)
+  for(const c of reviewed.REVIEWED_CURRENT_CONTRACTS){
+    const r={season:c.season,playerId:c.playerId,team:c.team}
+    eq(reviewed.reviewedSalary(r)?.amount,c.amount)
+    eq(reviewed.reviewedSalary({...r,team:'TOT'}),undefined)
+    eq(reviewed.reviewedSalary({...r,team:'BOS'}),undefined)
+    eq(reviewed.reviewedSalary({...r,season:'2025–26'}),undefined)
+    ok(c.source.startsWith('https://')&&c.corroboration.startsWith('https://'),'source missing')
+  }
+  eq(reviewed.reviewedSalary({season:'2026–27',playerId:'doncilu01',team:'LAL'}),undefined)
+})
+test('box-score supplement is date and full shooting fingerprint locked',()=>{
+  const b=reviewed.REVIEWED_BOX[0]
+  const r=labRow(b.playerId,{team:b.team,season:'2026–27',asOf:reviewed.FACT_REVIEW_DATE,...b.fingerprint})
+  eq(reviewed.reviewedBox(r).ast,b.totals.ast)
+  eq(reviewed.reviewedBox({...r,asOf:'2026-12-21'}).ast,undefined)
+  eq(reviewed.reviewedBox({...r,pts:r.pts+1}).ast,undefined)
+  eq(reviewed.reviewedBox({...r,team:'BOS'}).ast,undefined)
+  eq(reviewed.reviewedBox({...r,ast:0}).ast,0)
+})
+test('current snapshot supports real CVI inputs, no stale or fabricated published metrics',()=>{
+  const current=labData.LAB_ROWS.filter(r=>r.season==='2026–27')
+  if(labData.LAB_SNAPSHOT.season==='2026–27'&&labData.LAB_SNAPSHOT.updatedAt.slice(0,10)===reviewed.FACT_REVIEW_DATE){
+    eq(current.filter(r=>r.salary).length,9)
+    eq(current.filter(r=>r.advancedSource?.label.startsWith('NBA.com · individually checked')).length,8)
+    eq(research.contractBenchmarks(lab.rankRows(current,lab.DEFAULT_WEIGHTS),cap.CURRENT_CAP).length,9)
+    ok(current.filter(r=>r.advancedSource?.label.startsWith('NBA.com · individually checked')).every(r=>!r.advanced?.bpm),'published impact fabricated')
+  }
+})
+test('reported business facts, real zero tax, unknown coach earnings',()=>{
+  const bySeason=s=>business.seasonBusiness(championSeasons.find(c=>c.season===s))
+  eq(bySeason('2017–18').revenue.value,401e6)
+  eq(bySeason('2020–21').operatingIncome.value,11e6)
+  eq(bySeason('2002–03').revenue.value,105e6)
+  eq(bySeason('2024–25').luxuryTax.value,0)
+  eq(bySeason('2001–02').luxuryTax.value,0)
+  eq(bySeason('2025–26').luxuryTax.value,null)
+  eq(finance.staffPay('2024–25','coach').amount,null)
+  eq(finance.staffPay('2010–11','coach').amount,4_375_000)
+  ok(finance.staffPay('2024–25','coach').source?.url,'missing explanation source')
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)
   process.exit(1)
 }
+

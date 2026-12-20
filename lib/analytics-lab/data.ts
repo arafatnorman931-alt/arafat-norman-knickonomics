@@ -5,11 +5,12 @@ import { approvedDatasets } from './research.mjs'
 import { historySeasons } from '@/lib/shooting/history'
 import { championSeasons } from '@/lib/champions'
 import { franchiseAbbr } from '@/lib/media'
+import { reviewedSalary, reviewedBox } from '@/lib/reviewed-facts'
 import { type LabRow, validRow, keyOf } from './model'
 
 type Snapshot = {season:string;updatedAt:string;coverage:string;coverageNote?:string;source:{label:string;url:string};players:(Omit<LabRow,'season'|'source'> & {sourceUrl?:string})[]}
 const snapshot=current as unknown as Snapshot
-export const LAB_SNAPSHOT = {season:snapshot.season,updatedAt:snapshot.updatedAt,coverage:snapshot.coverage,coverageNote:snapshot.coverageNote,source:snapshot.source}
+export const LAB_SNAPSHOT = {season:snapshot.season,updatedAt:snapshot.updatedAt,coverage:snapshot.coverage,coverageNote:snapshot.coverageNote?.replace(/Updated automatically each morning\./, 'Refresh requires verified provider permission.'),source:snapshot.source}
 type Context = {season:string|null;prior:Snapshot|null;rookies:{updatedAt:string;source:{label:string;url:string};ids:string[];nbaIds:number[]}|null;teams:{updatedAt:string;source:{label:string;url:string};rows:{id:number;name:string;g:number;w:number;l:number;off:number;def:number;net:number}[]}|null}
 const extra=context as unknown as Context
 export const LAB_CONTEXT=extra.season===snapshot.season?extra:{season:snapshot.season,prior:null,rookies:null,teams:null}
@@ -31,7 +32,9 @@ export const LAB_ROWS:LabRow[]=[...new Map([...history,...priorRows,...currentRo
   const salary=salaries.get(keyOf(r))
   // Only same-season, same-team salary records; no combined traded seasons or prior-year salary substitution.
   const sameTeam=(team:string)=>!r.team.includes('/')&&!/^(TOT|\d+TM)$/i.test(r.team)&&franchiseAbbr(r.team)!==null&&franchiseAbbr(r.team)===franchiseAbbr(team)
-  const base=salary&&sameTeam(salary.team)?{...r,salary:{amount:salary.amount,source:salary.source,note:salary.note}}:r
+  const checked=reviewedBox(r)
+  const reviewed=reviewedSalary(r)
+  const base=salary&&sameTeam(salary.team)?{...checked,salary:{amount:salary.amount,source:salary.source,note:salary.note}}:reviewed?{...checked,salary:reviewed}:checked
   const match=approvedRows.get(keyOf(r))
   if(!match||match.player.g!==r.g)return base
   const {player:p,dataset:d}=match
@@ -40,3 +43,4 @@ export const LAB_ROWS:LabRow[]=[...new Map([...history,...priorRows,...currentRo
     ...(p.salary&&sameTeam(p.salary.team)?{salary:{amount:p.salary.amount,source:p.salary.source,note:p.salary.note}}:{})}
 })
 export const LAB_SEASONS=[...new Set(LAB_ROWS.map(r=>r.season))].sort((a,b)=>b.localeCompare(a))
+

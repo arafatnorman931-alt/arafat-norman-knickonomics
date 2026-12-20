@@ -15,6 +15,12 @@ export const metadata: Metadata = {
 }
 
 const SOURCES = [
+  { label: 'Proof Sports', url: 'https://proofsports.github.io/', use: 'Independent NBA methodology, ranking, awards and contract-valuation reference; individual current salaries cross-checked, no bulk data or proprietary scores copied' },
+  { label: 'Spreadsheet Sports', url: 'https://spreadsheetsports.com/', use: 'Salary cap and contract context; discrepancies require separate verification; no bulk import' },
+  { label: 'Sleeper', url: 'https://sleeper.com/', use: 'External fantasy and sports reference only; its API is not an authorized public NBA stats feed for this project' },
+  { label: 'Real', url: 'https://www.realapp.com/', use: 'External live-game reference only; no extraction of its live feed' },
+  { label: 'Stathead Basketball', url: 'https://www.sports-reference.com/stathead/basketball/', use: 'External historical research and discovery; no paywall bypass or bulk export' },
+
   { label: 'Basketball-Reference', url: 'https://www.basketball-reference.com/', use: 'Rosters, coaches, executives, records, playoff results, attendance' },
   { label: 'HoopsHype salaries', url: 'https://hoopshype.com/salaries/', use: 'Historical player salaries and team payrolls' },
   { label: 'Spotrac', url: 'https://www.spotrac.com/nba/', use: 'Team payrolls and luxury-tax estimates' },
@@ -183,7 +189,12 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section id="sources" title="Primary sources">
+      <Section id="coverage-review" title="Coverage and data rights">
+        <p>December 20, 2026 review: selected public factual season salaries, player box-score totals, and published historical business figures were checked individually. Current stats are dated snapshots, not live feeds. Verified scheduled salary is not cash received, and coach pay is reported or estimated, not audited. Conflicting amounts, unreported staff salaries, and missing advanced metrics remain unavailable.</p>
+        <p className="mt-2">Source attribution is not a redistribution license. No new bulk imports from the six external sites were enabled. Read the <a className="underline" href="https://www.sports-reference.com/data_use.html" target="_blank" rel="noreferrer">Sports Reference data use policy</a>, <a className="underline" href="https://docs.sleeper.com/" target="_blank" rel="noreferrer">Sleeper API terms</a> and <a className="underline" href="https://docs.realapp.link/policies/terms-of-use" target="_blank" rel="noreferrer">Real terms</a>. See <a className="underline" href="/analytics-lab">Analytics Lab</a> for the exact source and coverage of each displayed metric.</p>
+      </Section>
+
+      <Section id="sources" title="Sources and research references">
         <ul className="space-y-2">
           {SOURCES.map((s) => (
             <li key={s.url}>
@@ -196,3 +207,4 @@ export default function MethodologyPage() {
     </main>
   )
 }
+

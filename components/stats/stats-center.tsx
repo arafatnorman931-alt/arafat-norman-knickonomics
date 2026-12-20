@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { fmtPct, pct } from '@/lib/shooting/core'
 import { CURRENT, currentSeasons } from '@/lib/shooting/data'
+import { LAB_ROWS, LAB_SNAPSHOT } from '@/lib/analytics-lab/data'
 import { isDelayed, type BoxScore, type Envelope, type LiveGame, type ScheduledGame } from '@/lib/live/nba'
 
 type Resp<T> = Omit<Envelope<T | null>, 'fetchedAt'> & { fetchedAt: string | null }
@@ -194,7 +195,7 @@ export function StatsCenter() {
           {scores && <Freshness fetchedAt={scores.fetchedAt} stale={scores.stale} error={scores.error} />}
         </div>
         {!scores ? <p className="mt-3 text-sm text-slate-400">Loading…</p> : !scores.data ? (
-          <p className="mt-3 text-sm text-slate-300">Live scores are unavailable right now. Nothing is shown rather than old or guessed scores.</p>
+          <p className="mt-3 text-sm text-slate-300">Live scores are unavailable right now. Nothing is shown rather than old or guessed scores. Check <a href="https://sleeper.com/" target="_blank" rel="noreferrer" className="underline">Sleeper</a> or <a href="https://www.realapp.com/" target="_blank" rel="noreferrer" className="underline">Real</a> independently for live coverage.</p>
         ) : scores.data.games.length === 0 ? (
           <p className="mt-3 text-sm text-slate-300">No games today.</p>
         ) : (
@@ -232,14 +233,22 @@ export function StatsCenter() {
         <div className="mt-3"><Leaders /></div>
       </section>
 
+      <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 text-sm text-slate-300 md:p-6" aria-labelledby="sample-h">
+        <h2 id="sample-h" className="text-lg font-semibold text-white">Checked player box-score sample</h2>
+        <p className="mt-2">Individually verified regular-season totals matching the {LAB_SNAPSHOT.season} snapshot. This is a selected player sample, not a league leaderboard or live feed.</p>
+        {LAB_ROWS.filter(r=>r.season===LAB_SNAPSHOT.season&&r.advancedSource?.label.startsWith('NBA.com · individually checked')).length===0?<p className="mt-2 text-amber-200">No individually checked sample matches the latest snapshot.</p>:<div className="mt-3 overflow-x-auto"><table className="w-full min-w-[620px] text-right"><thead className="text-slate-400"><tr><th className="p-2 text-left">Player</th>{['GP','PPG','RPG','APG','SPG','BPG','Source'].map(t=><th className="p-2" key={t}>{t}</th>)}</tr></thead><tbody>{LAB_ROWS.filter(r=>r.season===LAB_SNAPSHOT.season&&r.advancedSource?.label.startsWith('NBA.com · individually checked')).map(r=><tr className="border-t border-white/10" key={r.playerId}><td className="p-2 text-left">{r.name}</td><td className="p-2">{r.g}</td>{[r.pts,r.trb,r.ast,r.stl,r.blk].map((n,i)=><td className="p-2 tabular-nums" key={i}>{n==null?'—':(n/r.g).toFixed(1)}</td>)}<td className="p-2"><a href={r.advancedSource!.url} target="_blank" rel="noreferrer" className="underline">{r.advancedAsOf}</a></td></tr>)}</tbody></table></div>}
+        <p className="mt-3"><a href="/analytics-lab" className="underline">Explore advanced metrics, team rankings, contract efficiency and trends in the Analytics Lab.</a></p>
+      </section>
+
       <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 text-sm text-slate-300 md:p-6" aria-labelledby="soon-h">
-        <h2 id="soon-h" className="text-lg font-semibold text-white">Coming next</h2>
+        <h2 id="soon-h" className="text-lg font-semibold text-white">Further historical research</h2>
         <p className="mt-2">
           Standings, team and advanced statistics, double-doubles, triple-doubles, career milestones and 30/40/50/60/70-point
           game leaderboards need game-by-game data that the daily update does not collect yet. They are tracked in
-          <code className="mx-1">docs/DEVELOPMENT_PLAN.md</code>and will appear only once they can be sourced and verified.
+          <code className="mx-1">docs/DEVELOPMENT_PLAN.md</code>and will appear only once they can be sourced and verified. Meanwhile, use <a href="https://www.sports-reference.com/stathead/basketball/" target="_blank" rel="noreferrer" className="underline">Stathead Basketball</a> for historical searches and <a href="https://www.basketball-reference.com/" target="_blank" rel="noreferrer" className="underline">Basketball-Reference</a> for player and team records.
         </p>
       </section>
     </div>
   )
 }
+

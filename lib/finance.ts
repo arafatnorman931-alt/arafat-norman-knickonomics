@@ -35,6 +35,34 @@ const kerr2014: StaffPay = {
 }
 
 const STAFF: Partial<Record<StaffKey, StaffPay>> = {
+  '1997–98|coach': {
+    amount: 6_000_000, basis: 'Reported one-year contract, $6 million; not verified actual cash paid.',
+    source: {label:'Los Angeles Times',url:'https://www.latimes.com/archives/la-xpm-1997-jul-24-sp-15740-story.html'},
+  },
+  '2007–08|coach': {
+    amount: 5_000_000, basis: 'Approximate preceding annual compensation reported when his 2008 extension was announced.',
+    source: {label:'Boston Globe',url:'https://www.boston.com/sports/boston-celtics/2008/09/10/more_on_reporte/'},
+  },
+  '2010–11|coach': {
+    amount: 4_375_000, basis: 'Estimate: annual average of reported four-year $17.5 million contract.',
+    source: {label:'SalarySwish staff contract history',url:'https://www.salaryswish.com/staff/rick-carlisle'},
+  },
+  '2012–13|coach': {
+    amount: 3_000_000, basis: 'Approximate annual average of a reported two-year $6 million extension; exact annual terms not disclosed.',
+    source: {label:'NBC Sports',url:'https://www.nbcsports.com/nba/news/pat-riley-miami-heat-extend-erik-spoelstras-contract'},
+  },
+  '2013–14|coach': {
+    amount: 6_000_000, basis: 'Approximate annual compensation reported at the July 2014 extension; not an audited season salary.',
+    source: {label:'NBC Sports',url:'https://www.nbcsports.com/nba/news/gregg-popovich-agrees-to-extension-with-spurs-likely-stays-past-tim-duncan-era'},
+  },
+  '2021–22|coach': {
+    amount: 9_500_000, basis: 'Reported annual compensation estimate during the 2019–24 contract; not verified cash paid.',
+    source: {label:'Forbes 2019 coach report',url:'https://tollbit.forbes.com/sites/kurtbadenhausen/2019/12/05/the-20-highest-paid-coaches-in-american-sports/'},
+  },
+  '2024–25|coach': {
+    amount: null, basis: 'Contract extension confirmed by NBA.com; financial terms were not released.',
+    source: {label:'NBA.com',url:'https://www.nba.com/news/thunder-sign-mark-daigneault-extension'},
+  },
   '1999–00|coach': jackson1999,
   '2000–01|coach': jackson1999,
   '2001–02|coach': jackson1999,
@@ -82,3 +110,4 @@ const REVENUE: Record<string, Revenue> = {
 export function teamRevenue(season: string): Revenue | null {
   return REVENUE[season] ?? null
 }
+

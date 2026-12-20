@@ -113,7 +113,7 @@ scripts/
 
 Proof Sports is an attributed research reference only; no proprietary tables or ratings were imported. See [data provenance, permissions, original CVI and advanced-data schema](docs/analytics-lab-data.md). The public bulk statistics refresh and expanded context refresh require explicit provider permission confirmation in repository Actions variables before enabling. The existing snapshots remain in place.
 
-The original Lab formulas are documented on /analytics-lab and implemented in lib/analytics-lab/model.ts.
+The original Lab formulas are documented on /analytics-lab and implemented in lib/analytics-lab/model.ts. The December 20 targeted [coverage review](docs/data-coverage-review.md) adds individually checked salary and box-score facts, historical financial reporting, and links to six external research references without enabling bulk ingestion.
 The default scoring preset uses points per game (60%) and true shooting (40%), expressed as midrank percentiles
 among the selected season's qualified players (at least 3 FGA/game and the selected games minimum).
 All-around weights can be enabled once the daily snapshot includes the optional box-score fields.
@@ -186,3 +186,4 @@ pnpm typecheck
 Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts 3 · Vercel (free tier). No paid APIs or databases.
 
 *Educational project. Not affiliated with the NBA or any team.*
+

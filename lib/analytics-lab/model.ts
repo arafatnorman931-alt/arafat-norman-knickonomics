@@ -6,7 +6,7 @@ export type LabRow = {
   min?: number | null; gs?: number | null; ast?: number | null; trb?: number | null;
   stl?: number | null; blk?: number | null; tov?: number | null; rookie?: boolean;
   nbaId?: number; source: {label: string; url: string}; asOf?: string;
-  salary?: {amount: number; source: string; note?: string};
+  salary?: {amount: number; source: string; note?: string; corroboration?: string};
   advanced?: Advanced; advancedSource?: Source; advancedAsOf?: string; games?: Game[];
 }
 export const METRICS = ['scoring','efficiency','playmaking','defense','rebounding','impact','workload','ballSecurity'] as const
@@ -86,3 +86,4 @@ export function teamShooting(rows:LabRow[], normalize:(team:string)=>string|null
   }
   return [...groups.values()].map(t=>({...t,ts:ratio(t.pts,2*(t.fga+0.44*t.fta)),efg:ratio(t.fg+0.5*t.tp,t.fga)})).sort((a,b)=>descending(a.ts,b.ts)||a.team.localeCompare(b.team))
 }
+
