@@ -2,7 +2,7 @@ import type { LabRow, Rated } from './model'
 export type Source = {label:string;url:string}
 export type Advanced = Partial<Record<'per'|'bpm'|'vorp'|'ws'|'ws48'|'dbpm'|'usg'|'onOff'|'ortg'|'drtg',number>>
 export type Game = {id:string;date:string;min:number;pts:number}
-export type ApprovedPlayer = {playerId:string;g:number;advanced?:Advanced;salary?:{amount:number;team:string;source:string;note?:string};games?:Game[]}
+export type ApprovedPlayer = {playerId:string;g:number;totals?:Partial<Record<'min'|'gs'|'ast'|'trb'|'stl'|'blk'|'tov',number>>;advanced?:Advanced;salary?:{amount:number;team:string;source:string;note?:string};games?:Game[]}
 export type ApprovedDataset = {season:string;asOf:string;source:Source;permission:string;players:ApprovedPlayer[]}
 export const ADVANCED_FIELDS: (keyof Advanced)[]
 export function approvedDatasets(input:unknown):ApprovedDataset[]
