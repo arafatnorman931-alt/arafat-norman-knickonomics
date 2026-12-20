@@ -109,6 +109,23 @@ scripts/
   ci.yml                   Tests, type check, production build, smoke tests on every PR
 ```
 
+## NBA Analytics Lab methodology
+
+The original Lab formulas are documented on /analytics-lab and implemented in lib/analytics-lab/model.ts.
+The default scoring preset uses points per game (60%) and true shooting (40%), expressed as midrank percentiles
+among the selected season's qualified players (at least 3 FGA/game and the selected games minimum).
+All-around weights can be enabled once the daily snapshot includes the optional box-score fields.
+The value proxy blends model score (70%) and games-played percentile (30%); the role proxy is shooting
+efficiency among low-shot-volume players, not verified role or bench status. No model is an official award
+vote or measure of causal impact. Historical shooting coverage is curated unless a full prior snapshot is loaded.
+
+The daily workflow also attempts to load official NBA team ratings, rookie-filtered player IDs, and a full prior-season
+totals snapshot in data/analytics-context.json. Empty or failed sources are not replaced with guesses.
+MIP is a scoring-improvement proxy (change in PPG; at least 20 prior games), and the DPOY model uses steals
+plus blocks per game, not comprehensive defense. Sixth Man requires sourced starts; award eligibility is not certified.
+Contract efficiency uses only matching season/team source-linked championship salaries, and ranks points per $1M
+rather than total player value. Current-season salary coverage is not yet connected.
+
 ## Development plan
 
 The full roadmap, with completed / in-progress / pending / blocked status for every feature, lives in
