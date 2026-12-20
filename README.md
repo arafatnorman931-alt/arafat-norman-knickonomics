@@ -111,6 +111,8 @@ scripts/
 
 ## NBA Analytics Lab methodology
 
+Proof Sports is an attributed research reference only; no proprietary tables or ratings were imported. See [data provenance, permissions, original CVI and advanced-data schema](docs/analytics-lab-data.md). The public bulk statistics refresh and expanded context refresh require explicit provider permission confirmation in repository Actions variables before enabling. The existing snapshots remain in place.
+
 The original Lab formulas are documented on /analytics-lab and implemented in lib/analytics-lab/model.ts.
 The default scoring preset uses points per game (60%) and true shooting (40%), expressed as midrank percentiles
 among the selected season's qualified players (at least 3 FGA/game and the selected games minimum).
