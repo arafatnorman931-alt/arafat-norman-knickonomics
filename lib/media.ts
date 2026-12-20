@@ -42,15 +42,18 @@ type IdFile = { generatedAt: string | null; source: string; ids: Record<string, 
 const ID_MAP = (playerIds as IdFile).ids
 
 export function nbaPersonId(bbrefId: string): number | null {
-  return ID_MAP[bbrefId] ?? null
+  const embedded = /^nba-(\d+)$/.exec(bbrefId)
+  const id = ID_MAP[bbrefId] ?? (embedded ? Number(embedded[1]) : null)
+  return id !== null && Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
 export function headshotUrl(bbrefId: string, nbaId?: number | null): string | null {
   const id = nbaId ?? nbaPersonId(bbrefId)
-  return id ? `https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png` : null
+  return id && Number.isSafeInteger(id) && id > 0 ? `https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png` : null
 }
 
 export function initials(name: string): string {
   const parts = name.replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '').trim().split(/\s+/)
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()
 }
+

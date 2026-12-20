@@ -282,6 +282,16 @@ test('player ID map holds integers only', () => {
   const file = JSON.parse(readFileSync(resolve(ROOT, 'data/nba-player-ids.json'), 'utf8'))
   ok(Object.values(file.ids).every((v) => Number.isInteger(v) && v > 0), 'non-integer id')
 })
+test('current snapshot player IDs map to their own NBA headshot URLs', () => {
+  if(current.updatedAt.slice(0,10)==='2026-12-20'){
+    eq(current.players.filter(p=>!media.headshotUrl(p.playerId,p.nbaId)).length,0)
+  }
+  eq(media.nbaPersonId('curryst01'),201939)
+  eq(media.nbaPersonId('hardeja01'),201935)
+  eq(media.nbaPersonId('nba-1641705'),1641705)
+  eq(media.headshotUrl('nonsense'),null)
+  eq(media.headshotUrl('nonsense',-1),null)
+})
 test('initials fallback', () => {
   eq(media.initials('Shai Gilgeous-Alexander'), 'SG')
   eq(media.initials('Gary Payton II'), 'GP')
@@ -476,12 +486,12 @@ const labData=await import('@/lib/analytics-lab/data')
 const business=await import('@/lib/season-finance')
 const finance=await import('@/lib/finance')
 test('reviewed salary matches exact player, team and season, excluding combined rows',()=>{
-  eq(reviewed.REVIEWED_CURRENT_CONTRACTS.length,9)
+  eq(reviewed.REVIEWED_CURRENT_CONTRACTS.length,18)
   for(const c of reviewed.REVIEWED_CURRENT_CONTRACTS){
     const r={season:c.season,playerId:c.playerId,team:c.team}
     eq(reviewed.reviewedSalary(r)?.amount,c.amount)
     eq(reviewed.reviewedSalary({...r,team:'TOT'}),undefined)
-    eq(reviewed.reviewedSalary({...r,team:'BOS'}),undefined)
+    eq(reviewed.reviewedSalary({...r,team:r.team==='BOS'?'SAS':'BOS'}),undefined)
     eq(reviewed.reviewedSalary({...r,season:'2025–26'}),undefined)
     ok(c.source.startsWith('https://')&&c.corroboration.startsWith('https://'),'source missing')
   }
@@ -499,10 +509,10 @@ test('box-score supplement is date and full shooting fingerprint locked',()=>{
 test('current snapshot supports real CVI inputs, no stale or fabricated published metrics',()=>{
   const current=labData.LAB_ROWS.filter(r=>r.season==='2026–27')
   if(labData.LAB_SNAPSHOT.season==='2026–27'&&labData.LAB_SNAPSHOT.updatedAt.slice(0,10)===reviewed.FACT_REVIEW_DATE){
-    eq(current.filter(r=>r.salary).length,9)
-    eq(current.filter(r=>r.advancedSource?.label.startsWith('NBA.com · individually checked')).length,8)
-    eq(research.contractBenchmarks(lab.rankRows(current,lab.DEFAULT_WEIGHTS),cap.CURRENT_CAP).length,9)
-    ok(current.filter(r=>r.advancedSource?.label.startsWith('NBA.com · individually checked')).every(r=>!r.advanced?.bpm),'published impact fabricated')
+    eq(current.filter(r=>r.salary).length,18)
+    eq(current.filter(r=>r.advancedSource?.label.includes(' · individually checked')).length,17)
+    eq(research.contractBenchmarks(lab.rankRows(current,lab.DEFAULT_WEIGHTS),cap.CURRENT_CAP).length,18)
+    ok(current.filter(r=>r.advancedSource?.label.includes(' · individually checked')).every(r=>!r.advanced?.bpm),'published impact fabricated')
   }
 })
 test('reported business facts, real zero tax, unknown coach earnings',()=>{
@@ -512,7 +522,10 @@ test('reported business facts, real zero tax, unknown coach earnings',()=>{
   eq(bySeason('2002–03').revenue.value,105e6)
   eq(bySeason('2024–25').luxuryTax.value,0)
   eq(bySeason('2001–02').luxuryTax.value,0)
-  eq(bySeason('2025–26').luxuryTax.value,null)
+  eq(bySeason('2025–26').luxuryTax.value,44_437_000)
+  eq(bySeason('2012–13').revenue.value,188e6)
+  eq(bySeason('2004–05').operatingIncome.value,23.7e6)
+  eq(bySeason('2001–02').revenue.value,152e6)
   eq(finance.staffPay('2024–25','coach').amount,null)
   eq(finance.staffPay('2010–11','coach').amount,4_375_000)
   ok(finance.staffPay('2024–25','coach').source?.url,'missing explanation source')

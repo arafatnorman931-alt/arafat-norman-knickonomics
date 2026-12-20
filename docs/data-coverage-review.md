@@ -21,3 +21,11 @@ Source links are not licenses. The prior branch's permission gates remain in pla
 
 ## Still unavailable
 Comprehensive active-player contracts, published advanced metrics, full individual game logs, official live award odds, private owner and staff earnings, and full historical salaries are not filled from guesswork. The existing live NBA fetch and permission-gated refresh remain unchanged. Current snapshots are dated, not live. The database may not substitute external sites as automated feeds without verified rights.
+
+
+## Follow-up verification before merge (2026-12-20)
+- Nine more individually cross-checked current scheduled contracts: Curry, Barnes, Tatum, Flagg, Murray, Booker, Mitchell, Maxey and Cunningham; 18 in total.
+- Nine more selected box-score supplements (the same players): eight NBA.com official leader records and one StatMuse single-player public record, each matched against the same date's existing shooting totals. 17 named samples in total. All are date and fingerprint locked; the models still warn about incomplete coverage.
+- Seven additional roster contract records are sourced individually (Chiozza, Miles, James Jones twice, Howard, Mihm, Radmanović). Full-season traded salaries are not franchise cash expenditure; the two-way amount is excluded from team payroll.
+- Additional published revenue, operating income and valuation figures for 1997–98, 1999–00, 2000–01, 2001–02, 2003–04, 2004–05, 2011–12 and 2012–13. The Knicks' 2025–26 luxury-tax expense ($44.437 million) is from MSG Sports' FY2026 SEC filing, an estimated recorded accrual rather than proof of final cash payment.
+- These targeted additions do not change the permission gates, provide a bulk source license, or establish full league-wide advanced metric coverage.

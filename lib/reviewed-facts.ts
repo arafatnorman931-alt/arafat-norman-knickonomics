@@ -25,6 +25,15 @@ export const REVIEWED_CURRENT_CONTRACTS: Contract[] = [
   contract('bridgmi01','Mikal Bridges','NYK','New York Knicks',33_482_145,'mikal-bridges','mikal-bridges',spreadsheet('new-york-knicks')),
   contract('hartjo01','Josh Hart','NYK','New York Knicks',20_923_760,'josh-hart','josh-hart',spreadsheet('new-york-knicks')),
   contract('townska01','Karl-Anthony Towns','NYK','New York Knicks',57_078_728,'karl-anthony-towns','karl-anthony-towns',spreadsheet('new-york-knicks')),
+  contract('curryst01','Stephen Curry','GSW','Golden State Warriors',62_587_158,'stephen-curry'),
+  contract('barnesc01','Scottie Barnes','TOR','Toronto Raptors',41_754_690,'scottie-barnes'),
+  contract('tatumja01','Jayson Tatum','BOS','Boston Celtics',58_456_566,'jayson-tatum'),
+  contract('flaggco01','Cooper Flagg','DAL','Dallas Mavericks',14_517_480,'cooper-flagg'),
+  contract('murraja01','Jamal Murray','DEN','Denver Nuggets',50_105_628,'jamal-murray'),
+  contract('bookede01','Devin Booker','PHX','Phoenix Suns',57_078_728,'devin-booker'),
+  contract('mitchdo01','Donovan Mitchell','CLE','Cleveland Cavaliers',50_105_628,'donovan-mitchell'),
+  contract('maxeyty01','Tyrese Maxey','PHI','Philadelphia 76ers',40_770_520,'tyrese-maxey'),
+  contract('cunnica01','Cade Cunningham','DET','Detroit Pistons',50_105_628,'cade-cunningham'),
 ]
 export function reviewedSalary(row: Pick<LabRow,'season'|'playerId'|'team'>) {
   if (row.team.includes('/') || /^(TOT|\d+TM)$/i.test(row.team)) return undefined
@@ -32,7 +41,7 @@ export function reviewedSalary(row: Pick<LabRow,'season'|'playerId'|'team'>) {
   return match ? {amount:match.amount,source:match.source,note:match.note,corroboration:match.corroboration} : undefined
 }
 
-// Small named sample of ordinary box-score totals from NBA.com, checked against every shooting
+// Small named sample of ordinary box-score totals from NBA.com or StatMuse, checked against every shooting
 // count and the team in the existing Basketball-Reference snapshot. Never apply to a newer,
 // changed snapshot. Do not treat the sample as a full league-wide defensive/advanced dataset.
 type Fingerprint = Pick<LabRow,'g'|'pts'|'fg'|'fga'|'tp'|'tpa'|'ft'|'fta'>
@@ -52,6 +61,15 @@ export const REVIEWED_BOX: CheckedBox[]=[
   box('hardeja01','CLE',[26,493,140,339,75,187,138,154],[878,122,169,24,12,79],'https://www.nba.com/stats/leaders?PerMode=Totals&Season=2026-27&SeasonType=Regular+Season&StatCategory=FG3M'),
   box('bridgmi01','NYK',[28,312,128,285,45,135,11,16],[830,103,79,29,16,36],'https://www.nba.com/stats/leaders?PerMode=Totals&StatCategory=STL'),
   box('townska01','NYK',[26,554,198,360,47,121,111,142],[851,343,105,21,21,74]),
+  box('bookede01','PHO',[27,694,231,503,59,169,173,196],[947,76,136,27,6,69],'https://www.nba.com/stats/leaders?PerMode=Totals'),
+  box('flaggco01','DAL',[26,692,233,478,39,130,187,213],[910,178,200,57,26,91],'https://www.nba.com/stats/leaders?PerMode=Totals'),
+  box('tatumja01','BOS',[25,686,220,507,78,218,168,200],[875,178,175,26,15,87],'https://www.nba.com/stats/leaders?PerMode=Totals&Season=2026-27&SeasonType=Regular+Season&StatCategory=FG3M'),
+  box('mitchdo01','CLE',[27,682,248,507,69,195,117,147],[916,119,140,42,11,75],'https://www.nba.com/stats/leaders?PerMode=Totals&Season=2026-27&SeasonType=Regular+Season&StatCategory=FG3M'),
+  box('maxeyty01','PHI',[27,662,215,461,57,176,175,195],[947,89,142,32,13,50],'https://www.nba.com/stats/leaders?PerMode=Totals'),
+  box('murraja01','DEN',[25,651,218,436,78,179,137,153],[908,112,138,35,24,60],'https://www.nba.com/stats/leaders?PerMode=Totals'),
+  box('barnesc01','TOR',[20,561,224,442,18,63,95,128],[699,136,111,31,23,55],'https://www.nba.com/stats/leaders?PerMode=Totals&StatCategory=PTS'),
+  box('curryst01','GSW',[15,431,128,247,71,148,104,106],[417,55,60,11,3,27],'https://www.nba.com/stats/leaders?PerMode=Totals&StatCategory=PTS'),
+  box('cunnica01','DET',[15,363,128,274,29,92,78,94],[522,76,125,20,13,49],'https://www.statmuse.com/nba/ask/cade-cunningham-total-points'),
 ]
 export function reviewedBox(row: LabRow): LabRow {
   const match=REVIEWED_BOX.find(b=>b.playerId===row.playerId&&b.team===row.team)
@@ -59,5 +77,5 @@ export function reviewedBox(row: LabRow): LabRow {
       !Object.entries(match.fingerprint).every(([key,v])=>row[key as keyof Fingerprint]===v)) return row
   // Never replace upstream fields that were already supplied.
   const totals=Object.fromEntries(Object.entries(match.totals).filter(([k])=>row[k as keyof LabRow]==null))
-  return Object.keys(totals).length ? {...row,...totals,advancedSource:{label:'NBA.com · individually checked box-score totals',url:match.source},advancedAsOf:FACT_REVIEW_DATE} : row
+  return Object.keys(totals).length ? {...row,...totals,advancedSource:{label:(match.source.includes('statmuse.com')?'StatMuse':'NBA.com')+' · individually checked box-score totals',url:match.source},advancedAsOf:FACT_REVIEW_DATE} : row
 }

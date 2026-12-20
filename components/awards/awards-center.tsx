@@ -142,7 +142,7 @@ export function AwardsCenter() {
                 <thead className="text-xs uppercase text-slate-400"><tr className="border-b border-white/10"><th scope="col" className="py-1 text-left">Player</th><th scope="col" className="text-right">Wins</th><th scope="col" className="text-right">2nd</th><th scope="col" className="text-right">Top 3</th><th scope="col" className="text-right" title="Sum of share of max across seasons">Support</th></tr></thead>
                 <tbody>
                   {leaders.slice(0, 10).map((r) => (
-                    <tr key={r.id} className="border-b border-white/5"><td className="py-1.5">{r.name}</td><td className="text-right tabular-nums">{r.wins}</td><td className="text-right tabular-nums">{r.runnerUps}</td><td className="text-right tabular-nums">{r.topThree}</td><td className="text-right tabular-nums">{r.shareOfMaxSum.toFixed(3)}</td></tr>
+                    <tr key={r.id} className="border-b border-white/5"><td className="py-1.5"><span className="flex items-center gap-2"><PlayerHeadshot id={r.id} name={r.name} size={28}/>{r.name}</span></td><td className="text-right tabular-nums">{r.wins}</td><td className="text-right tabular-nums">{r.runnerUps}</td><td className="text-right tabular-nums">{r.topThree}</td><td className="text-right tabular-nums">{r.shareOfMaxSum.toFixed(3)}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -177,3 +177,4 @@ export function AwardsCenter() {
     </div>
   )
 }
+

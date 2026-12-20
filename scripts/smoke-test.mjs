@@ -71,6 +71,7 @@ try {
     if (lab) {
       const page = await ctx.newPage()
       await page.goto(lab, { waitUntil: 'networkidle' })
+      if (!(await page.locator('tbody [role="img"]').first().count())) fail('Analytics Lab: no player headshot or fallback')
       await page.getByRole('button', { name: 'All-around preset' }).click()
       await page.getByRole('button', { name: 'Advanced preset' }).click()
       await page.getByRole('button', { name: 'Scoring preset' }).click()
@@ -85,6 +86,7 @@ try {
       await page.getByRole('button', { name: 'Contract efficiency' }).click()
       if (!(await page.getByRole('heading', { name: 'Contract efficiency' }).isVisible())) fail('Analytics Lab: contract view missing')
       if (!(await page.getByRole('heading', { name: 'Champonomics Value Index (CVI)' }).isVisible())) fail('Analytics Lab: CVI view missing')
+      if (!(await page.getByText('Stephen Curry', { exact: true }).first().isVisible())) fail('Analytics Lab: reviewed salary not visible')
       await page.close()
     }
     const target = url('/fifty-forty-ninety')
@@ -189,3 +191,4 @@ if (!process.env.HARNESS) {
 for (const n of notices) console.log(`::notice::${n}`)
 console.log(failures.length ? `${failures.length} smoke-test failure(s)` : 'All smoke tests passed')
 process.exit(failures.length ? 1 : 0)
+

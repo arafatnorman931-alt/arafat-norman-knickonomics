@@ -121,12 +121,12 @@ The value proxy blends model score (70%) and games-played percentile (30%); the 
 efficiency among low-shot-volume players, not verified role or bench status. No model is an official award
 vote or measure of causal impact. Historical shooting coverage is curated unless a full prior snapshot is loaded.
 
-The daily workflow also attempts to load official NBA team ratings, rookie-filtered player IDs, and a full prior-season
+With provider permission confirmed, the daily workflow can attempt to load official NBA team ratings, rookie-filtered player IDs, and a full prior-season
 totals snapshot in data/analytics-context.json. Empty or failed sources are not replaced with guesses.
 MIP is a scoring-improvement proxy (change in PPG; at least 20 prior games), and the DPOY model uses steals
 plus blocks per game, not comprehensive defense. Sixth Man requires sourced starts; award eligibility is not certified.
-Contract efficiency uses only matching season/team source-linked championship salaries, and ranks points per $1M
-rather than total player value. Current-season salary coverage is not yet connected.
+Contract efficiency uses matching season/team source-linked championship and individually reviewed salaries, and ranks points per $1M
+rather than total player value. Current-season salary coverage includes a selected 18-player sample (December 20, 2026), not a full league salary feed.
 
 ## Development plan
 
@@ -187,3 +187,5 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts 3 · Vercel (
 
 *Educational project. Not affiliated with the NBA or any team.*
 
+
+Player photos use the existing NBA CDN, with [documented ID matching and initials fallbacks](docs/headshots.md).
