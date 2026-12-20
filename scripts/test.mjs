@@ -368,6 +368,43 @@ test('player-ID matcher skips ambiguous names and never overwrites', () => {
   eq(report.kept, 1)
 })
 
+// ——— Analytics Lab model ———
+const lab = await import('@/lib/analytics-lab/model')
+const labRow = (id, extra={}) => ({playerId:id,name:id,team:'NYK',season:'2026–27',g:10,fg:50,fga:100,tp:10,tpa:30,ft:20,fta:25,pts:130,source:{label:'Fixture',url:'https://example.com'},...extra})
+test('lab uses midrank percentiles, valid weights and null denominators', () => {
+  eq(lab.percentile(2,[1,2,2,3]),50)
+  eq(lab.percentile(1,[1]),50)
+  eq(lab.ratio(1,0),null)
+  eq(lab.validWeights(lab.DEFAULT_WEIGHTS),true)
+  eq(lab.validWeights({...lab.DEFAULT_WEIGHTS,defense:5}),false)
+  ok(Math.abs(lab.ts(labRow('a'))-130/222)<1e-10,'TS formula')
+})
+test('lab ranks scoring and value, does not fabricate missing defense', () => {
+  const a=labRow('a'),b=labRow('b',{fg:60,pts:150})
+  const ranked=lab.rankRows([a,b],lab.DEFAULT_WEIGHTS)
+  eq(lab.ordered(ranked,'score').map(r=>r.row.playerId),['b','a'])
+  eq(ranked.map(r=>r.defense),[null,null])
+  eq(lab.rankRows([a,b],lab.FULL_WEIGHTS).map(r=>r.score),[null,null])
+  eq(lab.rankRows([a,b],{...lab.DEFAULT_WEIGHTS,defense:5}).map(r=>r.score),[null,null])
+})
+test('lab all-around model ranks complete records only', () => {
+  const a=labRow('a',{ast:20,trb:30,stl:5,blk:5}),b=labRow('b')
+  const ranked=lab.rankRows([a,b],lab.FULL_WEIGHTS)
+  eq(ranked.map(r=>r.score),[50,null])
+})
+test('lab salary efficiency requires positive matched salary and team aggregates exclude traded rows', () => {
+  eq(lab.contractEfficiency(labRow('a')),null)
+  eq(lab.contractEfficiency(labRow('a',{salary:{amount:2000000,source:'https://example.com'}})),65)
+  const teams=lab.teamShooting([labRow('a'),labRow('b',{team:'2TM'}),labRow('c',{team:'BOS'})],t=>t)
+  eq(teams.map(t=>[t.team,t.players,t.pts]),[['BOS',1,130],['NYK',1,130]])
+})
+test('NBA parser keeps explicit optional stats and does not replace absent fields', () => {
+  const json={resultSets:[{headers:['PLAYER_ID','PLAYER_NAME','TEAM_ABBREVIATION','GP','FGM','FGA','FG3M','FG3A','FTM','FTA','PTS','AST','REB','STL','BLK','GS'],rowSet:[[1,'A','NYK',10,50,100,10,30,20,25,130,12,30,0,5,2],[2,'B','NYK',10,50,100,10,30,20,25,130,null,null,null,null,null]]}]}
+  const [a,b]=sources.parseNbaStats(json)
+  eq([a.ast,a.trb,a.stl,a.blk,a.gs],[12,30,0,5,2])
+  ok(b.ast===undefined&&b.gs===undefined,'missing stats were filled')
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)
