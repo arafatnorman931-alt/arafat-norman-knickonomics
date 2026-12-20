@@ -1,4 +1,5 @@
 // Original Champonomics model. No missing metric is treated as zero.
+import { derivedStats, type Advanced, type Game, type Source } from './research.mjs'
 export type LabRow = {
   playerId: string; name: string; team: string; season: string; g: number;
   fg: number; fga: number; tp: number; tpa: number; ft: number; fta: number; pts: number | null;
@@ -6,13 +7,15 @@ export type LabRow = {
   stl?: number | null; blk?: number | null; tov?: number | null; rookie?: boolean;
   nbaId?: number; source: {label: string; url: string}; asOf?: string;
   salary?: {amount: number; source: string; note?: string};
+  advanced?: Advanced; advancedSource?: Source; advancedAsOf?: string; games?: Game[];
 }
-export const METRICS = ['scoring','efficiency','playmaking','defense','rebounding'] as const
+export const METRICS = ['scoring','efficiency','playmaking','defense','rebounding','impact','workload','ballSecurity'] as const
 export type Metric = typeof METRICS[number]
 export type Weights = Record<Metric, number>
-export const DEFAULT_WEIGHTS: Weights = {scoring:60, efficiency:40, playmaking:0, defense:0, rebounding:0}
-export const FULL_WEIGHTS: Weights = {scoring:30, efficiency:25, playmaking:20, defense:15, rebounding:10}
-export const LABELS: Record<Metric,string> = {scoring:'Scoring',efficiency:'True shooting',playmaking:'Assists',defense:'Steals + blocks',rebounding:'Rebounds'}
+export const DEFAULT_WEIGHTS: Weights = {scoring:60, efficiency:40, playmaking:0, defense:0, rebounding:0, impact:0, workload:0, ballSecurity:0}
+export const FULL_WEIGHTS: Weights = {scoring:30, efficiency:25, playmaking:20, defense:15, rebounding:10, impact:0, workload:0, ballSecurity:0}
+export const RESEARCH_WEIGHTS: Weights = {scoring:20,efficiency:15,playmaking:10,defense:10,rebounding:5,impact:25,workload:10,ballSecurity:5}
+export const LABELS: Record<Metric,string> = {scoring:'Scoring',efficiency:'True shooting',playmaking:'Assists',defense:'Steals + blocks',rebounding:'Rebounds',impact:'Box plus/minus',workload:'Minutes per game',ballSecurity:'Ball security'}
 export const ratio = (n: number | null | undefined, d: number | null | undefined): number | null =>
   n != null && d != null && Number.isFinite(n) && Number.isFinite(d) && d > 0 ? n/d : null
 export const perGame = (n: number | null | undefined, r: LabRow) => ratio(n,r.g)
@@ -30,6 +33,9 @@ export function metric(r: LabRow,k: Metric): number | null {
     case 'playmaking': return perGame(r.ast,r)
     case 'defense': return r.stl==null||r.blk==null?null:perGame(r.stl+r.blk,r)
     case 'rebounding': return perGame(r.trb,r)
+    case 'impact': return r.advanced?.bpm??null
+    case 'workload': return derivedStats(r).mpg
+    case 'ballSecurity': {const v=derivedStats(r).turnoverRate;return v===null?null:-v}
   }
 }
 // Midrank percentile: ties receive the same score. A one-player cohort is neutral.
