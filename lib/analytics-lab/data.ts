@@ -1,5 +1,7 @@
 import current from '@/data/current-season.json'
 import context from '@/data/analytics-context.json'
+import approved from '@/data/analytics-approved.json'
+import { approvedDatasets } from './research.mjs'
 import { historySeasons } from '@/lib/shooting/history'
 import { championSeasons } from '@/lib/champions'
 import { franchiseAbbr } from '@/lib/media'
@@ -24,9 +26,17 @@ for(const s of championSeasons) for(const p of s.players) {
     salaries.set(s.season+'|'+p.id,{team:s.abbr,amount:p.salary,source,note:p.salaryNote})
   }
 }
+const approvedRows=new Map(approvedDatasets(approved).flatMap(d=>d.players.map(p=>[d.season+'|'+p.playerId,{dataset:d,player:p}] as const)))
 export const LAB_ROWS:LabRow[]=[...new Map([...history,...priorRows,...currentRows].filter(validRow).map(r=>[keyOf(r),r])).values()].map(r=>{
   const salary=salaries.get(keyOf(r))
   // Only same-season, same-team salary records; no combined traded seasons or prior-year salary substitution.
-  return salary&&!r.team.includes('/')&&franchiseAbbr(r.team)!==null&&franchiseAbbr(r.team)===franchiseAbbr(salary.team)?{...r,salary:{amount:salary.amount,source:salary.source,note:salary.note}}:r
+  const sameTeam=(team:string)=>!r.team.includes('/')&&!/^(TOT|\d+TM)$/i.test(r.team)&&franchiseAbbr(r.team)!==null&&franchiseAbbr(r.team)===franchiseAbbr(team)
+  const base=salary&&sameTeam(salary.team)?{...r,salary:{amount:salary.amount,source:salary.source,note:salary.note}}:r
+  const match=approvedRows.get(keyOf(r))
+  if(!match||match.player.g!==r.g)return base
+  const {player:p,dataset:d}=match
+  const games=p.games?.length===r.g&&p.games.reduce((n,g)=>n+g.pts,0)===r.pts?p.games:undefined
+  return {...base,advanced:p.advanced,advancedSource:d.source,advancedAsOf:d.asOf,games,
+    ...(p.salary&&sameTeam(p.salary.team)?{salary:{amount:p.salary.amount,source:p.salary.source,note:p.salary.note}}:{})}
 })
 export const LAB_SEASONS=[...new Set(LAB_ROWS.map(r=>r.season))].sort((a,b)=>b.localeCompare(a))
