@@ -45,7 +45,9 @@ jobs:
         continue-on-error: true
         run: node --import ./scripts/lib/register.mjs scripts/update-player-ids.mjs
 
+      # New expanded collection requires documented provider permission before enabling.
       - name: Update Analytics Lab context
+        if: vars.ANALYTICS_CONTEXT_PERMISSION_CONFIRMED == 'true'
         id: analytics
         continue-on-error: true
         run: node scripts/update-analytics-context.mjs
