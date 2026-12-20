@@ -67,6 +67,20 @@ try {
     }
 
     // ——— Interactions ———
+    const lab = url('/analytics-lab')
+    if (lab) {
+      const page = await ctx.newPage()
+      await page.goto(lab, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: 'All-around preset' }).click()
+      await page.getByRole('button', { name: 'Scoring preset' }).click()
+      await page.getByRole('button', { name: 'Compare players' }).click()
+      if (!(await page.getByLabel('Player / season A').isVisible())) fail('Analytics Lab: comparison controls missing')
+      await page.getByRole('button', { name: 'Award races' }).click()
+      await page.getByLabel('Award', { exact: true }).selectOption('mip')
+      await page.getByRole('button', { name: 'Contract efficiency' }).click()
+      if (!(await page.getByRole('heading', { name: 'Contract efficiency' }).isVisible())) fail('Analytics Lab: contract view missing')
+      await page.close()
+    }
     const target = url('/fifty-forty-ninety')
     if (target) {
       const page = await ctx.newPage()
