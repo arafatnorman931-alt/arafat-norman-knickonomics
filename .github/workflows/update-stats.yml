@@ -33,7 +33,9 @@ jobs:
         with:
           node-version: 22
 
+      # Preserve the last snapshot until provider permission for public bulk refresh is confirmed.
       - name: Update current-season stats
+        if: vars.STATS_PROVIDER_PERMISSION_CONFIRMED == 'true'
         id: stats
         continue-on-error: true
         env:
