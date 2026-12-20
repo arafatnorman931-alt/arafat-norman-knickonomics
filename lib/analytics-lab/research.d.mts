@@ -10,7 +10,7 @@ export function derivedStats(r:LabRow):{threeRate:number|null;freeThrowRate:numb
 export function midrank(value:number|null,population:number[]):number|null
 export function modelTier(value:number|null,population:number[]):string|null
 export function quantile(values:number[],p:number):number|null
-export function contractBenchmarks(rated:Rated[],cap:number|null):{row:LabRow;performance:number;cost:number;cvi:number;fair:number;gap:number;capShare:number|null;gapShare:number|null}[]
+export function contractBenchmarks(rated:Rated[],cap:number|null):{row:LabRow;performance:number|null;cost:number|null;modelValue:number;burden:number|null;cvi:number|null;fair:number|null;gap:number|null;capShare:number|null;gapShare:number|null}[]
 export function priorSeason(season:string):string|null
 export function seasonTrends(rows:LabRow[],allRows:LabRow[],minGames?:number):{row:LabRow;before:LabRow;now:number;prior:number;delta:number;tsDelta:number|null}[]
 export function recentTrend(games:Game[]):{now:number;prior:number;delta:number;label:'Hot'|'Cold'|'Steady';through:string}|null
