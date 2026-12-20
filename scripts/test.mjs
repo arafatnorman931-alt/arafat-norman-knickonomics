@@ -405,6 +405,71 @@ test('NBA parser keeps explicit optional stats and does not replace absent field
   ok(b.ast===undefined&&b.gs===undefined,'missing stats were filled')
 })
 
+// ——— Proof Sports-inspired, original research calculations ———
+const research=await import('@/lib/analytics-lab/research.mjs')
+test('advanced derived metrics preserve missing values and true zero',()=>{
+  const r=labRow('a',{min:200,ast:10,tov:5})
+  const d=research.derivedStats(r)
+  eq(d.threeRate,0.3)
+  eq(d.freeThrowRate,0.25)
+  eq(d.astTo,2)
+  eq(d.mpg,20)
+  eq(d.points36,23.4)
+  eq(research.derivedStats(labRow('b')).turnoverRate,null)
+  eq(research.derivedStats(labRow('b',{tov:0})).turnoverRate,0)
+  eq(research.derivedStats(labRow('b',{ast:10,tov:0})).astTo,null)
+})
+test('advanced preset is valid and requires real impact inputs',()=>{
+  eq(lab.validWeights(lab.RESEARCH_WEIGHTS),true)
+  const a=labRow('a',{min:200,ast:20,trb:30,stl:5,blk:5,tov:10,advanced:{bpm:2}})
+  const b=labRow('b',{min:200,ast:20,trb:30,stl:5,blk:5,tov:10})
+  eq(lab.rankRows([a,b],lab.RESEARCH_WEIGHTS).map(p=>p.score),[50,null])
+})
+test('tiers require a meaningful sample and treat ties equally',()=>{
+  const pop=Array.from({length:100},(_,i)=>i)
+  eq(research.modelTier(99,pop),'MVP-level')
+  eq(research.modelTier(0,pop),'Developing')
+  eq(research.modelTier(1,[1,2]),null)
+  eq(research.midrank(2,[1,2,2,3]),50)
+})
+test('CVI compares matched same-season salaries and handles ties, missing cap and small samples',()=>{
+  const rated=Array.from({length:5},(_,i)=>({row:labRow('p'+i,{salary:{amount:(5-i)*1e6,source:'https://example.com'}}),value:i*25}))
+  const result=research.contractBenchmarks(rated,100e6)
+  eq(result[0].cvi,100)
+  eq(result[0].fair,5e6)
+  eq(result[0].gap,4e6)
+  eq(result[0].gapShare,0.04)
+  eq(result[4].cvi,0)
+  eq(research.contractBenchmarks(rated.slice(0,4),100e6),[])
+  eq(research.contractBenchmarks(rated,null)[0].capShare,null)
+  eq(research.contractBenchmarks(rated.map((p,i)=>i===0?{...p,row:{...p.row,season:'2025–26'}}:p),100e6),[])
+  eq(research.contractBenchmarks(rated.map(p=>({...p,value:50,row:{...p.row,salary:{amount:1e6,source:'https://example.com'}}})),100e6).map(p=>p.cvi),[50,50,50,50,50])
+})
+test('trends require immediate prior season and enough game logs',()=>{
+  const r=labRow('a',{g:10,pts:130})
+  const before=labRow('a',{season:'2025–26',g:20,pts:200})
+  eq(research.seasonTrends([r],[before])[0].delta,3)
+  eq(research.seasonTrends([r],[{...before,season:'2024–25'}]),[])
+  const games=Array.from({length:15},(_,i)=>({id:String(i),date:'2026-12-'+String(i+1).padStart(2,'0'),min:25,pts:i<10?10:14}))
+  eq(research.recentTrend(games).label,'Hot')
+  eq(research.recentTrend(games.slice(0,14)),null)
+  eq(research.recentTrend(games.map((g,i)=>({...g,pts:i<10?14:10}))).label,'Cold')
+})
+test('team power requires all 30 teams and ranks stronger results first',()=>{
+  const teams=Array.from({length:30},(_,i)=>({id:i,name:'T'+i,g:30,w:i,net:i-15}))
+  eq(research.teamPower(teams)[0].id,29)
+  eq(research.teamPower(teams.slice(1)),[])
+})
+test('approved data rejects missing permission, duplicate records and invalid metrics',()=>{
+  const d={season:'2026–27',asOf:'2026-12-20',source:{label:'Test only',url:'https://example.com'},permission:'Synthetic test fixture, not production data',players:[{playerId:'a',g:10,advanced:{bpm:-2},totals:{ast:0}}]}
+  eq(research.approvedDatasets({datasets:[d]}),[d])
+  for(const bad of [{...d,permission:''},{...d,players:[...d.players,...d.players]},{...d,players:[{playerId:'a',g:10,advanced:{usg:101}}]},{...d,players:[{playerId:'a',g:10,totals:{gs:11}}]}]){
+    let threw=false;try{research.approvedDatasets({datasets:[bad]})}catch{threw=true}
+    ok(threw,'invalid dataset accepted')
+  }
+  eq(research.approvedDatasets(JSON.parse(readFileSync(resolve(ROOT,'data/analytics-approved.json'),'utf8'))).length>=0,true)
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)
