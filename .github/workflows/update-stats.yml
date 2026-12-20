@@ -45,6 +45,11 @@ jobs:
         continue-on-error: true
         run: node --import ./scripts/lib/register.mjs scripts/update-player-ids.mjs
 
+      - name: Update Analytics Lab context
+        id: analytics
+        continue-on-error: true
+        run: node scripts/update-analytics-context.mjs
+
       - name: Validate data (tests)
         run: node --import ./scripts/lib/register.mjs scripts/test.mjs
 
@@ -66,6 +71,7 @@ jobs:
           {
             echo "### Stats update"
             echo "- Current-season stats: ${{ steps.stats.outcome }}"
+            echo "- Analytics context: ${{ steps.analytics.outcome }}"
             echo "- Headshot IDs: ${{ steps.ids.outcome }}"
             echo "A failed source keeps the last verified snapshot; see the step logs for the reason."
           } >> "$GITHUB_STEP_SUMMARY"
