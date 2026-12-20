@@ -36,6 +36,7 @@ const STAT = {
   ft: ['ft'],
   fta: ['fta'],
   pts: ['pts'],
+  min: ['mp', 'minutes'], gs: ['games_started', 'gs'], ast: ['ast'], trb: ['trb'], stl: ['stl'], blk: ['blk'], tov: ['tov'],
 }
 
 /** Parses Basketball-Reference's per-season player totals table. Multi-team players keep their combined row. */
@@ -76,6 +77,12 @@ export function parseBrefTotals(html) {
       nums[k] = v
     }
     if (!ok) continue
+    // Optional totals are preserved only when explicitly published; missing values stay absent.
+    for (const k of ['min','gs','ast','trb','stl','blk','tov']) {
+      const raw = get(k)
+      const v = raw == null || raw === '' ? NaN : Number(raw)
+      if (Number.isFinite(v) && v >= 0 && (k === 'min' || Number.isInteger(v)) && (k !== 'gs' || v <= nums.g)) nums[k] = v
+    }
     seen.add(id)
     rows.push({ playerId: id, name: name.replace(/\*$/, ''), team: get('team') || '', ...nums })
   }
@@ -100,7 +107,13 @@ export function parseNbaStats(json, idMap = {}) {
   return set.rowSet
     .map((r) => {
       const nbaId = Number(r[h.PLAYER_ID])
+      const optional = {}
+      for (const [k, header] of Object.entries({ min:'MIN', gs:'GS', ast:'AST', trb:'REB', stl:'STL', blk:'BLK', tov:'TOV' })) {
+        const v = r[h[header]]
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && (k === 'min' || Number.isInteger(v)) && (k !== 'gs' || v <= r[h.GP])) optional[k] = v
+      }
       return {
+        ...optional,
         playerId: idMap[nbaId] ?? `nba-${nbaId}`,
         nbaId,
         name: String(r[h.PLAYER_NAME]),
@@ -142,6 +155,9 @@ export function validateRows(rows, { previousCount = 0 } = {}) {
     if (r.fg > r.fga || r.tp > r.tpa || r.ft > r.fta) errors.push(`${r.name}: makes exceed attempts`)
     if (r.tp > r.fg || r.tpa > r.fga) errors.push(`${r.name}: threes exceed field goals`)
     if (r.pts !== 2 * r.fg + r.tp + r.ft) errors.push(`${r.name}: points do not reconcile (${r.pts} vs ${2 * r.fg + r.tp + r.ft})`)
+    for (const k of ['min','gs','ast','trb','stl','blk','tov']) {
+      if (r[k] !== undefined && (!Number.isFinite(r[k]) || r[k] < 0 || (k !== 'min' && !Number.isInteger(r[k])) || (k === 'gs' && r[k] > r.g))) errors.push(`${r.name}: bad ${k}`)
+    }
     if (r.g > 90) errors.push(`${r.name}: ${r.g} games`)
   }
   if (errors.length) throw new Error(`Validation failed:\n- ${errors.slice(0, 15).join('\n- ')}${errors.length > 15 ? `\n…and ${errors.length - 15} more` : ''}`)
