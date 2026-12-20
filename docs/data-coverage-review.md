@@ -1,0 +1,31 @@
+# Targeted source and coverage review · 2026-12-20
+
+This update fills verified gaps without claiming comprehensive coverage or changing the site's layout, original models or routes. Each new dollar figure is attached to a specific source and season; figures from Forbes and coach reporting are estimates, not audited financial statements. Player season salaries are contract amounts, not take-home earnings, guaranteed total contract value, or actual franchise expenditure for traded players.
+
+## Six requested references
+- [Proof Sports](https://proofsports.github.io/) — methodology and analytical comparison; nine individual current season salary figures also match SalarySwish. Proof Sports is an independent project and acknowledges Sports Reference. No license for its database, proprietary metrics or design was established.
+- [Spreadsheet Sports](https://spreadsheetsports.com/salary-cap/) — current cap and individual contract context. Some amounts are rounded or disagree with other providers; do not treat its tables as a licensed feed.
+- [Sleeper](https://sleeper.com/) — outbound sports/fantasy reference. Its [API documentation](https://docs.sleeper.com/) addresses fantasy leagues, drafts and rosters; commercial use requires permission. It is not an approved NBA statistics feed.
+- [Real](https://www.realapp.com/) — outbound live-game reference. [Terms](https://docs.realapp.link/policies/terms-of-use) limit systematic retrieval and commercial reuse; no extraction.
+- [Basketball-Reference](https://www.basketball-reference.com/) — compare selected public box-score facts against NBA.com and match existing shooting snapshot. [Data use policy](https://www.sports-reference.com/data_use.html) and [terms](https://www.sports-reference.com/termsofuse.html) distinguish limited use of facts from scraping or bulk substitute databases. No new bulk imports.
+- [Stathead Basketball](https://www.sports-reference.com/stathead/basketball/) — historical research link; no paywall bypass or subscription data export.
+
+Source links are not licenses. The prior branch's permission gates remain in place. To add comprehensive league data, secure specific permission covering both automated collection and public redistribution; record the authorization and source in the approved dataset manifest. No such grant was established. Existing data remains intact, with the earlier provenance caveats.
+
+## Changed coverage
+- Nine individually checked 2026–27 scheduled salaries (Wembanyama, Gilgeous-Alexander, Brunson, Harden, Jokić, Anunoby, Bridges, Hart, Towns). Each links to SalarySwish and Proof Sports; Spreadsheet Sports team context is stored where relevant. Luka Dončić's conflicting salary amounts were not used. Salaries only apply to same-season, same-team records; combined traded seasons are excluded.
+- Eight player box-score samples: Wembanyama, Dončić, Gilgeous-Alexander, Brunson, Jokić, Harden, Bridges, Towns. NBA.com totals match the existing Basketball-Reference shooting snapshot by team, games, points and shooting makes/attempts. Minutes, rebounds, assists, steals, blocks and turnovers fill only absent fields on the exact reviewed date; no stale supplement is attached to a newer snapshot. These are a selected sample, not league leaders. Derived per-game, per-36 and turnover statistics become available; PER, BPM, VORP, WS and on/off are still unavailable absent source-verified data.
+- Historical records: previously unverified Harden (2013–14 through 2019–20) and Iverson (1999–00 through 2006–07) salaries now carry direct salary sources; Malone's selected missing Utah years and previously unverified Ewing/Miller entries are linked to published salary histories. Harden's 2019–20 scheduled salary precedes adjustments, so it is not actual cash received. Two additional roster salaries and several reported coaching estimates added with individual sources.
+- Championship finances: selected missing Forbes revenue, operating income, valuations and historical tax payments. Genuine tax-free seasons show zero; uncertain tax payments and private owner/staff earnings stay unavailable. Forbes historical profile annual values are matched to the season ending in that year, not the publication year.
+- Small-sample ranking protection: MVP/DPOY/Sixth Man proxies require at least 30 scored/eligible records and at least 80% coverage of qualified rows; Rookie proxy requires verified rookie cohort and at least five scored rookies. League-wide team power still requires all 30 records. Models may show sample data with an explicit warning, not league-wide rankings.
+
+## Still unavailable
+Comprehensive active-player contracts, published advanced metrics, full individual game logs, official live award odds, private owner and staff earnings, and full historical salaries are not filled from guesswork. The existing live NBA fetch and permission-gated refresh remain unchanged. Current snapshots are dated, not live. The database may not substitute external sites as automated feeds without verified rights.
+
+
+## Follow-up verification before merge (2026-12-20)
+- Nine more individually cross-checked current scheduled contracts: Curry, Barnes, Tatum, Flagg, Murray, Booker, Mitchell, Maxey and Cunningham; 18 in total.
+- Nine more selected box-score supplements (the same players): eight NBA.com official leader records and one StatMuse single-player public record, each matched against the same date's existing shooting totals. 17 named samples in total. All are date and fingerprint locked; the models still warn about incomplete coverage.
+- Seven additional roster contract records are sourced individually (Chiozza, Miles, James Jones twice, Howard, Mihm, Radmanović). Full-season traded salaries are not franchise cash expenditure; the two-way amount is excluded from team payroll.
+- Additional published revenue, operating income and valuation figures for 1997–98, 1999–00, 2000–01, 2001–02, 2003–04, 2004–05, 2011–12 and 2012–13. The Knicks' 2025–26 luxury-tax expense ($44.437 million) is from MSG Sports' FY2026 SEC filing, an estimated recorded accrual rather than proof of final cash payment.
+- These targeted additions do not change the permission gates, provide a bulk source license, or establish full league-wide advanced metric coverage.

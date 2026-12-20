@@ -40,7 +40,7 @@ export function AwardsCenter() {
         <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           {(['official', 'expert', 'analytical', 'community'] as const).map((k) => (
             <li key={k} className="flex items-start gap-2"><RankingBadge kind={k} /><span className="text-slate-300">{
-              { official: 'What the NBA’s voting panel actually decided.', expert: 'Named outlets’ predictions (not yet connected).', analytical: 'Champonomics statistical model (in development).', community: 'Visitors’ votes, one per signed-in person.' }[k]
+              { official: 'What the NBA’s voting panel actually decided.', expert: 'Named outlets’ predictions (not yet connected).', analytical: 'Champonomics statistical model (see Analytics Lab).', community: 'Visitors’ votes, one per signed-in person.' }[k]
             }</span></li>
           ))}
         </ul>
@@ -142,7 +142,7 @@ export function AwardsCenter() {
                 <thead className="text-xs uppercase text-slate-400"><tr className="border-b border-white/10"><th scope="col" className="py-1 text-left">Player</th><th scope="col" className="text-right">Wins</th><th scope="col" className="text-right">2nd</th><th scope="col" className="text-right">Top 3</th><th scope="col" className="text-right" title="Sum of share of max across seasons">Support</th></tr></thead>
                 <tbody>
                   {leaders.slice(0, 10).map((r) => (
-                    <tr key={r.id} className="border-b border-white/5"><td className="py-1.5">{r.name}</td><td className="text-right tabular-nums">{r.wins}</td><td className="text-right tabular-nums">{r.runnerUps}</td><td className="text-right tabular-nums">{r.topThree}</td><td className="text-right tabular-nums">{r.shareOfMaxSum.toFixed(3)}</td></tr>
+                    <tr key={r.id} className="border-b border-white/5"><td className="py-1.5"><span className="flex items-center gap-2"><PlayerHeadshot id={r.id} name={r.name} size={28}/>{r.name}</span></td><td className="text-right tabular-nums">{r.wins}</td><td className="text-right tabular-nums">{r.runnerUps}</td><td className="text-right tabular-nums">{r.topThree}</td><td className="text-right tabular-nums">{r.shareOfMaxSum.toFixed(3)}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -167,7 +167,7 @@ export function AwardsCenter() {
         <div className="mt-3 grid gap-3 text-sm md:grid-cols-3">
           <div className="rounded-xl border border-white/10 p-3"><RankingBadge kind="official" /><p className="mt-2 text-slate-300">Official voting happens after the regular season; results appear here when published.</p></div>
           <div className="rounded-xl border border-white/10 p-3"><RankingBadge kind="expert" /><p className="mt-2 text-slate-300">Not connected yet: needs a permitted expert-ladder source with weekly snapshots.</p></div>
-          <div className="rounded-xl border border-white/10 p-3"><RankingBadge kind="analytical" /><p className="mt-2 text-slate-300">In development: needs full per-game, advanced and team data in the daily update.</p></div>
+          <div className="rounded-xl border border-white/10 p-3"><RankingBadge kind="analytical" /><p className="mt-2 text-slate-300">Explore the original model and its data limitations in the <a href="/analytics-lab" className="underline">NBA Analytics Lab</a>.</p></div>
         </div>
         <div className="mt-5">
           <h3 className="mb-2 font-semibold">Fan vote</h3>
@@ -177,3 +177,4 @@ export function AwardsCenter() {
     </div>
   )
 }
+

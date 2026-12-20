@@ -23,6 +23,7 @@ const PAGES = [
   { path: '/players', text: 'NBA Player Financial Database' },
   { path: '/analytic-breakers', text: 'The Analytic Breakers' },
   { path: '/stats', text: 'NBA stats center' },
+  { path: '/analytics-lab', text: 'NBA Analytics Lab' },
   { path: '/awards', text: 'NBA award voting' },
   { path: '/finances', text: null },
   { path: '/compare', text: null },
@@ -66,6 +67,28 @@ try {
     }
 
     // ——— Interactions ———
+    const lab = url('/analytics-lab')
+    if (lab) {
+      const page = await ctx.newPage()
+      await page.goto(lab, { waitUntil: 'networkidle' })
+      if (!(await page.locator('tbody [role="img"]').first().count())) fail('Analytics Lab: no player headshot or fallback')
+      await page.getByRole('button', { name: 'All-around preset' }).click()
+      await page.getByRole('button', { name: 'Advanced preset' }).click()
+      await page.getByRole('button', { name: 'Scoring preset' }).click()
+      await page.getByRole('button', { name: 'Advanced metrics' }).click()
+      await page.getByLabel('Sort metric').selectOption({label:'BPM'})
+      await page.getByRole('button', { name: 'Player trends' }).click()
+      await page.getByRole('button', { name: 'Hot & cold' }).click()
+      await page.getByRole('button', { name: 'Compare players' }).click()
+      if (!(await page.getByLabel('Player / season A').isVisible())) fail('Analytics Lab: comparison controls missing')
+      await page.getByRole('button', { name: 'Award races' }).click()
+      await page.getByLabel('Award', { exact: true }).selectOption('mip')
+      await page.getByRole('button', { name: 'Contract efficiency' }).click()
+      if (!(await page.getByRole('heading', { name: 'Contract efficiency' }).isVisible())) fail('Analytics Lab: contract view missing')
+      if (!(await page.getByRole('heading', { name: 'Champonomics Value Index (CVI)' }).isVisible())) fail('Analytics Lab: CVI view missing')
+      if (!(await page.getByText('Stephen Curry', { exact: true }).first().isVisible())) fail('Analytics Lab: reviewed salary not visible')
+      await page.close()
+    }
     const target = url('/fifty-forty-ninety')
     if (target) {
       const page = await ctx.newPage()
@@ -168,3 +191,4 @@ if (!process.env.HARNESS) {
 for (const n of notices) console.log(`::notice::${n}`)
 console.log(failures.length ? `${failures.length} smoke-test failure(s)` : 'All smoke tests passed')
 process.exit(failures.length ? 1 : 0)
+

@@ -17,6 +17,7 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/simulator` | **Financial simulator** — adjust ticket price, attendance, media, sponsorship, salaries and operating costs; revenue, expenses, luxury tax (2023 CBA rates), margin and payroll-to-revenue recalculate live, with a money-flow diagram and modelled income statement. |
 | `/players` | Player financial database and two-player salary comparison (verified totals; unverified figures labelled and excluded), CPI and salary-cap adjusted. |
 | `/analytic-breakers` | **The Analytic Breakers** — 22 players with cinematic banners (coded in team colours until Higgsfield artwork is approved), verified sourced feats, career-era selector (team colours, jersey, stats, salary, cap share, awards), and Kobe Bryant's click-triggered Black Mamba headshot frame (reduced-motion aware). Deep link: `?player=bryanko01`. |
+| `/analytics-lab` | **NBA Analytics Lab** — custom player percentile models, availability and role proxies, player comparisons, team shooting aggregates, analytical award races and source-linked salary efficiency. Coverage limitations and formulas are shown on the page. |
 | `/stats` | **Stats center** — live scores and box scores (server routes proxying NBA.com live data, 20 s cache, last-update time and "Delayed" labels), next 7 days' schedule, current-season leaders (per game/totals). |
 | `/awards` | **Award voting** — complete historical ballots (every vote-getter, points, first-place votes, vote share to 0.01% by largest remainder, summing to exactly 100.00%), leaderboards, current races with official / expert / analytical / fan rankings kept separate, Supabase fan voting. |
 | `/fifty-forty-ninety` | **50–40–90 Club** — all 14 official seasons with makes/attempts and minimums, all-time closest misses, active members, active-player near-miss leaderboard, current-season race (auto-updated daily), player profiles with season charts, and season-vs-season comparison. Deep links: `?player=nashst01`, `?compare=curryst01\|2015–16,nashst01\|2006–07`. |
@@ -108,6 +109,25 @@ scripts/
   ci.yml                   Tests, type check, production build, smoke tests on every PR
 ```
 
+## NBA Analytics Lab methodology
+
+Proof Sports is an attributed research reference only; no proprietary tables or ratings were imported. See [data provenance, permissions, original CVI and advanced-data schema](docs/analytics-lab-data.md). The public bulk statistics refresh and expanded context refresh require explicit provider permission confirmation in repository Actions variables before enabling. The existing snapshots remain in place.
+
+The original Lab formulas are documented on /analytics-lab and implemented in lib/analytics-lab/model.ts. The December 20 targeted [coverage review](docs/data-coverage-review.md) adds individually checked salary and box-score facts, historical financial reporting, and links to six external research references without enabling bulk ingestion.
+The default scoring preset uses points per game (60%) and true shooting (40%), expressed as midrank percentiles
+among the selected season's qualified players (at least 3 FGA/game and the selected games minimum).
+All-around weights can be enabled once the daily snapshot includes the optional box-score fields.
+The value proxy blends model score (70%) and games-played percentile (30%); the role proxy is shooting
+efficiency among low-shot-volume players, not verified role or bench status. No model is an official award
+vote or measure of causal impact. Historical shooting coverage is curated unless a full prior snapshot is loaded.
+
+With provider permission confirmed, the daily workflow can attempt to load official NBA team ratings, rookie-filtered player IDs, and a full prior-season
+totals snapshot in data/analytics-context.json. Empty or failed sources are not replaced with guesses.
+MIP is a scoring-improvement proxy (change in PPG; at least 20 prior games), and the DPOY model uses steals
+plus blocks per game, not comprehensive defense. Sixth Man requires sourced starts; award eligibility is not certified.
+Contract efficiency uses matching season/team source-linked championship and individually reviewed salaries, and ranks points per $1M
+rather than total player value. Current-season salary coverage includes a selected 18-player sample (December 20, 2026), not a full league salary feed.
+
 ## Development plan
 
 The full roadmap, with completed / in-progress / pending / blocked status for every feature, lives in
@@ -166,3 +186,6 @@ pnpm typecheck
 Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts 3 · Vercel (free tier). No paid APIs or databases.
 
 *Educational project. Not affiliated with the NBA or any team.*
+
+
+Player photos use the existing NBA CDN, with [documented ID matching and initials fallbacks](docs/headshots.md).

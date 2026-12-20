@@ -357,7 +357,7 @@ export function ChampionsDashboard() {
             })()}
             format="pct"
           />
-          <FigureRow name="Luxury tax paid" figure={business.luxuryTax} />
+          <FigureRow name="Luxury tax (reported bill / expense)" figure={business.luxuryTax} />
           <FigureRow name="Franchise value" figure={business.franchiseValue} />
           {business.extras.map((x) => (
             <FigureRow key={x.label} name={x.label} figure={x.figure} />
@@ -596,3 +596,4 @@ export function ChampionsDashboard() {
     </div>
   )
 }
+

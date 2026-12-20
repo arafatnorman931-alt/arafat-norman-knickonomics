@@ -64,14 +64,19 @@ export const SALARY_ADDITIONS: Addition[] = [
   { season: '2023–24', name: 'JD Davison', salary: 559_782, source: swish('jd-davison'), note: TWO_WAY, twoWay: true },
   { season: '2023–24', name: 'Drew Peterson', salary: 559_782, source: swish('drew-peterson'), note: `${TWO_WAY}; rest-of-season deal`, twoWay: true },
   // 2022–23 Nuggets
+  { season: '2022–23', name: 'Bones Hyland', salary: 2_151_520, source: swish('nahshon-bones-hyland'), note: TRADED + '; base salary, not cap hit' },
   { season: '2022–23', name: 'Davon Reed', salary: 1_902_133, source: swish('davon-reed'), note: TRADED },
   { season: '2022–23', name: 'Jack White', salary: 508_891, source: swish('jack-white'), note: TWO_WAY, twoWay: true },
+  // 2021–22 Warriors
+  { season: '2021–22', name: 'Chris Chiozza', salary: 462_629, source: swish('chris-chiozza'), note: TWO_WAY + '; reported base, $50,000 initially guaranteed', twoWay: true },
   // 2020–21 Bucks
   { season: '2020–21', name: 'D.J. Augustin', salary: 6_666_667, source: swish('dj-augustin'), note: TRADED },
   { season: '2020–21', name: 'Torrey Craig', salary: 1_678_854, source: swish('torrey-craig'), note: TRADED },
   { season: '2020–21', name: 'D.J. Wilson', salary: 4_548_280, source: swish('dj-wilson'), note: TRADED },
   { season: '2020–21', name: 'Jaylen Adams', salary: 449_155, source: swish('jaylen-adams'), note: `${TWO_WAY}; waived Mar 4, 2021`, twoWay: true },
   // 2018–19 Raptors
+  { season: '2018–19', name: 'C.J. Miles', salary: 8_333_333, source: {label:'Raptors HQ contract report',url:'https://www.raptorshq.com/2018/5/11/17339610/nba-toronto-raptors-salary-cap-sheet-review'}, note: TRADED },
+  { season: '2018–19', name: 'Malachi Richardson', salary: 1_569_360, source: {label:'Sportsnet contract report',url:'https://www.sportsnet.ca/basketball/nba/person-interest-new-toronto-raptors-guard-malachi-richardson/'}, note: TRADED },
   { season: '2018–19', name: 'Jonas Valančiūnas', salary: 16_539_326, source: swish('jonas-valanciunas'), note: TRADED },
   { season: '2018–19', name: 'Greg Monroe', salary: 2_165_481, source: swish('greg-monroe'), note: TRADED },
   { season: '2018–19', name: 'Delon Wright', salary: 2_536_898, source: swish('delon-wright'), note: TRADED },
@@ -106,6 +111,8 @@ export const SALARY_ADDITIONS: Addition[] = [
   { season: '2013–14', name: 'Patty Mills', salary: 1_133_950, source: B14, note: 'Listed as Patrick Mills' },
   { season: '2013–14', name: 'Malcolm Thomas', salary: 274_830, source: B14, note: PRORATED },
   // 2012–13 Heat
+  { season: '2012–13', name: 'James Jones', salary: 1_500_000, source: B13, note: 'Active contract salary; excludes separate buyout obligation' },
+  { season: '2012–13', name: 'Juwan Howard', salary: 135_698, source: {label:'Solobasket Miami salary report',url:'https://www.solobasket.com/nba/salarios-miami-heat-2012-13'}, note: 'Reported partial-season salary; signed in March' },
   { season: '2012–13', name: 'Ray Allen', salary: 3_090_000, source: B13 },
   { season: '2012–13', name: 'Chris Andersen', salary: 699_952, source: B13, note: PRORATED },
   { season: '2012–13', name: 'Joel Anthony', salary: 3_750_000, source: B13 },
@@ -120,6 +127,7 @@ export const SALARY_ADDITIONS: Addition[] = [
   { season: '2012–13', name: 'Dexter Pittman', salary: 854_389, source: B13 },
   { season: '2012–13', name: 'Jarvis Varnado', salary: 275_805, source: B13, note: PRORATED },
   // 2011–12 Heat (lockout season)
+  { season: '2011–12', name: 'James Jones', salary: 1_500_000, source: B12, note: LOCKOUT + '; excludes separate buyout obligation' },
   { season: '2011–12', name: 'Joel Anthony', salary: 3_600_000, source: B12, note: LOCKOUT },
   { season: '2011–12', name: 'Shane Battier', salary: 3_000_000, source: B12, note: LOCKOUT },
   { season: '2011–12', name: 'Mario Chalmers', salary: 4_000_000, source: B12, note: LOCKOUT },
@@ -159,6 +167,8 @@ export const SALARY_ADDITIONS: Addition[] = [
   { season: '2009–10', name: 'Luke Walton', salary: 4_840_000, source: B10 },
   { season: '2009–10', name: 'Metta World Peace', salary: 5_854_000, source: B10, note: 'Listed as Ron Artest' },
   // 2008–09 Lakers
+  { season: '2008–09', name: 'Chris Mihm', salary: 2_500_000, source: B09, note: TRADED },
+  { season: '2008–09', name: 'Vladimir Radmanović', salary: 6_049_400, source: B09, note: TRADED },
   { season: '2008–09', name: 'Trevor Ariza', salary: 3_100_000, source: B09 },
   { season: '2008–09', name: 'Shannon Brown', salary: 797_581, source: B09, note: TRADED },
   { season: '2008–09', name: 'Andrew Bynum', salary: 2_769_300, source: B09 },
@@ -256,3 +266,4 @@ export function applySalaryAdditions(seasons: ChampionSeason[]): { applied: numb
   }
   return { applied, unmatched }
 }
+

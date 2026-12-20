@@ -33,7 +33,9 @@ jobs:
         with:
           node-version: 22
 
+      # Preserve the last snapshot until provider permission for public bulk refresh is confirmed.
       - name: Update current-season stats
+        if: vars.STATS_PROVIDER_PERMISSION_CONFIRMED == 'true'
         id: stats
         continue-on-error: true
         env:
@@ -44,6 +46,13 @@ jobs:
         id: ids
         continue-on-error: true
         run: node --import ./scripts/lib/register.mjs scripts/update-player-ids.mjs
+
+      # New expanded collection requires documented provider permission before enabling.
+      - name: Update Analytics Lab context
+        if: vars.ANALYTICS_CONTEXT_PERMISSION_CONFIRMED == 'true'
+        id: analytics
+        continue-on-error: true
+        run: node scripts/update-analytics-context.mjs
 
       - name: Validate data (tests)
         run: node --import ./scripts/lib/register.mjs scripts/test.mjs
@@ -66,6 +75,7 @@ jobs:
           {
             echo "### Stats update"
             echo "- Current-season stats: ${{ steps.stats.outcome }}"
+            echo "- Analytics context: ${{ steps.analytics.outcome }}"
             echo "- Headshot IDs: ${{ steps.ids.outcome }}"
             echo "A failed source keeps the last verified snapshot; see the step logs for the reason."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -63,7 +63,7 @@ if (!result) {
 }
 
 const players = result.rows
-  .map((r) => ({ playerId: r.playerId, name: r.name, team: r.team, g: r.g, fg: r.fg, fga: r.fga, tp: r.tp, tpa: r.tpa, ft: r.ft, fta: r.fta, pts: r.pts, ...(r.nbaId ? { nbaId: r.nbaId } : {}) }))
+  .map((r) => ({ playerId: r.playerId, name: r.name, team: r.team, g: r.g, fg: r.fg, fga: r.fga, tp: r.tp, tpa: r.tpa, ft: r.ft, fta: r.fta, pts: r.pts, ...Object.fromEntries(['min','gs','ast','trb','stl','blk','tov'].filter(k => r[k] !== undefined).map(k => [k, r[k]])), ...(r.nbaId ? { nbaId: r.nbaId } : {}) }))
   .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name))
 
 const next = {

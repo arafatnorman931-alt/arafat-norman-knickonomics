@@ -77,7 +77,13 @@ export function TeamLogo({ team, size = 28, className = '' }: { team: string; si
  * Player headshot from the NBA CDN, cropped to a circle on a team-colour background.
  * Initials show without a verified NBA person ID, while loading, or if the image fails.
  */
-export function PlayerHeadshot({
+type HeadshotProps = { id:string; name:string; team?:string; size?:number; nbaId?:number|null; className?:string }
+
+export function PlayerHeadshot(props:HeadshotProps) {
+  return <HeadshotAvatar key={headshotUrl(props.id,props.nbaId)??props.id} {...props}/>
+}
+
+function HeadshotAvatar({
   id,
   name,
   team,
@@ -99,7 +105,7 @@ export function PlayerHeadshot({
   return (
     <span
       role="img"
-      aria-label={img.state === 'loaded' ? name : `${name} (no photo available)`}
+      aria-label={img.state === 'loaded' ? name : `${name} (${url&&img.state==='pending'?'photo loading':'no photo available'})`}
       className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white ${className}`}
       style={{ width: size, height: size, background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})`, fontSize: Math.max(11, size * 0.34) }}
     >
@@ -117,10 +123,11 @@ export function PlayerHeadshot({
           referrerPolicy="no-referrer"
           onLoad={img.onLoad}
           onError={img.onError}
-          className="absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300"
+          className="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300"
           style={{ opacity: img.state === 'loaded' ? 1 : 0 }}
         />
       )}
     </span>
   )
 }
+

@@ -282,6 +282,16 @@ test('player ID map holds integers only', () => {
   const file = JSON.parse(readFileSync(resolve(ROOT, 'data/nba-player-ids.json'), 'utf8'))
   ok(Object.values(file.ids).every((v) => Number.isInteger(v) && v > 0), 'non-integer id')
 })
+test('current snapshot player IDs map to their own NBA headshot URLs', () => {
+  if(current.updatedAt.slice(0,10)==='2026-12-20'){
+    eq(current.players.filter(p=>!media.headshotUrl(p.playerId,p.nbaId)).length,0)
+  }
+  eq(media.nbaPersonId('curryst01'),201939)
+  eq(media.nbaPersonId('hardeja01'),201935)
+  eq(media.nbaPersonId('nba-1641705'),1641705)
+  eq(media.headshotUrl('nonsense'),null)
+  eq(media.headshotUrl('nonsense',-1),null)
+})
 test('initials fallback', () => {
   eq(media.initials('Shai Gilgeous-Alexander'), 'SG')
   eq(media.initials('Gary Payton II'), 'GP')
@@ -368,8 +378,162 @@ test('player-ID matcher skips ambiguous names and never overwrites', () => {
   eq(report.kept, 1)
 })
 
+// ——— Analytics Lab model ———
+const lab = await import('@/lib/analytics-lab/model')
+const labRow = (id, extra={}) => ({playerId:id,name:id,team:'NYK',season:'2026–27',g:10,fg:50,fga:100,tp:10,tpa:30,ft:20,fta:25,pts:130,source:{label:'Fixture',url:'https://example.com'},...extra})
+test('lab uses midrank percentiles, valid weights and null denominators', () => {
+  eq(lab.percentile(2,[1,2,2,3]),50)
+  eq(lab.percentile(1,[1]),50)
+  eq(lab.ratio(1,0),null)
+  eq(lab.validWeights(lab.DEFAULT_WEIGHTS),true)
+  eq(lab.validWeights({...lab.DEFAULT_WEIGHTS,defense:5}),false)
+  ok(Math.abs(lab.ts(labRow('a'))-130/222)<1e-10,'TS formula')
+})
+test('lab ranks scoring and value, does not fabricate missing defense', () => {
+  const a=labRow('a'),b=labRow('b',{fg:60,pts:150})
+  const ranked=lab.rankRows([a,b],lab.DEFAULT_WEIGHTS)
+  eq(lab.ordered(ranked,'score').map(r=>r.row.playerId),['b','a'])
+  eq(ranked.map(r=>r.defense),[null,null])
+  eq(lab.rankRows([a,b],lab.FULL_WEIGHTS).map(r=>r.score),[null,null])
+  eq(lab.rankRows([a,b],{...lab.DEFAULT_WEIGHTS,defense:5}).map(r=>r.score),[null,null])
+})
+test('lab all-around model ranks complete records only', () => {
+  const a=labRow('a',{ast:20,trb:30,stl:5,blk:5}),b=labRow('b')
+  const ranked=lab.rankRows([a,b],lab.FULL_WEIGHTS)
+  eq(ranked.map(r=>r.score),[50,null])
+})
+test('lab salary efficiency requires positive matched salary and team aggregates exclude traded rows', () => {
+  eq(lab.contractEfficiency(labRow('a')),null)
+  eq(lab.contractEfficiency(labRow('a',{salary:{amount:2000000,source:'https://example.com'}})),65)
+  const teams=lab.teamShooting([labRow('a'),labRow('b',{team:'2TM'}),labRow('c',{team:'BOS'})],t=>t)
+  eq(teams.map(t=>[t.team,t.players,t.pts]),[['BOS',1,130],['NYK',1,130]])
+})
+test('NBA parser keeps explicit optional stats and does not replace absent fields', () => {
+  const json={resultSets:[{headers:['PLAYER_ID','PLAYER_NAME','TEAM_ABBREVIATION','GP','FGM','FGA','FG3M','FG3A','FTM','FTA','PTS','AST','REB','STL','BLK','GS'],rowSet:[[1,'A','NYK',10,50,100,10,30,20,25,130,12,30,0,5,2],[2,'B','NYK',10,50,100,10,30,20,25,130,null,null,null,null,null]]}]}
+  const [a,b]=sources.parseNbaStats(json)
+  eq([a.ast,a.trb,a.stl,a.blk,a.gs],[12,30,0,5,2])
+  ok(b.ast===undefined&&b.gs===undefined,'missing stats were filled')
+})
+
+// ——— Proof Sports-inspired, original research calculations ———
+const research=await import('@/lib/analytics-lab/research.mjs')
+test('advanced derived metrics preserve missing values and true zero',()=>{
+  const r=labRow('a',{min:200,ast:10,tov:5})
+  const d=research.derivedStats(r)
+  eq(d.threeRate,0.3)
+  eq(d.freeThrowRate,0.25)
+  eq(d.astTo,2)
+  eq(d.mpg,20)
+  eq(d.points36,23.4)
+  eq(research.derivedStats(labRow('b')).turnoverRate,null)
+  eq(research.derivedStats(labRow('b',{tov:0})).turnoverRate,0)
+  eq(research.derivedStats(labRow('b',{ast:10,tov:0})).astTo,null)
+})
+test('advanced preset is valid and requires real impact inputs',()=>{
+  eq(lab.validWeights(lab.RESEARCH_WEIGHTS),true)
+  const a=labRow('a',{min:200,ast:20,trb:30,stl:5,blk:5,tov:10,advanced:{bpm:2}})
+  const b=labRow('b',{min:200,ast:20,trb:30,stl:5,blk:5,tov:10})
+  eq(lab.rankRows([a,b],lab.RESEARCH_WEIGHTS).map(p=>p.score),[50,null])
+})
+test('tiers require a meaningful sample and treat ties equally',()=>{
+  const pop=Array.from({length:100},(_,i)=>i)
+  eq(research.modelTier(99,pop),'MVP-level')
+  eq(research.modelTier(0,pop),'Developing')
+  eq(research.modelTier(1,[1,2]),null)
+  eq(research.midrank(2,[1,2,2,3]),50)
+})
+test('CVI compares matched same-season salaries and handles ties, missing cap and small samples',()=>{
+  const rated=Array.from({length:5},(_,i)=>({row:labRow('p'+i,{salary:{amount:(5-i)*1e6,source:'https://example.com'}}),value:i*25}))
+  const result=research.contractBenchmarks(rated,100e6)
+  ok(Math.abs(result[0].cvi-(100-50/35))<1e-9,'CVI formula')
+  eq(result[0].fair,5e6)
+  eq(result[0].gap,4e6)
+  eq(result[0].gapShare,0.04)
+  ok(Math.abs(result[4].cvi-(50-250/35))<1e-9,'CVI low value')
+  eq(research.contractBenchmarks(rated.slice(0,4),100e6).every(p=>p.fair===null),true)
+  eq(research.contractBenchmarks(rated,null)[0].capShare,null)
+  eq(research.contractBenchmarks(rated.map((p,i)=>i===0?{...p,row:{...p.row,season:'2025–26'}}:p),100e6),[])
+  ok(research.contractBenchmarks(rated.map(p=>({...p,value:50,row:{...p.row,salary:{amount:1e6,source:'https://example.com'}}})),100e6).every(p=>Math.abs(p.cvi-(75-50/35))<1e-9),'tied scores and costs')
+})
+test('trends require immediate prior season and enough game logs',()=>{
+  const r=labRow('a',{g:10,pts:130})
+  const before=labRow('a',{season:'2025–26',g:20,pts:200})
+  eq(research.seasonTrends([r],[before])[0].delta,3)
+  eq(research.seasonTrends([r],[{...before,season:'2024–25'}]),[])
+  const games=Array.from({length:15},(_,i)=>({id:String(i),date:'2026-12-'+String(i+1).padStart(2,'0'),min:25,pts:i<10?10:14}))
+  eq(research.recentTrend(games).label,'Hot')
+  eq(research.recentTrend(games.slice(0,14)),null)
+  eq(research.recentTrend(games.map((g,i)=>({...g,pts:i<10?14:10}))).label,'Cold')
+})
+test('team power requires all 30 teams and ranks stronger results first',()=>{
+  const teams=Array.from({length:30},(_,i)=>({id:i,name:'T'+i,g:30,w:i,net:i-15}))
+  eq(research.teamPower(teams)[0].id,29)
+  eq(research.teamPower(teams.slice(1)),[])
+})
+test('approved data rejects missing permission, duplicate records and invalid metrics',()=>{
+  const d={season:'2026–27',asOf:'2026-12-20',source:{label:'Test only',url:'https://example.com'},permission:'Synthetic test fixture, not production data',players:[{playerId:'a',g:10,advanced:{bpm:-2},totals:{ast:0}}]}
+  eq(research.approvedDatasets({datasets:[d]}),[d])
+  for(const bad of [{...d,permission:''},{...d,players:[...d.players,...d.players]},{...d,players:[{playerId:'a',g:10,advanced:{usg:101}}]},{...d,players:[{playerId:'a',g:10,totals:{gs:11}}]}]){
+    let threw=false;try{research.approvedDatasets({datasets:[bad]})}catch{threw=true}
+    ok(threw,'invalid dataset accepted')
+  }
+  eq(research.approvedDatasets(JSON.parse(readFileSync(resolve(ROOT,'data/analytics-approved.json'),'utf8'))).length>=0,true)
+})
+
+// ——— Targeted coverage review ———
+const reviewed=await import('@/lib/reviewed-facts')
+const labData=await import('@/lib/analytics-lab/data')
+const business=await import('@/lib/season-finance')
+const finance=await import('@/lib/finance')
+test('reviewed salary matches exact player, team and season, excluding combined rows',()=>{
+  eq(reviewed.REVIEWED_CURRENT_CONTRACTS.length,18)
+  for(const c of reviewed.REVIEWED_CURRENT_CONTRACTS){
+    const r={season:c.season,playerId:c.playerId,team:c.team}
+    eq(reviewed.reviewedSalary(r)?.amount,c.amount)
+    eq(reviewed.reviewedSalary({...r,team:'TOT'}),undefined)
+    eq(reviewed.reviewedSalary({...r,team:r.team==='BOS'?'SAS':'BOS'}),undefined)
+    eq(reviewed.reviewedSalary({...r,season:'2025–26'}),undefined)
+    ok(c.source.startsWith('https://')&&c.corroboration.startsWith('https://'),'source missing')
+  }
+  eq(reviewed.reviewedSalary({season:'2026–27',playerId:'doncilu01',team:'LAL'}),undefined)
+})
+test('box-score supplement is date and full shooting fingerprint locked',()=>{
+  const b=reviewed.REVIEWED_BOX[0]
+  const r=labRow(b.playerId,{team:b.team,season:'2026–27',asOf:reviewed.FACT_REVIEW_DATE,...b.fingerprint})
+  eq(reviewed.reviewedBox(r).ast,b.totals.ast)
+  eq(reviewed.reviewedBox({...r,asOf:'2026-12-21'}).ast,undefined)
+  eq(reviewed.reviewedBox({...r,pts:r.pts+1}).ast,undefined)
+  eq(reviewed.reviewedBox({...r,team:'BOS'}).ast,undefined)
+  eq(reviewed.reviewedBox({...r,ast:0}).ast,0)
+})
+test('current snapshot supports real CVI inputs, no stale or fabricated published metrics',()=>{
+  const current=labData.LAB_ROWS.filter(r=>r.season==='2026–27')
+  if(labData.LAB_SNAPSHOT.season==='2026–27'&&labData.LAB_SNAPSHOT.updatedAt.slice(0,10)===reviewed.FACT_REVIEW_DATE){
+    eq(current.filter(r=>r.salary).length,18)
+    eq(current.filter(r=>r.advancedSource?.label.includes(' · individually checked')).length,17)
+    eq(research.contractBenchmarks(lab.rankRows(current,lab.DEFAULT_WEIGHTS),cap.CURRENT_CAP).length,18)
+    ok(current.filter(r=>r.advancedSource?.label.includes(' · individually checked')).every(r=>!r.advanced?.bpm),'published impact fabricated')
+  }
+})
+test('reported business facts, real zero tax, unknown coach earnings',()=>{
+  const bySeason=s=>business.seasonBusiness(championSeasons.find(c=>c.season===s))
+  eq(bySeason('2017–18').revenue.value,401e6)
+  eq(bySeason('2020–21').operatingIncome.value,11e6)
+  eq(bySeason('2002–03').revenue.value,105e6)
+  eq(bySeason('2024–25').luxuryTax.value,0)
+  eq(bySeason('2001–02').luxuryTax.value,0)
+  eq(bySeason('2025–26').luxuryTax.value,44_437_000)
+  eq(bySeason('2012–13').revenue.value,188e6)
+  eq(bySeason('2004–05').operatingIncome.value,23.7e6)
+  eq(bySeason('2001–02').revenue.value,152e6)
+  eq(finance.staffPay('2024–25','coach').amount,null)
+  eq(finance.staffPay('2010–11','coach').amount,4_375_000)
+  ok(finance.staffPay('2024–25','coach').source?.url,'missing explanation source')
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)
   process.exit(1)
 }
+

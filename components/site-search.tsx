@@ -2,14 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
+import { PlayerHeadshot } from '@/components/media'
 import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
 import { PLAYERS as SHOOTERS } from '@/lib/shooting/history'
 import { BREAKERS } from '@/lib/artwork'
 
-type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page' }
+type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page'; playerId?:string; team?:string }
 
 const PAGES: Result[] = [
+  { title: 'NBA Analytics Lab', subtitle: 'Player rankings, comparison, awards and custom statistical weights', href: '/analytics-lab', kind: 'Page' },
   { title: 'Team finances', subtitle: 'Revenue, expenses, statements, valuation', href: '/finances', kind: 'Page' },
   { title: 'Compare champions', subtitle: 'Side-by-side championship economics', href: '/compare', kind: 'Page' },
   { title: 'Financial simulator', subtitle: 'Model revenue, costs and profit', href: '/simulator', kind: 'Page' },
@@ -44,7 +46,7 @@ function buildIndex(): Result[] {
       if (seen.has(key)) continue
       seen.add(key)
       players.push({
-        title: p.name,
+        title: p.name, playerId:p.id, team:s.abbr,
         subtitle: `${s.season} ${s.abbr} roster`,
         href: `/?season=${encodeURIComponent(s.season)}#roster`,
         kind: 'Player',
@@ -52,12 +54,12 @@ function buildIndex(): Result[] {
     }
   }
   const shooters: Result[] = SHOOTERS.map((p) => ({
-    title: p.name,
+    title: p.name, playerId:p.id,
     subtitle: '50–40–90 shooting profile',
     href: `/fifty-forty-ninety?player=${p.id}#profiles`,
     kind: 'Player',
   }))
-  const breakers: Result[] = BREAKERS.map((b) => ({ title: b.name, subtitle: `Analytic Breakers · ${b.headline}`, href: `/analytic-breakers?player=${b.slug}`, kind: 'Player' }))
+  const breakers: Result[] = BREAKERS.map((b) => ({ title: b.name, playerId:b.id, team:b.team, subtitle: `Analytic Breakers · ${b.headline}`, href: `/analytic-breakers?player=${b.slug}`, kind: 'Player' }))
   return [...PAGES, ...teams, ...seasons, ...breakers, ...shooters, ...players]
 }
 
@@ -119,10 +121,10 @@ export function SiteSearch() {
           {results.map((r) => (
             <li key={`${r.kind}-${r.href}-${r.title}`} role="option" aria-selected={false}>
               <a href={r.href} className="flex items-start justify-between gap-3 rounded-lg p-3 hover:bg-white/10">
-                <span className="min-w-0">
+                <span className="flex min-w-0 items-center gap-2">{r.playerId&&<PlayerHeadshot id={r.playerId} name={r.title} team={r.team} size={32}/>}<span className="min-w-0">
                   <span className="block truncate text-sm font-medium">{r.title}</span>
                   <span className="block truncate text-xs text-slate-400">{r.subtitle}</span>
-                </span>
+                </span></span>
                 <span className="shrink-0 text-[11px] uppercase tracking-wide text-slate-500">{r.kind}</span>
               </a>
             </li>
@@ -132,3 +134,4 @@ export function SiteSearch() {
     </div>
   )
 }
+

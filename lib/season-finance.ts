@@ -46,26 +46,77 @@ const EST = 'Forbes estimate'
 
 /** Season-specific figures that are not covered by the Forbes lists in lib/franchises.ts. */
 const MANUAL: Record<string, SeasonBusiness> = {
+  '1997–98': {
+    revenue: reported(112.2 * M, src('Deseret News / Forbes (Nov 1998)', 'https://www.deseret.com/1998/11/30/19415039/jazz-wallop-bulls-in-pocketbook/'), '1997–98 season', EST),
+    operatingIncome: reported(8.6 * M, src('Deseret News / Forbes (Nov 1998)', 'https://www.deseret.com/1998/11/30/19415039/jazz-wallop-bulls-in-pocketbook/'), '1997–98 season', `${EST} of operating income`),
+    franchiseValue: reported(303 * M, src('Deseret News / Forbes (Nov 1998)', 'https://www.deseret.com/1998/11/30/19415039/jazz-wallop-bulls-in-pocketbook/'), 'December 1998 Forbes list', 'Forbes enterprise value'),
+  },
+  '1999–00': {
+    revenue: reported(133.2 * M, src('Forbes December 2000 valuations', 'https://www.forbes.com/legacy/forbes/2000/1211/6615132tab2_table.shtml'), '1999–00 season', EST),
+    operatingIncome: reported(36.6 * M, src('Forbes December 2000 valuations', 'https://www.forbes.com/legacy/forbes/2000/1211/6615132tab2_table.shtml'), '1999–00 season', `${EST} of operating income`),
+    franchiseValue: reported(360 * M, src('Forbes December 2000 valuations', 'https://www.forbes.com/legacy/forbes/2000/1211/6615132tab2_table.shtml'), 'December 2000 Forbes list', 'Forbes enterprise value'),
+  },
+  '2000–01': {
+    revenue: reported(144 * M, src('Forbes February 2002 valuations', 'https://tollbit.forbes.com/forbes/2002/0204/062tab2.html'), '2000–01 season', EST),
+    operatingIncome: reported(31.1 * M, src('Forbes February 2002 valuations', 'https://tollbit.forbes.com/forbes/2002/0204/062tab2.html'), '2000–01 season', `${EST} of operating income`),
+    franchiseValue: reported(403 * M, src('Forbes February 2002 valuations', 'https://tollbit.forbes.com/forbes/2002/0204/062tab2.html'), 'February 2002 Forbes list', 'Forbes enterprise value'),
+  },
+  '2001–02': {
+    revenue: reported(152 * M, src('Forbes February 2003 valuations', 'https://tollbit.forbes.com/forbes/2003/0217/nba.html'), '2001–02 season', EST),
+    operatingIncome: reported(44.1 * M, src('Forbes February 2003 valuations', 'https://tollbit.forbes.com/forbes/2003/0217/nba.html'), '2001–02 season', `${EST} of operating income`),
+    franchiseValue: reported(426 * M, src('Forbes February 2003 valuations', 'https://tollbit.forbes.com/forbes/2003/0217/nba.html'), 'February 2003 Forbes list', 'Forbes enterprise value'),
+  },
+  '2004–05': {
+    revenue: reported(121 * M, src('Forbes January 2006 valuations', 'https://tollbit.forbes.com/forbes/2006/0109/128.html'), '2004–05 season', EST),
+    operatingIncome: reported(23.7 * M, src('Forbes January 2006 valuations', 'https://tollbit.forbes.com/forbes/2006/0109/128.html'), '2004–05 season', `${EST} of operating income`),
+    franchiseValue: reported(350 * M, src('Forbes January 2006 valuations', 'https://tollbit.forbes.com/forbes/2006/0109/128.html'), 'January 2006 Forbes list', 'Forbes enterprise value'),
+  },
+  '2003–04': {
+    franchiseValue: reported(363 * M, src('Las Vegas Sun / Forbes December 2004 valuations','https://lasvegassun.com/news/2004/dec/10/sports-briefs-for-december-10-2004/'), 'December 2004 Forbes list', 'Forbes enterprise value'),
+  },
+  '2002–03': {
+    revenue: reported(105 * M, src('Forbes February 2004 valuations','https://tollbit.forbes.com/forbes/2004/0216/064tab.html'), '2002–03 season', EST),
+    operatingIncome: reported(18.5 * M, src('Forbes February 2004 valuations','https://tollbit.forbes.com/forbes/2004/0216/064tab.html'), '2002–03 season', 'Forbes estimate including luxury tax payments'),
+    franchiseValue: reported(283 * M, src('Forbes February 2004 valuations','https://tollbit.forbes.com/forbes/2004/0216/064tab.html'), 'February 2004 Forbes list', 'Forbes enterprise value'),
+  },
+  '2008–09': {
+    revenue: reported(209 * M, src('Los Angeles Times / Forbes','https://www.latimes.com/archives/la-xpm-2009-dec-10-la-sp-lakers-fyi10-2009dec10-story.html'), '2008–09 season', EST),
+    operatingIncome: reported(51.1 * M, src('Los Angeles Times / Forbes','https://www.latimes.com/archives/la-xpm-2009-dec-10-la-sp-lakers-fyi10-2009dec10-story.html'), '2008–09 season', `${EST} of EBITDA`),
+    franchiseValue: reported(607 * M, src('Los Angeles Times / Forbes','https://www.latimes.com/archives/la-xpm-2009-dec-10-la-sp-lakers-fyi10-2009dec10-story.html'), 'December 2009 Forbes list', 'Forbes enterprise value'),
+  },
+  '2007–08': {
+    revenue: reported(149 * M, src('CelticsBlog / Forbes 2008 valuations','https://www.celticsblog.com/2008/12/4/681854/how-much-is-a-championship'), '2007–08 season', EST),
+    operatingIncome: reported(20.1 * M, src('CelticsBlog / Forbes 2008 valuations','https://www.celticsblog.com/2008/12/4/681854/how-much-is-a-championship'), '2007–08 season', `${EST} of EBITDA`),
+    franchiseValue: reported(447 * M, src('CelticsBlog / Forbes 2008 valuations','https://www.celticsblog.com/2008/12/4/681854/how-much-is-a-championship'), 'December 2008 Forbes list', 'Forbes enterprise value'),
+  },
   '2023–24': {
+    revenue: reported(457 * M, src('Forbes Celtics profile','https://tollbit.forbes.com/teams/boston-celtics/?list=nba-valuations'), '2023–24 season', 'Forbes revenue estimate, net of revenue sharing'),
     operatingIncome: reported(121 * M, F_OCT2024_OI, '2023–24 season', `${EST} of EBITDA`),
     franchiseValue: reported(6_000 * M, F_OCT2024, 'Forbes list, Oct 2024', 'Forbes enterprise value'),
   },
   '2022–23': {
+    operatingIncome: reported(71 * M, src('Forbes Nuggets profile','https://tollbit.forbes.com/teams/denver-nuggets/'), '2022–23 season', `${EST} of EBITDA`),
     revenue: reported(348 * M, F_OCT2023_REV, '2022–23 season', `${EST}, net of revenue sharing`),
     franchiseValue: reported(3_370 * M, F_OCT2023, 'Forbes list, Oct 2023', 'Forbes enterprise value'),
   },
   '2020–21': {
+    revenue: reported(212 * M, src('Forbes Bucks profile','https://tollbit.forbes.com/teams/milwaukee-bucks/'), '2020–21 season', EST),
+    operatingIncome: reported(11 * M, src('Forbes Oct 2021 valuation list','https://tollbit.forbes.com/sites/mikeozanian/2021/10/18/the-nbas-most-valuable-teams-2021-22-new-york-knicks-lead-a-trio-now-worth-over-5-billion-each/'), '2020–21 season', `${EST} of EBITDA`),
     franchiseValue: reported(1_900 * M, F_OCT2021, 'Forbes list, Oct 2021', 'Forbes enterprise value'),
   },
   '2019–20': {
+    revenue: reported(400 * M, src('Forbes Lakers profile','https://tollbit.forbes.com/teams/los-angeles-lakers/?list=nba-valuations'), '2019–20 season', EST),
     operatingIncome: reported(155 * M, F_FEB2021, '2019–20 season', `${EST} of EBITDA`),
     franchiseValue: reported(4_600 * M, F_FEB2021, 'Forbes list, Feb 2021', 'Forbes enterprise value'),
   },
   '2018–19': {
+    operatingIncome: reported(79 * M, src('Forbes Raptors profile','https://tollbit.forbes.com/teams/toronto-raptors/'), '2018–19 season', `${EST} of EBITDA`),
     revenue: reported(334 * M, F_FEB2020, '2018–19 season', EST),
     franchiseValue: reported(2_100 * M, F_FEB2020, 'Forbes list, Feb 2020', 'Forbes enterprise value'),
   },
   '2017–18': {
+    revenue: reported(401 * M, src('Forbes 2019 valuations release','https://tollbit.forbes.com/sites/forbespr/2019/02/06/forbes-releases-21st-annual-nba-team-valuations/'), '2017–18 season', EST),
+    operatingIncome: reported(103 * M, src('Forbes 2019 valuations release','https://tollbit.forbes.com/sites/forbespr/2019/02/06/forbes-releases-21st-annual-nba-team-valuations/'), '2017–18 season', `${EST} of EBITDA`),
     franchiseValue: reported(3_500 * M, F_FEB2019, 'Forbes list, Feb 2019', 'Forbes enterprise value'),
   },
   '2016–17': {
@@ -89,10 +140,13 @@ const MANUAL: Record<string, SeasonBusiness> = {
     franchiseValue: reported(1_000 * M, F_JAN2015, 'Forbes list, Jan 2015', 'Forbes enterprise value'),
   },
   '2012–13': {
+    revenue: reported(188 * M, src('Forbes January 2014 valuations release','https://tollbit.forbes.com/sites/forbespr/2014/01/22/forbes-releases-16th-annual-nba-team-valuations'), '2012–13 season', EST),
+    operatingIncome: reported(29.2 * M, src('Forbes January 2014 valuations release','https://tollbit.forbes.com/sites/forbespr/2014/01/22/forbes-releases-16th-annual-nba-team-valuations'), '2012–13 season', `${EST} of operating income`),
     franchiseValue: reported(770 * M, F_JAN2014, 'Forbes list, Jan 2014', 'Forbes enterprise value'),
   },
   '2011–12': {
-    operatingIncome: reported(15 * M, F_JAN2013, '2011–12 season', `${EST} (lockout-shortened season)`),
+    revenue: reported(150 * M, src('Forbes January 2013 valuations release','https://tollbit.forbes.com/sites/forbespr/2013/01/23/forbes-releases-2013-nba-team-valuations/'), '2011–12 season', `${EST} (lockout-shortened season)`),
+    operatingIncome: reported(14.9 * M, src('Forbes January 2013 valuations release','https://tollbit.forbes.com/sites/forbespr/2013/01/23/forbes-releases-2013-nba-team-valuations/'), '2011–12 season', `${EST} (lockout-shortened season)`),
     franchiseValue: reported(625 * M, F_JAN2013, 'Forbes list, Jan 2013', 'Forbes enterprise value'),
   },
   '2010–11': {
@@ -126,8 +180,15 @@ const BR_TAX: Source = {
   url: 'https://bleacherreport.com/articles/10052518-is-the-nba-really-rigged-for-richest-teams-the-numbers-may-surprise-you',
 }
 
-/** Luxury-tax payments by championship teams, as reported. */
+/** Reported luxury-tax bills or expenses by championship teams; see basis per source. */
 const LUXURY_TAX: Record<string, Figure> = {
+  '2025–26': reported(44_437_000, src('MSG Sports FY2026 Form 10-K (SEC)','https://www.sec.gov/Archives/edgar/data/1636519/000162828026056812/msgs-20260630.htm'), '2025–26 season / FY2026', 'Recorded estimated luxury-tax expense (accrual), not final cash payment.'),
+  '2024–25': reported(0, src('Front Office Sports','https://frontofficesports.com/article/pacers-thunder-is-lowest-payroll-nba-finals-in-years/'), '2024–25 season', 'Reported below the luxury-tax threshold; true zero.'),
+  '2023–24': reported(43_800_000, src('Sports Illustrated','https://www.si.com/nba/suns/onsi/news/phoenix-suns-luxury-tax-bill-revealed'), '2023–24 season', 'Reported rounded, unofficial tax figure; not an audited payment.'),
+  '2022–23': reported(17_300_000, src('Yahoo Sports','https://sports.yahoo.com/ranking-nba-teams-time-luxury-213405710.html'), '2022–23 season', 'Reported rounded tax figure.'),
+  '2004–05': reported(0, SHAM_HISTORY, '2004–05 season', 'No team paid the luxury tax this season.'),
+  '2001–02': reported(0, SHAM_HISTORY, '2001–02 season', 'Escrow system existed but no luxury tax was triggered league-wide.'),
+
   '2021–22': reported(170_331_194, BR_TAX, '2021–22 season', 'NBA record at the time; repeater rates applied'),
   '2020–21': reported(794_721, BR_TAX, '2020–21 season'),
   '2019–20': reported(0, BR_TAX, '2019–20 season', 'Reported $0: the Lakers were under the tax line (a true zero, not missing data)'),
@@ -178,3 +239,4 @@ export function seasonBusiness(s: ChampionSeason) {
     extras: manual.extras ?? [],
   }
 }
+
