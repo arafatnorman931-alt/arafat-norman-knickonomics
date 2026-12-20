@@ -36,7 +36,7 @@ export const LAB_ROWS:LabRow[]=[...new Map([...history,...priorRows,...currentRo
   if(!match||match.player.g!==r.g)return base
   const {player:p,dataset:d}=match
   const games=p.games?.length===r.g&&p.games.reduce((n,g)=>n+g.pts,0)===r.pts?p.games:undefined
-  return {...base,advanced:p.advanced,advancedSource:d.source,advancedAsOf:d.asOf,games,
+  return {...base,...p.totals,advanced:p.advanced,advancedSource:d.source,advancedAsOf:d.asOf,games,
     ...(p.salary&&sameTeam(p.salary.team)?{salary:{amount:p.salary.amount,source:p.salary.source,note:p.salary.note}}:{})}
 })
 export const LAB_SEASONS=[...new Set(LAB_ROWS.map(r=>r.season))].sort((a,b)=>b.localeCompare(a))
