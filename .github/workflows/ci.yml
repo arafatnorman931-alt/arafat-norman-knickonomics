@@ -29,6 +29,9 @@ jobs:
       - name: Data and calculation tests
         run: pnpm test
 
+      - name: Model page data matches the shared store
+        run: node scripts/sync-model-data.mjs --check
+
       - name: Type check
         run: pnpm typecheck
 

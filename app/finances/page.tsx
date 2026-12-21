@@ -1,3 +1,4 @@
+import { DataStamp } from '@/components/data/data-stamp'
 import type { Metadata } from 'next'
 import { FinancesDashboard } from '@/components/finances-dashboard'
 
@@ -17,6 +18,7 @@ export default function FinancesPage() {
           from Forbes&apos; published estimates and labelled line by line.
         </p>
       </header>
+      <DataStamp ids={['finances']} className="mb-6" />
       <FinancesDashboard />
     </main>
   )

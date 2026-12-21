@@ -1,0 +1,41 @@
+{
+ "feeds": {},
+ "log": [
+  {
+   "at": "2026-12-20T15:43:22.968Z",
+   "feed": "season-totals",
+   "ok": true,
+   "note": "499 players, Basketball-Reference snapshot"
+  },
+  {
+   "at": "2026-12-19T15:30:29.187Z",
+   "feed": "season-totals",
+   "ok": true,
+   "note": "499 players, Basketball-Reference snapshot"
+  },
+  {
+   "at": "2026-12-18T16:22:00.442Z",
+   "feed": "season-totals",
+   "ok": true,
+   "note": "499 players, Basketball-Reference snapshot"
+  },
+  {
+   "at": "2026-12-17T16:41:30.047Z",
+   "feed": "season-totals",
+   "ok": true,
+   "note": "499 players, Basketball-Reference snapshot"
+  },
+  {
+   "at": "2026-12-16T19:57:25.495Z",
+   "feed": "season-totals",
+   "ok": true,
+   "note": "498 players, Basketball-Reference snapshot"
+  },
+  {
+   "at": "2026-12-16T04:47:06.160Z",
+   "feed": "season-totals",
+   "ok": true,
+   "note": "498 players, Basketball-Reference snapshot"
+  }
+ ]
+}

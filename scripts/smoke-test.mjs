@@ -30,6 +30,7 @@ const PAGES = [
   { path: '/compare', text: null },
   { path: '/simulator', text: null },
   { path: '/methodology', text: 'How every number is sourced and calculated' },
+  { path: '/data-status', text: 'Every category' },
   { path: '/about', text: null },
 ]
 const VIEWPORTS = [
@@ -83,6 +84,7 @@ try {
       await page.getByRole('button', { name: 'Compare players' }).click()
       if (!(await page.getByLabel('Player / season A').isVisible())) fail('Analytics Lab: comparison controls missing')
       await page.getByRole('button', { name: 'Award races' }).click()
+      if (!(await page.locator('[aria-label="Award races"] ol li').count())) fail('Analytics Lab: MVP race is empty')
       await page.getByLabel('Award', { exact: true }).selectOption('mip')
       await page.getByRole('button', { name: 'Contract efficiency' }).click()
       if (!(await page.getByRole('heading', { name: 'Contract efficiency' }).isVisible())) fail('Analytics Lab: contract view missing')
@@ -133,6 +135,31 @@ try {
       if (ring !== 1) fail(`Breakers (${vp.name}): Black Mamba frame did not complete`)
       await page.close()
     }
+    if (!process.env.HARNESS) {
+      // The Awards page and the NBA Player Model must rank the same players in the same order.
+      const page = await ctx.newPage()
+      await page.goto(BASE + '/nba-model/index.html', { waitUntil: 'networkidle' })
+      const model = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#awards .aw')].map((a) => [a.querySelector('h3').textContent, [...a.querySelectorAll('li')].map((li) => li.children[1].firstChild.textContent + ' ' + li.querySelector('b').textContent)])))
+      await page.goto(BASE + '/awards', { waitUntil: 'networkidle' })
+      for (const [id, name] of [['mvp', 'Most Valuable Player'], ['dpoy', 'Defensive Player of the Year'], ['roy', 'Rookie of the Year'], ['smoy', 'Sixth Man of the Year']]) {
+        await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
+        const mine = await page.evaluate(() => [...document.querySelectorAll('[aria-labelledby="race-h"] ol > li')].map((li) => li.querySelector('p.font-semibold').textContent + ' ' + li.querySelector('p.text-xl').textContent))
+        if (!mine.length || JSON.stringify(mine) !== JSON.stringify(model[name])) fail(`${name} (${vp.name}): Awards page and NBA Model disagree: ${JSON.stringify(mine)} vs ${JSON.stringify(model[name])}`)
+      }
+      for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'clutch', 'coy']) await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
+      if (!(await page.getByText('No ranking is shown.').isVisible())) fail(`Awards (${vp.name}): Coach race should say it is unavailable`)
+      await page.goto(BASE + '/stats', { waitUntil: 'networkidle' })
+      for (const label of ['Rebounds', 'FG%', 'Box plus/minus', 'Points']) {
+        await page.getByLabel('Statistic').selectOption({ label })
+        const n = await page.locator('[aria-labelledby="lead-h"] ol > li').count()
+        if (n < 10) fail(`Stats (${vp.name}): ${label} leaderboard has ${n} rows`)
+      }
+      await page.locator('[aria-labelledby="lead-h"] ol > li button').first().click()
+      if (!(await page.locator('[aria-labelledby="lead-h"] svg[role="img"]').count())) fail(`Stats (${vp.name}): rank trend chart missing`)
+      const over = await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)
+      if (over > 1) fail(`Stats (${vp.name}): open player row scrolls sideways by ${over}px`)
+      await page.close()
+    }
     const awards = url('/awards')
     if (awards) {
       const page = await ctx.newPage()
@@ -176,7 +203,9 @@ try {
 
 // Live-data server routes (only against a real Next.js server, not the local harness).
 if (!process.env.HARNESS) {
-  for (const path of ['/api/nba/scoreboard', '/api/nba/schedule']) {
+  const st = await (await fetch(BASE + '/api/status')).json()
+  notices.push(`live feed: configured=${st.configured} tier=${st.tier} ok=${st.scores.ok} ${st.scores.error ?? ''}`)
+  for (const path of ['/api/nba/scoreboard', '/api/nba/schedule', '/api/nba/boxscore/1', '/api/nba/plays/1']) {
     try {
       const r = await fetch(BASE + path)
       const j = await r.json()

@@ -21,6 +21,7 @@ const SOURCES = [
   { label: 'Real', url: 'https://www.realapp.com/', use: 'External live-game reference only; no extraction of its live feed' },
   { label: 'Stathead Basketball', url: 'https://www.sports-reference.com/stathead/basketball/', use: 'External historical research and discovery; no paywall bypass or bulk export' },
 
+  { label: 'BALLDONTLIE NBA API', url: 'https://nba.balldontlie.io/', use: 'Live scores, schedule, results and box scores once connected; its terms allow public display and storage' },
   { label: 'Basketball-Reference', url: 'https://www.basketball-reference.com/', use: 'Rosters, coaches, executives, records, playoff results, attendance' },
   { label: 'HoopsHype salaries', url: 'https://hoopshype.com/salaries/', use: 'Historical player salaries and team payrolls' },
   { label: 'Spotrac', url: 'https://www.spotrac.com/nba/', use: 'Team payrolls and luxury-tax estimates' },
@@ -187,6 +188,21 @@ export default function MethodologyPage() {
           media deals raise both revenue and value, and championships can follow or precede spending. A Basketball Omnia does
           not claim that payroll causes titles or that titles cause valuation gains.
         </p>
+      </Section>
+
+      <Section id="award-races" title="Award races and the ABO player model">
+        <p>Every score is a league percentile from 0 to 100 among qualified players: at least 40% of the most games anyone has played, and 15 minutes a game. Counting stats blend per-game and per-36-minute rates.</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Offense: scoring 30%, true shooting 20%, playmaking 15%, ball security 5%, offensive BPM 30%.</li>
+          <li>Defense: defensive BPM 50%, steals 15%, blocks 10%, defensive rebounds 10%, defensive win shares per minute 15%.</li>
+          <li>Two-Way: offense 60%, defense 40%. Best Player: BPM 55%, Two-Way 35%, minutes 10%.</li>
+          <li>Most Valuable: Best Player 50%, VORP 30%, games played 20%.</li>
+        </ul>
+        <p className="mt-2">MVP and All-NBA sort by Most Valuable; Defensive Player and All-Defensive by Defense; Rookie, All-Rookie and Sixth Man by Best Player. The 65-game check assumes a team has played as many games as its most-used player. These are projections, never votes, and no win probability is given because the model has not been tested against past voting.</p>
+      </Section>
+
+      <Section id="live-data" title="How current-season data is kept consistent">
+        <p>Current-season pages read one shared data store. When the live feed is connected, a scheduled job adds up box scores after games finish. It checks that every team&apos;s player points equal its final score, and that its totals match the last verified snapshot before replacing it. A failed check keeps the last verified data and marks it delayed. See <a className="underline" href="/data-status">Data status</a>.</p>
       </Section>
 
       <Section id="coverage-review" title="Coverage and data rights">

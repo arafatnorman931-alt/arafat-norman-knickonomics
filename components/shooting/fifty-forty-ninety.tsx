@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
+import { DataStamp } from '@/components/data/data-stamp'
+import { VariantRaces } from '@/components/shooting/variant-races'
+import { Move } from '@/components/league/rank-trend'
+import { movement } from '@/lib/league/store'
 import { ProfileChart } from '@/components/shooting/profile-chart'
 import { ShortCell, ShotBar } from '@/components/shooting/shot-bars'
 import { franchiseAbbr } from '@/lib/media'
@@ -17,6 +21,7 @@ const SECTIONS = [
   { id: 'never', label: 'Never qualified' },
   { id: 'active', label: 'Active players' },
   { id: 'race', label: 'Season race' },
+  { id: 'other-races', label: 'Other races' },
   { id: 'profiles', label: 'Profiles' },
   { id: 'compare', label: 'Compare' },
   { id: 'formula', label: 'Formula' },
@@ -109,7 +114,7 @@ function Badge({ tone, children }: { tone: 'good' | 'warn' | 'muted' | 'info'; c
   return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>
 }
 
-function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress = false, initial = 12, mode = 'published' }: { rows: Ranked[]; onOpen: (id: string) => void; showQualified?: boolean; caption: string; inProgress?: boolean; initial?: number; mode?: ThresholdMode }) {
+function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress = false, initial = 12, mode = 'published', raceKey }: { rows: Ranked[]; onOpen: (id: string) => void; showQualified?: boolean; caption: string; inProgress?: boolean; initial?: number; mode?: ThresholdMode; raceKey?: string }) {
   const [all, setAll] = useState(false)
   if (rows.length === 0) return <p className="text-sm text-slate-400">No seasons match.</p>
   const shown = all ? rows : rows.slice(0, initial)
@@ -138,7 +143,7 @@ function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress 
         {shown.map((r, i) => (
           <li key={keyOf(r)} className="rounded-xl border border-white/10 bg-white/5 p-3">
             <div className="flex items-start gap-2">
-              <span className="w-6 shrink-0 pt-2 text-sm tabular-nums text-slate-400">{i + 1}</span>
+              <span className="w-6 shrink-0 pt-2 text-sm tabular-nums text-slate-400">{i + 1}{raceKey && <span className="block"><Move m={movement(raceKey, r.playerId, i + 1)} /></span>}</span>
               <div className="min-w-0 flex-1">
                 <PlayerCell r={r} onOpen={onOpen} size={34} />
                 {badges(r)}
@@ -177,7 +182,7 @@ function LeaderTable({ rows, onOpen, showQualified = false, caption, inProgress 
           <tbody>
             {shown.map((r, i) => (
               <tr key={keyOf(r)} className="border-b border-white/5 align-top">
-                <td className="py-3 pr-2 tabular-nums text-slate-400">{i + 1}</td>
+                <td className="py-3 pr-2 tabular-nums text-slate-400">{i + 1}{raceKey && <span className="block"><Move m={movement(raceKey, r.playerId, i + 1)} /></span>}</td>
                 <td className="max-w-[18rem] py-3 pr-3">
                   <PlayerCell r={r} onOpen={onOpen} />
                   {badges(r)}
@@ -235,6 +240,7 @@ export function FiftyFortyNinety() {
   const [profileId, setProfileId] = useState('curryst01')
   const [profileQuery, setProfileQuery] = useState('')
   const [includeUnqualified, setIncludeUnqualified] = useState(false)
+  const [onPace, setOnPace] = useState(true)
   const [bestOnly, setBestOnly] = useState(true)
   const [mode, setMode] = useState<ThresholdMode>('published')
   const allRows = useMemo(() => [...data.history, ...data.current], [data])
@@ -300,6 +306,7 @@ export function FiftyFortyNinety() {
 
   return (
     <div className="flex flex-col gap-6">
+      <DataStamp ids={['shooting']} />
       {/* Section navigation */}
       <nav aria-label="50–40–90 sections" className="sticky top-[3.6rem] z-30 -mx-4 overflow-x-auto border-y border-white/10 bg-slate-950/90 px-4 py-2 backdrop-blur md:mx-0 md:rounded-xl md:border">
         <ul className="flex gap-1 whitespace-nowrap">
@@ -436,8 +443,13 @@ export function FiftyFortyNinety() {
         }
       >
         {file.coverage !== 'full' && file.coverageNote && <p className="mb-3 rounded-lg border border-sky-300/30 bg-sky-300/5 p-3 text-xs text-sky-100">{file.coverageNote}</p>}
-        <LeaderTable rows={data.race} onOpen={openProfile} inProgress initial={15} mode={mode} caption={`${file.season} season 50–40–90 race`} />
+        <label className="mb-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="size-5 accent-[var(--team-accent)]" checked={onPace} onChange={(e) => setOnPace(e.target.checked)} />On pace to qualify only ({data.race.filter((r) => r.qualified).length} players)</label>
+        <LeaderTable rows={onPace ? data.race.filter((r) => r.qualified) : data.race} raceKey={onPace ? 'race504090' : undefined} onOpen={openProfile} inProgress initial={15} mode={mode} caption={`${file.season} season 50–40–90 race`} />
         <p className="mt-3 text-xs text-slate-400">In-progress numbers change nightly. Each row is as of its own date (hover the source on a profile). Percentages early in a season swing on small samples.</p>
+      </Card>
+
+      <Card id="other-races" title="Other shooting races" subtitle="Unofficial variations on 50–40–90 for the current season.">
+        <VariantRaces />
       </Card>
 
       <Card id="profiles" title="Player profiles" subtitle="Every season we hold for the player, with the 50/40/90 lines.">

@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "update:stats": "node scripts/update-current-season.mjs",
     "update:ids": "node --import ./scripts/lib/register.mjs scripts/update-player-ids.mjs",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/smoke-test.mjs",
+    "update:live": "node --import ./scripts/lib/register.mjs scripts/update-live-data.mjs",
+    "sync:model": "node scripts/sync-model-data.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

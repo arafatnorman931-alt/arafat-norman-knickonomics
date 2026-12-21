@@ -8,6 +8,8 @@ export type LabRow = {
   nbaId?: number; source: {label: string; url: string}; asOf?: string;
   salary?: {amount: number; source: string; note?: string; corroboration?: string};
   advanced?: Advanced; advancedSource?: Source; advancedAsOf?: string; games?: Game[];
+  /** Individually checked box-score totals (a small named sample). */
+  checkedSource?: Source; checkedAsOf?: string;
 }
 export const METRICS = ['scoring','efficiency','playmaking','defense','rebounding','impact','workload','ballSecurity'] as const
 export type Metric = typeof METRICS[number]

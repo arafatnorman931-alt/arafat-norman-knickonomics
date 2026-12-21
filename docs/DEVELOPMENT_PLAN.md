@@ -12,6 +12,8 @@ Ground rules (apply to everything below)
 
 Last updated: 2026-12-14 (branch `feature/fifty-forty-ninety-and-financial-db`, PR #5)
 
+**2026-12-21:** current-season data unified and a licensed live feed added; see [live-data.md](live-data.md), which supersedes the live-data, awards and leaderboard rows below.
+
 ## Phase 1 — Financial database + 50–40–90 (PR #5)
 
 | Feature | Status | Notes |

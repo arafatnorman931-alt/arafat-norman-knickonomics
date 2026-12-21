@@ -191,41 +191,130 @@ test('community poll shares sum to 100.00% and are null with no votes', () => {
 
 // ——— Live data normalisers ———
 const live = await import('@/lib/live/nba')
-test('scoreboard normaliser', () => {
-  const sb = live.normalizeScoreboard({ scoreboard: { gameDate: '2026-12-14', games: [
-    { gameId: '0022600400', gameStatus: 2, gameStatusText: 'Q3 5:32 ', period: 3, gameClock: 'PT05M32.00S', gameTimeUTC: '2026-12-15T00:30:00Z',
-      homeTeam: { teamTricode: 'NYK', teamCity: 'New York', teamName: 'Knicks', score: 80, wins: 18, losses: 7, periods: [{ period: 1, score: 30 }] },
-      awayTeam: { teamTricode: 'BOS', teamCity: 'Boston', teamName: 'Celtics', score: 77, wins: 15, losses: 10, periods: [] } },
-    { gameId: '0022600401', gameStatus: 1, gameStatusText: '7:30 pm ET', homeTeam: {}, awayTeam: {} },
-  ] } })
-  eq(sb.games[0].status, 'live')
-  eq(sb.games[0].clock, '5:32')
-  eq(sb.games[0].home, { tricode: 'NYK', name: 'New York Knicks', score: 80, wins: 18, losses: 7, periods: [30] })
-  eq(sb.games[1].home.score, null)
+const bdl = await import('@/lib/feeds/balldontlie.mjs')
+const seasonFeed = await import('@/lib/feeds/season.mjs')
+const liveJob = await import('./update-live-data.mjs')
+const feedGame = (o = {}) => ({ id: 1, date: '2026-12-14', season: 2026, status: 'Final', status_state: 'final', period: 4, time: '', postseason: false, postponed: false, home_team_score: 110, visitor_team_score: 104, datetime: '2026-12-15T00:30:00.000Z', home_q1: 30, home_team: { id: 20, abbreviation: 'NYK', full_name: 'New York Knicks', conference: 'East' }, visitor_team: { id: 2, abbreviation: 'BOS', full_name: 'Boston Celtics', conference: 'East' }, ...o })
+test('feed: no key means not configured; unknown tier falls back to free; tiers gate endpoints', () => {
+  eq(bdl.feedConfig({}).configured, false)
+  eq(bdl.feedConfig({ BALLDONTLIE_API_KEY: 'x', BALLDONTLIE_TIER: 'huge' }).tier, 'free')
+  eq([bdl.allows('free', 'all-star'), bdl.allows('all-star', 'all-star'), bdl.allows('goat', 'all-star')], [false, true, true])
+})
+test('feed: game states, clock, periods and bad records', () => {
+  const g = bdl.parseGame(feedGame({ status: '3rd Qtr', status_state: 'in_progress', period: 3, time: '5:32' }))
+  eq([g.state, g.clock, g.home.tricode, g.home.periods], ['live', '5:32', 'NYK', [30]])
+  eq(bdl.parseGame(feedGame({ status: '7:30 pm ET', status_state: 'scheduled', home_team_score: null })).home.score, null)
+  eq(bdl.parseGame(feedGame({ postponed: true, status_state: 'postponed' })).state, 'postponed')
   let threw = false
-  try { live.normalizeScoreboard({}) } catch { threw = true }
+  try { bdl.parseGame({}) } catch { threw = true }
   ok(threw, 'bad format accepted')
 })
-test('box score normaliser keeps missing stats as null', () => {
-  const b = live.normalizeBoxscore({ game: { gameId: '1', gameStatusText: 'Final', homeTeam: { teamTricode: 'NYK', players: [{ personId: 1, name: 'A', starter: '1', played: '1', statistics: { points: 30, minutes: 'PT36M05.00S' } }] }, awayTeam: { teamTricode: 'BOS', players: [] } } })
-  eq([b.home.players[0].pts, b.home.players[0].minutes, b.home.players[0].reb, b.home.players[0].starter], [30, '36:05', null, true])
+test('feed: only the NBA Cup final is excluded from the season', () => {
+  const stage = (ist_stage) => bdl.countsForSeason(bdl.parseGame(feedGame({ ist_stage })))
+  eq([stage(null), stage('Group Play'), stage('Semifinals'), stage('Quarterfinals'), stage('Championship'), stage('Final')], [true, true, true, true, false, false])
 })
-test('schedule window and delayed flag', () => {
-  const s = live.normalizeSchedule({ leagueSchedule: { gameDates: [{ games: [
-    { gameId: 'a', gameDateTimeUTC: '2026-12-15T00:00:00Z', homeTeam: { teamTricode: 'NYK' }, awayTeam: { teamTricode: 'BOS' } },
-    { gameId: 'b', gameDateTimeUTC: '2026-12-30T00:00:00Z', homeTeam: {}, awayTeam: {} },
-  ] }] } }, '2026-12-14T00:00:00Z', 7)
-  eq(s.map((g) => g.gameId), ['a'])
-  eq(live.isDelayed(new Date(Date.now() - 60_000).toISOString()), false)
-  eq(live.isDelayed(new Date(Date.now() - 5 * 60_000).toISOString()), true)
+test('feed: minutes parse and missing stats stay null', () => {
+  eq([bdl.parseMinutes('21:30'), bdl.parseMinutes('30'), bdl.parseMinutes(''), bdl.parseMinutes(null)], [21.5, 30, null, null])
+  eq(bdl.parseStat({ player: { id: 1 }, team: {}, game: { id: 2 }, pts: 0 }).pts, 0)
+  eq(bdl.parseStat({ player: { id: 1 }, team: {}, game: { id: 2 } }).reb ?? null, null)
+})
+{
+  const calls = [], waits = []
+  const pages = [{ data: [1, 2], meta: { next_cursor: 9 } }, { data: [3], meta: {} }]
+  const api = bdl.pagedClient({ key: 'secret', tier: 'free' }, { sleep: async (ms) => { waits.push(ms) }, fetchImpl: async (u, o) => { calls.push([u, o.headers.Authorization]); return { ok: true, json: async () => pages[calls.length - 1] } } })
+  const got = await api.all('games', { 'dates[]': ['a', 'b'] })
+  test('feed: paged client follows the cursor, sends the key only in a header and spaces requests', () => {
+    eq(got, [1, 2, 3])
+    ok(calls[0][0].includes('dates%5B%5D=a&dates%5B%5D=b') && calls[1][0].includes('cursor=9'), calls[1][0])
+    ok(calls.every(([u, k]) => k === 'secret' && !u.includes('secret')), 'key handling')
+    ok(waits.length === 1 && waits[0] > 11_000, 'free plan must wait about 12 seconds, waited ' + waits)
+  })
+}
+test('standings: records, splits, streak, order; Cup final ignored; 30 teams', () => {
+  const g = (id, date, hs, vs, extra) => bdl.parseGame(feedGame({ id, date, home_team_score: hs, visitor_team_score: vs, ...extra }))
+  const t = seasonFeed.standings([g(1, '2026-12-01', 110, 100), g(2, '2026-12-03', 90, 100), g(3, '2026-12-05', 120, 100), g(4, '2026-12-16', 99, 90, { ist_stage: 'Championship' })])
+  const ny = t.find((r) => r.team === 'NYK')
+  eq(t.length, 30)
+  eq([ny.rank, ny.w, ny.l, ny.homeW, ny.homeL, ny.streak, ny.last10, ny.diff], [1, 2, 1, 2, 1, 'W1', '2-1', 20 / 3])
+})
+test('feed validation: refuses shrinking seasons, ties and records below known player games', () => {
+  const games = [bdl.parseGame(feedGame())]
+  const bad = (gs, o) => { try { seasonFeed.validateGames(gs, o); return false } catch { return true } }
+  eq([bad(games, {}), bad(games, { previousFinals: 2 }), bad([bdl.parseGame(feedGame({ visitor_team_score: 110 }))], {}), bad(games, { playerGames: { NYK: 5 } }), bad(games, { playerGames: { NYK: 5, LAL: 5, BOS: 5, MIA: 5 } })], [false, true, true, false, true])
+})
+const line = (game, date, o = {}) => ({ playerId: 7, name: 'Test Player', pos: 'G', team: 'NYK', game, date, min: 30, fg: 8, fga: 16, tp: 2, tpa: 6, ft: 2, fta: 2, drb: 8, trb: 10, ast: 10, stl: 1, blk: 0, tov: 3, pts: 20, pm: 4, ...o })
+test('season totals: sums, double- and triple-doubles, last-five window', () => {
+  const list = [1, 2, 3, 4, 5, 6].map((n) => line(String(n), `2026-12-0${n}`, n === 1 ? { ast: 2, pts: 26, fg: 11 } : {}))
+  const [t] = seasonFeed.playerTotals(list)
+  eq([t.g, t.pts, t.dd, t.td, t.last5.pts, t.last10], [6, 126, 6, 5, 100, null])
+  ok(seasonFeed.validLine(list[1]) && !seasonFeed.validLine({ ...list[1], pts: 21 }) && !seasonFeed.validLine({ ...list[1], ast: null }), 'line validation')
+})
+test('feed players match by exact name, then team; unknown names never borrow an ID', () => {
+  const m = seasonFeed.idMatcher([{ id: 'doncilu01', name: 'Luka Dončić', team: 'LAL' }, { id: 'a1', name: 'Jalen Williams', team: 'OKC' }, { id: 'a2', name: 'Jalen Williams', team: 'DET' }])
+  eq([m({ name: 'Luka Doncic', team: 'LAL', playerId: 1 }), m({ name: 'Jalen Williams', team: 'DET', playerId: 2 }), m({ name: 'Jalen Williams', team: 'NYK', playerId: 3 }), m({ name: 'New Guy', playerId: 4 })], ['doncilu01', 'a2', 'bdl-3', 'bdl-4'])
 })
 
-test('schedule fallback scoreboard picks today (Eastern) with scores', () => {
-  const sb = live.scoreboardFromSchedule({ leagueSchedule: { gameDates: [
-    { gameDate: '12/14/2026 00:00:00', games: [{ gameId: 'x', gameDateEst: '2026-12-14T00:00:00Z', gameStatus: 3, gameStatusText: 'Final', homeTeam: { teamTricode: 'NYK', score: 110 }, awayTeam: { teamTricode: 'BOS', score: 104 } }] },
-    { gameDate: '12/15/2026 00:00:00', games: [{ gameId: 'y', gameDateEst: '2026-12-15T00:00:00Z', gameStatus: 1, homeTeam: {}, awayTeam: {} }] },
-  ] } }, '2026-12-14')
-  eq(sb.games.map((g) => [g.gameId, g.status, g.home.score, g.away.score]), [['x', 'final', 110, 104]])
+// ——— Shared league store ———
+const store = await import('@/lib/league/store')
+const cats = await import('@/lib/league/categories.mjs')
+const pmodel = await import('@/lib/league/player-model.mjs')
+const sync = await import('./sync-model-data.mjs')
+const variants = await import('@/lib/shooting/variants')
+const registry = await import('@/lib/feeds/registry')
+const leagueFile = JSON.parse(readFileSync(resolve(ROOT, 'data/league/current.json'), 'utf8'))
+const totalsFile = JSON.parse(readFileSync(resolve(ROOT, 'data/current-season.json'), 'utf8'))
+test('one dataset: every player is in both current-season files with the same games and points', () => {
+  eq(leagueFile.season, totalsFile.season)
+  eq(store.LEAGUE_ROWS.length, totalsFile.players.length)
+  for (const r of store.LEAGUE_ROWS) ok(Math.abs(r.pts - r.ptsT / r.g) < 0.051, `${r.name}: ${r.pts} per game vs ${r.ptsT}/${r.g}`)
+})
+test('NBA Model page data is generated from the shared file', () => {
+  eq(readFileSync(resolve(ROOT, 'public/nba-model/data.js'), 'utf8') === sync.modelData(leagueFile), true)
+  ok(!readFileSync(resolve(ROOT, 'public/nba-model/index.html'), 'utf8').includes('const BUILTIN='), 'data is embedded in the page again')
+})
+test('leaderboards: qualified by default, missing stays out, totals only when exact', () => {
+  const G = store.LEAGUE_GAMES
+  for (const c of cats.CATEGORIES) for (const { row, value } of cats.leaderboard(c, store.LEAGUE_ROWS)) ok(Number.isFinite(value) && cats.isQualified(c, row, G), `${c.key}: ${row.name}`)
+  if (totalsFile.players.every((p) => p.trb === undefined)) eq(cats.leaderboard(cats.categoryOf('trb'), store.LEAGUE_ROWS, { mode: 'totals' }).length, 0)
+})
+test('award races follow their pools; team races hold 15, 10 and up to 10', () => {
+  for (const id of ['mvp', 'dpoy', 'roy', 'smoy']) { const r = store.race(id); ok(r.length > 0 && r.every((x, i) => i === 0 || r[i - 1].score >= x.score) && r.every((x) => pmodel.RACE_RULES[id].test(x.player, store.LEAGUE_GAMES)), id) }
+  eq([store.race('all-nba').length, store.race('all-defensive').length, store.race('mip').length], [15, 10, 0])
+  ok(store.race('all-rookie').every((r) => r.player.rookie), 'non-rookie in All-Rookie')
+})
+test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
+test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
+  const d = store.HISTORY.map((x) => x.date)
+  eq(d, [...new Set(d)].sort())
+  eq(d.at(-1), store.LEAGUE.box.asOf)
+  eq(store.movement('nothing', 'x', 1), { previous: null, change: null, trend: [] })
+  const top = store.HISTORY.at(-1).cats.pts[0][0]
+  eq(cats.leaderboard(cats.categoryOf('pts'), store.LEAGUE_ROWS)[0].row.id, top)
+})
+test('shooting variants: members need nothing, others need at least one make', () => {
+  for (const v of variants.VARIANTS) for (const r of variants.variantRace(data.currentSeasons(), v)) eq(r.member, Object.values(r.need).every((n) => n === 0), v.id + r.row.name)
+})
+test('status: without a fresh automatic refresh nothing claims to be live', () => {
+  const now = Date.parse('2030-01-01')
+  const rows = registry.categories(now, { checkedAt: '', configured: false, tier: null, scores: { ok: false, games: null, fetchedAt: null, error: 'x' } })
+  eq(rows.filter((r) => r.state === 'live' && r.id !== 'community').map((r) => r.id), [])
+  eq(new Set(rows.map((r) => r.id)).size, rows.length)
+  const up = registry.categories(now, { checkedAt: '', configured: true, tier: 'free', scores: { ok: true, games: 0, fetchedAt: 'x', error: null } })
+  eq(['scores', 'boxscores', 'plays'].map((id) => up.find((r) => r.id === id).state), ['live', 'unavailable', 'unavailable'])
+})
+test('feed import: agreement gate, kept fields, and no player may lose games', () => {
+  const one = { ...seasonFeed.playerTotals([line('1', '2026-12-01'), line('2', '2026-12-02')])[0], id: 'wembavi01' }
+  eq(seasonFeed.agreement([one], [{ playerId: 'wembavi01', g: 9, pts: 1 }]).share, 0)
+  const league = { ...leagueFile, box: { ...leagueFile.box, rows: leagueFile.box.rows.filter((r) => r.id === 'wembavi01') } }
+  const current = (g) => ({ season: leagueFile.season, players: [{ playerId: 'wembavi01', name: 'Victor Wembanyama', g, nbaId: 1641705 }] })
+  const next = liveJob.rebuildSeason({ totals: [one], league, current: current(2), now: 'n', asOf: '2026-12-02' })
+  eq([next.league.box.rows[0].pts, next.league.box.rows[0].team, next.league.box.rows[0].gsGames, next.current.players[0].nbaId, next.current.players[0].trb], [20, 'NYK', 27, 1641705, 20])
+  let threw = false
+  try { liveJob.rebuildSeason({ totals: [one], league, current: current(27), now: 'n', asOf: 'x' }) } catch { threw = true }
+  ok(threw, 'a shrinking season was accepted')
+})
+test('delayed flag and Eastern dates', () => {
+  eq([live.isDelayed(new Date(Date.now() - 60_000).toISOString()), live.isDelayed(new Date(Date.now() - 5 * 60_000).toISOString())], [false, true])
   eq(live.easternDate(new Date('2026-12-15T03:00:00Z')), '2026-12-14')
 })
 
@@ -506,14 +595,15 @@ test('box-score supplement is date and full shooting fingerprint locked',()=>{
   eq(reviewed.reviewedBox({...r,team:'BOS'}).ast,undefined)
   eq(reviewed.reviewedBox({...r,ast:0}).ast,0)
 })
-test('current snapshot supports real ABO Index inputs, no stale or fabricated published metrics',()=>{
-  const current=labData.LAB_ROWS.filter(r=>r.season==='2026–27')
-  if(labData.LAB_SNAPSHOT.season==='2026–27'&&labData.LAB_SNAPSHOT.updatedAt.slice(0,10)===reviewed.FACT_REVIEW_DATE){
-    eq(current.filter(r=>r.salary).length,18)
-    eq(current.filter(r=>r.advancedSource?.label.includes(' · individually checked')).length,17)
-    eq(research.contractBenchmarks(lab.rankRows(current,lab.DEFAULT_WEIGHTS),cap.CURRENT_CAP).length,18)
-    ok(current.filter(r=>r.advancedSource?.label.includes(' · individually checked')).every(r=>!r.advanced?.bpm),'published impact fabricated')
-  }
+test('Lab uses the shared store: league-wide salaries and published metrics, checked facts first',()=>{
+  const current=labData.LAB_ROWS.filter(r=>r.season===leagueFile.season)
+  const wemby=current.find(r=>r.playerId==='wembavi01')
+  eq(wemby.advanced.bpm,store.LEAGUE_BY_ID.get('wembavi01').bpm)
+  ok(current.filter(r=>r.salary).length>=400,'salary coverage fell')
+  ok(current.filter(r=>r.salary).every(r=>r.salary.amount>0&&r.salary.source.startsWith('https://')),'unsourced salary')
+  if(labData.LAB_SNAPSHOT.updatedAt.slice(0,10)===reviewed.FACT_REVIEW_DATE) eq(current.filter(r=>r.checkedSource).length,17)
+  for(const c of reviewed.REVIEWED_CURRENT_CONTRACTS){const r=current.find(x=>x.playerId===c.playerId);if(reviewed.reviewedSalary(r))eq(r.salary.amount,c.amount)}
+  ok(research.contractBenchmarks(lab.rankRows(current,lab.DEFAULT_WEIGHTS),cap.CURRENT_CAP).length>=200,'ABO Index lost coverage')
 })
 test('reported business facts, real zero tax, unknown coach earnings',()=>{
   const bySeason=s=>business.seasonBusiness(championSeasons.find(c=>c.season===s))

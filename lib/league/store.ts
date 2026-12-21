@@ -1,0 +1,53 @@
+// The site's single source for current-season player data. Pages import from here, not from the
+// JSON files, so every page shows the same numbers with the same dates.
+import leagueJson from '@/data/league/current.json'
+import totalsJson from '@/data/current-season.json'
+import historyJson from '@/data/league/rank-history.json'
+import { mergeLeague } from '@/lib/league/merge.mjs'
+import { runRace, scorePlayers } from '@/lib/league/player-model.mjs'
+
+export type Src = { label: string; url: string }
+export type Injury = { id: string; name: string; team: string; status: 'O' | 'D' | 'S'; part: string; updated: string; timeline: string; note: string }
+export type LeagueRow = {
+  id: string; name: string; age: number | null; team: string; statTeam: string; pos: string; nbaId?: number
+  g: number; gs: number | null; startShare: number | null; mp: number
+  pts: number; trb: number; drb: number; ast: number; stl: number; blk: number; tov: number; tp: number; fga: number; fta: number
+  fgT: number; fgaT: number; tpT: number; tpaT: number; ftT: number; ftaT: number; ptsT: number
+  per?: number | null; ts?: number | null; dws?: number | null; obpm?: number | null; dbpm?: number | null; bpm?: number | null; vorp?: number | null
+  rookie: boolean; salary: number | null; injury: Injury | null
+}
+export type Scored = LeagueRow & { q: boolean; off: number; def: number; two: number; best: number; mv: number }
+export type RaceRow = { rank: number; id: string; score: number; player: Scored; team?: string }
+type Section<T> = { asOf: string; source: Src; rows: T[] }
+type LeagueFile = { season: string; box: Section<{ id: string }>; advanced: Section<{ id: string }>; salaries: Section<{ id: string; team: string; amount: number }>; injuries: Section<Injury> }
+
+export const LEAGUE = leagueJson as unknown as LeagueFile
+export const LEAGUE_SEASON = LEAGUE.season
+export const LEAGUE_ROWS = mergeLeague(leagueJson, totalsJson) as LeagueRow[]
+export const LEAGUE_BY_ID = new Map(LEAGUE_ROWS.map((r) => [r.id, r]))
+export const LEAGUE_GAMES = Math.max(1, ...LEAGUE_ROWS.map((r) => r.g))
+
+/** Most games any player listed with the team has played: a stand-in for team games played. */
+const teamMax = new Map<string, number>()
+for (const r of LEAGUE_ROWS) teamMax.set(r.statTeam, Math.max(teamMax.get(r.statTeam) ?? 0, r.g))
+export const teamGames = (r: LeagueRow) => teamMax.get(r.statTeam) ?? r.g
+
+const scored = scorePlayers(LEAGUE_ROWS) as { players: Scored[]; maxG: number }
+export const SCORED = scored.players
+export const race = (id: string, limit = 10) => runRace(scored, id, limit) as RaceRow[]
+
+export type HistoryDay = { date: string; cats: Record<string, [string, number][]> }
+export const HISTORY = (historyJson as unknown as { season: string; days: HistoryDay[] }).days
+
+export type Movement = { previous: number | null; change: number | null; trend: { date: string; rank: number }[] }
+/** Rank movement against the previous stored day. Null when there is no earlier day to compare. */
+export function movement(key: string, id: string, rankNow: number): Movement {
+  const days = HISTORY.filter((d) => d.cats[key])
+  const trend = days.flatMap((d) => {
+    const i = d.cats[key].findIndex(([x]) => x === id)
+    return i < 0 ? [] : [{ date: d.date, rank: i + 1 }]
+  })
+  const prior = days.length > 1 ? days[days.length - 2] : undefined
+  const i = prior ? prior.cats[key].findIndex(([x]) => x === id) : -1
+  return { previous: i < 0 ? null : i + 1, change: i < 0 ? null : i + 1 - rankNow, trend }
+}
