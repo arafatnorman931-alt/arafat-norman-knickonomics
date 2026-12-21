@@ -313,6 +313,136 @@ test('feed import: agreement gate, kept fields, and no player may lose games', (
   try { liveJob.rebuildSeason({ totals: [one], league, current: current(27), now: 'n', asOf: 'x' }) } catch { threw = true }
   ok(threw, 'a shrinking season was accepted')
 })
+// ——— Player search, careers and profiles ———
+const psearch = await import('@/lib/players/search.mjs')
+const careers = await import('@/lib/careers/careers.mjs')
+const pindex = await import('./build-player-index.mjs')
+const cimport = await import('./import-careers.mjs')
+const profiles = await import('@/lib/players/profile')
+const nbaList = JSON.parse(readFileSync(resolve(ROOT, 'data/players/nba-list.json'), 'utf8')).players
+const searchFile = JSON.parse(readFileSync(resolve(ROOT, 'public/search/players.json'), 'utf8'))
+const prepared = psearch.prepare(searchFile.players)
+const find = (q) => psearch.searchPlayers(prepared, q)
+test('search: one entry per stable ID; current-season players are all indexed', () => {
+  eq(new Set(searchFile.players.map((r) => r[0])).size, searchFile.players.length)
+  const ids = new Set(searchFile.players.map((r) => String(r[0])))
+  const missing = store.LEAGUE_ROWS.filter((r) => !ids.has(String(r.nbaId ?? media.nbaPersonId(r.id))))
+  eq(missing.map((r) => r.name), [])
+  if (!searchFile.complete) eq(searchFile.players.length, nbaList.length)
+})
+test('search: exact name first, then alias, surname, partial; accents and punctuation ignored', () => {
+  eq(find('stephen curry')[0].name, 'Stephen Curry')
+  eq([find('Steph Curry')[0].name, find('AI')[0].name, find('A.I.')[0].name, find('cp3')[0].name, find('wemby')[0].name], ['Stephen Curry', 'Allen Iverson', 'Allen Iverson', 'Chris Paul', 'Victor Wembanyama'])
+  eq(find('doncic')[0].id, find('Dončić')[0].id)
+  ok(/^Luka Don/.test(find('doncic')[0].name), find('doncic')[0].name)
+  ok(find('jokic').some((p) => /^Nikola Jok/.test(p.name)) && find('oneal')[0].name.includes('Neal'), 'surname match')
+  ok(find('scalab').some((p) => p.name === 'Brian Scalabrine') && find('gilgeous').some((p) => p.name.startsWith('Shai')), 'partial match')
+  eq(find('zzzz'), [])
+})
+test('search: players who share a name stay separate', () => {
+  const two = find('Marcus Williams').filter((p) => p.name === 'Marcus Williams')
+  eq(two.length, 2)
+  ok(two[0].id !== two[1].id, 'merged')
+  eq(profiles.buildProfile(two[0].id).sameName.map((x) => x.id), [two[1].id])
+})
+test('every alias belongs to a player in the index', () => {
+  const ids = new Set(searchFile.players.map((r) => String(r[0])))
+  for (const id of Object.keys(JSON.parse(readFileSync(resolve(ROOT, 'data/players/aliases.json'), 'utf8')))) ok(ids.has(id), `alias for unknown player ${id}`)
+})
+test('every search result builds its own profile', () => {
+  for (const r of searchFile.players) { const p = profiles.buildProfile(String(r[0])); if (p?.id !== String(r[0]) || p.name !== r[1] || p.highlights.length > 3) throw new Error(`${r[0]} ${r[1]}`) }
+})
+test('profiles: Curry has sourced highlights, club criteria and a real MVP; claims are never unsourced', () => {
+  const p = profiles.buildProfile(profiles.canonicalId('curryst01'))
+  eq([p.name, p.feats[0].status, p.honors.some((h) => h.label === 'Most Valuable Player' && h.seasons.includes('2015–16'))], ['Stephen Curry', 'One of 9 members', true])
+  ok([...p.highlights, ...p.feats, ...p.honors].every((x) => /^https:/.test(x.source.url)), 'unsourced claim')
+  eq(profiles.buildProfile('0'), null)
+})
+const cl = (o) => ({ playerId: 1, name: 'A', team: 'NYK', phase: 'regular', date: '1997-11-01', min: 20, fg: 1, fga: 2, tp: 0, tpa: 1, ft: 0, fta: 0, drb: 1, trb: 1, ast: 1, stl: 0, blk: 0, tov: 0, pts: 2, ...o })
+test('careers: percentages come from summed makes and attempts, not averaged seasons', () => {
+  const rows = [...careers.seasonRows([cl({ fg: 9, fga: 10 })], 1998), ...careers.seasonRows([cl({ fg: 1, fga: 90 })], 1999)]
+  const t = careers.sumRows(rows)
+  eq(careers.share(t.fg, t.fga), 0.1)
+})
+test('careers: a trade gives two rows, playoffs stay apart, an untracked stat stays unknown', () => {
+  const rows = careers.seasonRows([cl({}), cl({ team: 'BOS', date: '1998-02-01' }), cl({ team: 'BOS', phase: 'playoffs' }), cl({ team: 'BOS', date: '1998-02-03', blk: null }), cl({ min: 0, playerId: 5 })], 1998)
+  eq(rows.map((r) => [r.team, r.phase, r.g]), [['BOS', 'playoffs', 1], ['NYK', 'regular', 1], ['BOS', 'regular', 2]])
+  eq(careers.sumRows(rows).blk, null)
+})
+test('careers: window counts this season as one of 30, playoffs count, and earlier seasons follow the player', () => {
+  const w = careers.windowSeasons(2027)
+  eq([w.length, careers.label(w.at(-1)), careers.label(w[0])], [30, '1997–98', '2026–27'])
+  const rows = [cl({ playerId: 1 })].flatMap((l) => [...careers.seasonRows([l], 1990), ...careers.seasonRows([l], 1998)]).concat(careers.seasonRows([cl({ playerId: 2 })], 1997), careers.seasonRows([cl({ playerId: 3, phase: 'playoffs' })], 2010))
+  const ids = careers.eligible(rows, 2027)
+  eq([...ids].sort(), [1, 3])
+  eq([careers.needsEarlier(rows, ids, 1990), careers.needsEarlier(rows, ids, 1997)], [true, false])
+})
+{
+  // A made-up season: a star, a one-game player, two men with one name, and a trade.
+  const T = { NYK: { id: 20, abbreviation: 'NYK', conference: 'East' }, BOS: { id: 2, abbreviation: 'BOS', conference: 'East' } }
+  const g = (id, date, extra = {}) => ({ id, date, status: 'Final', status_state: 'final', home_team: T.NYK, visitor_team: T.BOS, home_team_score: 24, visitor_team_score: 10, ...extra })
+  const st = (game, id, first, last, team, pts, o = {}) => ({ game: { id: game, date: '1997-11-0' + game }, player: { id, first_name: first, last_name: last }, team: T[team], min: '30', fgm: pts / 2, fga: pts, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, dreb: 1, reb: 2, ast: 3, stl: 0, blk: 0, turnover: 1, pts, ...o })
+  const stats = [st(1, 501, 'Allen', 'Iverson', 'NYK', 20), st(1, 502, 'One', 'Gamer', 'NYK', 4), st(1, 503, 'Marcus', 'Williams', 'BOS', 10), st(2, 501, 'Allen', 'Iverson', 'NYK', 24), st(2, 504, 'Marcus', 'Williams', 'BOS', 10), st(3, 501, 'Allen', 'Iverson', 'BOS', 10), st(3, 503, 'Marcus', 'Williams', 'NYK', 24)]
+  const api = (list = stats) => ({ all: async (path, p) => (path === 'stats' ? list : p.season_type === 'regular' ? [g(1, '1997-11-01'), g(2, '1997-11-02')] : p.season_type === 'playoffs' ? [g(3, '1998-05-03', { postseason: true })] : []) })
+  const good = await cimport.importSeason(api(), 1998)
+  const bad = await cimport.importSeason(api(stats.slice(1)), 1998).then(() => 'accepted', (e) => e.message)
+  test('career import: season checked against final scores, then indexed one row per eligible player', () => {
+    eq([good.report.games, good.report.mismatched.length, good.report.players], [3, 0, 4])
+    ok(/do not match/.test(bad), bad)
+    const { rows: r, report, shards } = pindex.buildIndex({ list: nbaList, aliases: { 947: ['AI'] }, careers: good.rows, overrides: { 503: 200766 }, currentEnd: 2027 })
+    const debut = store.LEAGUE_ROWS.length
+    eq([report.eligible, r.length - debut <= 4, new Set(r.map((x) => x[0])).size === r.length], [4, true, true])
+    const ai = r.find((x) => x[1] === 'Allen Iverson')
+    eq([ai[0], ai[3], ai[4]], [947, 'BOS', '1997–98'])
+    eq(report.unmatched.map((u) => [u.feedId, u.reason]).sort(), [[502, 'not in the NBA list'], [504, 'shared name']])
+    eq(r.filter((x) => x[1] === 'Marcus Williams').map((x) => String(x[0])).sort(), ['200766', 'bdl-504'])
+    eq(Object.values(Object.assign({}, ...shards))[0].rows.length > 0, true)
+  })
+}
+
+// ——— News rules ———
+const newsLib = await import('@/lib/news/news.mjs')
+const posts = JSON.parse(readFileSync(resolve(ROOT, 'data/news/posts.json'), 'utf8'))
+const people = [{ id: '1', name: 'A' }]
+const post = (o) => ({ id: 'p' + Math.round(Date.parse(o.published ?? '2026-12-21') / 1000) + o.label, event: 'e', kind: 'trade', players: people, teams: ['BKN', 'NOP'], label: 'Reported', source: 'ESPN', url: 'https://www.espn.com/nba/x', published: '2026-12-21T01:00:00Z', title: 'T', ...o })
+const official = (o = {}) => post({ event: 'other', label: 'Official', source: 'Nets', url: 'https://www.nba.com/nets/news/x', published: '2026-12-22T15:00:00Z', moves: [{ playerId: '1', from: 'NOP', to: 'BKN' }], ...o })
+test('news: a reported trade becoming official merges, relabels and only then changes the roster', () => {
+  const roster = [{ nbaId: 1, team: 'NOP', salary: 5 }]
+  const reported = newsLib.mergePosts([post({ moves: [{ playerId: '1', from: 'NOP', to: 'BKN' }] })])
+  eq([reported[0].label, newsLib.applyMoves(roster, reported, '2026-12-20')[0].team], ['Reported', 'NOP'])
+  const done = newsLib.mergePosts([post({}), official()])
+  eq([done.length, done[0].label, done[0].posts.length], [1, 'Official', 2])
+  const after = newsLib.applyMoves(roster, done, '2026-12-20')[0]
+  eq([after.team, after.salary, done[0].payroll], ['BKN', 5, []])
+  eq(newsLib.applyMoves(roster, done, '2026-12-23')[0].team, 'NOP', 'older than the roster snapshot')
+})
+test('news: payroll needs an official deal and confirmed terms', () => {
+  const terms = { termsVerified: true, payroll: [{ playerId: '1', amount: 1 }] }
+  eq([newsLib.mergePosts([post(terms)])[0].payroll.length, newsLib.mergePosts([official(terms)])[0].payroll.length], [0, 1])
+})
+test('news: official needs proof in the link; bad posts are refused; different events stay apart', () => {
+  ok(newsLib.validatePost(official({ url: 'https://x.com/someone/status/1' })).length > 0, 'unproven official accepted')
+  ok(newsLib.validatePost(official({ url: 'https://nba.com.evil.example/x' })).length > 0, 'look-alike host accepted')
+  ok(newsLib.validatePost(post({ published: 'soon' })).length > 0, 'undated post accepted')
+  eq(newsLib.mergePosts([post({}), official({ players: [{ id: '2', name: 'B' }] })]).length, 2)
+})
+test('news file: every story is valid, linked and names players in the index', () => {
+  const ids = new Set(searchFile.players.map((r) => String(r[0])))
+  const s = newsLib.mergePosts(posts)
+  eq(new Set(posts.map((p) => p.id)).size, posts.length)
+  ok(s.every((x) => x.players.every((p) => ids.has(p.id))), 'unknown player in the news')
+  eq(s.find((x) => x.event === '2026-12-10-bkn-nop').label, 'Official')
+  // The real trade is already in the roster snapshot, on the right teams.
+  for (const m of s.flatMap((x) => x.moves)) { const r = store.LEAGUE_ROWS.find((x) => String(x.nbaId ?? media.nbaPersonId(x.id)) === m.playerId); eq(media.franchiseAbbr(r.team), m.to, r.name) }
+})
+test('live flow: a game counts only once it is final, and a failed feed keeps old data marked delayed', () => {
+  const live = bdl.parseGame(feedGame({ status: '4th Qtr', status_state: 'in_progress', time: '0:31' }))
+  const wins = (g) => seasonFeed.standings([g]).find((r) => r.team === 'NYK').w
+  eq([wins(live), wins(bdl.parseGame(feedGame()))], [0, 1])
+  eq(registry.stateOf('player-stats', Date.now()), 'delayed')
+  eq(registry.stateOf('player-stats', Date.now(), 30, false), 'unavailable')
+})
+
 test('delayed flag and Eastern dates', () => {
   eq([live.isDelayed(new Date(Date.now() - 60_000).toISOString()), live.isDelayed(new Date(Date.now() - 5 * 60_000).toISOString())], [false, true])
   eq(live.easternDate(new Date('2026-12-15T03:00:00Z')), '2026-12-14')

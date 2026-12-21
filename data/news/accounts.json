@@ -1,0 +1,7 @@
+[
+ {"name":"NBA","kind":"Official","links":[{"label":"YouTube","url":"https://www.youtube.com/@NBA"},{"label":"Instagram","url":"https://www.instagram.com/nba/"},{"label":"X","url":"https://x.com/NBA"}],"covers":"Highlights, milestones and announcements","verified":"YouTube channel ID confirmed from the channel page on 2026-12-21. Instagram and X links supplied by the site owner, not checked."},
+ {"name":"NBA Communications","kind":"Official","links":[{"label":"X","url":"https://x.com/NBAPR"}],"covers":"League statements, awards and discipline","verified":"Link supplied by the site owner, not checked."},
+ {"name":"NBA History","kind":"Official","links":[{"label":"X","url":"https://x.com/NBAHistory"}],"covers":"Anniversaries and records","verified":"Link supplied by the site owner, not checked."},
+ {"name":"NBA injury report","kind":"Official","links":[{"label":"NBA.com","url":"https://official.nba.com/nba-injury-report-2026-27-season/"}],"covers":"Player availability before every game","verified":"Page on the league's own site."},
+ {"name":"Shams Charania","kind":"Reported","links":[{"label":"X","url":"https://x.com/ShamsCharania"},{"label":"Instagram","url":"https://www.instagram.com/shamsnba/"},{"label":"ESPN","url":"https://www.espn.com/nba/"}],"covers":"Trades, signings and injuries","verified":"X handle matches the one quoted by ESPN's own accounts. Instagram link supplied by the site owner, not checked."}
+]

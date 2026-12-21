@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PlayerHeadshot } from '@/components/media'
 import { DataStamp } from '@/components/data/data-stamp'
 import { championSeasons } from '@/lib/champions'
@@ -201,6 +201,8 @@ function Player({ name, setName }: { name: string; setName: (v: string) => void 
 export default function PlayersPage() {
   const [left, setLeft] = useState('Stephen Curry')
   const [right, setRight] = useState('Chris Paul')
+  // Career profiles link here with ?player=Name.
+  useEffect(() => { const p = new URLSearchParams(window.location.search).get('player'); if (p) setLeft(p) }, [])
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
       <nav className="flex flex-wrap gap-4 text-sm">

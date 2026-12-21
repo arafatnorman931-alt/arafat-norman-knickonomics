@@ -31,6 +31,8 @@ const PAGES = [
   { path: '/simulator', text: null },
   { path: '/methodology', text: 'How every number is sourced and calculated' },
   { path: '/data-status', text: 'Every category' },
+  { path: '/news', text: 'ABO News Center' },
+  { path: '/player/201939', text: 'What made this player different?' },
   { path: '/about', text: null },
 ]
 const VIEWPORTS = [
@@ -158,6 +160,61 @@ try {
       if (!(await page.locator('[aria-labelledby="lead-h"] svg[role="img"]').count())) fail(`Stats (${vp.name}): rank trend chart missing`)
       const over = await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)
       if (over > 1) fail(`Stats (${vp.name}): open player row scrolls sideways by ${over}px`)
+      await page.close()
+    }
+    if (!process.env.HARNESS) {
+      // Global player search: type, choose, and land on the right career profile.
+      const cases = [
+        { why: 'current star', q: 'steph curry', name: 'Stephen Curry', id: '201939', how: 'enter' },
+        { why: 'retired, career began before 1997–98', q: 'olajuwon', name: 'Hakeem Olajuwon', id: '165', how: 'click' },
+        { why: 'one game this season', q: 'zikarsky', name: 'Rocco Zikarsky', how: 'click' },
+        { why: 'outside the three old lists', q: 'smush parker', name: 'Smush Parker', how: 'enter' },
+        { why: 'accents', q: 'jonas valanciunas', name: 'Jonas Valančiūnas', loose: true, how: 'enter' },
+        { why: 'alias', q: 'AI', name: 'Allen Iverson', id: '947', how: 'enter' },
+      ]
+      for (const c of cases) {
+        const page = await ctx.newPage()
+        await page.goto(BASE + '/about', { waitUntil: 'networkidle' })
+        const box = page.locator('#site-search')
+        await (vp.hasTouch ? box.tap() : box.click())
+        await box.fill(c.q)
+        const first = page.locator('#site-search-results [role="option"]').first()
+        await first.waitFor({ timeout: 10_000 })
+        const at = await first.boundingBox()
+        if (!at || at.x < 0 || at.x + at.width > vp.viewport.width) fail(`Search (${vp.name}): results run off the screen`)
+        if (c.how === 'enter') await box.press('Enter')
+        else await (vp.hasTouch ? first.locator('a').tap() : first.locator('a').click())
+        await page.waitForURL(/\/player\//, { timeout: 15_000 }).catch(() => {})
+        const h1 = (await page.locator('h1').first().textContent()) ?? ''
+        const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        if (plain(h1) !== plain(c.name) || (c.id && !page.url().endsWith('/' + c.id))) fail(`Search (${vp.name}, ${c.why}): "${c.q}" opened "${h1}" at ${page.url()}`)
+        const over = await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)
+        if (over > 1) fail(`Profile ${c.name} (${vp.name}): scrolls sideways by ${over}px`)
+        await page.close()
+      }
+      const page = await ctx.newPage()
+      await page.goto(BASE + '/about', { waitUntil: 'networkidle' })
+      const box = page.locator('#site-search')
+      await box.click()
+      await box.fill('marcus williams')
+      await page.locator('#site-search-results [role="option"]').nth(1).waitFor()
+      const links = await page.locator('#site-search-results a').evaluateAll((as) => as.filter((a) => a.textContent.includes('Marcus Williams')).map((a) => a.getAttribute('href')))
+      if (new Set(links).size !== 2) fail(`Search (${vp.name}): expected two Marcus Williams, got ${JSON.stringify(links)}`)
+      await box.press('ArrowDown'); await box.press('ArrowDown'); await box.press('Enter')
+      await page.waitForURL(/\/player\//, { timeout: 15_000 }).catch(() => {})
+      if (!page.url().endsWith(links[1])) fail(`Search (${vp.name}): arrow keys opened ${page.url()} instead of ${links[1]}`)
+      for (const [q, href] of [['Boston Celtics', '/finances?team=BOS'], ['50-40-90', '/fifty-forty-ninety']]) {
+        await page.goto(BASE + '/about', { waitUntil: 'networkidle' })
+        await box.fill(q)
+        await page.waitForTimeout(500)
+        const hrefs = await page.locator('#site-search-results a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+        if (!hrefs.includes(href)) fail(`Search (${vp.name}): "${q}" lost its ${href} result`)
+      }
+      await page.goto(BASE + '/player/curryst01', { waitUntil: 'networkidle' })
+      if (!page.url().endsWith('/player/201939')) fail('Old player code did not redirect to the profile')
+      for (const label of ['Analytic Breakers', '50–40–90 profile', 'Salaries']) if (!(await page.getByRole('link', { name: label, exact: true }).first().count())) fail(`Curry profile: missing ${label} link`)
+      const gone = await page.goto(BASE + '/player/999999999')
+      if (gone.status() !== 404) fail(`Unknown player returned ${gone.status()}`)
       await page.close()
     }
     const awards = url('/awards')

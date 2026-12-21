@@ -32,6 +32,17 @@ A failed check keeps the last verified file and is listed on `/data-status`.
 - Basketball-Reference and Stathead: terms limit bulk reuse. The older `update-stats.yml` steps stay off behind their permission variables.
 - Proof Sports, Spreadsheet Sports, Sleeper, Real, Spotrac, SalarySwish, ESPN: no license for automated reuse was established.
 
+## Player search and career profiles
+- `public/search/players.json` is the search index; `/player/<NBA person ID>` is the profile. Old codes such as `/player/curryst01` redirect.
+- Today the index is the MIT-licensed `nba_api` list: 5,198 names plus 3 current players, every era. It has no appearance dates, so it is a superset of the last-30-seasons rule.
+- `careers.yml` (ALL-STAR plan) imports box scores per season, back as far as eligible players' careers go. Each season must match final scores in at least 98% of games. When every season is in, the index narrows to exactly the eligible players, and `data/players/report.json` lists the eligible count and any unmatched name.
+- Players who share a name need a line in `data/careers/id-overrides.json` (`"feed ID": NBA ID`); until then they keep a separate feed ID.
+- Records, All-Star, All-NBA and All-Defensive honors have no permitted source yet and are stated as missing.
+
+## News
+- `data/news/posts.json` holds posts; `lib/news/news.mjs` merges them into stories. `Official` needs an nba.com link or a verified team account. Only an official post's `moves` change a roster, and only when newer than the contract list. `payroll` also needs `termsVerified`.
+- Posts are added by hand. X and Instagram automation needs approved API access.
+
 ## Known limits
 - BPM, VORP and PER have no permitted automatic source, so model scores use the dated values shown on `/data-status`. As games are added, those inputs age.
 - The feed does not list starters below its top plan; Sixth Man uses each player's last published share of starts.

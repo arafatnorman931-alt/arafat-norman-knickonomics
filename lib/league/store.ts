@@ -4,6 +4,8 @@ import leagueJson from '@/data/league/current.json'
 import totalsJson from '@/data/current-season.json'
 import historyJson from '@/data/league/rank-history.json'
 import { mergeLeague } from '@/lib/league/merge.mjs'
+import { applyMoves, mergePosts } from '@/lib/news/news.mjs'
+import postsJson from '@/data/news/posts.json'
 import { runRace, scorePlayers } from '@/lib/league/player-model.mjs'
 
 export type Src = { label: string; url: string }
@@ -23,7 +25,8 @@ type LeagueFile = { season: string; box: Section<{ id: string }>; advanced: Sect
 
 export const LEAGUE = leagueJson as unknown as LeagueFile
 export const LEAGUE_SEASON = LEAGUE.season
-export const LEAGUE_ROWS = mergeLeague(leagueJson, totalsJson) as LeagueRow[]
+/** Team changes come from the contract list plus official trades announced after it. */
+export const LEAGUE_ROWS = applyMoves(mergeLeague(leagueJson, totalsJson), mergePosts(postsJson), leagueJson.salaries.asOf) as LeagueRow[]
 export const LEAGUE_BY_ID = new Map(LEAGUE_ROWS.map((r) => [r.id, r]))
 export const LEAGUE_GAMES = Math.max(1, ...LEAGUE_ROWS.map((r) => r.g))
 

@@ -5,8 +5,7 @@ import { Search } from 'lucide-react'
 import { PlayerHeadshot } from '@/components/media'
 import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
-import { PLAYERS as SHOOTERS } from '@/lib/shooting/history'
-import { BREAKERS } from '@/lib/artwork'
+import { prepare, searchPlayers } from '@/lib/players/search.mjs'
 
 type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page'; playerId?:string; team?:string }
 
@@ -22,6 +21,8 @@ const PAGES: Result[] = [
   { title: 'NBA awards', subtitle: 'Voting history, races, fan vote', href: '/awards', kind: 'Page' },
   { title: '50–40–90 Club', subtitle: 'Members, near misses, current-season race', href: '/fifty-forty-ninety', kind: 'Page' },
   { title: 'Player financial database', subtitle: 'Salaries and career periods', href: '/players', kind: 'Page' },
+  { title: 'News Center', subtitle: 'Official, reported and rumored NBA news', href: '/news', kind: 'Page' },
+  { title: 'Data status', subtitle: 'What is live, delayed or unavailable', href: '/data-status', kind: 'Page' },
   { title: 'Methodology & sources', subtitle: 'Data labels, CPI, Forbes definitions', href: '/methodology', kind: 'Page' },
   { title: 'About the creator', subtitle: 'Arafat Norman', href: '/about', kind: 'Page' },
 ]
@@ -39,57 +40,54 @@ function buildIndex(): Result[] {
     href: `/finances?team=${t.abbr}`,
     kind: 'Team',
   }))
-  const seen = new Set<string>()
-  const players: Result[] = []
-  for (const s of championSeasons) {
-    for (const p of s.players) {
-      const key = `${p.id}|${s.season}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      players.push({
-        title: p.name, playerId:p.id, team:s.abbr,
-        subtitle: `${s.season} ${s.abbr} roster`,
-        href: `/?season=${encodeURIComponent(s.season)}#roster`,
-        kind: 'Player',
-      })
-    }
-  }
-  const shooters: Result[] = SHOOTERS.map((p) => ({
-    title: p.name, playerId:p.id,
-    subtitle: '50–40–90 shooting profile',
-    href: `/fifty-forty-ninety?player=${p.id}#profiles`,
-    kind: 'Player',
-  }))
-  const breakers: Result[] = BREAKERS.map((b) => ({ title: b.name, playerId:b.id, team:b.team, subtitle: `Analytic Breakers · ${b.headline}`, href: `/analytic-breakers?player=${b.slug}`, kind: 'Player' }))
-  return [...PAGES, ...teams, ...seasons, ...breakers, ...shooters, ...players]
+  return [...PAGES, ...teams, ...seasons]
 }
 
-const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-').toLowerCase()
+
+type Row = [number | string, string, 0 | 1, string, string, string[], number]
+type Prepared = ReturnType<typeof prepare>
+let loading: Promise<Prepared> | null = null
+/** The player list is fetched once, the first time someone uses search. */
+const loadPlayers = () => (loading ??= fetch('/search/players.json').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() }).then((j: { players: Row[] }) => prepare(j.players)).catch((e) => { loading = null; throw e }))
 
 export function SiteSearch() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const [players, setPlayers] = useState<Prepared | null>(null)
+  const [failed, setFailed] = useState(false)
   const index = useMemo(buildIndex, [])
   const boxRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const load = () => { setFailed(false); loadPlayers().then(setPlayers).catch(() => setFailed(true)) }
 
   const results = useMemo(() => {
     const terms = normalize(q).split(/\s+/).filter(Boolean)
     if (!terms.length) return []
-    return index.filter((r) => terms.every((t) => normalize(`${r.title} ${r.subtitle}`).includes(t))).slice(0, 12)
-  }, [q, index])
+    const other = index.filter((r) => terms.every((t) => normalize(`${r.title} ${r.subtitle}`).includes(t)))
+    const people: Result[] = players ? searchPlayers(players, q, 8).map((p) => ({ title: p.name, subtitle: [p.years, p.team, p.active ? 'Active' : ''].filter(Boolean).join(' · ') || 'Career profile', href: `/player/${p.id}`, kind: 'Player', playerId: `nba-${p.id}`, team: p.team || undefined })) : []
+    // A search that names a team, season or page exactly still finds it first.
+    const exact = other.filter((r) => normalize(r.title) === normalize(q.trim()))
+    return [...exact, ...people, ...other.filter((r) => !exact.includes(r)).slice(0, people.length ? 4 : 12)].slice(0, 12)
+  }, [q, index, players])
+  useEffect(() => setActive(-1), [q])
+  useEffect(() => { listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }) }, [active])
 
   useEffect(() => {
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false)
     }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
   }, [])
 
+  const show = open && q.trim() !== ''
+  const waiting = !players && !failed
   return (
     <div ref={boxRef} className="relative">
       <label htmlFor="site-search" className="sr-only">
-        Search seasons, teams and players
+        Search players, teams, seasons and pages
       </label>
       <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
       <input
@@ -99,40 +97,51 @@ export function SiteSearch() {
         onChange={(e) => {
           setQ(e.target.value)
           setOpen(true)
+          load()
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true)
+          load()
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') setOpen(false)
-          if (e.key === 'Enter' && results[0]) window.location.href = results[0].href
+          if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && results.length) {
+            e.preventDefault()
+            setOpen(true)
+            setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % results.length : i <= 0 ? results.length - 1 : i - 1))
+          }
+          // Wait for the player list, so Enter never opens a weaker match first.
+          if (e.key === 'Enter' && !waiting && results.length) window.location.href = results[Math.max(active, 0)].href
         }}
         placeholder="Search…"
         autoComplete="off"
         role="combobox"
-        aria-expanded={open && results.length > 0}
+        aria-autocomplete="list"
+        aria-expanded={show}
         aria-controls="site-search-results"
-        className="h-11 w-32 rounded-xl border border-white/15 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-[var(--team-accent)] sm:w-56"
+        aria-activedescendant={show && active >= 0 ? `site-search-${active}` : undefined}
+        className="h-11 w-32 rounded-xl border border-white/15 bg-slate-900 pl-9 pr-3 text-base text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-[var(--team-accent)] sm:w-56 sm:text-sm"
       />
-      {open && q.trim() && (
-        <ul
-          id="site-search-results"
-          role="listbox"
-          className="absolute right-0 top-12 z-50 max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-white/15 bg-slate-950 p-1 shadow-2xl"
-        >
-          {results.length === 0 && <li className="p-3 text-sm text-slate-400">No matches.</li>}
-          {results.map((r) => (
-            <li key={`${r.kind}-${r.href}-${r.title}`} role="option" aria-selected={false}>
-              <a href={r.href} className="flex items-start justify-between gap-3 rounded-lg p-3 hover:bg-white/10">
-                <span className="flex min-w-0 items-center gap-2">{r.playerId&&<PlayerHeadshot id={r.playerId} name={r.title} team={r.team} size={32}/>}<span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{r.title}</span>
-                  <span className="block truncate text-xs text-slate-400">{r.subtitle}</span>
-                </span></span>
-                <span className="shrink-0 text-[11px] uppercase tracking-wide text-slate-500">{r.kind}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+      {show && (
+        <div className="fixed inset-x-4 top-[3.75rem] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96 rounded-xl border border-white/15 bg-slate-950 p-1 shadow-2xl">
+          {waiting && <p role="status" className="p-3 text-sm text-slate-400">Loading players…</p>}
+          {failed && <p role="status" className="p-3 text-sm text-amber-200">Players could not load. <button type="button" onClick={load} className="min-h-9 underline underline-offset-4">Try again</button></p>}
+          {!waiting && results.length === 0 && <p role="status" className="p-3 text-sm text-slate-300">Nothing matches “{q.trim()}”. Try a last name.</p>}
+          <ul id="site-search-results" ref={listRef} role="listbox" aria-label="Search results" className="max-h-[65vh] overflow-y-auto">
+            {results.map((r, i) => (
+              <li key={`${r.kind}-${r.href}`} id={`site-search-${i}`} role="option" aria-selected={i === active}>
+                <a href={r.href} tabIndex={-1} onPointerMove={() => setActive(i)} className={`flex min-h-12 items-center justify-between gap-3 rounded-lg p-3 ${i === active ? 'bg-white/15' : ''}`}>
+                  <span className="flex min-w-0 items-center gap-2">{r.playerId && <PlayerHeadshot id={r.playerId} name={r.title} team={r.team} size={32} />}<span className="min-w-0">
+                    <span className="block text-sm font-medium leading-tight">{r.title}</span>
+                    <span className="block text-xs text-slate-400">{r.subtitle}</span>
+                  </span></span>
+                  <span className="shrink-0 text-[11px] text-slate-400">{r.kind}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )
 }
-
