@@ -1,4 +1,4 @@
-// Original Champonomics model. No missing metric is treated as zero.
+// Original A Basketball Omnia model. No missing metric is treated as zero.
 import { derivedStats, type Advanced, type Game, type Source } from './research.mjs'
 export type LabRow = {
   playerId: string; name: string; team: string; season: string; g: number;

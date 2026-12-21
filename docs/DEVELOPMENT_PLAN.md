@@ -1,4 +1,4 @@
-# Champonomics development plan
+# A Basketball Omnia development plan
 
 Living plan so work can resume in any future session. Update the **Status** column whenever a
 feature moves. Statuses: ✅ Completed · 🟡 In progress / partial · ⏳ Pending · ⛔ Blocked (reason given).

@@ -1,6 +1,6 @@
-# Champonomics — by Arafat Analytics
+# A Basketball Omnia (ABO)
 
-**The finances behind every NBA champion.** An interactive NBA financial analysis platform that applies accounting
+**Everything Basketball. Beyond the Numbers.** An interactive NBA financial analysis platform that applies accounting
 and finance to championship teams: payroll, personnel costs, revenue, operating income, luxury tax, franchise
 valuation and a team P&L simulator.
 
@@ -112,7 +112,7 @@ scripts/
 
 ## NBA Analytics Lab methodology
 
-Proof Sports is an attributed research reference only; no proprietary tables or ratings were imported. See [data provenance, permissions, original CVI and advanced-data schema](docs/analytics-lab-data.md). The public bulk statistics refresh and expanded context refresh require explicit provider permission confirmation in repository Actions variables before enabling. The existing snapshots remain in place.
+Proof Sports is an attributed research reference only; no proprietary tables or ratings were imported. See [data provenance, permissions, original ABO Index and advanced-data schema](docs/analytics-lab-data.md). The public bulk statistics refresh and expanded context refresh require explicit provider permission confirmation in repository Actions variables before enabling. The existing snapshots remain in place.
 
 The original Lab formulas are documented on /analytics-lab and implemented in lib/analytics-lab/model.ts. The December 20 targeted [coverage review](docs/data-coverage-review.md) adds individually checked salary and box-score facts, historical financial reporting, and links to six external research references without enabling bulk ingestion.
 The default scoring preset uses points per game (60%) and true shooting (40%), expressed as midrank percentiles

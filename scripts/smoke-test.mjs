@@ -86,7 +86,7 @@ try {
       await page.getByLabel('Award', { exact: true }).selectOption('mip')
       await page.getByRole('button', { name: 'Contract efficiency' }).click()
       if (!(await page.getByRole('heading', { name: 'Contract efficiency' }).isVisible())) fail('Analytics Lab: contract view missing')
-      if (!(await page.getByRole('heading', { name: 'Champonomics Value Index (CVI)' }).isVisible())) fail('Analytics Lab: CVI view missing')
+      if (!(await page.getByRole('heading', { name: 'ABO Index' }).isVisible())) fail('Analytics Lab: ABO Index view missing')
       if (!(await page.getByText('Stephen Curry', { exact: true }).first().isVisible())) fail('Analytics Lab: reviewed salary not visible')
       await page.close()
     }

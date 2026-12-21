@@ -8,27 +8,12 @@ const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: 'Champonomics | Arafat Analytics',
+  title: 'A Basketball Omnia | ABO',
   description:
-    'Champonomics by Arafat Analytics: The Finances Behind Every NBA Champion. Explore 30 NBA championship rosters, salaries, inflation-adjusted payrolls, team revenue, operating income, franchise valuations and an interactive team P&L simulator.',
-  applicationName: 'Arafat Analytics',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+    'A Basketball Omnia (ABO): Everything Basketball. Beyond the Numbers. Explore 30 NBA championship rosters, salaries, inflation-adjusted payrolls, team revenue, operating income, franchise valuations and an interactive team P&L simulator.',
+  applicationName: 'A Basketball Omnia',
+  openGraph: { title: 'A Basketball Omnia | ABO', description: 'Everything Basketball. Beyond the Numbers.', siteName: 'A Basketball Omnia' },
+  icons: { icon: { url: '/icon.svg', type: 'image/svg+xml' } },
 }
 
 export const viewport: Viewport = {
@@ -53,7 +38,7 @@ export default function RootLayout({
           <footer className="border-t border-white/10">
             <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-slate-400 md:flex-row md:justify-between md:px-8">
               <p>
-                <span className="font-medium text-slate-200">Champonomics</span> by Arafat Analytics · Built by Arafat Norman
+                <span className="font-medium text-slate-200">A Basketball Omnia (ABO)</span> · Built by Arafat Norman
               </p>
               <p>
                 Data: Basketball-Reference, HoopsHype, Spotrac, Forbes, BLS CPI-U and linked reports. Forbes figures are

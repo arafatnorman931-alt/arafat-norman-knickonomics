@@ -582,7 +582,7 @@ export function FiftyFortyNinety() {
         <div className="rounded-xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm text-amber-50">
           <p className="font-semibold">{RANKING_FORMULA.name} — a placeholder.</p>
           <p className="mt-1">
-            Written by Champonomics so the leaderboards can work today. It is <strong>not</strong> the methodology from the{' '}
+            Written by A Basketball Omnia so the leaderboards can work today. It is <strong>not</strong> the methodology from the{' '}
             <a className="underline" href={RANKING_FORMULA.referenceVideo} target="_blank" rel="noopener noreferrer">reference video</a>, which could not be accessed
             when this page was built. It will be replaced once that methodology is provided.
           </p>
