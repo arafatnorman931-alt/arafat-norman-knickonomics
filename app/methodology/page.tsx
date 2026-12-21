@@ -10,8 +10,8 @@ import { MEMBERS_SOURCE } from '@/lib/shooting/history'
 import { RANKING_FORMULA } from '@/lib/shooting/ranking'
 
 export const metadata: Metadata = {
-  title: 'Methodology & Sources | Champonomics',
-  description: 'How Champonomics labels, sources and calculates every figure: CPI-U inflation, Forbes estimates, luxury tax and financial ratios.',
+  title: 'Methodology & Sources | A Basketball Omnia',
+  description: 'How A Basketball Omnia labels, sources and calculates every figure: CPI-U inflation, Forbes estimates, luxury tax and financial ratios.',
 }
 
 const SOURCES = [
@@ -52,7 +52,7 @@ export default function MethodologyPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-10 md:px-8 md:py-14">
       <header>
-        <p className="text-sm font-medium text-[var(--team-accent)]">Champonomics · Methodology</p>
+        <p className="text-sm font-medium text-[var(--team-accent)]">A Basketball Omnia · Methodology</p>
         <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">How every number is sourced and calculated</h1>
       </header>
 
@@ -95,7 +95,7 @@ export default function MethodologyPage() {
           Team-level revenue, operating income and value are Forbes estimates. Forbes revenue is net of revenue sharing
           and arena debt service; operating income is earnings before interest, taxes, depreciation and amortization
           (EBITDA); value is enterprise value (equity plus net debt). NBA teams are private, so no audited statements
-          exist. Champonomics labels these figures “Reported” because they are published by a credible source, and
+          exist. A Basketball Omnia labels these figures “Reported” because they are published by a credible source, and
           always captions them as Forbes estimates.
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -159,7 +159,7 @@ export default function MethodologyPage() {
         </ul>
         <p className="mt-3 rounded-lg border border-amber-300/40 bg-amber-300/10 p-3 text-amber-50">
           <strong>Temporary ranking formula.</strong> {RANKING_FORMULA.summary} It is a placeholder written by
-          Champonomics and does not come from the reference video, which could not be accessed when it was built.
+          A Basketball Omnia and does not come from the reference video, which could not be accessed when it was built.
         </p>
       </Section>
 
@@ -184,7 +184,7 @@ export default function MethodologyPage() {
       <Section id="causation" title="Correlation is not causation">
         <p>
           The relationships section reports Pearson correlation across all 30 teams. Large markets, new arenas and local
-          media deals raise both revenue and value, and championships can follow or precede spending. Champonomics does
+          media deals raise both revenue and value, and championships can follow or precede spending. A Basketball Omnia does
           not claim that payroll causes titles or that titles cause valuation gains.
         </p>
       </Section>

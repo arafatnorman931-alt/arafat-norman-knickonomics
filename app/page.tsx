@@ -12,9 +12,9 @@ export default function Page() {
     <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14">
       <header className="mb-8 flex flex-col gap-3">
         <p className="text-sm font-medium text-foreground/90">
-          <span className="text-[var(--team-accent)] transition-colors duration-500">Champonomics</span>
+          <span className="text-[var(--team-accent)] transition-colors duration-500">A Basketball Omnia</span>
           <span aria-hidden="true"> — </span>
-          The Finances Behind Every NBA Champion
+          Everything Basketball. Beyond the Numbers.
         </p>
         <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">
           What does it cost to build an NBA champion?
@@ -41,7 +41,7 @@ export default function Page() {
               About this project
             </p>
             <h2 id="about-heading" className="mt-2 text-xl font-semibold md:text-2xl">
-              Champonomics by Arafat Analytics
+              A Basketball Omnia
             </h2>
             <p className="mt-3 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
               An NBA financial analysis platform that applies accounting and finance to championship teams: payroll,

@@ -442,14 +442,14 @@ test('tiers require a meaningful sample and treat ties equally',()=>{
   eq(research.modelTier(1,[1,2]),null)
   eq(research.midrank(2,[1,2,2,3]),50)
 })
-test('CVI compares matched same-season salaries and handles ties, missing cap and small samples',()=>{
+test('ABO Index compares matched same-season salaries and handles ties, missing cap and small samples',()=>{
   const rated=Array.from({length:5},(_,i)=>({row:labRow('p'+i,{salary:{amount:(5-i)*1e6,source:'https://example.com'}}),value:i*25}))
   const result=research.contractBenchmarks(rated,100e6)
-  ok(Math.abs(result[0].cvi-(100-50/35))<1e-9,'CVI formula')
+  ok(Math.abs(result[0].cvi-(100-50/35))<1e-9,'ABO Index formula')
   eq(result[0].fair,5e6)
   eq(result[0].gap,4e6)
   eq(result[0].gapShare,0.04)
-  ok(Math.abs(result[4].cvi-(50-250/35))<1e-9,'CVI low value')
+  ok(Math.abs(result[4].cvi-(50-250/35))<1e-9,'ABO Index low value')
   eq(research.contractBenchmarks(rated.slice(0,4),100e6).every(p=>p.fair===null),true)
   eq(research.contractBenchmarks(rated,null)[0].capShare,null)
   eq(research.contractBenchmarks(rated.map((p,i)=>i===0?{...p,row:{...p.row,season:'2025–26'}}:p),100e6),[])
@@ -506,7 +506,7 @@ test('box-score supplement is date and full shooting fingerprint locked',()=>{
   eq(reviewed.reviewedBox({...r,team:'BOS'}).ast,undefined)
   eq(reviewed.reviewedBox({...r,ast:0}).ast,0)
 })
-test('current snapshot supports real CVI inputs, no stale or fabricated published metrics',()=>{
+test('current snapshot supports real ABO Index inputs, no stale or fabricated published metrics',()=>{
   const current=labData.LAB_ROWS.filter(r=>r.season==='2026–27')
   if(labData.LAB_SNAPSHOT.season==='2026–27'&&labData.LAB_SNAPSHOT.updatedAt.slice(0,10)===reviewed.FACT_REVIEW_DATE){
     eq(current.filter(r=>r.salary).length,18)

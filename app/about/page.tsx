@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'About | Champonomics by Arafat Analytics',
-  description: 'Arafat Norman, founder and developer of Arafat Analytics, accounting student with a finance minor at Lehman College.',
+  title: 'About | A Basketball Omnia',
+  description: 'Arafat Norman, founder and developer of A Basketball Omnia, accounting student with a finance minor at Lehman College.',
 }
 
 const skills = [
@@ -17,11 +17,11 @@ export default function AboutPage() {
     <main className="mx-auto w-full max-w-4xl px-4 py-10 md:px-8 md:py-14">
       <p className="text-sm font-medium text-[var(--team-accent)]">About the creator</p>
       <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">Arafat Norman</h1>
-      <p className="mt-2 text-lg text-slate-300">Founder and Developer, Arafat Analytics</p>
+      <p className="mt-2 text-lg text-slate-300">Founder and Developer, A Basketball Omnia</p>
 
       <section className="mt-8 space-y-4 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
         <p>
-          I am an accounting student with a minor in finance at Lehman College. I created Champonomics to combine my
+          I am an accounting student with a minor in finance at Lehman College. I created A Basketball Omnia to combine my
           interests in basketball, accounting, financial analysis, business operations, and technology.
         </p>
         <p>

@@ -25,15 +25,15 @@ export function SiteNav() {
   return (
     <nav aria-label="Primary" className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur">
       <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-3 px-4 py-2 md:px-8">
-        <a href="/" className="flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold tracking-tight">
+        <a href="/" aria-label="A Basketball Omnia home" className="flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold tracking-tight sm:text-base">
           <span
             aria-hidden="true"
             className="size-3 rounded-full transition-colors duration-500"
             style={{ background: 'linear-gradient(135deg, var(--team-primary), var(--team-secondary))' }}
           />
           <span>
-            Arafat Analytics
-            <span className="hidden font-normal text-slate-400 sm:inline">· Champonomics</span>
+            <span className="font-bold">ABO</span>
+            <span className="ml-2 hidden font-normal text-slate-400 sm:inline">A Basketball Omnia</span>
           </span>
         </a>
         <ul className="ml-auto hidden items-center gap-0.5 xl:flex">
