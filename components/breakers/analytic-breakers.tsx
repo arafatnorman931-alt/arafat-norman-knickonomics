@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CinematicBanner } from '@/components/breakers/cinematic-banner'
 import { MambaHeadshot } from '@/components/breakers/mamba-headshot'
 import { PlayerHeadshot } from '@/components/media'
+import { LEAGUE, LEAGUE_BY_ID, LEAGUE_SEASON, SCORED } from '@/lib/league/store'
 import { ARTWORK, BREAKERS, pendingFacts, verifiedFacts, type BreakerPlayer, type Era } from '@/lib/artwork'
 import { AWARD_VOTES } from '@/lib/awards/history'
 import { AWARDS } from '@/lib/awards/types'
@@ -56,6 +57,25 @@ function EraDetails({ player, era }: { player: BreakerPlayer; era: Era | undefin
         </div>
       ))}
     </dl>
+  )
+}
+
+/** This season's line for players who are still active, from the same store as every other page. */
+function CurrentSeason({ id }: { id: string }) {
+  const r = LEAGUE_BY_ID.get(id)
+  if (!r) return null
+  const rank = SCORED.filter((p) => p.q).sort((a, b) => b.best - a.best).findIndex((p) => p.id === id)
+  const items: [string, string][] = [
+    ['Team', franchiseAbbr(r.team) ?? r.team], ['Games', String(r.g)], ['Points', r.pts.toFixed(1)], ['Rebounds', r.trb.toFixed(1)], ['Assists', r.ast.toFixed(1)],
+    ['FG / 3P / FT', `${fmtPct(r.fgT / r.fgaT || null)} / ${fmtPct(r.tpaT ? r.tpT / r.tpaT : null)} / ${fmtPct(r.ftaT ? r.ftT / r.ftaT : null)}`],
+    ['Salary', r.salary === null ? 'Not listed' : usd.format(r.salary)], ['ABO Best Player rank', rank < 0 ? 'Below the games or minutes minimum' : `No. ${rank + 1}`],
+  ]
+  return (
+    <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4">
+      <h3 className="font-semibold">{LEAGUE_SEASON} season so far</h3>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">{items.map(([k, v]) => <div key={k}><dt className="text-xs text-slate-400">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>)}</dl>
+      <p className="mt-3 text-xs text-slate-400">Through {LEAGUE.box.asOf}. Source: <a className="underline" href={LEAGUE.box.source.url} target="_blank" rel="noreferrer">{LEAGUE.box.source.label}</a>.{r.injury ? ` Injury report: ${{ O: 'out', D: 'day to day', S: 'out for season' }[r.injury.status]}.` : ''}</p>
+    </section>
   )
 }
 
@@ -124,6 +144,7 @@ function PlayerProfile({ player }: { player: BreakerPlayer }) {
           <EraDetails player={player} era={era} />
         </section>
       </div>
+      <CurrentSeason id={player.id} />
     </article>
   )
 }

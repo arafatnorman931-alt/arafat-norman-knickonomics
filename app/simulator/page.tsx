@@ -1,3 +1,4 @@
+import { DataStamp } from '@/components/data/data-stamp'
 import type { Metadata } from 'next'
 import { FinancialSimulator } from '@/components/financial-simulator'
 
@@ -17,6 +18,7 @@ export default function SimulatorPage() {
           profitability recalculate instantly, and the money-flow diagram shows where every dollar goes.
         </p>
       </header>
+      <DataStamp ids={['finances']} className="mb-6" />
       <FinancialSimulator />
     </main>
   )

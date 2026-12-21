@@ -1,7 +1,10 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PlayerHeadshot } from '@/components/media'
+import { DataStamp } from '@/components/data/data-stamp'
 import { championSeasons } from '@/lib/champions'
+import { LEAGUE, LEAGUE_ROWS, LEAGUE_SEASON } from '@/lib/league/store'
+import { franchiseAbbr } from '@/lib/media'
 import { cpiFor, CPI_2026 } from '@/lib/cpi'
 import { REVIEWED_CURRENT_CONTRACTS } from '@/lib/reviewed-facts'
 import { CURRENT_CAP_SEASON, SALARY_CAP_SOURCE, capShare, seasonForEndYear, toCurrentCapDollars } from '@/lib/salary-cap'
@@ -53,6 +56,12 @@ const reviewedCurrent: SalaryRecord[] = REVIEWED_CURRENT_CONTRACTS.map(c=>({
   salary:c.amount,source:c.source,corroboration:c.corroboration,verified:true,note:c.note,
 }))
 
+// Every current-season player with a listed contract. Individually checked records above take priority.
+const leagueCurrent: SalaryRecord[] = LEAGUE_ROWS.filter((r) => r.salary !== null).map((r) => ({
+  name: r.name, bref: r.id, year: Number(LEAGUE_SEASON.slice(0, 4)) + 1, season: LEAGUE_SEASON, team: franchiseAbbr(r.team) ?? r.team,
+  salary: r.salary, source: LEAGUE.salaries.source.url, verified: true, note: `Listed season salary as of ${LEAGUE.salaries.asOf}; not cash received.`,
+}))
+
 const sourced: SalaryRecord[] = [
   { name: 'Chris Paul', bref: 'paulch01', start: 2014, salaries: [18668431, 20068563, 21468696, 22868827, 24599495, 35654150, 38506482, 41358814, 30800000], teams: ['Los Angeles Clippers', 'Los Angeles Clippers', 'Los Angeles Clippers', 'Los Angeles Clippers', 'Houston Rockets', 'Houston Rockets', 'Oklahoma City Thunder', 'Phoenix Suns', 'Phoenix Suns'], source: 'https://www.basketball-reference.com/players/p/paulch01.html' },
   { name: 'Damian Lillard', bref: 'lillada01', start: 2013, salaries: [3065040, 3202920, 3340920, 4236287, 24328425, 26153057, 27977689, 29802321, 31626953, 39344900], teams: ['Portland Trail Blazers'], source: 'https://www.basketball-reference.com/players/l/lillada01.html' },
@@ -101,7 +110,7 @@ const featuredRecords: SalaryRecord[] = featured.flatMap(([name, start, end, slu
 // Verified records win over unverified ones for the same player-season.
 const key = (r: SalaryRecord) => `${r.name}|${r.year}`
 const merged = new Map<string, SalaryRecord>()
-for (const r of [...featuredRecords, ...reviewedHistories, ...championshipRecords, ...sourced, ...reviewedCurrent]) {
+for (const r of [...featuredRecords, ...reviewedHistories, ...championshipRecords, ...sourced, ...reviewedCurrent, ...leagueCurrent]) {
   const prev = merged.get(key(r))
   if (!prev || (r.verified && !prev.verified) || (prev.salary === null && r.salary !== null && r.verified === prev.verified)) merged.set(key(r), r)
 }
@@ -192,6 +201,8 @@ function Player({ name, setName }: { name: string; setName: (v: string) => void 
 export default function PlayersPage() {
   const [left, setLeft] = useState('Stephen Curry')
   const [right, setRight] = useState('Chris Paul')
+  // Career profiles link here with ?player=Name.
+  useEffect(() => { const p = new URLSearchParams(window.location.search).get('player'); if (p) setLeft(p) }, [])
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
       <nav className="flex flex-wrap gap-4 text-sm">
@@ -202,8 +213,9 @@ export default function PlayersPage() {
       <h1 className="mt-8 text-3xl font-bold md:text-5xl">NBA Player Financial Database</h1>
       <p className="mt-3 text-slate-300">
         Compare any two NBA players by name. Choose independent career periods, including two periods for the same player.
-        Coverage includes available championship-roster salaries, sourced historical star salaries, and selected cross-checked 2026–27 contracts. Missing records remain explicitly unavailable; other players can be entered for research.
+        Coverage includes available championship-roster salaries, sourced historical star salaries, and listed {LEAGUE_SEASON} salaries across the league. Missing records remain explicitly unavailable; other players can be entered for research.
       </p>
+      <DataStamp ids={['contracts', 'finances']} className="mt-5" />
       <div className="mt-6 grid grid-cols-2 gap-2 md:gap-6">
         <Player name={left} setName={setLeft} />
         <Player name={right} setName={setRight} />

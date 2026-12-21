@@ -1,0 +1,70 @@
+// What each category of the site is really running on. States are worked out from the stored data
+// and its dates, never typed in by hand, so a category cannot claim to be live when it is not.
+import statusJson from '@/data/feeds/status.json'
+import standingsJson from '@/data/feeds/standings.json'
+import formJson from '@/data/feeds/form.json'
+import { AWARD_VOTES } from '@/lib/awards/history'
+import { communityConfigured } from '@/lib/community'
+import { CURRENT } from '@/lib/shooting/data'
+import { LEAGUE, LEAGUE_ROWS, type Src } from '@/lib/league/store'
+import { NEWS_UPDATED, STORIES } from '@/lib/news/store'
+import careersJson from '@/data/careers/manifest.json'
+import playersReport from '@/data/players/report.json'
+
+export type State = 'live' | 'delayed' | 'historical' | 'estimated' | 'unavailable'
+export type LiveProbe = { checkedAt: string; configured: boolean; tier: string | null; scores: { ok: boolean; games: number | null; fetchedAt: string | null; error: string | null } }
+export type Category = {
+  id: string; label: string; page: string; state: State; updated: string | null; source: Src | null
+  target: string; next: string; players?: number; teams?: number; missing: string; permission: string
+}
+export type LogEntry = { at: string; feed: string; ok: boolean; note: string }
+type FeedState = { ok: boolean; lastSuccess?: string; lastAttempt?: string; error?: string }
+const status = statusJson as unknown as { feeds: Record<string, FeedState>; log: LogEntry[] }
+export const UPDATE_LOG = status.log
+export const FAILED = Object.entries(status.feeds).filter(([, f]) => !f.ok).map(([id, f]) => ({ id, ...f }))
+
+const HOUR = 3_600_000
+/** Live = the automatic job refreshed it within its window. Otherwise the snapshot is delayed. */
+export function stateOf(feedId: string, now: number, hours = 30, hasData = true): State {
+  if (!hasData) return 'unavailable'
+  const f = status.feeds[feedId]
+  return f?.ok && f.lastSuccess && now - Date.parse(f.lastSuccess) < hours * HOUR ? 'live' : 'delayed'
+}
+const OPEN = 'Feed terms allow public display and storage'
+const SR = 'Source linked. Sports Reference limits bulk reuse; automatic collection stays off without permission'
+const OFF = 'Not scheduled: automatic refresh is off until the live feed is connected'
+const perm = (s: Src) => (/BALLDONTLIE/.test(s.label) ? OPEN : SR)
+const teamsIn = (rows: { team: string }[]) => new Set(rows.map((r) => r.team)).size
+
+export function categories(now: number, probe: LiveProbe | null = null): Category[] {
+  const on = status.feeds
+  const auto = (id: string, when: string) => (on[id]?.ok ? when : OFF)
+  const afterGames = 'After completed games (checked every 30 minutes)'
+  const scores: State = !probe || !probe.configured ? 'unavailable' : probe.scores.ok ? 'live' : probe.scores.fetchedAt ? 'delayed' : 'unavailable'
+  const plan = (needs: string) => (probe?.configured && (probe.tier === 'goat' || probe.tier === needs) ? scores : 'unavailable') as State
+  const feedSrc = { label: 'BALLDONTLIE NBA API', url: 'https://nba.balldontlie.io/' }
+  const box = { state: stateOf('player-stats', now), updated: CURRENT.updatedAt, source: CURRENT.source, players: LEAGUE_ROWS.length, teams: teamsIn(LEAGUE_ROWS), permission: perm(CURRENT.source) }
+  const salaried = LEAGUE_ROWS.filter((r) => r.salary !== null).length
+  const live = { updated: probe?.scores.fetchedAt ?? null, source: feedSrc, permission: OPEN }
+  return [
+    { id: 'scores', label: 'Live scores and schedule', page: '/stats', state: scores, ...live, target: '30 seconds', next: scores === 'live' ? 'Within 30 seconds of a visit' : 'When the feed key is added', teams: scores === 'live' ? 30 : undefined, missing: scores === 'live' ? 'Arena names' : 'All live scores' },
+    { id: 'boxscores', label: 'Live box scores', page: '/stats', state: plan('all-star'), ...live, target: '30 seconds', next: 'With the ALL-STAR plan', missing: 'Starters' },
+    { id: 'plays', label: 'Play-by-play', page: '/stats', state: plan('goat'), ...live, target: '30 seconds', next: 'With the GOAT plan', missing: 'All plays until connected' },
+    { id: 'standings', label: 'Standings', page: '/stats', state: stateOf('results', now, 30, standingsJson.rows.length > 0), updated: standingsJson.updatedAt, source: feedSrc, permission: OPEN, teams: standingsJson.rows.length, target: 'After completed games', next: auto('results', afterGames), missing: 'League tiebreak rules; every record until connected' },
+    { id: 'season-stats', label: 'Season statistics and leaderboards', page: '/stats', ...box, target: 'After completed games', next: auto('player-stats', afterGames), missing: formJson.rows.length ? 'Usage, team-context ratings, career and all-time lists' : 'Exact totals beyond shooting, last 5/10/20 games, double-doubles, usage, ratings, playoffs, career and all-time lists' },
+    { id: 'shooting', label: '50–40–90 and other shooting races', page: '/fifty-forty-ninety', ...box, target: 'After completed games', next: auto('player-stats', afterGames), missing: 'None for the current season' },
+    { id: 'advanced', label: 'Published impact metrics (BPM, VORP, PER)', page: '/analytics-lab', state: 'delayed', updated: LEAGUE.advanced.asOf, source: LEAGUE.advanced.source, permission: SR, players: LEAGUE.advanced.rows.length, teams: 30, target: 'After completed games', next: 'Not scheduled: no permitted automatic source found', missing: 'Offensive, defensive and net rating; win shares per 48; on/off' },
+    { id: 'awards', label: 'Award races (ABO projections)', page: '/awards', state: 'estimated', updated: LEAGUE.box.asOf, source: { label: 'ABO model', url: '/methodology' }, permission: 'Original ABO formulas', players: LEAGUE_ROWS.length, target: 'After completed games', next: auto('player-stats', afterGames), missing: 'Most Improved, Clutch and Coach races; expert ladders; win probability' },
+    { id: 'award-votes', label: 'Official award voting', page: '/awards', state: 'historical', updated: null, source: { label: 'Basketball-Reference award voting', url: 'https://www.basketball-reference.com/awards/' }, permission: SR, target: 'Once a year', next: 'When the NBA publishes 2026–27 results', missing: `${AWARD_VOTES.length} complete votes loaded (MVP and Rookie of the Year only)` },
+    { id: 'value', label: 'ABO Index and contract efficiency', page: '/analytics-lab', state: 'estimated', updated: LEAGUE.salaries.asOf, source: { label: 'ABO model', url: '/methodology' }, permission: 'Original ABO formulas', players: salaried, target: 'After completed games', next: auto('player-stats', afterGames), missing: `${LEAGUE_ROWS.length - salaried} players have no listed salary` },
+    { id: 'contracts', label: 'Current salaries', page: '/nba-model', state: stateOf('contracts', now, 24 * 8), updated: LEAGUE.salaries.asOf, source: LEAGUE.salaries.source, permission: perm(LEAGUE.salaries.source), players: new Set(LEAGUE.salaries.rows.map((r) => r.id)).size, teams: teamsIn(LEAGUE.salaries.rows), target: 'As confirmed', next: auto('contracts', 'Daily'), missing: 'Guarantees, options, expiration, total value, career earnings, two-way and dead money' },
+    { id: 'injuries', label: 'Injury report', page: '/nba-model', state: stateOf('injuries', now), updated: LEAGUE.injuries.asOf, source: LEAGUE.injuries.source, permission: perm(LEAGUE.injuries.source), players: LEAGUE.injuries.rows.length, teams: teamsIn(LEAGUE.injuries.rows), target: 'As verified updates arrive', next: auto('injuries', 'After completed games and daily'), missing: 'Updates since the date shown' },
+    { id: 'trades', label: 'Trades and roster changes', page: '/nba-model', state: 'delayed', updated: LEAGUE.salaries.asOf, source: LEAGUE.salaries.source, permission: SR, target: 'As confirmed', next: 'Not scheduled: no permitted transactions feed connected', missing: 'Transaction log; teams follow the contract list' },
+    { id: 'search', label: 'Player search', page: '/', state: 'historical', updated: '2026-12-21', source: { label: 'nba_api player list (MIT)', url: 'https://github.com/swar/nba_api' }, permission: 'MIT license; names and NBA IDs only', players: playersReport.indexed, target: 'After each career import', next: careersJson.complete ? 'Weekly' : 'When careers are imported', missing: careersJson.complete ? `${playersReport.unmatched.length} players without a matched NBA ID` : 'Career years; the list covers every era, so it cannot yet be limited to the last 30 seasons' },
+    { id: 'careers', label: 'Career profiles', page: '/data-status', state: careersJson.complete ? 'historical' : 'unavailable', updated: null, source: feedSrc, permission: OPEN, players: careersJson.complete ? playersReport.indexed : undefined, target: 'Weekly', next: careersJson.complete ? 'Weekly' : 'Needs the ALL-STAR plan and one import', missing: careersJson.complete ? 'League and franchise records, All-Star, All-NBA and All-Defensive honors' : 'Full careers, playoffs, records and most honors. Seasons already on file are shown' },
+    { id: 'news', label: 'News Center', page: '/news', state: 'historical', updated: NEWS_UPDATED, source: { label: `${STORIES.length} hand-picked stories, each linked`, url: '/news' }, permission: 'Links to original posts; no copied text or clips', target: 'As news is confirmed', next: 'Manual. X and Instagram feeds need approved access', missing: 'Automatic posts, team accounts' },
+    { id: 'finances', label: 'Championship and franchise finances', page: '/finances', state: 'historical', updated: '2026-12-20', source: { label: 'Forbes, SEC filings and linked reports', url: '/methodology' }, permission: 'Individual facts, each linked', teams: 30, target: 'When new disclosures are published', next: 'Manual review', missing: 'Private owner and staff pay; some 1990s salaries' },
+    { id: 'breakers', label: 'The Analytic Breakers', page: '/analytic-breakers', state: 'historical', updated: CURRENT.updatedAt, source: CURRENT.source, permission: SR, target: 'After completed games (active players)', next: auto('player-stats', afterGames), missing: 'Career totals and milestones; some era salaries' },
+    { id: 'community', label: 'Community voting', page: '/awards', state: communityConfigured ? 'live' : 'unavailable', updated: null, source: communityConfigured ? { label: 'Supabase', url: 'https://supabase.com/' } : null, permission: 'Visitor votes', target: 'Real time', next: communityConfigured ? 'Real time' : 'When a Supabase project is connected', missing: communityConfigured ? 'None' : 'All votes: no database connected' },
+  ]
+}

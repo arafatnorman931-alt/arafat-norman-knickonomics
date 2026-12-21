@@ -4,8 +4,8 @@ export type RankingKind = 'official' | 'expert' | 'analytical' | 'community'
 export const RANKING_KIND_LABEL: Record<RankingKind, { label: string; description: string; className: string }> = {
   official: { label: 'Official voting', description: 'Results of the NBA’s media/coach voting panel, as published.', className: 'border-emerald-300/40 bg-emerald-300/10 text-emerald-200' },
   expert: { label: 'Expert prediction', description: 'A named outlet’s ranking or ladder. Not an official vote.', className: 'border-sky-300/40 bg-sky-300/10 text-sky-200' },
-  analytical: { label: 'Analytical ranking', description: 'Champonomics model built from statistics; method shown. Not a vote.', className: 'border-violet-300/40 bg-violet-300/10 text-violet-200' },
-  community: { label: 'Fan vote', description: 'Votes cast by Champonomics visitors. Not official.', className: 'border-amber-300/40 bg-amber-300/10 text-amber-200' },
+  analytical: { label: 'Analytical ranking', description: 'ABO model built from statistics; method shown. Not a vote.', className: 'border-violet-300/40 bg-violet-300/10 text-violet-200' },
+  community: { label: 'Fan vote', description: 'Votes cast by visitors to this site. Not official.', className: 'border-amber-300/40 bg-amber-300/10 text-amber-200' },
 }
 
 export type AwardId =

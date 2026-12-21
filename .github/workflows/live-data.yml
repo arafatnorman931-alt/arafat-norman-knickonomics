@@ -1,0 +1,73 @@
+name: Live data
+
+# Adds finished games from the licensed feed (BALLDONTLIE). Checks every 30 minutes while games are
+# played and once each morning. Without the BALLDONTLIE_API_KEY secret the job stops at once and
+# changes nothing. New data is committed only after the feed's own checks and the full test suite
+# pass, so a bad response leaves the last verified data in place.
+#
+# Setup: repository Settings > Secrets and variables > Actions
+#   secret   BALLDONTLIE_API_KEY
+#   variable BALLDONTLIE_TIER = free | all-star | goat
+
+on:
+  schedule:
+    - cron: '13,43 0-7,18-23 * * *'
+    - cron: '27 11 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Re-read the whole season schedule'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HAS_KEY: ${{ secrets.BALLDONTLIE_API_KEY != '' }}
+    steps:
+      - name: Not connected
+        if: env.HAS_KEY != 'true'
+        run: echo "BALLDONTLIE_API_KEY is not set. Nothing requested, nothing changed." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+
+      - name: Fetch and check new results
+        if: env.HAS_KEY == 'true'
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+          BALLDONTLIE_TIER: ${{ vars.BALLDONTLIE_TIER || 'free' }}
+          FULL: ${{ inputs.full && '--full' || '' }}
+        run: node --import ./scripts/lib/register.mjs scripts/update-live-data.mjs $FULL | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Rebuild model page data and run tests
+        if: env.HAS_KEY == 'true'
+        run: |
+          node scripts/sync-model-data.mjs
+          node --import ./scripts/lib/register.mjs scripts/build-player-index.mjs
+          node --import ./scripts/lib/register.mjs scripts/test.mjs
+
+      - name: Commit verified data
+        if: env.HAS_KEY == 'true'
+        run: |
+          git add data public
+          if git diff --cached --quiet; then echo "No new data."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: verified results $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --autostash
+          git push

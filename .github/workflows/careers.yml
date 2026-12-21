@@ -1,0 +1,52 @@
+name: Career import
+
+# Loads full careers from the licensed feed (needs the ALL-STAR plan or higher). The first run covers
+# the last 30 seasons and then goes back as far as those players' careers do. It stops before the
+# job limit; run it again to continue. After that it refreshes the current season weekly.
+
+on:
+  schedule:
+    - cron: '41 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      READY: ${{ secrets.BALLDONTLIE_API_KEY != '' && (vars.BALLDONTLIE_TIER == 'all-star' || vars.BALLDONTLIE_TIER == 'goat') }}
+    steps:
+      - name: Not connected
+        if: env.READY != 'true'
+        run: echo "Needs the BALLDONTLIE_API_KEY secret and BALLDONTLIE_TIER set to all-star or goat." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        if: env.READY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.READY == 'true'
+        with:
+          node-version: 22
+      - name: Import seasons
+        if: env.READY == 'true'
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+          BALLDONTLIE_TIER: ${{ vars.BALLDONTLIE_TIER }}
+        run: node --import ./scripts/lib/register.mjs scripts/import-careers.mjs --minutes 320 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build index, test and commit
+        if: ${{ !cancelled() && env.READY == 'true' }}
+        run: |
+          node --import ./scripts/lib/register.mjs scripts/build-player-index.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          node --import ./scripts/lib/register.mjs scripts/test.mjs
+          git add data public
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: career import $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash
+          git push

@@ -1,0 +1,12 @@
+import { NextResponse } from 'next/server'
+import { plays } from '@/lib/live/feed'
+import { fetchFeed } from '@/lib/live/fetch'
+
+export const dynamic = 'force-dynamic'
+
+export async function GET(_req: Request, { params }: { params: Promise<{ gameId: string }> }) {
+  const { gameId } = await params
+  if (!/^\d{1,12}$/.test(gameId)) return NextResponse.json({ error: 'Invalid game id' }, { status: 400 })
+  const { body, status } = await fetchFeed('plays', { game_id: gameId }, plays, 30, 'goat')
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': status === 200 ? 'public, s-maxage=15, stale-while-revalidate=30' : 'public, s-maxage=30' } })
+}

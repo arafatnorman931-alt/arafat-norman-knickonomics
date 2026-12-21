@@ -1,24 +1,18 @@
 import { NextResponse } from 'next/server'
-import { fetchLive } from '@/lib/live/fetch'
-import { LIVE_SOURCES, easternDate, normalizeScoreboard, scoreboardFromSchedule } from '@/lib/live/nba'
+import { STORED, scoreboard, toLiveGame } from '@/lib/live/feed'
+import { fetchFeed } from '@/lib/live/fetch'
+import { easternDate } from '@/lib/live/nba'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const live = await fetchLive(LIVE_SOURCES.scoreboard, normalizeScoreboard, 20)
-  if (live.status === 200 && !live.body.stale) {
-    return NextResponse.json(live.body, { headers: { 'Cache-Control': 'public, s-maxage=20, stale-while-revalidate=60' } })
+  const today = easternDate()
+  const yesterday = easternDate(new Date(Date.now() - 86_400_000))
+  const { body, status } = await fetchFeed('games', { 'dates[]': [yesterday, today], per_page: 100 }, scoreboard(today), 30)
+  if (!body.data && STORED.updatedAt) {
+    // Feed down: show the last stored results for today, clearly marked delayed.
+    const games = STORED.games.filter((g) => g.date === today).map(toLiveGame)
+    if (games.length) return NextResponse.json({ ...body, data: { gameDate: today, games }, fetchedAt: STORED.updatedAt }, { headers: { 'Cache-Control': 'public, s-maxage=30' } })
   }
-  // Live feed refused or down: fall back to today's games from the schedule feed, marked delayed.
-  try {
-    const res = await fetch(LIVE_SOURCES.schedule, { cache: 'no-store', headers: { Accept: 'application/json', Referer: 'https://www.nba.com/' }, signal: AbortSignal.timeout(20_000) })
-    if (!res.ok) throw new Error(`schedule ${res.status}`)
-    const data = scoreboardFromSchedule(await res.json(), easternDate())
-    return NextResponse.json(
-      { data, fetchedAt: new Date().toISOString(), source: LIVE_SOURCES.schedule, stale: true, error: `Live feed unavailable (${live.body.error}); scores from the schedule feed, which updates less often` },
-      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } },
-    )
-  } catch (err) {
-    return NextResponse.json(live.body.data ? live.body : { ...live.body, error: `${live.body.error}; ${(err as Error).message}` }, { status: live.body.data ? 200 : 503 })
-  }
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': status === 200 ? 'public, s-maxage=15, stale-while-revalidate=30' : 'public, s-maxage=30' } })
 }

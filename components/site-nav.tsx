@@ -17,6 +17,8 @@ export const NAV_LINKS = [
   { href: '/players', label: 'Players', desktop: true },
   { href: '/simulator', label: 'Simulator', desktop: false },
   { href: '/methodology', label: 'Methodology', desktop: false },
+  { href: '/news', label: 'News', desktop: false },
+  { href: '/data-status', label: 'Data Status', desktop: false },
   { href: '/about', label: 'About', desktop: false },
 ]
 

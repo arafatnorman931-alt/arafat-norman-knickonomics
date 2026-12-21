@@ -1,3 +1,4 @@
+import { DataStamp } from '@/components/data/data-stamp'
 import type { Metadata } from 'next'
 import { ChampionshipCompare } from '@/components/championship-compare'
 
@@ -17,6 +18,7 @@ export default function ComparePage() {
           purchasing power. Every cell shows its data label.
         </p>
       </header>
+      <DataStamp ids={['finances']} className="mb-6" />
       <ChampionshipCompare />
     </main>
   )

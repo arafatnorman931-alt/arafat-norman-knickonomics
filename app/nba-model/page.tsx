@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { DataStamp } from '@/components/data/data-stamp'
 
 export const metadata: Metadata = {
   title: 'NBA Player Model 2026–27 | A Basketball Omnia',
@@ -19,6 +20,7 @@ export default function NbaModelPage() {
             Open full screen
           </a>
         </p>
+        <DataStamp ids={['season-stats', 'advanced', 'contracts', 'injuries', 'trades']} className="mt-4" />
       </header>
       <iframe
         src="/nba-model/index.html"

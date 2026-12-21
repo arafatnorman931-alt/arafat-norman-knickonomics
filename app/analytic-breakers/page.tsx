@@ -1,3 +1,4 @@
+import { DataStamp } from '@/components/data/data-stamp'
 import type { Metadata } from 'next'
 import { AnalyticBreakers } from '@/components/breakers/analytic-breakers'
 
@@ -14,6 +15,7 @@ export default function AnalyticBreakersPage() {
         <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">The Analytic Breakers</h1>
         <p className="mt-3 max-w-3xl text-slate-300">The players who broke the numbers: cinematic banners, the verified feats behind every headline, and their careers era by era.</p>
       </header>
+      <DataStamp ids={['breakers']} className="mb-6" />
       <AnalyticBreakers />
     </main>
   )
