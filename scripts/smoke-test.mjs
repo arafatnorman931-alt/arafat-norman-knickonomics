@@ -13,12 +13,13 @@ const { chromium } = require('playwright')
 const url = (path) => {
   if (!process.env.HARNESS) return BASE + path
   const [p, q = ''] = path.split('?')
-  const route = { '/': 'home', '/fifty-forty-ninety': 'fifty', '/players': 'players', '/analytic-breakers': 'breakers', '/stats': 'stats', '/awards': 'awards' }[p]
+  const route = { '/champions': 'home', '/': 'home', '/fifty-forty-ninety': 'fifty', '/players': 'players', '/analytic-breakers': 'breakers', '/stats': 'stats', '/awards': 'awards' }[p]
   return route ? `${BASE}/index.html?route=${route}${q ? '&' + q : ''}` : null
 }
 
 const PAGES = [
-  { path: '/', text: 'What does it cost to build an NBA champion?' },
+  ...(!process.env.HARNESS ? [{ path: '/', text: 'Choose a category' }] : []),
+  { path: '/champions', text: 'What does it cost to build an NBA champion?' },
   { path: '/fifty-forty-ninety', text: 'The 50–40–90 Club' },
   { path: '/players', text: 'NBA Player Financial Database' },
   { path: '/analytic-breakers', text: 'The Analytic Breakers' },
@@ -71,6 +72,19 @@ try {
     }
 
     // ——— Interactions ———
+    if (!process.env.HARNESS) {
+      const page = await ctx.newPage()
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+      const categories = page.locator('#categories a')
+      if (await categories.count() !== 18) fail('Landing page: expected all 18 categories')
+      for (const href of ['/champions', '/stats', '/about', '/news', '/champions#inflation-tools']) {
+        if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
+      }
+      await page.locator('#categories a[href="/champions"]').click()
+      await page.waitForURL(/\\/champions/)
+      if (!(await page.locator('#season-select').isVisible())) fail('Landing page: Champions link did not open dashboard')
+      await page.close()
+    }
     const lab = url('/analytics-lab')
     if (lab) {
       const page = await ctx.newPage()
@@ -225,7 +239,7 @@ try {
       if (total?.trim() !== '100.00%') fail(`Awards (${vp.name}): vote shares total "${total}" instead of 100.00%`)
       await page.close()
     }
-    const home = url('/?season=2015–16')
+    const home = url(process.env.HARNESS ? '/champions?season=2015–16' : '/?season=2015–16')
     if (home) {
       const page = await ctx.newPage()
       await page.goto(home, { waitUntil: 'networkidle' })
