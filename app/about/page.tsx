@@ -15,8 +15,12 @@ const skills = [
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 md:px-8 md:py-14">
-      <p className="text-sm font-medium text-[var(--team-accent)]">About the creator</p>
-      <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">Arafat Norman</h1>
+      <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">About A Basketball Omnia</h1>
+      <section className="mt-6 space-y-4 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
+        <p>Omnia means “everything.” ABO brings NBA statistics, player achievements, news, championship history and the business of basketball together in one place.</p>
+        <p>Explore the game through both performance and finance: player contracts, payroll, personnel costs, revenue, operating income, luxury tax and franchise value alongside statistics and historical records.</p>
+      </section>
+      <h2 className="mt-12 text-2xl font-semibold tracking-tight md:text-3xl">Arafat Norman</h2>
       <p className="mt-2 text-lg text-slate-300">Founder and Developer, A Basketball Omnia</p>
 
       <section className="mt-8 space-y-4 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
