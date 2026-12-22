@@ -10,12 +10,16 @@ import { prepare, searchPlayers } from '@/lib/players/search.mjs'
 type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page'; playerId?:string; team?:string }
 
 const PAGES: Result[] = [
+  { title: 'Staff earnings', subtitle: 'Coach and executive compensation', href: '/champions#staff-earnings', kind: 'Page' },
+  { title: 'Player contracts and salaries', subtitle: 'Compare historical player contracts', href: '/champions#compare-players', kind: 'Page' },
+  { title: 'Home — Explore categories', subtitle: 'All ABO categories', href: '/', kind: 'Page' },
+  { title: 'NBA Champions', subtitle: 'Championship rosters, salaries and history', href: '/champions', kind: 'Page' },
   { title: 'NBA Player Model', subtitle: '2026–27 rankings, salaries, cap manager, injuries, trade machine and trade block', href: '/nba-model', kind: 'Page' },
   { title: 'NBA Analytics Lab', subtitle: 'Player rankings, comparison, awards and custom statistical weights', href: '/analytics-lab', kind: 'Page' },
   { title: 'Team finances', subtitle: 'Revenue, expenses, statements, valuation', href: '/finances', kind: 'Page' },
   { title: 'Compare champions', subtitle: 'Side-by-side championship economics', href: '/compare', kind: 'Page' },
   { title: 'Financial simulator', subtitle: 'Model revenue, costs and profit', href: '/simulator', kind: 'Page' },
-  { title: 'Inflation calculator', subtitle: 'CPI-U adjusted dollars', href: '/#inflation-tools', kind: 'Page' },
+  { title: 'Inflation calculator', subtitle: 'CPI-U adjusted dollars', href: '/champions#inflation-tools', kind: 'Page' },
   { title: 'The Analytic Breakers', subtitle: 'Cinematic player banners and verified feats', href: '/analytic-breakers', kind: 'Page' },
   { title: 'NBA stats center', subtitle: 'Live scores, box scores, schedule, leaders', href: '/stats', kind: 'Page' },
   { title: 'NBA awards', subtitle: 'Voting history, races, fan vote', href: '/awards', kind: 'Page' },
@@ -31,7 +35,7 @@ function buildIndex(): Result[] {
   const seasons: Result[] = championSeasons.map((s) => ({
     title: `${s.season} ${s.team}`,
     subtitle: `Champion · coach ${s.coach}`,
-    href: `/?season=${encodeURIComponent(s.season)}`,
+    href: `/champions?season=${encodeURIComponent(s.season)}`,
     kind: 'Season',
   }))
   const teams: Result[] = FRANCHISES.map((t) => ({
