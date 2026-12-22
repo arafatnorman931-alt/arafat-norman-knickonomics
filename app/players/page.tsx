@@ -206,7 +206,7 @@ export default function PlayersPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
       <nav className="flex flex-wrap gap-4 text-sm">
-        <a href="/" className="underline">Championship dashboard</a>
+        <a href="/champions" className="underline">Championship dashboard</a>
         <a href="/fifty-forty-ninety" className="underline">50–40–90 Club</a>
         <span aria-current="page">NBA Player Financial Database</span>
       </nav>
