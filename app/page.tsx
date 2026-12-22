@@ -1,72 +1,77 @@
-import { ChampionsDashboard } from '@/components/champions-dashboard'
+import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History } from 'lucide-react'
+import { redirect } from 'next/navigation'
+import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
-const highlights = [
-  { value: '30', label: 'Championship seasons', href: '/#roster' },
-  { value: '30 teams', label: 'Forbes revenue & operating income', href: '/finances' },
-  { value: 'CPI-U', label: 'Adjusted to 2026 dollars', href: '/#inflation-tools' },
-  { value: 'P&L', label: 'Interactive team simulator', href: '/simulator' },
+const groups = [
+  {
+    title: 'Basketball & performance',
+    items: [
+      { title: 'NBA Stats Center', href: '/stats', detail: 'Scores, schedules, leaders and box scores', icon: Activity },
+      { title: 'NBA News', href: '/news', detail: 'Official updates, reports and rumors', icon: Newspaper },
+      { title: 'Player Database', href: '/players', detail: 'Find players, salaries and career profiles', icon: Users },
+      { title: 'NBA Player Model', href: '/nba-model', detail: 'Rankings, cap manager, injuries and trades', icon: BarChart3 },
+      { title: 'Analytics Lab', href: '/analytics-lab', detail: 'Advanced metrics, custom rankings and comparisons', icon: TrendingUp },
+      { title: 'Awards & Races', href: '/awards', detail: 'Award voting history, races and fan voting', icon: Award },
+      { title: '50–40–90 Club', href: '/fifty-forty-ninety', detail: 'Shooting milestones, near misses and current race', icon: Target },
+      { title: 'Analytic Breakers', href: '/analytic-breakers', detail: 'Historic player achievements and career eras', icon: Zap },
+    ],
+  },
+  {
+    title: 'Championships & finance',
+    items: [
+      { title: 'NBA Champions', href: '/champions', detail: '30 championship teams, rosters and payrolls', icon: Trophy },
+      { title: 'Team Finances', href: '/finances', detail: 'Revenue, operating income and franchise values', icon: DollarSign },
+      { title: 'Compare Champions', href: '/compare', detail: 'Compare championship teams across eras', icon: Scale },
+      { title: 'Player Contracts & Salaries', href: '/champions#compare-players', detail: 'Compare player salaries and contract schedules', icon: Users },
+      { title: 'Inflation Calculator', href: '/champions#inflation-tools', detail: 'Compare historical dollars with 2026 purchasing power', icon: History },
+      { title: 'Financial Simulator', href: '/simulator', detail: 'Model team revenue, costs and profit', icon: Calculator },
+      { title: 'Staff Earnings', href: '/champions#staff-earnings', detail: 'Reported coach and executive compensation', icon: DollarSign },
+    ],
+  },
+  {
+    title: 'About & sources',
+    items: [
+      { title: 'About ABO', href: '/about', detail: 'The project, its purpose and founder', icon: Info },
+      { title: 'Methodology', href: '/methodology', detail: 'Sources, calculations and data labels', icon: BookOpen },
+      { title: 'Data Status', href: '/data-status', detail: 'Coverage, freshness and availability', icon: Database },
+    ],
+  },
 ]
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ season?: string | string[] }> }) {
+  const { season } = await searchParams
+  // Preserve links shared before the championship dashboard moved.
+  if (typeof season === 'string' && season) redirect('/champions?season=' + encodeURIComponent(season))
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14">
-      <header className="mb-8 flex flex-col gap-3">
-        <p className="text-sm font-medium text-foreground/90">
-          <span className="text-[var(--team-accent)] transition-colors duration-500">A Basketball Omnia</span>
-          <span aria-hidden="true"> — </span>
-          Everything Basketball. Beyond the Numbers.
-        </p>
-        <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">
-          What does it cost to build an NBA champion?
-        </h1>
-        <p className="max-w-2xl text-pretty text-base text-muted-foreground md:text-lg">
-          Pick any of the last 30 championship seasons to see the title team&apos;s roster, every player&apos;s salary
-          and share of payroll, staff pay, records, luxury tax and business results, in original and 2026 dollars.
-        </p>
-        <a href="/analytics-lab" className="w-fit rounded-xl border border-[var(--team-accent)] bg-slate-950/70 px-4 py-3 text-sm font-semibold hover:bg-white/10">Explore the NBA Analytics Lab</a>
+    <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
+      <LegacyChampionLinks />
+      <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
+        <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
+        <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Choose a category</p>
       </header>
-
-      <section
-        id="about-project"
-        aria-labelledby="about-heading"
-        className="mb-10 overflow-hidden rounded-2xl border border-white/15 bg-slate-950/70 shadow-lg backdrop-blur"
-      >
-        <div
-          className="h-1 transition-colors duration-500"
-          style={{ background: 'linear-gradient(90deg, var(--team-primary), var(--team-secondary))' }}
-        />
-        <div className="grid gap-6 p-5 md:grid-cols-[1.4fr_1fr] md:p-7">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--team-accent)] transition-colors duration-500">
-              About this project
-            </p>
-            <h2 id="about-heading" className="mt-2 text-xl font-semibold md:text-2xl">
-              A Basketball Omnia
-            </h2>
-            <p className="mt-3 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
-              An NBA financial analysis platform that applies accounting and finance to championship teams: payroll,
-              personnel costs, revenue, operating income, luxury tax and franchise value.
-            </p>
-            <p className="mt-3 text-sm text-slate-400">
-              Every figure is labelled Reported, Estimated, Benchmark, Assumption or Data unavailable, with sources and
-              methods linked. Missing data is never filled with zeros or guesses.{' '}
-              <a href="/about" className="underline underline-offset-4">About the creator</a>
-            </p>
-          </div>
-          <ul className="grid grid-cols-2 gap-3 self-center">
-            {highlights.map((h) => (
-              <li key={h.label}>
-                <a href={h.href} className="block h-full rounded-xl border border-white/10 bg-white/5 p-4 hover:border-[var(--team-accent)]">
-                  <p className="text-lg font-bold">{h.value}</p>
-                  <p className="text-xs text-slate-400">{h.label}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <ChampionsDashboard />
+      <div id="categories" className="space-y-12">
+        {groups.map(group => (
+          <section key={group.title} aria-label={group.title}>
+            <h2 className="mb-4 text-xl font-semibold tracking-tight md:text-2xl">{group.title}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {group.items.map(({ title, href, detail, icon: Icon }) => (
+                <li key={href}>
+                  <a href={href} className="group flex h-full min-h-36 flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-slate-950/75 p-5 shadow-sm transition-colors hover:border-[var(--team-accent)] hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--team-accent)]">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-[var(--team-accent)]"><Icon aria-hidden="true" className="size-5" /></span>
+                      <ArrowUpRight aria-hidden="true" className="size-5 text-slate-400 transition-colors group-hover:text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold leading-tight">{title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{detail}</p>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </main>
   )
 }

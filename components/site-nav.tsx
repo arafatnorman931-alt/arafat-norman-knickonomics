@@ -5,7 +5,8 @@ import { Menu, X } from 'lucide-react'
 import { SiteSearch } from '@/components/site-search'
 
 export const NAV_LINKS = [
-  { href: '/', label: 'Champions', desktop: true },
+  { href: '/', label: 'Home', desktop: false },
+  { href: '/champions', label: 'Champions', desktop: true },
   { href: '/analytic-breakers', label: 'Breakers', desktop: true },
   { href: '/stats', label: 'Stats', desktop: true },
   { href: '/nba-model', label: 'NBA Model', desktop: true },
