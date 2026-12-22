@@ -81,7 +81,7 @@ try {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
       await page.locator('#categories a[href="/champions"]').click()
-      await page.waitForURL(/\\/champions/)
+      await page.waitForURL(/\/champions/)
       if (!(await page.locator('#season-select').isVisible())) fail('Landing page: Champions link did not open dashboard')
       await page.close()
     }
