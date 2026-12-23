@@ -21,9 +21,6 @@ export const RACES = [
   { id: 'mip', name: 'Most Improved Player' }, { id: 'clutch', name: 'Clutch Player of the Year' }, { id: 'coy', name: 'Coach of the Year' },
 ] as const
 export type RaceId = (typeof RACES)[number]['id']
-const WHY: Partial<Record<RaceId, string>> = {
-  clutch: 'This race needs scoring in the last five minutes of close games, which is not in the data.',
-}
 const RECORDS = new Map((standingsJson.rows as unknown as { team: string; w: number; l: number }[]).map((r) => [r.team, `${r.w}-${r.l}`]))
 type Last5 = { g: number; pts: number; trb: number; ast: number }
 const LAST5 = new Map((formJson.rows as unknown as { id: string; last5: Last5 | null }[]).map((r) => [r.id, r.last5]))
@@ -111,9 +108,9 @@ export function AwardRaces({ only, initial = 'mvp' }: { only?: RaceId; initial?:
   const tracked = HISTORY.filter((d) => d.cats['award-mvp']).length
   return (
     <div>
-      {!only && <label className="block max-w-sm text-sm">Race<select value={id} onChange={(e) => setPicked(e.target.value as RaceId)} className="mt-1 block h-11 w-full rounded-lg border border-white/20 bg-slate-950 px-2 text-base">{RACES.map((r) => <option key={r.id} value={r.id}>{r.name}{WHY[r.id] ? ' (not available)' : ''}</option>)}</select></label>}
+      {!only && <label className="block max-w-sm text-sm">Race<select value={id} onChange={(e) => setPicked(e.target.value as RaceId)} className="mt-1 block h-11 w-full rounded-lg border border-white/20 bg-slate-950 px-2 text-base">{RACES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
       <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-300"><RankingBadge kind="analytical" />An ABO projection for {LEAGUE_SEASON}, not a vote.</p>
-      {id === 'mip' || id === 'coy' ? <MoreRace id={id} /> : !rule ? <p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">{WHY[id]} No ranking is shown.</p> : (
+      {id === 'mip' || id === 'coy' || id === 'clutch' ? <MoreRace id={id} /> : !rule ? <p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">No ranking is on file.</p> : (
         <>
           {(teamRace ? teamRace.teams : [null]).map((t) => (
             <div key={t ?? 'all'} className="mt-3">

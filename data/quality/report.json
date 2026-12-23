@@ -1,13 +1,13 @@
 {
- "at": "2026-12-23T16:15:24.869Z",
- "total": 620304,
- "verified": 615925,
- "calculated": 4245,
+ "at": "2026-12-23T17:04:02.347Z",
+ "total": 623336,
+ "verified": 616108,
+ "calculated": 7094,
  "estimated": 16,
  "missing": 134,
  "notDisclosed": 674,
- "notApplicable": 44798,
- "completeness": 99.978,
+ "notApplicable": 44836,
+ "completeness": 99.979,
  "lastSuccess": "2026-12-23T15:07:16.325Z",
  "failedImports": 0,
  "sources": [
@@ -51,10 +51,10 @@
    "label": "Playoff statistics since 1949–50",
    "page": "/directory",
    "kind": "verified",
-   "total": 179256,
-   "have": 179256,
+   "total": 179439,
+   "have": 179439,
    "missing": 0,
-   "na": 13847,
+   "na": 13885,
    "hidden": 0,
    "cause": "",
    "examples": []
@@ -245,6 +245,19 @@
    "hidden": 0,
    "cause": "",
    "examples": []
+  },
+  {
+   "id": "ratings",
+   "label": "Net ratings for players of the last 30 seasons",
+   "page": "/net-rating",
+   "kind": "calculated",
+   "total": 2849,
+   "have": 2849,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
   }
  ],
  "checks": [
@@ -264,7 +277,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37087,
+   "of": 37100,
    "examples": [],
    "note": ""
   },
@@ -274,7 +287,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37588,
+   "of": 37601,
    "examples": [],
    "note": ""
   },
@@ -284,7 +297,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37588,
+   "of": 37601,
    "examples": [],
    "note": ""
   },
@@ -407,13 +420,33 @@
    "of": 2,
    "examples": [],
    "note": ""
+  },
+  {
+   "id": "ratings-range",
+   "label": "Team ratings are in a possible range",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 2137,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "ratings-fresh",
+   "label": "Net ratings keep up with the box scores",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 1,
+   "examples": [],
+   "note": ""
   }
  ],
  "web": null,
  "history": [
   [
    "2026-12-23",
-   99.978,
+   99.979,
    134,
    0
   ]

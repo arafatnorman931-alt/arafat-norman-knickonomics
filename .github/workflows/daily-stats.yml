@@ -37,6 +37,18 @@ jobs:
           set -o pipefail
           node --import ./scripts/lib/register.mjs scripts/update-season.mjs | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # A failure here keeps yesterday's ratings and does not stop the other numbers. The data check reports it.
+      - name: Rebuild net ratings from play-by-play
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pip install --quiet pandas==2.2.3 pyarrow==18.1.0
+          python scripts/build-ratings.py --daily | tee -a "$GITHUB_STEP_SUMMARY" || { git checkout -- data/ratings; exit 1; }
+
       - name: Rebuild the pages that use the numbers, then test
         run: |
           if git diff --quiet; then echo "Nothing new."; exit 0; fi

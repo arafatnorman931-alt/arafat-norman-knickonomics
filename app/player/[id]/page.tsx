@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { StoryList } from '@/components/news/story-list'
+import { RatingPanel } from '@/components/ratings/panel'
 import { CareerTable } from '@/components/player/career-table'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { STORIES } from '@/lib/news/store'
@@ -86,6 +87,8 @@ export default async function PlayerPage({ params }: Props) {
         <h2 id="adv-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Advanced stats</h2>
         <AdvancedTable id={p.id} />
       </section>}
+
+      <RatingPanel id={p.id} className={panel} />
 
       {similar.length > 0 && <section className={panel} aria-labelledby="sim-h">
         <h2 id="sim-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Most similar careers</h2>

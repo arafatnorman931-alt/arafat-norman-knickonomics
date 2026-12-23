@@ -315,6 +315,30 @@ test('most improved and coach races: tested on past winners, and a bigger rise r
   ok(more.mipScore(30, 20, 20, false) > more.mipScore(30, 28, 28, false) && more.mipScore(30, 20, 20, true) < more.mipScore(30, 20, 20, false), 'bigger rise ranks higher, second year counts less')
   ok(more.coyScore(0.7, 0.3) > more.coyScore(0.7, 0.7), 'beating expectations ranks higher')
 })
+const Rt = await import('../lib/ratings/store.ts'), { VIEWS } = await import('../lib/ratings/views.ts'), HS = await import('../lib/history/store.ts')
+test('net rating: published team and player seasons, and offense minus defense everywhere', () => {
+  const near = (a, b, d, m) => ok(Math.abs(a - b) <= d, `${m}: ${a} against ${b}`), team = (t, y) => Rt.teamRates(Rt.TEAM_ROWS.find((r) => r.team === t && r.end === y && !r.phase))
+  near(team('CHI', 1996).net, 13.4, 0.2, 'Bulls 1996'); near(team('BOS', 2024).net, 11.6, 0.3, 'Celtics 2024'); near(team('GSW', 2016).net, 10.7, 0.5, 'Warriors 2016')
+  const one = (id, y) => Rt.rates(Rt.ratingsOf(id).find((r) => r.end === y && !r.phase))
+  near(one('201939', 2016).ortg, 124.5, 1, 'Curry offense'); near(one('201939', 2016).drtg, 103.1, 1, 'Curry defense'); near(one('893', 1996).ortg, 124, 1, 'Jordan offense')
+  for (const r of Rt.PLAYER_ROWS) { const v = Rt.rates(r); for (const [a, b, c] of [['ortg', 'drtg', 'net'], ['onO', 'onD', 'onNet'], ['offO', 'offD', 'offNet'], ['onNet', 'offNet', 'diff']]) if (v[c] !== null) ok(Number.isFinite(v[c]) && Math.abs(v[a] - v[b] - v[c]) < 1e-9, `${r.id} ${r.end} ${c}`) }
+  eq(Rt.rates(Rt.ratingsOf('893').find((r) => r.end === 1996)).diff, null) // no play-by-play then: blank, not zero
+})
+test('net rating covers every player and team of the last 30 seasons, one champion a season, and all sections and rankings', () => {
+  const rated = new Set(Rt.PLAYER_ROWS.filter((r) => r.end >= Rt.LAST_30).map((r) => r.id)), played = [...new Set([...HS.ROWS, ...HS.LIVE_ROWS].filter((r) => r.end >= Rt.LAST_30 && r.min > 0).map((r) => r.id))]
+  eq(played.filter((id) => !rated.has(id)).map(HS.nameOf), [])
+  for (let y = Rt.LAST_30; y <= Rt.NOW_END; y++) eq(Rt.TEAM_ROWS.filter((t) => t.end === y && !t.phase).length, y < 2005 ? 29 : 30, `teams in ${y}`)
+  eq(VIEWS.length, 11); eq(Rt.RANKINGS.length, 20)
+  for (const r of Rt.RANKINGS) { const l = Rt.list({ scope: r.scope, phase: r.phase, from: r.phase ? Rt.FIRST_PBP : Rt.LAST_30, to: Rt.NOW_END, team: '', pos: '', min: r.min, find: '', metric: r.metric, asc: r.asc, champions: r.champions }); ok(l.length > 100, r.title); ok(l.every((x, i) => !i || (r.asc ? 1 : -1) * (x.rates[r.metric] - l[i - 1].rates[r.metric]) >= 0), r.title) }
+  for (const [y, t] of Rt.CHAMPIONS) ok(Rt.TEAM_ROWS.some((r) => r.end === y && r.team === t && !r.phase), `champion ${t} ${y}`)
+})
+test('playoff lines belong to someone who was on that team that season', () => {
+  const ids = JSON.parse(readFileSync(resolve(ROOT, 'data/careers/archive-ids.json'), 'utf8')); eq(Object.keys(ids.playoffFixes).length > 50, true)
+  const jackson = HS.ROWS.find((r) => r.id === '1536' && r.end === 2003 && r.phase === 1); eq([jackson.g, jackson.pts, jackson.team], [24, 307, 'SAS'])
+  eq(HS.ROWS.filter((r) => r.id === '78249' && r.end > 1960).length, 0)
+})
+const extra = await import('../lib/league/extra-races.ts')
+test('clutch race: shares total 100% and follow close-game points', () => { const l = extra.clutchRace(); ok(l.length > 40); eq(l.reduce((t, x) => t + x.share, 0), 10000); ok(l.every((x, i) => !i || x.pts <= l[i - 1].pts)) })
 test('salary histories: known seasons, one two-way amount, and no invented clubs', () => {
   const at = (n, y) => payRecords.find((r) => r.name === n && r.year === y)
   eq([at('Carmelo Anthony', 2017).salary, at('Vince Carter', 2003).salary, at('Tracy McGrady', 2008).salary, at('Paul George', 2024).salary], [24559380, 10067750, 19014187, 45640084])

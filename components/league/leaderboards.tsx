@@ -5,14 +5,14 @@ import { PlayerHeadshot } from '@/components/media'
 import { Move, RankTrend } from '@/components/league/rank-trend'
 import formJson from '@/data/feeds/form.json'
 import { CATEGORIES, MISSING_CATEGORIES, categoryOf as findCategory, leaderboard, valueFor } from '@/lib/league/categories.mjs'
-import { LEAGUE, LEAGUE_ROWS, movement, type LeagueRow } from '@/lib/league/store'
+import { LEAGUE, LEAGUE_ROWS, RATINGS_THROUGH, movement, type LeagueRow } from '@/lib/league/store'
 import { franchiseAbbr } from '@/lib/media'
 import { fmtPct } from '@/lib/shooting/core'
 import { CURRENT } from '@/lib/shooting/data'
 
-type Category = { key: string; label: string; type: 'counting' | 'rate'; exact?: boolean; seasonTotal?: number; total?: (r: LeagueRow) => number | null; rule?: string; pct?: boolean; digits?: number; advanced?: boolean }
+type Category = { key: string; label: string; type: 'counting' | 'rate'; exact?: boolean; seasonTotal?: number; total?: (r: LeagueRow) => number | null; rule?: string; pct?: boolean; digits?: number; advanced?: boolean; rated?: boolean }
 const categoryOf = (key: string) => findCategory(key) as Category | undefined
-type Mode = 'perGame' | 'totals' | 'per36'
+type Mode = 'perGame' | 'totals' | 'per36' | 'per100'
 type Span = 'season' | 'last5' | 'last10' | 'last20'
 type Window = Record<'g' | 'min' | 'fg' | 'fga' | 'tp' | 'tpa' | 'ft' | 'fta' | 'drb' | 'trb' | 'ast' | 'stl' | 'blk' | 'tov' | 'pts', number>
 type FormRow = { id: string; dd: number; td: number; last5: Window | null; last10: Window | null; last20: Window | null }
@@ -25,7 +25,7 @@ function windowRow(r: LeagueRow, span: Exclude<Span, 'season'>): LeagueRow | nul
   const w = FORM.get(r.id)?.[span]
   if (!w) return null
   const g = w.g
-  return { ...r, g, mp: w.min / g, pts: w.pts / g, trb: w.trb / g, drb: w.drb / g, ast: w.ast / g, stl: w.stl / g, blk: w.blk / g, tov: w.tov / g, tp: w.tp / g, fga: w.fga / g, fta: w.fta / g, fgT: w.fg, fgaT: w.fga, tpT: w.tp, tpaT: w.tpa, ftT: w.ft, ftaT: w.fta, ptsT: w.pts, per: null, bpm: null, obpm: null, dbpm: null, vorp: null, dws: null }
+  return { ...r, g, mp: w.min / g, pts: w.pts / g, trb: w.trb / g, drb: w.drb / g, ast: w.ast / g, stl: w.stl / g, blk: w.blk / g, tov: w.tov / g, tp: w.tp / g, fga: w.fga / g, fta: w.fta / g, fgT: w.fg, fgaT: w.fga, tpT: w.tp, tpaT: w.tpa, ftT: w.ft, ftaT: w.fta, ptsT: w.pts, per: null, bpm: null, obpm: null, dbpm: null, vorp: null, dws: null, usg: null, ortg: null, drtg: null, net: null, onNet: null, onOff: null, poss: null }
 }
 
 export function Leaderboards() {
@@ -39,7 +39,7 @@ export function Leaderboards() {
   const cat = categoryOf(key)!
   const hasForm = FORM.size > 0
   const canTotal = cat.type === 'counting' && (cat.exact || LEAGUE_ROWS.some((r) => cat.total!(r) !== null))
-  const useMode: Mode = cat.type === 'rate' ? 'perGame' : mode === 'totals' && !canTotal ? 'perGame' : mode === 'per36' && key === 'mp' ? 'perGame' : mode
+  const useMode: Mode = cat.type === 'rate' ? 'perGame' : mode === 'totals' && !canTotal ? 'perGame' : (mode === 'per36' || mode === 'per100') && key === 'mp' ? 'perGame' : mode === 'per100' && span !== 'season' ? 'perGame' : mode
 
   const ranked = useMemo(() => {
     const rows = span === 'season' ? LEAGUE_ROWS : LEAGUE_ROWS.flatMap((r) => windowRow(r, span) ?? [])
@@ -49,8 +49,8 @@ export function Leaderboards() {
   const tracksRank = span === 'season' && useMode === 'perGame' && qualified
   const show = (v: number) => cat.type === 'rate' ? (cat.pct ? fmtPct(v) : v.toFixed(cat.digits ?? 1)) : useMode === 'totals' ? Math.round(v).toLocaleString() : v.toFixed(1)
   const teams = useMemo(() => [...new Set(LEAGUE_ROWS.map((r) => franchiseAbbr(r.team)).filter((t): t is string => !!t))].sort(), [])
-  const advanced = cat.type === 'rate' && cat.advanced
-  const source = advanced ? LEAGUE.advanced.source : cat.type === 'counting' && !cat.exact ? LEAGUE.box.source : CURRENT.source
+  const rated = cat.type === 'rate' && !!cat.rated, advanced = cat.type === 'rate' && (cat.advanced || rated)
+  const source = rated || useMode === 'per100' ? { label: 'SportsDataverse play-by-play and box scores (CC BY 4.0)', url: 'https://github.com/sportsdataverse/sportsdataverse-data' } : advanced ? LEAGUE.advanced.source : cat.type === 'counting' && !cat.exact ? LEAGUE.box.source : CURRENT.source
 
   return (
     <div>
@@ -66,10 +66,9 @@ export function Leaderboards() {
         <label className="text-sm">Team<select value={team} onChange={(e) => setTeam(e.target.value)} className={field}><option value="">All teams</option>{teams.map((t) => <option key={t}>{t}</option>)}</select></label>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {([['perGame', 'Per game'], ['per36', 'Per 36 minutes'], ['totals', 'Totals']] as const).map(([m, label]) => (
-          <button key={m} type="button" aria-pressed={cat.type === 'counting' && useMode === m} disabled={cat.type === 'rate' || (m === 'totals' && !canTotal) || (m === 'per36' && key === 'mp')} onClick={() => setMode(m)} className={pill(cat.type === 'counting' && useMode === m)}>{label}</button>
+        {([['perGame', 'Per game'], ['per36', 'Per 36 minutes'], ['per100', 'Per 100 possessions'], ['totals', 'Totals']] as const).map(([m, label]) => (
+          <button key={m} type="button" aria-pressed={cat.type === 'counting' && useMode === m} disabled={cat.type === 'rate' || (m === 'totals' && !canTotal) || ((m === 'per36' || m === 'per100') && key === 'mp') || (m === 'per100' && span !== 'season')} onClick={() => setMode(m)} className={pill(cat.type === 'counting' && useMode === m)}>{label}</button>
         ))}
-        <button type="button" disabled className={pill(false)} title="Needs team possessions, which are not in the data">Per 100 possessions</button>
         <label className="flex min-h-11 items-center gap-2 px-2 text-sm"><input type="checkbox" className="size-5 accent-[var(--team-accent)]" checked={qualified} disabled={span !== 'season' || useMode === 'totals'} onChange={(e) => setQualified(e.target.checked)} />Qualified players only</label>
       </div>
       {cat.type === 'counting' && !canTotal && <p className="mt-2 text-xs text-slate-400">Totals for {cat.label.toLowerCase()} need box scores from the live feed. Published per-game figures are shown.</p>}
@@ -104,9 +103,10 @@ export function Leaderboards() {
       {limit < list.length && <button type="button" onClick={() => setLimit((n) => n + 25)} className={`mt-3 ${pill(false)}`}>Show 25 more</button>}
       <p className="mt-3 text-xs text-slate-400">
         {span === 'season' && qualified && useMode !== 'totals' && (cat.type === 'rate' ? `Minimum: ${cat.rule}. ` : `Minimum: 58 games per 82, prorated${cat.seasonTotal ? `, or ${cat.seasonTotal.toLocaleString()} ${cat.label.toLowerCase()} per 82` : ''}. `)}
-        Arrows compare with the previous stored day. Source: <a className="underline" href={source.url} target="_blank" rel="noreferrer">{source.label}</a>, through {advanced ? LEAGUE.advanced.asOf : LEAGUE.box.asOf}.
+        Arrows compare with the previous stored day. Source: <a className="underline" href={source.url} target="_blank" rel="noreferrer">{source.label}</a>, through {rated ? RATINGS_THROUGH : advanced ? LEAGUE.advanced.asOf : LEAGUE.box.asOf}.
       </p>
-      <p className="mt-2 text-xs text-slate-400">Not available yet: {MISSING_CATEGORIES.filter((m) => !(hasForm && /Double/.test(m.label))).map((m) => `${m.label.toLowerCase()} (needs ${m.needs})`).join('; ')}.</p>
+      {!hasForm && <p className="mt-2 text-xs text-slate-400">Not available yet: {MISSING_CATEGORIES.map((m) => `${m.label.toLowerCase()} (needs ${m.needs})`).join('; ')}.</p>}
+      <p className="mt-2 text-sm"><a href="/net-rating/current-season" className="underline underline-offset-4">All ratings and on/off numbers</a></p>
     </div>
   )
 }

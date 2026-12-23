@@ -9,6 +9,7 @@ export const NAV_LINKS = [
   { href: '/champions', label: 'Champions', desktop: true },
   { href: '/analytic-breakers', label: 'Breakers', desktop: true },
   { href: '/stats', label: 'Stats', desktop: true },
+  { href: '/net-rating', label: 'Net Rating', desktop: true },
   { href: '/leaders', label: 'Leaders', desktop: true },
   { href: '/value-index', label: 'Value Index', desktop: false },
   { href: '/directory', label: 'Directory', desktop: false },
@@ -46,7 +47,7 @@ export function SiteNav() {
           />
           <span>
             <span className="font-bold">ABO</span>
-            <span className="ml-2 hidden font-normal text-slate-400 sm:inline">A Basketball Omnia</span>
+            <span className="ml-2 hidden font-normal text-slate-400 sm:inline xl:hidden 2xl:inline">A Basketball Omnia</span>
           </span>
         </a>
         <ul className="ml-auto hidden items-center gap-0.5 xl:flex">

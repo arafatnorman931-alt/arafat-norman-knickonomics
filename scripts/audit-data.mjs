@@ -11,6 +11,7 @@ const root = (p) => fileURLToPath(new URL('../' + p, import.meta.url)), json = (
 const lib = (p) => import(new URL('../lib/' + p, import.meta.url).href).catch((e) => { if (e.code === 'ERR_MODULE_NOT_FOUND') return {}; throw e })
 const [H, L, S, C, F, B, TW, Fin, P25, Tax] = await Promise.all(['history/store.ts', 'league/store.ts', 'salary-records.ts', 'champions.ts', 'franchises.ts', 'season-finance.ts', 'salary/two-way.ts', 'finance.ts', 'payroll-2025-26.ts', 'luxury-tax.ts'].map(lib))
 const E = await lib('history/engine.ts')
+const R = await lib('ratings/store.ts')
 const status = json('data/feeds/status.json'), standings = json('data/feeds/standings.json').rows, scores = json('data/feeds/games.json').games, winners = json('data/awards/winners.json').awards, votes = (await lib('awards/history.ts')).AWARD_VOTES, attendance = json('data/history/attendance.json')
 const now = new Date(), today = now.toISOString().slice(0, 10), days = (d) => Math.floor((Date.parse(today) - Date.parse(String(d).slice(0, 10))) / 86_400_000)
 
@@ -67,12 +68,21 @@ for (const [id, label, asOf, max] of [['salaries', 'Contract list', L.LEAGUE.sal
 const failed = Object.entries(status.feeds).filter(([, f]) => !f.ok)
 check('feeds', 'No data feed is failing', failed.map(([k, f]) => `${k}: ${f.error ?? 'failed'}`), { of: Object.keys(status.feeds).length })
 
+if (R.PLAYER_ROWS) {
+  const rated = new Set(R.PLAYER_ROWS.map((r) => r.id)), who = H.INDEX.filter((p) => [...H.rowsOf(p.id), ...(H.LIVE_ROWS ?? []).filter((r) => r.id === p.id)].some((r) => r.end >= R.LAST_30 && r.min > 0)), none = who.filter((p) => !rated.has(p.id)).map((p) => p.name)
+  set('ratings', 'Net ratings for players of the last 30 seasons', '/net-rating', 'calculated', who.length, none.length, { cause: 'Played, but has no line in the box score file', examples: none })
+  const wrong = R.TEAM_ROWS.filter((t) => t.phase === 0 && t.w + t.l >= 10 && !(R.teamRates(t).o > 55 && R.teamRates(t).o < 130 && t.w + t.l <= 82)).map((t) => `${t.team} ${t.end}`)
+  check('ratings-range', 'Team ratings are in a possible range', wrong, { of: R.TEAM_ROWS.length })
+  const behind = Math.floor((Date.parse(L.LEAGUE.box.asOf) - Date.parse(R.THROUGH)) / 86_400_000)
+  check('ratings-fresh', 'Net ratings keep up with the box scores', behind > 2 ? [`Ratings stop at ${R.THROUGH}, box scores at ${L.LEAGUE.box.asOf}`] : [], { of: 1 })
+}
+
 // ——— The live site ———
 const tries = async (url, opt = {}, n = 3) => { let last; for (let i = 0; i < n; i++) { try { const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'ABO data check (+https://github.com/arafatnorman931-alt/arafat-norman-knickonomics)' }, ...opt }); if (r.status < 500 && r.status !== 429) return r; last = r } catch (e) { last = e } await new Promise((ok) => setTimeout(ok, 1500 * 2 ** i)) } if (last instanceof Error) throw last; return last }
 const pool = async (list, n, run) => { const q = [...list], out = []; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const x = q.shift(); const r = await run(x); if (r) out.push(r) } })); return out }
 const site = arg('--site'); let web = json('data/quality/report.json')?.web ?? null
 if (site) {
-  const pages = ['/', '/about', '/analytic-breakers', '/analytics-lab', '/ask', '/awards', '/champions', '/compare', '/contracts', '/data-status', '/directory', '/fifty-forty-ninety', '/finances', '/leaders', '/methodology', '/nba-model', '/news', '/player-salary', '/player-worth', '/players', '/roster-builder', '/simulator', '/stats', '/team-salary', '/unfulfilling-salaries', '/value-index']
+  const pages = ['/', '/about', '/analytic-breakers', '/analytics-lab', '/ask', '/awards', '/champions', '/compare', '/contracts', '/data-status', '/directory', '/fifty-forty-ninety', '/finances', '/leaders', '/methodology', '/nba-model', '/net-rating', '/news', '/player-salary', '/player-worth', '/players', '/roster-builder', '/simulator', '/stats', '/team-salary', '/unfulfilling-salaries', '/value-index']
   // A different set of profiles each day, so every one is opened about once a month.
   const day = Math.floor(Date.now() / 86_400_000), some = H.INDEX.filter((_, i) => i % 30 === day % 30).map((p) => `/player/${p.id}`), links = new Map()
   const broken = await pool([...pages, ...some], 5, async (p) => { try { const r = await tries(site + p); if (!r.ok) return `${p}: HTTP ${r.status}`; const html = (await r.text()).replace(/<script.*?<\/script>/gs, ' '); for (const m of html.matchAll(/href="(https?:[^"]+)"/g)) links.set(m[1].replace(/&amp;/g, '&'), p); const m = html.replace(/<[^>]+>/g, '\u0001').match(/\bundefined\b|\bNaN\b|\[object Object\]|\u0001null\u0001|\bInfinity\b/); return m ? `${p}: shows “${m[0].replace(/\u0001/g, '')}”` : null } catch (e) { return `${p}: ${e.name === 'TimeoutError' ? 'no answer' : e.message}` } })
