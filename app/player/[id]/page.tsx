@@ -77,7 +77,7 @@ export default async function PlayerPage({ params }: Props) {
       <section className={panel} aria-labelledby="feats-h">
         <h2 id="feats-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Historic feats and rare company</h2>
         {p.feats.map((f) => <div key={f.title} className="mt-4"><h3 className="font-semibold">{f.title}: {f.status}</h3><dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2"><div><dt className="text-xs text-slate-400">Criteria</dt><dd>{f.criteria}</dd></div><div><dt className="text-xs text-slate-400">Compared with</dt><dd>{f.group}</dd></div><div><dt className="text-xs text-slate-400">Date checked</dt><dd>{f.checked}</dd></div><div><dt className="text-xs text-slate-400">Source</dt><dd><Source s={f.source} /></dd></div></dl></div>)}
-        <p className="mt-3 text-sm text-slate-300">{p.feats.length ? 'Other records' : 'League, franchise and playoff records'} are not on file, so {p.feats.length ? 'this list may be incomplete' : 'none are claimed'}. Check the <a className="underline underline-offset-4" href="https://www.nba.com/stats/alltime-leaders" target="_blank" rel="noreferrer">NBA all-time leaders</a>.</p>
+        <p className="mt-3 text-sm text-slate-300">{facts.length ? 'Rankings and team highs counted by ABO are listed above. ' : ''}Official league, franchise and playoff records are not on file{p.feats.length ? ', so this list may be incomplete' : ''}. Check the <a className="underline underline-offset-4" href="https://www.nba.com/stats/alltime-leaders" target="_blank" rel="noreferrer">NBA all-time leaders</a>.</p>
       </section>
 
       <section className={panel} aria-labelledby="honors-h">

@@ -35,6 +35,7 @@ const PAGES = [
   { path: '/news', text: 'ABO News Center' },
   { path: '/player/201939', text: 'What Makes This Player Different?' },
   { path: '/player/121', text: 'Most similar careers' },
+  { path: '/player/406', text: 'Rankings and team highs counted by ABO are listed above.' },
   { path: '/leaders', text: 'Kareem Abdul-Jabbar' },
   { path: '/leaders?scope=season&stat=pts&mode=pergame', text: '50.4' },
   { path: '/leaders?stat=stl&era=1950s', text: 'No player on file' },
