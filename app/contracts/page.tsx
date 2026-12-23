@@ -19,7 +19,7 @@ export default function ContractsPage() {
   for (const p of INDEX) known.set(fold(p.name), [...(known.get(fold(p.name)) ?? []), p.id])
   const ids: ContractsProps['ids'] = {}
   for (const name of new Set([...EXTENSIONS.map((e) => e.name), ...ROOKIE_SCALE_2025.map((r) => r[0]), ...FIRST_ROUND_2026, ...CAREER_EARNINGS.map((r) => r[0])])) {
-    const row = listed.get(fold(name)), same = known.get(fold(name)) ?? []
+    const row = listed.get(fold(name)), same = known.get(fold(name)) ?? known.get(fold(`${name} III`)) ?? []
     const id = (row ? nbaPersonId(row.id) : null) ?? (same.length === 1 ? Number(same[0]) : null)
     if (id && INDEX.some((p) => p.id === String(id))) ids[name] = id
   }

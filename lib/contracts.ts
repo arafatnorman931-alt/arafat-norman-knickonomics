@@ -87,8 +87,8 @@ type Row = [string, string, 'R' | 'V', number, number, number, string, number?, 
 // name, team at signing, kind, years, start, reported total, note, max share, projected
 const OPT = 'Player option on the last year', TEAM_OPT = 'Team option on the last year'
 const rows24: Row[] = [
-  ['Scottie Barnes', 'TOR', 'R', 5, 2026, 224238150, '', 0.25, 'p'], ['Cade Cunningham', 'DET', 'R', 5, 2026, 224238150, 'Could rise to $269.1M with award bonuses', undefined, 'p'],
-  ['Evan Mobley', 'CLE', 'R', 5, 2026, 224238150, 'Could rise to $269.1M with award bonuses', undefined, 'p'], ['Franz Wagner', 'ORL', 'R', 5, 2026, 224238150, '', 0.25, 'p'],
+  ['Scottie Barnes', 'TOR', 'R', 5, 2026, 224238150, '', 0.25, 'p'], ['Cade Cunningham', 'DET', 'R', 5, 2026, 269085780, 'Award honors raised it from 25% to 30% of the cap', 0.3, 'p'],
+  ['Evan Mobley', 'CLE', 'R', 5, 2026, 269085780, 'Award honors raised it from 25% to 30% of the cap', 0.3, 'p'], ['Franz Wagner', 'ORL', 'R', 5, 2026, 224238150, '', 0.25, 'p'],
   ['Alperen Şengün', 'HOU', 'R', 5, 2026, 185000000, OPT], ['Jalen Suggs', 'ORL', 'R', 5, 2026, 150500000, ''], ['Jalen Johnson', 'ATL', 'R', 5, 2026, 150000000, ''],
   ['Trey Murphy III', 'NOP', 'R', 4, 2026, 112000000, ''], ['Jalen Green', 'HOU', 'R', 3, 2026, 105333333, OPT], ['Corey Kispert', 'WAS', 'R', 4, 2026, 54050000, TEAM_OPT], ['Moses Moody', 'GSW', 'R', 3, 2026, 37500000, 'Includes $1.5M in incentives'],
   ['Jayson Tatum', 'BOS', 'V', 5, 2026, 313933410, OPT, 0.35, 'p'], ['Lauri Markkanen', 'UTA', 'V', 4, 2026, 195868144, ''], ['Jamal Murray', 'DEN', 'V', 4, 2026, 207845568, '', 0.3, 'p'],
