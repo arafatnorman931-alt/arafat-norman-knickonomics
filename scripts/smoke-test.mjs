@@ -30,6 +30,8 @@ const PAGES = [
   { path: '/finances', text: null },
   { path: '/player-salary', text: 'Player Salary' },
   { path: '/team-salary', text: 'Team Salary' },
+  { path: '/unfulfilling-salaries', text: 'Unfulfilling Salaries' },
+  { path: '/unfulfilling-salaries/john-wall-2017', text: 'The Financial Damage' },
   { path: '/contracts', text: 'NBA contracts and the salary cap' },
   { path: '/compare', text: null },
   { path: '/simulator', text: null },
@@ -95,7 +97,7 @@ try {
       for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
-      for (const href of ['/player-salary', '/team-salary']) if (!(await page.locator(`main section[aria-label="Money"] a[href="${href}"]`).isVisible())) fail('Landing page: missing money card ' + href)
+      for (const href of ['/player-salary', '/team-salary', '/unfulfilling-salaries']) if (!(await page.locator(`main section[aria-label="Money"] a[href="${href}"]`).isVisible())) fail('Landing page: missing money card ' + href)
       await page.locator('#categories a[href="/champions"]').click()
       await page.waitForURL(/\/champions/)
       if (!(await page.locator('#season-select').isVisible())) fail('Landing page: Champions link did not open dashboard')
@@ -330,7 +332,7 @@ try {
       await page.locator('#then-now').getByLabel('Season').selectOption('2026–27')
       if (!(await page.locator('[data-testid="then-now"]').textContent()).includes('10.0%')) fail(`Contracts (${vp.name}): cap share is wrong`)
       if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Contracts (${vp.name}): page is too wide`)
-      for (const [path, views] of [['/player-salary', ['Highest paid', 'Best value for salary', 'Salary vs. production', 'Contract steals']], ['/team-salary', ['Biggest payrolls', 'Best value for payroll', 'Cost of winning', 'Price of a championship', 'Where the money goes']]]) {
+      for (const [path, views] of [['/player-salary', ['Highest paid', 'Best value for salary', 'Salary vs. production', 'Contract steals', 'Underpaid legends']], ['/unfulfilling-salaries', ['Contract rankings', 'Hall of Fame', 'This season', 'Records']], ['/team-salary', ['Biggest payrolls', 'Best value for payroll', 'Cost of winning', 'Price of a championship', 'Where the money goes']]]) {
         await page.goto(BASE + path, { waitUntil: 'networkidle' })
         for (const v of views) {
           await page.getByRole('button', { name: v, exact: true }).first().click()

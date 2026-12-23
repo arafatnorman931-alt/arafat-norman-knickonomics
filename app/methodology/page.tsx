@@ -223,6 +223,21 @@ export default function MethodologyPage() {
         <p className="mt-2">To be rated, a player needs 25% of his team’s games, 10 minutes a game and a listed salary. Limits: part-season results are compared with full-season salaries by share, so early numbers move a lot. BPM measures defense only roughly. Missed games lower value whatever the reason. The model has not been tested on past seasons, because full past salary lists are not on file.</p>
       </Section>
 
+      <Section id="finesse" title="Unfulfilling Salaries and the ABO Finesse Index">
+        <p>A higher Finesse Index means a contract paid more than the basketball it got back. It says nothing about honesty or effort.</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Value of a season, as a share of the cap = 0.01447 × points + 0.01436 × rebounds + 0.01577 × assists + 0.07706 × steals + 0.04593 × blocks − 0.01025 × minutes, all per game, then multiplied by the share of games played. It cannot go below zero.</li>
+          <li>Those weights were fitted to this season’s Player Salary estimates for 348 players and explain about 75% of the differences. The typical miss is 5% of the cap for a full season, which sets the range shown.</li>
+          <li>Older seasons are restated at 2025–26 league scoring, rebounding, assists, steals and blocks, then turned into dollars with that season’s cap.</li>
+          <li>Season pay is estimated by giving each year the same share of the cap. The contract total is the reported figure.</li>
+          <li>Index: overpayment 35, games missed 25, production when he played 20, drop from the three seasons before 10, size of the contract 10. Overpayment is in cap dollars and production is per game played, so missed games do not count in both.</li>
+          <li>Levels: 90 historic, 75 severe, 50 significant, 25 moderate.</li>
+          <li>Weight test: each weight is halved and then raised by half. Every contract page shows the best and worst place that produces.</li>
+          <li>Seasons after a player left count as pay with no production, since his later games were for someone else.</li>
+        </ul>
+        <p className="mt-2">Limits: box scores miss most defense, shooting efficiency is not included, and buyout savings or suspended pay are subtracted only where an amount was reported. Only researched contracts are ranked, chosen from well-known cases, so this is not a ranking of every contract. Underpaid seasons on the Player Salary page use the same formula and cover 1996–97 to 2009–10.</p>
+      </Section>
+
       <Section id="contracts" title="Contracts, payrolls and luxury tax">
         <ul className="list-disc space-y-1 pl-5">
           <li>Maximum salary: 25%, 30% or 35% of the cap by years of service. Raises are 8% (own team) or 5% (new team) of the first season’s pay, not compounded.</li>

@@ -8,16 +8,17 @@ import { Tabs, WorthFacts, field, mil, panel, pct, readView, signed, tone, write
 import type { Source } from '@/lib/data-labels'
 import { usd } from '@/lib/payroll'
 import { fold } from '@/lib/players/search.mjs'
+import type { Underpaid } from '@/lib/finessors/underpaid'
 import type { PastRow, SalaryRow } from '@/lib/salary/data'
 import { TIERS } from '@/lib/salary/model'
 
-type View = 'salary' | 'efficiency' | 'compare' | 'steals'
-const VIEWS: [View, string][] = [['salary', 'Highest paid'], ['efficiency', 'Best value for salary'], ['compare', 'Salary vs. production'], ['steals', 'Contract steals']]
+type View = 'salary' | 'efficiency' | 'compare' | 'steals' | 'legends'
+const VIEWS: [View, string][] = [['salary', 'Highest paid'], ['efficiency', 'Best value for salary'], ['compare', 'Salary vs. production'], ['steals', 'Contract steals'], ['legends', 'Underpaid legends']]
 const PAGE = 25
-export type PlayerSalaryProps = { rows: SalaryRow[]; past: Record<string, PastRow[]>; meta: { season: string; payAsOf: string; statsAsOf: string; paySource: Source }; rated: number }
+export type PlayerSalaryProps = { rows: SalaryRow[]; past: Record<string, PastRow[]>; meta: { season: string; payAsOf: string; statsAsOf: string; paySource: Source }; rated: number; legends: Underpaid[] }
 type Item = SalaryRow & { worth: NonNullable<SalaryRow['worth']>; paidRank: number; madeRank: number; valueRank: number }
 
-export function PlayerSalary({ rows, past, meta, rated }: PlayerSalaryProps) {
+export function PlayerSalary({ rows, past, meta, rated, legends }: PlayerSalaryProps) {
   const [view, setView] = useState<View>('salary')
   const [season, setSeason] = useState(meta.season)
   const [q, setQ] = useState(''), [team, setTeam] = useState(''), [pos, setPos] = useState(''), [band, setBand] = useState(''), [tier, setTier] = useState(''), [worst, setWorst] = useState(false)
@@ -44,11 +45,23 @@ export function PlayerSalary({ rows, past, meta, rated }: PlayerSalaryProps) {
     efficiency: `Production compared with pay for ${rated} players who have played enough to judge.`,
     compare: 'Each dot is a player. Above the line, he has produced more than his salary. Below it, less.',
     steals: 'Players under $20M whose whole estimated range is above their salary, ordered by surplus.',
+    legends: 'All-Star players in seasons when their production was worth at least 1.5 times their pay.',
   }
   return (
     <div className="grid gap-6">
       <Tabs tabs={VIEWS} value={view} onChange={pick} label="Player salary views" />
-      <section className={panel} aria-labelledby="ps-h">
+      {view === 'legends' ? <section className={panel} aria-labelledby="ul-h">
+        <h2 id="ul-h" className="text-xl font-semibold text-emerald-300">Underpaid legends</h2>
+        <p className="mt-1 text-sm text-slate-300">{intro.legends}</p>
+        <p className="mt-1 text-sm text-amber-200">Covers 1996–97 to 2009–10, and only salaries already on file, which are mostly title teams.</p>
+        <ol className="mt-4 grid gap-3 md:grid-cols-2">{legends.map((l, i) => (
+          <li key={l.id + l.season} className="rounded-xl border border-emerald-300/25 bg-gradient-to-br from-emerald-950/50 to-slate-950 p-4">
+            <div className="flex items-center gap-3"><PlayerHeadshot id={l.bref} nbaId={Number(l.id)} name={l.name} team={l.team} size={56} /><div className="min-w-0 flex-1"><p className="text-xs text-slate-400">{i + 1}. {l.season}, {l.team}</p><Link href={`/player/${l.id}`} className="text-lg font-bold leading-tight">{l.name}</Link>{l.honors.length > 0 && <p className="text-xs text-emerald-200">{l.honors.join(', ')}</p>}</div><p className="shrink-0 text-right"><span className="block text-lg font-semibold tabular-nums text-emerald-300">+{mil(l.value - l.salary)}</span><span className="block text-xs text-slate-400">ROI +{pct(l.roi, 0)}</span></p></div>
+            <p className="mt-3 text-sm text-slate-300">Paid <a className="underline underline-offset-4" href={l.source} target="_blank" rel="noreferrer">{mil(l.salary)}</a>, worth about {mil(l.value)}. {l.line}.</p>
+          </li>
+        ))}</ol>
+        <p className="mt-4 text-xs text-slate-400"><DataBadge label="Estimated" /> Modeled from box scores in that season’s cap dollars. <a className="underline" href="/methodology#finesse">Method</a>. The opposite list is <Link className="underline" href="/unfulfilling-salaries">Unfulfilling Salaries</Link>.</p>
+      </section> : <section className={panel} aria-labelledby="ps-h">
         <h2 id="ps-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>{VIEWS.find((v) => v[0] === view)![1]}</h2>
         <p className={`mt-1 text-sm ${old ? 'text-amber-200' : 'text-slate-300'}`}>{intro[view]}</p>
         {view === 'compare' && <Dots rows={rows.filter((r): r is Item => r.worth !== null)} on={new Set(list.map((r) => r.bref))} />}
@@ -72,7 +85,7 @@ export function PlayerSalary({ rows, past, meta, rated }: PlayerSalaryProps) {
         {!(old ? oldList : list).length && <p className="mt-2 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">Nobody matches. Clear a filter or try another name.</p>}
         {(old ? oldList : list).length > limit && <button type="button" onClick={() => setLimit((n) => n + 50)} className="mt-3 h-11 rounded-lg border border-white/20 px-4 text-sm hover:bg-white/5">Show more</button>}
         <p className="mt-4 text-xs text-slate-400">Salaries: <SourceLink {...meta.paySource} />, listed {meta.payAsOf}. {view === 'salary' ? <DataBadge label="Reported" /> : <>Statistics through {meta.statsAsOf}. Injuries lower a player’s value because he has produced less so far. That is not a judgment of him. <a className="underline" href="/methodology#salary-value">How the estimate works</a>.</>}</p>
-      </section>
+      </section>}
     </div>
   )
 }

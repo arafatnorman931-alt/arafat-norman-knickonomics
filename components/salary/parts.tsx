@@ -1,13 +1,11 @@
 'use client'
 import { DataBadge } from '@/components/data-badge'
+import { mil, pct, signed } from '@/lib/salary/format'
 import type { Worth } from '@/lib/salary/model'
 
+export { mil, panel, pct, signed } from '@/lib/salary/format'
 export const field = 'mt-1 block h-11 w-full min-w-0 rounded-lg border border-white/20 bg-slate-950 px-2 text-base'
-export const panel = 'rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6'
 export const pill = (on: boolean) => `min-h-11 rounded-full border px-4 text-sm ${on ? 'border-white bg-white/15 font-semibold' : 'border-white/20 hover:border-white/50'}`
-export const mil = (n: number) => { const a = Math.abs(n); return a >= 1e9 ? `$${(a / 1e9).toFixed(2)}B` : a >= 1e6 ? `$${(a / 1e6).toFixed(1)}M` : `$${Math.round(a / 1e3)}K` }
-export const signed = (n: number) => `${n < 0 ? '−' : '+'}${mil(n)}`
-export const pct = (n: number, d = 1) => `${n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}%`
 /** Green for surplus, red for shortfall, neutral when the range includes the salary. */
 export const tone = (w: Worth, pay: number) => (w.low > pay ? 'text-emerald-300' : w.high < pay ? 'text-rose-300' : 'text-slate-200')
 
