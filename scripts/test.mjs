@@ -400,6 +400,34 @@ test('careers: window counts this season as one of 30, playoffs count, and earli
   })
 }
 
+// Audit the attributed archive before making its rows public.
+test('historical career archive: coverage, identity, valid shot totals and no duplicate seasons', () => {
+  const report = JSON.parse(readFileSync(resolve(ROOT, 'data/careers/archive-report.json'), 'utf8'))
+  const ids = new Set(nbaList.map(r => String(r[0])))
+  const seenPlayers = new Set()
+  let regular = 0, playoffs = 0
+  for (let i = 0; i < report.shards; i++) {
+    const data = JSON.parse(readFileSync(resolve(ROOT, 'public/careers-archive/' + i + '.json'), 'utf8'))
+    for (const [id, rows] of Object.entries(data)) {
+      ok(ids.has(id) && Number(id) % report.shards === i && !seenPlayers.has(id), 'archive player identity: ' + id)
+      seenPlayers.add(id)
+      const keys = new Set()
+      for (const row of rows) {
+        const [end, phase, team, g, min, pts, reb, ast, stl, blk, tov, fg, fga, tp, tpa, ft, fta] = row
+        const key = end + ':' + phase + ':' + team
+        ok(row.length === 20 && (phase === 0 || phase === 1) && g > 0 && !keys.has(key), 'archive row: ' + id + ':' + key)
+        keys.add(key)
+        ok(fg <= fga && ft <= fta && (tp ?? 0) <= (tpa ?? 0) && pts === 2 * fg + (tp ?? 0) + ft, 'archive shooting arithmetic')
+        if (end < 1980) eq([tp, tpa], [null, null])
+        if (end < 1974) eq([stl, blk], [null, null])
+        if (phase === 0) regular++; else playoffs++
+      }
+    }
+  }
+  eq([seenPlayers.size, regular, playoffs], [report.playersWithArchive, report.regularRows, report.playoffRows])
+  ok(seenPlayers.size > 3400, 'historical archive coverage')
+})
+
 // ——— News rules ———
 const newsLib = await import('@/lib/news/news.mjs')
 const posts = JSON.parse(readFileSync(resolve(ROOT, 'data/news/posts.json'), 'utf8'))
