@@ -8,33 +8,45 @@
   "coverage": {
     "regular": [
       1947,
-      2010
+      2026
     ],
     "playoffs": [
       1950,
-      2009
+      2026
     ]
   },
   "indexed": 5201,
-  "playersWithArchive": 3596,
-  "regularRows": 17383,
-  "playoffRows": 7755,
-  "withPosition": 3596,
-  "withHeight": 3596,
-  "withDraft": 2532,
-  "allStars": 372,
+  "playersWithArchive": 5101,
+  "regularRows": 25728,
+  "playoffRows": 11370,
+  "withPosition": 5165,
+  "withHeight": 5165,
+  "withDraft": 3511,
+  "allStars": 462,
   "unmatched": [
     "BEARDAL01",
-    "DAVISDW01",
     "SMITHTO02",
     "WATSOBO01"
   ],
-  "unmatchedOrAmbiguous": 4,
+  "unmatchedOrAmbiguous": 3,
   "invalidRowsSkipped": 7,
   "shards": 16,
   "partial": true,
   "sourceBlobs": {
     "regular": "3f0262450be396016ed46f7f6670e37fb38cd0a7",
     "playoffs": "f5869d78f58696cf8eaf7473b0d0ff9d235163b0"
+  },
+  "modern": {
+    "label": "SportsDataverse hoopR NBA box scores",
+    "url": "https://github.com/sportsdataverse/hoopR-nba-data",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "first": 2011,
+    "last": 2026,
+    "games": "2026-12-22",
+    "players": 1927,
+    "regularRows": 8340,
+    "playoffRows": 3614,
+    "completedFromSeasonTotals": 1250
   }
 }

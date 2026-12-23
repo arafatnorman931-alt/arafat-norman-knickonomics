@@ -1,10 +1,11 @@
 import { seasonLabel, sum, tsPct, type Line } from '@/lib/history/engine'
-import { LAST, NEIGHBOR_POOL, SOURCE, advancedOf, rowsOf, teamName, type Bio, type Fact } from '@/lib/history/store'
+import { LAST, MODERN, NEIGHBOR_POOL, SOURCE, advancedOf, rowsOf, teamName, type Bio, type Fact } from '@/lib/history/store'
 
 const feet = (h: number) => `${Math.floor(h / 12)}′${h % 12}″`
 const day = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 const dash = (v: number | null | undefined, digits = 1) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(digits))
 const Archive = () => <a href={SOURCE.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{SOURCE.label}</a>
+const Modern = () => <a href={MODERN.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">SportsDataverse</a>
 
 export function BioFacts({ bio }: { bio: Bio }) {
   const items: [string, string][] = [
@@ -17,7 +18,7 @@ export function BioFacts({ bio }: { bio: Bio }) {
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm md:grid-cols-3">
         {items.filter(([, v]) => v).map(([k, v]) => <div key={k} className={k.startsWith('Teams') ? 'col-span-2 md:col-span-3' : ''}><dt className="text-xs text-slate-400">{k}</dt><dd className="mt-0.5">{v}</dd></div>)}
       </dl>
-      <p className="mt-3 text-xs text-slate-400">Source: <Archive />. The pick number is within the round.</p>
+      <p className="mt-3 text-xs text-slate-400">Sources: <Archive /> and <Modern />. The pick number is within the round.</p>
     </>
   )
 }
@@ -58,7 +59,7 @@ export function AdvancedTable({ id }: { id: string }) {
           <tr key={r.end} className="border-b border-white/5"><th scope="row" className="sticky left-0 whitespace-nowrap bg-slate-950 py-2 pr-2 text-left font-medium">{seasonLabel(r.end)}</th><td className="px-2">{r.team === 'TOT' ? 'Multiple' : r.team}</td>
             {[dash(a.per), pct(a.ts), pct(a.efg), dash(a.usg), dash(a.astPct), dash(a.trbPct), dash(a.tovPct), dash(a.per100?.pts), dash(a.per100?.trb), dash(a.per100?.ast)].map((v, i) => <td key={i} className="px-2 text-right tabular-nums">{v}</td>)}</tr>) })}</tbody>
       </table></div>
-      <p className="mt-2 text-xs text-slate-400">ABO’s calculation from <Archive /> totals, using published formulas. Small differences from other sites are normal. PER starts in 1977–78, when turnovers were first kept. A dash means the inputs were not recorded, or the season was split between teams. Win shares, box plus/minus, VORP and individual offensive and defensive ratings are not calculated. <a href="/methodology#history" className="underline underline-offset-4">Formulas</a></p>
+      <p className="mt-2 text-xs text-slate-400">ABO’s calculation from <Archive /> and <Modern /> totals, using published formulas. Small differences from other sites are normal. PER starts in 1977–78, when turnovers were first kept. A dash means the inputs were not recorded, or the season was split between teams. Win shares, box plus/minus, VORP and individual offensive and defensive ratings are not calculated. <a href="/methodology#history" className="underline underline-offset-4">Formulas</a></p>
     </>
   )
 }

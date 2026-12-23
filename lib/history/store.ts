@@ -26,6 +26,8 @@ import {
 
 export type Bio = { aka?: string; pos: string | null; h: number | null; w: number | null; college: string | null; born: string | null; draft: [number, number, number, string] | null; teams: string[]; stars: number[] }
 export const REPORT = reportJson
+/** Seasons after the archive, added from open box scores. */
+export const MODERN = reportJson.modern
 export const SOURCE = { label: 'DatabaseBasketball archive', url: reportJson.source.url }
 export const [FIRST, LAST] = reportJson.coverage.regular as [number, number]
 export const [PO_FIRST, PO_LAST] = reportJson.coverage.playoffs as [number, number]
@@ -160,7 +162,7 @@ export function factsFor(id: string): Fact[] {
   if (!reg.length) return []
   const out: Fact[] = []
   const thru = `through ${seasonLabel(LAST)}`
-  const whole = careerComplete(id) // false when later seasons may exist but are not on file
+  const whole = !BY_ID.get(id)?.active // an active career is counted through the last finished season
   const peers = (ids: Iterable<string>) => [...ids].filter((x) => x !== id).sort((a, b) => (BY_ID.get(b)?.weight ?? 0) - (BY_ID.get(a)?.weight ?? 0)).slice(0, 5).map((x) => ({ id: x, name: nameOf(x) }))
   const seasons = qualifiedOf(id)
 
@@ -224,6 +226,6 @@ export function neighbors(id: string, n = 3) {
   if (!a) return []
   return [...vectors].filter(([x]) => x !== id).map(([x, b]) => ({ id: x, d: Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0)) })).sort((x, y) => x.d - y.d).slice(0, n).map((x) => ({ id: x.id, name: nameOf(x.id), line: sum(rowsOf(x.id, 0)) }))
 }
-/** True when the archive holds the whole career: nobody still playing late in its window, and nobody active now. */
-export const careerComplete = (id: string) => { const r = rowsOf(id, 0); return r.length > 0 && r[r.length - 1].end <= 2008 && !BY_ID.get(id)?.active }
+/** True when every NBA season he has finished is on file. */
+export const careerComplete = (id: string) => { const r = rowsOf(id, 0); return r.length > 0 }
 export { FIELDS, CAREER_GAMES }

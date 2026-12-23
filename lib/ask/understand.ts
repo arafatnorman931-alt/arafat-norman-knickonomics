@@ -117,7 +117,7 @@ export function readConds(text: string): { conds: Cond[]; rest: string } {
 
 export type Read = { plan: Plan | null; people: Person[]; fixed: [string, string][]; missing: string | null; outside: boolean; text: string; follow: boolean; /** Words that changed nothing, so the answer can say so. */ skipped?: string[] }
 const BALL = /\b(nba|basketball|hoops?|dunk|triple|double|season|playoffs?|finals|champion\w*|title|team|player|coach\w*|salary|salaries|payroll|contract|cap|draft\w*|mvp|rookie|roster|points?|rebounds?|assists?|steals?|blocks?|scor\w+|score|games?|underpaid|overpaid|standings|injur\w+|tax|trade\w*|shoot\w*|guards?|forwards?|centers?|league|court|arena|dynasty|earn\w*|paid|worth|leaders?|record|award|all star|club)\b/
-const base: Omit<Plan, 'topic'> = { ids: [], teams: [], stat: 'pts', mode: 'pergame', scope: 'season', phase: 0, from: null, to: null, pos: '', limit: 10, low: false, conds: [], award: '', money: null, pick: null, peak: false, age: null, noTitle: false, five: false }
+const base: Omit<Plan, 'topic'> = { ids: [], teams: [], stat: 'pts', mode: 'pergame', scope: 'season', phase: 0, from: null, to: null, pos: '', limit: 10, low: false, conds: [], award: '', money: null, pick: null, peak: false, age: null, noTitle: false, five: false, game: '' }
 
 export function clean(q: string) {
   return fold(q.slice(0, 300).replace(/(\d),(\d{3})/g, '$1$2').replace(/50\s*[-–\/]\s*40\s*[-–\/]\s*90/g, ' fiftyclub ').replace(/['’]s\b/g, ' s')).replace(/[^a-z0-9%$.+ ]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim()
@@ -188,9 +188,17 @@ function read(q: string, find: Find, ctx: Context | null): Read {
   }
 
   // ——— Things the site does not hold ———
-  const gameLevel = re(t, /\b\d+ point (games?|performances?|triple)|\btriple doubles?|\bdouble doubles?|\bsingle game\b|\bin a game\b|\bin one game\b|\b(consecutive|straight) games?\b|\bstreaks?\b|\bgame log|\bbuzzer|\bcareer high (game|night)|\bquarter\b|\bin a row\b|\bgame winn/)
+  const gameLevel = re(t, /\b\d+ point (games?|performances?|triple)|\btriple doubles?|\bdouble doubles?|\bsingle game\b|\bin a game\b|\bin one game\b|\b(consecutive|straight) games?\b|\bstreaks?\b|\bgame log|\bbuzzer|\bcareer highs?\b|\bquarter\b|\bin a row\b|\bgame winn/)
   const seasonTriple = re(t, /\baverag\w*\b.*\b(triple|double) doubles?\b/)
   if (seasonTriple) return out('filter', { conds: (['pts', 'trb', ...(re(t, /triple/) ? ['ast'] : [])] as StatKey[]).map((s) => ({ stat: s, op: 'min', value: 10 })) })
+  const streak = re(t, /\b(consecutive|straight|streaks?|in a row|buzzer|quarter|game winn\w*|game log\w*)\b/)
+  const point = t.match(/\b(\d+) (?:or more )?points?\b/), size = point ? Number(point[1]) : 0
+  if (!streak && y.from !== null && one && gameLevel) return gone('games')
+  if (!streak && (gameLevel || re(t, /\b(career highs?|most \w+ (in|on) (a|one|any) (single )?(game|night))\b/) || (size > 51 && size < 101 && re(t, /\bscored?\b/)))) {
+    const hi = stat && ['pts', 'trb', 'ast', 'stl', 'blk', 'tp'].includes(stat) ? stat : 'pts'
+    const game = re(t, /\bquadruple/) ? 'qd' : re(t, /\btriple doubles?/) ? 'td' : re(t, /\bdouble doubles?/) ? 'dd' : [30, 40, 50, 60].includes(size) && re(t, /\bpoint (games?|performances?)/) ? `p${size}` : `hi:${hi}`
+    return out('games', { game })
+  }
   if (gameLevel || c.conds.some((x) => x.stat === 'pts' && x.op === 'min' && x.value > 51 && x.value < 101)) return gone('games')
   if (re(t, /\b(what (is|does|are|s)|define|explain|definition of|meaning of|mean|how is)\b/) && !some && !teams.length && y.from === null && !c.conds.length && !re(t, /\b(highest|best|most|lowest|record|average|leader\w*|who)\b/)) {
     const k = stat ?? (re(t, /\bper\b/) ? 'per' as StatKey : undefined)

@@ -54,7 +54,7 @@ export function PlayerSalary({ rows, past, meta, rated, legends }: PlayerSalaryP
       {view === 'legends' ? <section className={panel} aria-labelledby="ul-h">
         <h2 id="ul-h" className="text-xl font-semibold text-emerald-300">Underpaid legends</h2>
         <p className="mt-1 text-sm text-slate-300">{intro.legends}</p>
-        <p className="mt-1 text-sm text-amber-200">Covers 1996–97 to 2009–10, and only salaries already on file, which are mostly title teams.</p>
+        <p className="mt-1 text-sm text-amber-200">Covers 1996–97 to 2025–26, and only salaries already on file, which are mostly title teams.</p>
         <ol className="mt-4 grid gap-3 md:grid-cols-2">{legends.map((l, i) => (
           <li key={l.id + l.season} className="rounded-xl border border-emerald-300/25 bg-gradient-to-br from-emerald-950/50 to-slate-950 p-4">
             <div className="flex items-center gap-3"><PlayerHeadshot id={l.bref} nbaId={Number(l.id)} name={l.name} team={l.team} size={56} /><div className="min-w-0 flex-1"><p className="text-xs text-slate-400">{i + 1}. {l.season}, {l.team}</p><Link href={`/player/${l.id}`} className="text-lg font-bold leading-tight">{l.name}</Link>{l.honors.length > 0 && <p className="text-xs text-emerald-200">{l.honors.join(', ')}</p>}</div><p className="shrink-0 text-right"><span className="block text-lg font-semibold tabular-nums text-emerald-300">+{mil(l.value - l.salary)}</span><span className="block text-xs text-slate-400">ROI +{pct(l.roi, 0)}</span></p></div>

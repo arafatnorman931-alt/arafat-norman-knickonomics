@@ -14,7 +14,7 @@ export type Stretch = { word: string; value: number; rank: number; of: number; f
 export type PayRow = { year: number; season: string; team: string; salary: number; source: string; cap: number | null; now: number | null }
 
 const bref = historySeasons()
-/** Archive seasons first, then Basketball-Reference shooting seasons after 2009–10, then this season. */
+/** Finished seasons, then this season. */
 export function seasonsOf(p: Pick<BreakerPlayer, 'id'>): SeasonPoint[] {
   const id = String(nbaPersonId(p.id) ?? '')
   const out: SeasonPoint[] = rowsOf(id, 0).map((r) => ({ end: r.end, season: seasonLabel(r.end), team: r.team, g: r.g, pts: pg(r, 'pts'), trb: pg(r, 'trb'), ast: pg(r, 'ast'), ts: tsPct(r), per: advancedOf(r).per, shooting: [r.fg, r.fga, r.tp ?? 0, r.tpa ?? 0, r.ft, r.fta] }))
@@ -42,7 +42,7 @@ export function primeOf(p: Pick<BreakerPlayer, 'id'>): Window | null {
     return top?.w ?? null
   }
   if (later) {
-    // Only shooting totals exist after 2009–10, so points a game is the one measure for the whole career.
+    // A season with shooting totals only leaves points a game as the one measure for the whole career.
     const w = best(points, (s) => s.end, (x) => (x.some((s) => s.pts === null) ? null : x.reduce((a, s) => a + s.pts! * s.g, 0) / x.reduce((a, s) => a + s.g, 0)))
     if (!w) return null
     const g = w.reduce((a, s) => a + s.g, 0), pts = w.reduce((a, s) => a + s.pts! * s.g, 0)

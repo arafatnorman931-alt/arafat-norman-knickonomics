@@ -7,7 +7,7 @@ import { franchiseAbbr } from '@/lib/media'
 
 type Meta = { scanned: number; qualifiedThen: number; qualifiedToday: number; from: string; to: string }
 const field = 'mt-1 block h-11 w-full min-w-0 rounded-lg border border-white/20 bg-slate-950 px-2 text-base'
-const ERAS: [string, string, number, number][] = [['', 'All seasons', 0, 9999], ['80s', '1979–80 to 1988–89', 1980, 1989], ['90s', '1989–90 to 1998–99', 1990, 1999], ['00s', '1999–00 to 2009–10', 2000, 2010]]
+const ERAS: [string, string, number, number][] = [['', 'All seasons', 0, 9999], ['80s', '1979–80 to 1988–89', 1980, 1989], ['90s', '1989–90 to 1998–99', 1990, 1999], ['00s', '1999–00 to 2009–10', 2000, 2010], ['10s', '2010–11 to 2019–20', 2011, 2020], ['20s', '2020–21 on', 2021, 9999]]
 const PAGE = 15
 const n = (x: number) => x.toLocaleString('en-US')
 
@@ -61,10 +61,10 @@ export function FullHistory({ rows, meta, source }: { rows: ScanRow[]; meta: Met
       {limit < list.length && <button type="button" onClick={() => setLimit(limit + PAGE)} className="mt-4 min-h-11 rounded-full border border-white/20 px-5 text-sm hover:border-white/50">Show {Math.min(PAGE, list.length - limit)} more</button>}
       <details className="mt-5 text-sm text-slate-300"><summary className="min-h-11 cursor-pointer py-2">Made shots needed each season</summary>
         <table className="mt-2 w-full max-w-xl text-left"><thead className="text-xs text-slate-400"><tr><th scope="col" className="py-1.5 font-normal">Seasons</th><th scope="col" className="text-right font-normal">Field goals</th><th scope="col" className="text-right font-normal">Threes</th><th scope="col" className="text-right font-normal">Free throws</th></tr></thead>
-          <tbody className="tabular-nums">{([['1979–80 to 1989–90', 300, 25, 125], ['1990–91 to 1993–94', 300, 50, 125], ['1994–95 to 1996–97', 300, 82, 125], ['1997–98', 300, 55, 125], ['1998–99, 50 games', 183, 34, 76], ['1999–00 to 2009–10', 300, 55, 125], ['Today', 300, 82, 125]] as const).map((r) => <tr key={r[0]} className="border-t border-white/10"><th scope="row" className="py-1.5 font-normal">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className="text-right">{v}</td>)}</tr>)}</tbody></table>
+          <tbody className="tabular-nums">{([['1979–80 to 1989–90', 300, 25, 125], ['1990–91 to 1993–94', 300, 50, 125], ['1994–95 to 1996–97', 300, 82, 125], ['1997–98', 300, 55, 125], ['1998–99, 50 games', 183, 34, 76], ['1999–00 to 2012–13', 300, 55, 125], ['2013–14 on', 300, 82, 125]] as const).map((r) => <tr key={r[0]} className="border-t border-white/10"><th scope="row" className="py-1.5 font-normal">{r[0]}</th>{r.slice(1).map((v, i) => <td key={i} className="text-right">{v}</td>)}</tr>)}</tbody></table>
         <p className="mt-2 text-xs text-slate-400">Source: <a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{source.label}</a></p>
       </details>
-      <p className="mt-3 text-xs text-slate-400">Totals: <a href="https://www.databasebasketball.com/stats_download.htm" target="_blank" rel="noreferrer" className="underline underline-offset-4">DatabaseBasketball archive</a>, which can differ from Basketball-Reference by a shot or two. Lists seasons within 5 points of 50–40–90. After 2009–10, only the tracked shooters elsewhere on this page are covered.</p>
+      <p className="mt-3 text-xs text-slate-400">Totals: <a href="https://www.databasebasketball.com/stats_download.htm" target="_blank" rel="noreferrer" className="underline underline-offset-4">DatabaseBasketball archive</a> to 2009–10 and <a href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer" className="underline underline-offset-4">SportsDataverse box scores</a> after that, which can differ from Basketball-Reference by a shot or two. Lists seasons within 5 points of 50–40–90. Shortened seasons need fewer makes, in proportion.</p>
     </section>
   )
 }

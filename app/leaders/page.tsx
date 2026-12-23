@@ -2,15 +2,16 @@ import type { Metadata } from 'next'
 import { PlayerHeadshot } from '@/components/media'
 import { Pager, control, one, pageOf, submit } from '@/components/history/controls'
 import { STATS, seasonLabel, statOf, type Mode } from '@/lib/history/engine'
-import { COVERAGE, FIRST, LAST, PO_COVERAGE, SOURCE, TEAM_NAMES, bioOf, defaults, isWindowed, leaders, nameOf, playerOf, ruleFor, teamName, type Query } from '@/lib/history/store'
+import { COVERAGE, FIRST, LAST, MODERN, PO_COVERAGE, SOURCE, TEAM_NAMES, bioOf, defaults, isWindowed, leaders, nameOf, playerOf, ruleFor, teamName, type Query } from '@/lib/history/store'
+import { BigGames } from '@/components/history/big-games'
 import { franchiseAbbr } from '@/lib/media'
 import { positionLabel } from '@/lib/players/search.mjs'
 
-export const metadata: Metadata = { title: 'All-Time NBA Leaders | A Basketball Omnia', description: 'Career and single-season NBA leaderboards from 1946–47 through 2009–10, filtered by era, team, position and playoffs.' }
+export const metadata: Metadata = { title: 'All-Time NBA Leaders | A Basketball Omnia', description: 'Career and single-season NBA leaderboards from 1946–47 through 2025–26, filtered by era, team, position and playoffs.' }
 
 const ERAS: [string, string, number, number][] = [
   ['all', 'All seasons', FIRST, LAST], ['1950s', '1946–47 to 1959–60', FIRST, 1960], ['1960s', '1960s', 1961, 1970], ['1970s', '1970s', 1971, 1980],
-  ['1980s', '1980s', 1981, 1990], ['1990s', '1990s', 1991, 2000], ['2000s', '2000s', 2001, 2010], ['since1997', 'Since 1996–97', 1997, LAST],
+  ['1980s', '1980s', 1981, 1990], ['1990s', '1990s', 1991, 2000], ['2000s', '2000s', 2001, 2010], ['2010s', '2010s', 2011, 2020], ['2020s', '2020s', 2021, LAST], ['since1997', 'Since 1996–97', 1997, LAST],
 ]
 const PER_PAGE = 25
 type Search = Record<string, string | string[] | undefined>
@@ -40,7 +41,7 @@ export default async function LeadersPage({ searchParams }: { searchParams: Prom
     <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14">
       <header>
         <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">All-time NBA leaders</h1>
-        <p className="mt-3 max-w-3xl text-slate-300">These lists cover {COVERAGE}. Seasons after that are not on file, so players active since then have more than is shown. For this season, see <a href="/stats" className="underline underline-offset-4">current leaders</a>.</p>
+        <p className="mt-3 max-w-3xl text-slate-300">These lists cover {COVERAGE}. This season is added when it ends. For now, see <a href="/stats" className="underline underline-offset-4">current leaders</a>.</p>
       </header>
 
       <form action="/leaders" className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:grid-cols-4 md:p-6">
@@ -76,8 +77,10 @@ export default async function LeadersPage({ searchParams }: { searchParams: Prom
           </ol>
         )}
         <Pager base="/leaders" params={params} page={page} pages={pages} />
-        <p className="mt-6 text-xs text-slate-400">Source: <a href={SOURCE.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{SOURCE.label}</a>, ranked by ABO. Playoff rows cover {PO_COVERAGE}. ABA seasons are not counted. Single-game lists (30-, 40-, 50- and 60-point games, double-doubles and triple-doubles) need game logs from a permitted source and are not available yet.</p>
+        <p className="mt-6 text-xs text-slate-400">Source: <a href={SOURCE.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{SOURCE.label}</a> to 2009–10 and <a href={MODERN.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{MODERN.label}</a> ({MODERN.license}) after that, ranked by ABO. Playoff rows cover {PO_COVERAGE}. ABA seasons are not counted. For the current season’s own leaders, use the stats center.</p>
       </section>
+
+      <BigGames />
     </main>
   )
 }

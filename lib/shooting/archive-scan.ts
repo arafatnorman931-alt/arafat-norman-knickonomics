@@ -8,6 +8,8 @@ export const RULES_SOURCE = { label: 'Basketball-Reference rate statistic requir
 /** Makes needed to qualify, by season end year. Checked 2026-12-23 against RULES_SOURCE. */
 export function minimumsThen(end: number): Record<Kind, number> {
   if (end === 1999) return { fg: 183, tp: 34, ft: 76 } // 50-game lockout season
+  // The bar for threes went from 55 to 82 in 2013–14. Shortened seasons are prorated.
+  if (end > 2010) { const m = minimumsFor(seasonLabel(end)); return { fg: m.fg, ft: m.ft, tp: end >= 2014 ? m.tp : Math.ceil((55 * m.games) / 82) } }
   return { fg: 300, ft: 125, tp: end <= 1990 ? 25 : end <= 1994 ? 50 : end <= 1997 ? 82 : 55 }
 }
 export type ScanRow = ShootingLine & { id: string; name: string; end: number; season: string; team: string; pos: string; short: number; by: Record<Kind, number>; makes: number | null; hit: boolean; then: boolean; today: boolean }
