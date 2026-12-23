@@ -1,4 +1,5 @@
 // Server-side facts for a career profile, taken only from verified data already in the project.
+import { CONTRACTS } from '@/lib/finessors/contracts'
 import listJson from '@/data/players/nba-list.json'
 import idsJson from '@/data/nba-player-ids.json'
 import manifestJson from '@/data/careers/manifest.json'
@@ -103,10 +104,11 @@ export function buildProfile(id: string): Profile | null {
 
   const scored = row && SCORED.filter((p) => p.q).sort((a, b) => b.best - a.best).findIndex((p) => p.id === row.id)
   const links = [
+    ...CONTRACTS.filter((c) => c.nba === id).map((c) => ({ label: `${c.team} contract story, ${c.first - 1}–${String(c.first + c.years - 1).slice(-2)}`, href: `/unfulfilling-salaries/${c.slug}` })),
     breaker && { label: 'Analytic Breakers', href: `/analytic-breakers?player=${breaker.slug}` },
     PLAYERS.some((p) => has(p.id)) && { label: '50–40–90 profile', href: `/fifty-forty-ninety?player=${PLAYERS.find((p) => has(p.id))!.id}#profiles` },
     (row?.salary != null || titles.length > 0) && { label: 'Salaries', href: `/players?player=${encodeURIComponent(row?.name ?? titles[0].players.find((p) => has(p.id))!.name)}` },
-    ...titles.map((s) => ({ label: `${s.season} ${s.abbr} roster`, href: `/?season=${encodeURIComponent(s.season)}#roster` })),
+    ...titles.map((s) => ({ label: `${s.season} ${s.abbr} roster`, href: `/champions?season=${encodeURIComponent(s.season)}#roster` })),
   ].filter((x): x is { label: string; href: string } => Boolean(x))
 
   return {

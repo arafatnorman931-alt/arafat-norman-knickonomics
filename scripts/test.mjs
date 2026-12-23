@@ -380,6 +380,26 @@ test('team rows: 30 teams, salary groups never double-count, and values add up t
   if (sd.TEAMS.every((t) => t.worth)) ok(Math.abs(sd.TEAMS.reduce((x, t) => x + t.worth.value, 0) / sd.TEAMS.reduce((x, t) => x + t.payroll, 0) - 1) < 1e-6, 'team values')
   eq(sd.TITLES.length, 30)
 })
+const fm = await import('../lib/finessors/model.ts')
+const fd = await import('../lib/finessors/data.ts')
+const { UNDERPAID } = await import('../lib/finessors/underpaid.ts')
+test('Finesse Index weights add to 100, the scale runs 0 to 100, and levels follow their cutoffs', () => {
+  eq(Object.values(fm.PARTS).reduce((t, p) => t + p.weight, 0), 100)
+  const all = (n) => ({ overpay: n, missed: n, rate: n, decline: n, burden: n })
+  eq([fm.finesse(all(0)), fm.finesse(all(1))], [0, 100]); eq([90, 75, 50, 25, 0].map(fm.levelOf), ['Historic', 'Severe', 'Significant', 'Moderate', 'Limited'])
+})
+test('every researched contract has sources, sane numbers and no division by zero', () => {
+  eq(new Set(fd.FINESSORS.map((f) => f.slug)).size, fd.FINESSORS.length)
+  for (const f of fd.FINESSORS) {
+    ok(f.sources.length && f.events.length && f.why && f.after, f.slug)
+    ok(f.cost > 0 && f.cost <= f.total && f.low <= f.value && f.value <= f.high && f.games <= f.possible, f.slug)
+    ok(Math.abs(f.rows.reduce((t, r) => t + (r.pay ?? 0), 0) - f.cost) < 1, `${f.slug}: season pay does not add up`)
+    ok([f.perGame, f.perMinute, f.perPoint].every((v) => v === null || Number.isFinite(v)), f.slug)
+    ok(f.range[0] <= f.rank && f.rank <= f.range[1], f.slug)
+  }
+})
+test('games for another team after a release never count toward the contract', () => { const n = fd.bySlug('joakim-noah-2016'); eq(n.games, 53); eq(n.zero.seasons, 2) })
+test('underpaid seasons really are above pay, one row per player and season', () => { ok(UNDERPAID.length >= 10); ok(UNDERPAID.every((u) => u.value >= 1.5 * u.salary)); eq(new Set(UNDERPAID.map((u) => u.id + u.season)).size, UNDERPAID.length) })
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
   const d = store.HISTORY.map((x) => x.date)
