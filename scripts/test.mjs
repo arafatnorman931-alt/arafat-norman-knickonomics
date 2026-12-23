@@ -316,6 +316,38 @@ test('race estimates cover the whole pool, total 100.00% and follow the model or
 test('the stored track record is what the formulas really score on past seasons', () => {
   eq(JSON.parse(JSON.stringify(recalibrate())), JSON.parse(readFileSync(new URL('../data/awards/calibration.json', import.meta.url), 'utf8')))
 })
+const con = await import('../lib/contracts.ts')
+const pay = await import('../lib/team-payroll.ts')
+const att = await import('../lib/attendance.ts')
+const { FRANCHISES: clubs } = await import('../lib/franchises.ts')
+test('cap history is complete, and each limit sits in order', () => {
+  eq(con.CAP_SEASONS.map((s) => s.end), Array.from({ length: 43 }, (_, i) => 2027 - i))
+  for (const s of con.CAP_SEASONS) { const line = [s.floor, s.cap, s.tax, s.apron1, s.apron2].filter((x) => x !== null); ok(line.every((x, i) => i === 0 || line[i - 1] < x), s.season) }
+})
+test('maximum contracts match the published 2026–27 tables', () => {
+  const first = con.MAX_TIERS.map((t) => con.maxSalary('2026–27', t.share))
+  eq(first, [41240250, 49488300, 57736350])
+  eq(first.map((f) => con.sumOf(con.contractYears(f, 5, 0.08))), [239193450, 287032140, 334870830])
+  ;[177333075, 212799690, 248266305].forEach((v, i) => ok(Math.abs(con.sumOf(con.contractYears(first[i], 4, 0.05)) - v) <= 2, String(v)))
+  eq(con.maxSalary('2016–17', 0.25), null)
+})
+test('rookie contracts add up; extensions are plausible and sourced', () => {
+  eq([con.ROOKIE_SCALE_2025.length, con.FIRST_ROUND_2026.length, new Set(con.FIRST_ROUND_2026).size], [30, 30, 30])
+  for (const [n, a, b, c, d, t] of con.ROOKIE_SCALE_2025) eq(a + b + c + d, t, n)
+  eq(new Set(con.EXTENSIONS.map((e) => e.name + e.start)).size, con.EXTENSIONS.length)
+  for (const e of con.EXTENSIONS) ok(e.years >= 1 && e.years <= 5 && Math.abs(e.total / e.reported - 1) < 0.04 && clubs.some((c) => c.abbr === e.team) && /^https:/.test(e.source.url), e.name)
+  // A maximum deal that started when the cap was known must equal the reported total.
+  for (const e of con.EXTENSIONS.filter((x) => x.share && x.start === 2026)) ok(Math.abs(e.total - e.reported) <= 3, `${e.name} ${e.total}`)
+})
+test('team payrolls cover 30 teams, count nobody twice, and the tax formula matches every published bill', () => {
+  eq(pay.PAYROLLS.map((p) => p.team).sort(), clubs.map((c) => c.abbr).sort())
+  for (const p of pay.PAYROLLS) { const ids = [...p.sure, ...p.shared].map((r) => r.id); eq(new Set(ids).size, ids.length, p.team) }
+  for (const [t, [over, rep, bill]] of Object.entries(pay.TAX_TRACKER)) ok(Math.abs(pay.taxOn(over, rep) - bill) <= 3, t)
+})
+test('attendance: 30 teams, and this season’s averages follow from the totals', () => {
+  eq(Object.keys(att.ATTENDANCE).sort(), clubs.map((c) => c.abbr).sort())
+  for (const [t, [g, total, avg]] of Object.entries(att.ATTENDANCE)) ok(Math.abs(total / g - avg) <= 1, t)
+})
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
   const d = store.HISTORY.map((x) => x.date)

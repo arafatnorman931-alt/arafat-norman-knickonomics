@@ -28,6 +28,7 @@ const PAGES = [
   { path: '/nba-model', text: 'NBA Player Model' },
   { path: '/awards', text: 'NBA award voting' },
   { path: '/finances', text: null },
+  { path: '/contracts', text: 'NBA contracts and the salary cap' },
   { path: '/compare', text: null },
   { path: '/simulator', text: null },
   { path: '/methodology', text: 'How every number is sourced and calculated' },
@@ -315,6 +316,20 @@ try {
       if (!(await list.getByRole('link', { name: 'Wes Unseld' }).first().isVisible())) fail(`Awards (${vp.name}): winner search did not find Wes Unseld`)
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       if (wide > 1) fail(`Awards (${vp.name}): page is ${wide}px too wide`)
+      await page.close()
+    }
+    if (!process.env.HARNESS) {
+      const page = await ctx.newPage()
+      await page.goto(BASE + '/contracts', { waitUntil: 'networkidle' })
+      await page.locator('#extensions').getByRole('searchbox').fill('dončić')
+      if ((await page.locator('#extensions ul[aria-label="Contract extensions"] > li').count()) !== 1) fail(`Contracts (${vp.name}): search should find one Dončić extension`)
+      await page.locator('#then-now').getByLabel('Salary in US dollars').fill('16496100')
+      await page.locator('#then-now').getByLabel('Season').selectOption('2026–27')
+      if (!(await page.locator('[data-testid="then-now"]').textContent()).includes('10.0%')) fail(`Contracts (${vp.name}): cap share is wrong`)
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Contracts (${vp.name}): page is too wide`)
+      await page.goto(BASE + '/finances?team=ORL', { waitUntil: 'networkidle' })
+      if (!(await page.locator('#payroll').getByText('Two teams pay Kevin Porter Jr.').isVisible())) fail(`Finances (${vp.name}): shared salary note missing`)
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Finances (${vp.name}): page is too wide`)
       await page.close()
     }
     const home = url(process.env.HARNESS ? '/champions?season=2015–16' : '/?season=2015–16')

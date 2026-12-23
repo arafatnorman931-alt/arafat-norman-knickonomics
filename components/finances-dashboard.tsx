@@ -15,6 +15,8 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts'
+import { TeamPayrollPanel, type PayrollProps } from '@/components/contracts/team-payroll'
+import { ATTENDANCE, ATTENDANCE_FULL_SOURCE, ATTENDANCE_NOW_SOURCE, ATTENDANCE_THROUGH } from '@/lib/attendance'
 import { championSeasons } from '@/lib/champions'
 import { to2026 } from '@/lib/cpi'
 import { cagr, ratio, type Figure, unavailable } from '@/lib/data-labels'
@@ -64,7 +66,7 @@ const BENCHMARK_SOURCES = {
   localMedia: { label: 'Forbes Brasil — NBA team values 2026', url: 'https://forbes.com.br/forbes-life/forbes-sport/2026/10/warriors-knicks-e-lakers-os-times-mais-valiosos-da-nba-em-2026/' },
 }
 
-export function FinancesDashboard() {
+export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
   const [abbr, setAbbr] = useState('NYK')
 
   useEffect(() => {
@@ -74,6 +76,7 @@ export function FinancesDashboard() {
 
   const team = franchise(abbr) ?? FRANCHISES[0]
   const theme = teamTheme(team.abbr)
+  const attendance = ATTENDANCE[team.abbr]
 
   useEffect(() => {
     applyTeamTheme(theme)
@@ -89,7 +92,7 @@ export function FinancesDashboard() {
   // Championship seasons for this franchise that overlap the Forbes seasons give a real payroll figure.
   const payrollFor = (season: ForbesSeason): Figure => {
     const champ = championSeasons.find((s) => s.abbr === team.abbr && s.season === season)
-    if (!champ) return unavailable('Team payroll is only in this database for championship seasons.', `${season} season`)
+    if (!champ) return unavailable('Full payrolls are on file for title seasons and for 2026–27 (above).', `${season} season`)
     const sum = summarize(champ)
     return {
       value: sum.payroll,
@@ -214,6 +217,8 @@ export function FinancesDashboard() {
         </div>
       </section>
 
+      <TeamPayrollPanel abbr={team.abbr} name={team.name} onPick={(a) => { setAbbr(a); document.getElementById('payroll')?.scrollIntoView() }} data={payroll} />
+
       {/* Revenue dashboard */}
       <Panel id="revenue" title="Revenue: where the money comes from" subtitle={`${team.name}, ${LATEST}. Teams do not publish line-item revenue, so most components are unavailable at team level; league benchmarks are shown for context.`}>
         <dl className="divide-y divide-white/10">
@@ -234,6 +239,16 @@ export function FinancesDashboard() {
             <FigureRow key={n} name={n} figure={unavailable('Not published at team level', `${LATEST} season`)} />
           ))}
         </dl>
+        {attendance && (
+          <div className="mt-5" id="attendance">
+            <h3 className="font-semibold">Home attendance</h3>
+            <dl className="divide-y divide-white/10">
+              <FigureRow name={`Average per game, 2026–27 (${attendance[0]} games)`} format="number" figure={{ value: attendance[2], label: 'Reported', period: `Through ${ATTENDANCE_THROUGH}`, note: `${attendance[1].toLocaleString('en-US')} in total`, source: ATTENDANCE_NOW_SOURCE }} />
+              <FigureRow name="Average per game, 2024–25" format="number" figure={{ value: attendance[4], label: 'Reported', period: 'Full regular season', note: `${attendance[3].toLocaleString('en-US')} in total`, source: ATTENDANCE_FULL_SOURCE }} />
+              <FigureRow name="Full 2025–26 season" figure={unavailable('No complete table could be read from a public source')} />
+            </dl>
+          </div>
+        )}
         {teamChampionships.length > 0 && (
           <p className="mt-3 text-sm text-slate-300">
             Home attendance for title seasons is on the{' '}

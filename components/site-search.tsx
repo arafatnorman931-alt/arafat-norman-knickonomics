@@ -19,6 +19,7 @@ const PAGES: Result[] = [
   { title: 'NBA Champions', subtitle: 'Championship rosters, salaries and history', href: '/champions', kind: 'Page' },
   { title: 'NBA Player Model', subtitle: '2026–27 rankings, salaries, cap manager, injuries, trade machine and trade block', href: '/nba-model', kind: 'Page' },
   { title: 'NBA Analytics Lab', subtitle: 'Player rankings, comparison, awards and custom statistical weights', href: '/analytics-lab', kind: 'Page' },
+  { title: 'Contracts and salary cap', subtitle: 'Cap history, max and rookie deals, extensions, career earnings', href: '/contracts', kind: 'Page' },
   { title: 'Team finances', subtitle: 'Revenue, expenses, statements, valuation', href: '/finances', kind: 'Page' },
   { title: 'Compare champions', subtitle: 'Side-by-side championship economics', href: '/compare', kind: 'Page' },
   { title: 'Financial simulator', subtitle: 'Model revenue, costs and profit', href: '/simulator', kind: 'Page' },
