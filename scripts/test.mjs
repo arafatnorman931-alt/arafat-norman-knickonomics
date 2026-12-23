@@ -467,6 +467,33 @@ test('rare feats: every claim on every profile has a rule, coverage and a count 
 })
 const vm = await import('@/lib/value/model')
 const vd = await import('@/lib/value/data')
+const scan = await import('@/lib/shooting/archive-scan')
+const curated = await import('@/lib/shooting/history')
+const { nbaPersonId: personId } = await import('@/lib/media')
+test('50–40–90 scan: finds the official seasons of its years, and only those', () => {
+  const official = curated.OFFICIAL_MEMBER_SEASONS.map((m) => `${personId(m.id)}|${Number(m.season.slice(0, 4)) + 1}`).filter((k) => Number(k.split('|')[1]) <= 2010).sort()
+  eq(official.length, 9)
+  eq(scan.SCAN.filter((r) => r.hit && r.then).map((r) => `${r.id}|${r.end}`).sort(), official)
+  eq(scan.SCAN.filter((r) => r.hit && !r.then).map((r) => `${r.name} ${r.end}`).sort(), ['Jose Calderon 2008', 'Steve Kerr 1996'])
+  eq(scan.SCAN.filter((r) => r.hit && r.then && !r.today).map((r) => r.name), ['Dirk Nowitzki'])
+  const first = scan.SCAN.filter((r) => !r.hit && r.then)[0]
+  eq([first.name, first.end, first.short, first.makes], ['Steve Nash', 2007, 0.1, 1])
+  eq([1980, 1990, 1991, 1994, 1995, 1997, 1998, 1999, 2000, 2010].map((y) => scan.minimumsThen(y).tp), [25, 25, 50, 50, 82, 82, 55, 34, 55, 55])
+})
+test('50–40–90 scan: the archive agrees with the Basketball-Reference rows on the page', () => {
+  const by = new Map(hist.ROWS.filter((r) => r.phase === 0).map((r) => [`${r.id}|${r.end}`, r]))
+  let same = 0, close = 0
+  for (const s of curated.historySeasons()) {
+    const end = Number(s.season.slice(0, 4)) + 1
+    if (end > 2010) continue
+    const r = by.get(`${personId(s.playerId)}|${end}`)
+    if (!r) throw new Error(`missing ${s.name} ${s.season}`)
+    const off = Math.max(...['g', 'fg', 'fga', 'tp', 'tpa', 'ft', 'fta'].map((k) => Math.abs(r[k] - s[k])))
+    if (off > 2) throw new Error(`${s.name} ${s.season} differs by ${off}`)
+    if (off) close++; else same++
+  }
+  ok(same >= 119 && close <= 5, `${same} the same, ${close} within two`)
+})
 test('value index: hand-worked example', () => {
   const p = (id, z, salary) => ({ id, name: id, team: '', pos: '', note: '', salary, z, pct: z })
   const r = vm.rate([p('a', [2, 0], 10), p('b', [0, 0], 30), p('c', [-2, 0], 20), p('d', [1, 0], null)], [1, 0], 50)

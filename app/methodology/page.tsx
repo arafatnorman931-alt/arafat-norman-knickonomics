@@ -157,7 +157,8 @@ export default function MethodologyPage() {
           <li>&ldquo;Qualified&rdquo; uses today&apos;s minimums (300 FG, 82 3P, 125 FT made), prorated for shortened seasons. Earlier eras used other minimums, so older near misses are judged by today&apos;s rule.</li>
           <li>In the current season a player is &ldquo;on pace&rdquo; when his makes clear the minimums prorated by the most games any player has played so far (a proxy for team games).</li>
           <li>&ldquo;Makes short&rdquo; = the fewest misses that would have had to go in, with the same attempts, to reach the published threshold.</li>
-          <li>Near-miss lists cover the full careers of the tracked shooters, not every season in NBA history.</li>
+          <li>The main near-miss list covers the full careers of the tracked shooters and uses today&apos;s minimums.</li>
+          <li>&ldquo;Every shooter&rdquo; checks every player season from 1979–80 to 2009–10 in the DatabaseBasketball archive, using the minimums in force that season or, if you choose, today&apos;s. That scan finds the nine official seasons of those years and no others.</li>
         </ul>
         <p className="mt-3 rounded-lg border border-amber-300/40 bg-amber-300/10 p-3 text-amber-50">
           <strong>Temporary ranking formula.</strong> {RANKING_FORMULA.summary} It is a placeholder written by
