@@ -441,6 +441,38 @@ test('contract offers respect the maximum, the minimum and age', () => {
   const o = wo.offer(80e6, 24, 3, 100e6, 0.25, 1e6); ok(o.capped && o.yearly.every((n) => n === 25e6)); ok(wo.offer(0.5e6, 30, 2, 100e6, 0.3, 1e6).yearly.every((n) => n === 1e6))
   const old = wo.offer(20e6, 34, 3, 100e6, 0.35, 1e6), young = wo.offer(20e6, 21, 3, 100e6, 0.35, 1e6); ok(old.total < 60e6 && young.total > 60e6)
 })
+const { ask, bestSet, safeContext } = await import('../lib/ask/answer.ts')
+const { QUESTIONS } = await import('./ask-questions.mjs')
+const { rowsOf: archiveOf } = await import('../lib/history/store.ts')
+test(`Ask ABO: ${QUESTIONS.length} questions reach the right topic and say what they must`, () => {
+  let prev = null; const bad = []
+  for (const [q, topic, must, follow] of QUESTIONS) {
+    const a = ask(q, follow ? prev : null), got = a.context?.plan.topic ?? '-', all = JSON.stringify([a.title, a.text, a.blocks, a.read]); prev = a.context
+    if (!(a.context ? got === topic : topic.startsWith('missing') || ['outside', 'empty'].includes(topic)) || !all.includes(must)) bad.push(`${q} -> ${got}: ${a.title}`)
+    if (/NaN|undefined|Infinity|\[object/.test(all)) bad.push(`${q}: broken value`)
+  }
+  eq(bad, [])
+})
+test('Ask ABO numbers match a separate calculation from the raw rows', () => {
+  const cellOf = (q, i, j) => ask(q).blocks.find((b) => b.type === 'table').rows[i].cells[j]
+  const sum = (id, k) => archiveOf(id, 0).reduce((t, r) => t + (r[k] ?? 0), 0)
+  eq(cellOf('Who scored the most career points?', 0, 2), sum('76003', 'pts'))
+  const bw = cellOf('worst free throw shooters with 400 games', 0, 2); ok(Math.abs(bw - sum('1112', 'ft') / sum('1112', 'fta')) < 1e-9, `Ben Wallace ${bw}`)
+  const combo = ask('players who averaged 30 points, 10 rebounds and 5 assists').blocks[0].rows, r1 = (n) => Math.round(n * 10) / 10
+  for (const r of combo) { const [name, s] = r.cells, end = Number(s.slice(0, 4)) + 1, l = [...archiveOf(r.nba, 0)].find((x) => x.end === end); if (l) ok(r1(l.pts / l.g) >= 30 && r1(l.trb / l.g) >= 10 && r1(l.ast / l.g) >= 5, `${name} ${s}`) }
+  const pay = ask('Who are the highest-paid players?').blocks[0].rows; ok(pay.every((r, i) => i === 0 || pay[i - 1].cells[1] >= r.cells[1])); eq(pay[0].cells[1], sd.SALARIES[0].salary)
+})
+test('Ask ABO never lets a request change the rules: bad context is dropped and hostile text is only text', () => {
+  eq(safeContext({ plan: { topic: 'constructor' }, ids: [] }), null); eq(safeContext('x'), null)
+  const c = safeContext({ plan: { topic: 'leaders', stat: '__proto__', limit: 1e9, conds: [{ stat: 'toString', op: 'min', value: 1 }], teams: ['<b>'] }, ids: ['../x', '893'] }); eq([c.plan.stat, c.plan.limit, c.plan.conds, c.plan.teams, c.ids], ['pts', 10, [], [], ['893']])
+  for (const q of ['<script>alert(1)</script>', "'; DROP TABLE players; --", 'process.env', '('.repeat(290), 'a '.repeat(150)]) ok(ask(q).title)
+})
+test('best roster search stays inside the budget and beats a simple greedy pick', () => {
+  const pool = rd.POOL.filter((m) => m.games >= 10 && m.mpg >= 15), t = bestSet(pool, 60e6, 5, true), worthOf = (l) => l.reduce((x, m) => x + Math.max(0, rm.impact(m) + 2) * Math.min(36, m.mpg), 0)
+  eq(t.length, 5); ok(t.reduce((x, m) => x + m.salary, 0) <= 60e6); eq([t.filter((m) => m.pos.includes('G')).length, t.filter((m) => m.pos.includes('C')).length], [2, 1])
+  let left = 60e6; const g = [], need = { G: 2, F: 2, C: 1 }; for (const m of [...pool].sort((a, b) => rm.impact(b) - rm.impact(a))) { const k = m.pos.includes('C') ? 'C' : m.pos.includes('G') ? 'G' : 'F'; if (need[k] && m.salary <= left) { g.push(m); need[k]--; left -= m.salary } }
+  ok(worthOf(t) >= worthOf(g))
+})
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
   const d = store.HISTORY.map((x) => x.date)

@@ -223,6 +223,19 @@ export default function MethodologyPage() {
         <p className="mt-2">To be rated, a player needs 25% of his team’s games, 10 minutes a game and a listed salary. Limits: part-season results are compared with full-season salaries by share, so early numbers move a lot. BPM measures defense only roughly. Missed games lower value whatever the reason. The model has not been tested on past seasons, because full past salary lists are not on file.</p>
       </Section>
 
+      <Section id="ask" title="Ask ABO">
+        <p>Ask ABO reads a question with rules, not with an AI service. It looks for players, teams, seasons, statistics, amounts and conditions, then runs a fixed calculation on this site’s own data. The numbers are never written by a language model.</p>
+        <p>It can misread a question. When it cannot use part of one, it says which words it left out. Unusual wording can still slip past that check, so read the title of each answer: it says what was looked up.</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>A single year means the season that ended then: 2005 is 2004–05. “The 1990s” means 1990–91 to 1999–00.</li>
+          <li>Per-game lists need 70% of the season’s games, or 5 playoff games. Percentages and PER also need 1,500 minutes. Career averages need up to 400 games.</li>
+          <li>“Prime” means a player’s best three seasons in a row on file by PER. Age is his age on February 1 of that season.</li>
+          <li>Full statistics cover 1946–47 to 2009–10 and this season. Game-by-game records, buyouts, trades and career coaching records are not on file, and the answer says so.</li>
+          <li>Best rosters come from an exact search over salaries in steps of $250,000.</li>
+          <li>Questions are not stored on the server. Recent questions are kept in your own browser until you clear them.</li>
+        </ul>
+      </Section>
+
       <Section id="player-worth" title="What Is This Player Worth?">
         <ul className="list-disc space-y-1 pl-5">
           <li>His production: rated players’ total pay, shared by (BPM + 2) × minutes. With “played every game” on, his minutes are counted for every team game.</li>

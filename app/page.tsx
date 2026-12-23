@@ -1,3 +1,4 @@
+import { AskBox } from '@/components/ask/ask-box'
 import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
@@ -52,6 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
         <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Discover the Realm of Basketball Analytics</p>
       </header>
+      <AskBox className="mb-6" />
       <section aria-label="Money" className="mb-12">
         <ul className="grid gap-3 md:grid-cols-3">
           {[

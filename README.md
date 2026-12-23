@@ -16,6 +16,7 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/player-salary` | **Player Salary** — salaries ranked, ABO ROI and Salary Efficiency Index, salary-versus-production chart, contract steals (`lib/salary/`). |
 | `/team-salary` | **Team Salary** — payroll and efficiency rankings, cost per win, price of the last 30 titles, salary split. |
 | `/unfulfilling-salaries` | **Unfulfilling Salaries** — researched contracts ranked by the ABO Finesse Index, records, comparison, and a story page per contract (`lib/finessors/`). |
+| `/ask` | **Ask ABO** — questions in plain English, read by rules (`lib/ask/understand.ts`) and answered by calculation (`lib/ask/answer.ts`) through `POST /api/ask`. No AI service is used. |
 | `/player-worth` | **What Is This Player Worth?** — fair salary from three readings, similar players, and a fair new contract by length (`lib/worth/`). |
 | `/roster-builder` | **Build Your Own Roster** — Salary Cap Challenge and Realistic GM mode with cap, tax, apron, trade and exception rules (`lib/roster/`). |
 | `/contracts` | **Contracts and salary cap** — cap, tax and apron history, maximum and rookie contracts, extension values and timelines, career earnings, then-and-now converter (`lib/contracts.ts`). |
