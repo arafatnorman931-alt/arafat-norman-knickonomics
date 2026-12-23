@@ -30,7 +30,7 @@ export function toRow(r, phase) {
 /** Points must equal 2 × field goals + threes + free throws, and makes can never exceed attempts. */
 export const valid = (r) => r[3] > 0 && r[11] <= r[12] && r[15] <= r[16] && (r[13] ?? 0) <= (r[14] ?? 0) && r[5] === 2 * r[11] + (r[13] ?? 0) + r[15]
 
-export function buildArchive({ regular, playoffs, players, draft, allstar, ids, names }) {
+export function buildArchive({ regular, playoffs, players, draft, allstar, ids, names, typos = {} }) {
   const idOf = (r) => { const code = r.ilkid.toUpperCase(); return ids[code === 'SMITHCH01' && num(r.year) > 1997 ? 'SMITHCH03' : code] }
   const nba = (r) => r.leag !== 'A'
   const out = new Map(), teams = new Map(), unmatched = new Set()
@@ -61,7 +61,7 @@ export function buildArchive({ regular, playoffs, players, draft, allstar, ids, 
   const info = new Map(players.map((p) => [p.ilkid.toUpperCase(), p]))
   const picks = new Map(draft.filter((d) => d.leag === 'N' && d.ilkid && d.ilkid !== 'NULL').map((d) => [d.ilkid.toUpperCase(), d]))
   const stars = new Map()
-  for (const s of allstar) if (s.leag === 'N') { const id = idOf(s); if (id) stars.set(id, new Set([...(stars.get(id) ?? []), num(s.year) + 1])) }
+  for (const s of allstar) if (s.leag === 'N') { const id = idOf(s) ?? typos[s.ilkid.toUpperCase()]; if (!id) throw new Error('All-Star without a player: ' + s.ilkid + ' ' + s.lastname); stars.set(id, new Set([...(stars.get(id) ?? []), num(s.year) + 1])) }
   const clean = (v) => (v && v !== 'NULL' ? v : null)
   for (const code of Object.keys(ids)) {
     const id = ids[code]
@@ -79,7 +79,8 @@ export function buildArchive({ regular, playoffs, players, draft, allstar, ids, 
       college: clean(p?.college) ?? old.college ?? null,
       born: born && !/^(0|1[0-8]|2)/.test(born) ? born : old.born ?? null,
       draft: d && num(d.draft_round) ? [num(d.draft_year), num(d.draft_round), num(d.selection), d.team.toUpperCase()] : old.draft ?? null,
-      teams: seen, stars: [...(stars.get(id) ?? [])].sort((a, b) => a - b),
+      teams: seen, // The archive lists one star before his first season; nobody can be picked before his debut.
+      stars: [...(stars.get(id) ?? [])].filter((y) => y >= Math.min(...out.get(String(id)).map((r) => r[0]))).sort((a, b) => a - b),
     }
   }
   for (const id of out.keys()) if (!names.has(id)) throw new Error('archive maps to an ID outside the player list: ' + id)
@@ -91,9 +92,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = process.argv[process.argv.indexOf('--dir') + 1]
   if (!process.argv.includes('--dir') || !dir) { console.error('Pass --dir <archive data folder>'); process.exit(1) }
   const csv = (f) => parseCsv(readFileSync(`${dir}/${f}.csv`, 'utf8'))
-  const { matched, reviewed } = JSON.parse(readFileSync(root + 'data/careers/archive-ids.json', 'utf8'))
+  const { matched, reviewed, allStarTypos } = JSON.parse(readFileSync(root + 'data/careers/archive-ids.json', 'utf8'))
   const names = new Map(JSON.parse(readFileSync(root + 'data/players/nba-list.json', 'utf8')).players.map(([id, n]) => [String(id), n]))
-  const { rows, bio, invalid, unmatched } = buildArchive({ regular: csv('player_regular_season'), playoffs: csv('player_playoffs'), players: csv('players'), draft: csv('draft'), allstar: csv('player_allstar'), ids: { ...matched, ...reviewed }, names })
+  const { rows, bio, invalid, unmatched } = buildArchive({ regular: csv('player_regular_season'), playoffs: csv('player_playoffs'), players: csv('players'), draft: csv('draft'), allstar: csv('player_allstar'), ids: { ...matched, ...reviewed }, names, typos: allStarTypos })
   const all = [...rows.values()].flat()
   const span = (phase) => { const y = all.filter((r) => r[1] === phase).map((r) => r[0]); return [Math.min(...y), Math.max(...y)] }
   const reportPath = root + 'data/careers/archive-report.json'

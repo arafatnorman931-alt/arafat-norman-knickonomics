@@ -417,6 +417,13 @@ test('archive: players who share a name were matched to the right person', () =>
   eq([span('698'), span('77144')], [[1982, 1999], [1978, 1987]]) // two Eddie Johnsons
   eq([span('293')[1] <= 1997, span('1520')], [true, [1998, 2006]]) // a mixed-up Charles Smith record is split
 })
+test('archive: All-Star selections survive misspelled source codes', () => {
+  const n = (name) => hist.bioOf(idFor(name)).stars.length
+  eq([n("Shaquille O'Neal"), n('Michael Jordan'), n('Kareem Abdul-Jabbar'), n('Magic Johnson')], [15, 14, 19, 12])
+  // The source leaves out some players who were picked but did not play, so counts are published as minimums.
+  ok(n('Karl Malone') === 13 && hist.factsFor(idFor('Karl Malone')).every((f) => f.kind !== 'All-Star' || f.title.startsWith('At least 13')), 'minimum wording')
+  for (const [id] of hist.INDEX.map((p) => [p.id])) { const b = hist.bioOf(id), r = hist.rowsOf(id); if (b?.stars.length && b.stars[0] < r[0].end) throw new Error('All-Star before his debut: ' + hist.nameOf(id)) }
+})
 test('archive: PER is scaled to 15 and lands on well-known peak seasons', () => {
   const per = (n, y) => hist.advancedOf(hist.rowsOf(idFor(n), 0).find((r) => r.end === y)).per
   for (const [n, y, v] of [['Michael Jordan', 1988, 31.7], ['LeBron James', 2009, 31.7], ["Shaquille O'Neal", 2000, 30.6], ['Tracy McGrady', 2003, 30.3]]) ok(Math.abs(per(n, y) - v) < 0.3, `${n} ${y}: ${per(n, y)}`)
