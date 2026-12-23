@@ -395,6 +395,7 @@ test('every researched contract has sources, sane numbers and no division by zer
     ok(f.cost > 0 && f.cost <= f.total && f.low <= f.value && f.value <= f.high && f.games <= f.possible, f.slug)
     ok(Math.abs(f.rows.reduce((t, r) => t + (r.pay ?? 0), 0) - f.cost) < 1, `${f.slug}: season pay does not add up`)
     ok([f.perGame, f.perMinute, f.perPoint].every((v) => v === null || Number.isFinite(v)), f.slug)
+    ok(f.gap > 0, `${f.slug}: returned its full value, so it should not be ranked`)
     ok(f.range[0] <= f.rank && f.rank <= f.range[1], f.slug)
   }
 })

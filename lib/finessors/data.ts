@@ -20,7 +20,7 @@ export type Finessor = Omit<Contract, 'stats' | 'nba'> & {
   perGame: number | null; perMinute: number | null; perPoint: number | null; zero: { seasons: number; pay: number }; idle: { seasons: number; pay: number }; parts: Parts; index: number; level: string; rank: number; range: [number, number]; before: number; during: number; rows: Row[]; stars: string[]; worst: Row
 }
 const base = CONTRACTS.map((c) => {
-  const lines = linesOf(c), ends = Array.from({ length: c.counted && c.slug !== 'luol-deng-2016' ? c.until - c.first + 1 : c.years }, (_, i) => c.first + i)
+  const lines = linesOf(c), ends = Array.from({ length: c.seasons ?? c.years }, (_, i) => c.first + i)
   const cost = c.counted ?? c.total, caps = ends.reduce((t, e) => t + capOf(e), 0), share = cost / caps
   const under = lines.filter((l) => l.end >= c.first && l.end <= c.until && ends.includes(l.end))
   const prior = lines.filter((l) => l.end < c.first && l.end >= c.first - 3)
