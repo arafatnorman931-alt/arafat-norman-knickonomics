@@ -17,10 +17,10 @@
   },
   "indexed": 5201,
   "playersWithArchive": 3472,
-  "regularRows": 16771,
+  "regularRows": 16770,
   "playoffRows": 7492,
   "unmatchedOrAmbiguous": 130,
-  "invalidRowsSkipped": 6,
+  "invalidRowsSkipped": 7,
   "shards": 16,
   "partial": true,
   "sourceBlobs": {
