@@ -2,6 +2,7 @@
 // Data and calculation tests. No dependencies:
 //   node --import ./scripts/lib/register.mjs scripts/test.mjs      (or: pnpm test)
 
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -281,6 +282,39 @@ test('award races follow their pools; team races hold 15, 10 and up to 10', () =
   for (const id of ['mvp', 'dpoy', 'roy', 'smoy']) { const r = store.race(id); ok(r.length > 0 && r.every((x, i) => i === 0 || r[i - 1].score >= x.score) && r.every((x) => pmodel.RACE_RULES[id].test(x.player, store.LEAGUE_GAMES)), id) }
   eq([store.race('all-nba').length, store.race('all-defensive').length, store.race('mip').length], [15, 10, 0])
   ok(store.race('all-rookie').every((r) => r.player.rookie), 'non-rookie in All-Rookie')
+})
+const { AWARD_WINNERS, mostWins, seasonOf } = await import('../lib/awards/winners.ts')
+const { calibration: recalibrate } = await import('./lib/backtest.mjs')
+test('award winners: every season present, once, and in step with the source file', () => {
+  execFileSync(process.execPath, ['--import', './scripts/lib/register.mjs', 'scripts/build-award-winners.mjs', '--check'], { stdio: 'pipe' })
+  const first = { mvp: 1956, dpoy: 1983, roy: 1953, smoy: 1983, mip: 1986, clutch: 2023, coy: 1963, fmvp: 1969, 'all-nba': 1947, 'all-defensive': 1969, 'all-rookie': 1963 }
+  for (const [a, from] of Object.entries(first)) {
+    const ends = [...new Set(AWARD_WINNERS[a].map((w) => w.end))].sort()
+    eq(ends, Array.from({ length: 2026 - from + 1 }, (_, i) => from + i), a)
+    for (const e of ends) for (const t of [...new Set(AWARD_WINNERS[a].filter((w) => w.end === e).map((w) => w.tier))]) {
+      const ws = AWARD_WINNERS[a].filter((w) => w.end === e && w.tier === t)
+      eq(new Set(ws.map((w) => w.name)).size, ws.length, `${a} ${e} repeats a name`)
+      ok(t ? ws.length >= 5 : ws.length === 1 || ws.every((w) => w.tie), `${a} ${e}: ${ws.length} winners`)
+    }
+  }
+})
+test('award winners agree with every loaded ballot and with known career totals', () => {
+  for (const v of awardsA.allScored()) eq(AWARD_WINNERS[v.award].filter((w) => seasonOf(w.end) === v.season).map((w) => w.name), [v.candidates[0].name], `${v.award} ${v.season}`)
+  const lead = (a) => { const t = mostWins(AWARD_WINNERS[a])[0]; return [t.name, t.count] }
+  eq([lead('mvp'), lead('fmvp'), lead('all-nba'), lead('all-defensive')], [['Kareem Abdul-Jabbar', 6], ['Michael Jordan', 6], ['LeBron James', 21], ['Tim Duncan', 15]])
+})
+test('race estimates cover the whole pool, total 100.00% and follow the model order', () => {
+  for (const id of ['mvp', 'dpoy', 'roy', 'smoy']) {
+    const c = store.raceChances(id)
+    eq([...c.shares.values()].reduce((a, b) => a + b, 0), 10000, id)
+    eq(c.pool, store.SCORED.filter((p) => pmodel.RACE_RULES[id].test(p, store.LEAGUE_GAMES)).length, id)
+    const top = store.race(id).map((r) => c.shares.get(r.id))
+    ok(top.every((v, i) => v !== undefined && (i === 0 || top[i - 1] >= v)), `${id} order: ${top}`)
+  }
+  eq([store.raceChances('all-nba'), store.raceChances('coy')], [null, null])
+})
+test('the stored track record is what the formulas really score on past seasons', () => {
+  eq(JSON.parse(JSON.stringify(recalibrate())), JSON.parse(readFileSync(new URL('../data/awards/calibration.json', import.meta.url), 'utf8')))
 })
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {

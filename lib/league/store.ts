@@ -1,12 +1,14 @@
 // The site's single source for current-season player data. Pages import from here, not from the
 // JSON files, so every page shows the same numbers with the same dates.
+import calibration from '@/data/awards/calibration.json'
+import { largestRemainder } from '@/lib/awards/percentages'
 import leagueJson from '@/data/league/current.json'
 import totalsJson from '@/data/current-season.json'
 import historyJson from '@/data/league/rank-history.json'
 import { mergeLeague } from '@/lib/league/merge.mjs'
 import { applyMoves, mergePosts } from '@/lib/news/news.mjs'
 import postsJson from '@/data/news/posts.json'
-import { runRace, scorePlayers } from '@/lib/league/player-model.mjs'
+import { runRace, raceWeights, scorePlayers } from '@/lib/league/player-model.mjs'
 
 export type Src = { label: string; url: string }
 export type Injury = { id: string; name: string; team: string; status: 'O' | 'D' | 'S'; part: string; updated: string; timeline: string; note: string }
@@ -38,6 +40,21 @@ export const teamGames = (r: LeagueRow) => teamMax.get(r.statTeam) ?? r.g
 const scored = scorePlayers(LEAGUE_ROWS) as { players: Scored[]; maxG: number }
 export const SCORED = scored.players
 export const race = (id: string, limit = 10) => runRace(scored, id, limit) as RaceRow[]
+
+/** ABO's estimate for one winner, in hundredths of a percent. The whole pool adds up to exactly 10,000. */
+export type RaceChance = { shares: Map<string, number>; pool: number }
+const chances = new Map<string, RaceChance>()
+export function raceChances(id: string): RaceChance | null {
+  const c = (calibration.races as Record<string, { steepness: number }>)[id]
+  if (!c) return null
+  const had = chances.get(id)
+  if (had) return had
+  const w = raceWeights(scored, id, c.steepness) as { id: string; weight: number }[]
+  const h = largestRemainder(w.map((x) => x.weight))
+  const out = { shares: new Map(w.map((x, i) => [x.id, h[i]])), pool: w.length }
+  chances.set(id, out)
+  return out
+}
 
 export type HistoryDay = { date: string; cats: Record<string, [string, number][]> }
 export const HISTORY = (historyJson as unknown as { season: string; days: HistoryDay[] }).days

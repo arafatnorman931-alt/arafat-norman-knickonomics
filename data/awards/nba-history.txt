@@ -1,0 +1,468 @@
+# Award winners copied from NBA.com's award-history pages (see scripts/build-award-winners.mjs for the addresses).
+# Individual awards: "= id first-season-end", then one winner per season from oldest to newest: Name|TEAM. "+" joins co-winners.
+# Teams: "= id", then "season-end tier names". An asterisk marks a tie listed by NBA.com.
+= mvp 1956
+Bob Pettit|STL;Bob Cousy|BOS;Bill Russell|BOS;Bob Pettit|STL;Wilt Chamberlain|PHW;Bill Russell|BOS;Bill Russell|BOS;Bill Russell|BOS;Oscar Robertson|CIN;Bill Russell|BOS
+Wilt Chamberlain|PHI;Wilt Chamberlain|PHI;Wilt Chamberlain|PHI;Wes Unseld|BAL;Willis Reed|NYK;Kareem Abdul-Jabbar|MIL;Kareem Abdul-Jabbar|MIL;Dave Cowens|BOS;Kareem Abdul-Jabbar|MIL;Bob McAdoo|BUF
+Kareem Abdul-Jabbar|LAL;Kareem Abdul-Jabbar|LAL;Bill Walton|POR;Moses Malone|HOU;Kareem Abdul-Jabbar|LAL;Julius Erving|PHI;Moses Malone|HOU;Moses Malone|PHI;Larry Bird|BOS;Larry Bird|BOS
+Larry Bird|BOS;Magic Johnson|LAL;Michael Jordan|CHI;Magic Johnson|LAL;Magic Johnson|LAL;Michael Jordan|CHI;Michael Jordan|CHI;Charles Barkley|PHX;Hakeem Olajuwon|HOU;David Robinson|SAS
+Michael Jordan|CHI;Karl Malone|UTA;Michael Jordan|CHI;Karl Malone|UTA;Shaquille O'Neal|LAL;Allen Iverson|PHI;Tim Duncan|SAS;Tim Duncan|SAS;Kevin Garnett|MIN;Steve Nash|PHX
+Steve Nash|PHX;Dirk Nowitzki|DAL;Kobe Bryant|LAL;LeBron James|CLE;LeBron James|CLE;Derrick Rose|CHI;LeBron James|MIA;LeBron James|MIA;Kevin Durant|OKC;Stephen Curry|GSW
+Stephen Curry|GSW;Russell Westbrook|OKC;James Harden|HOU;Giannis Antetokounmpo|MIL;Giannis Antetokounmpo|MIL;Nikola Jokić|DEN;Nikola Jokić|DEN;Joel Embiid|PHI;Nikola Jokić|DEN;Shai Gilgeous-Alexander|OKC;Shai Gilgeous-Alexander|OKC
+= dpoy 1983
+Sidney Moncrief|MIL;Sidney Moncrief|MIL;Mark Eaton|UTA;Alvin Robertson|SAS;Michael Cooper|LAL;Michael Jordan|CHI;Mark Eaton|UTA;Dennis Rodman|DET;Dennis Rodman|DET;David Robinson|SAS
+Hakeem Olajuwon|HOU;Hakeem Olajuwon|HOU;Dikembe Mutombo|DEN;Gary Payton|SEA;Dikembe Mutombo|ATL;Dikembe Mutombo|ATL;Alonzo Mourning|MIA;Alonzo Mourning|MIA;Dikembe Mutombo|PHI;Ben Wallace|DET
+Ben Wallace|DET;Ron Artest|IND;Ben Wallace|DET;Ben Wallace|DET;Marcus Camby|DEN;Kevin Garnett|BOS;Dwight Howard|ORL;Dwight Howard|ORL;Dwight Howard|ORL;Tyson Chandler|NYK
+Marc Gasol|MEM;Joakim Noah|CHI;Kawhi Leonard|SAS;Kawhi Leonard|SAS;Draymond Green|GSW;Rudy Gobert|UTA;Rudy Gobert|UTA;Giannis Antetokounmpo|MIL;Rudy Gobert|UTA;Marcus Smart|BOS;Jaren Jackson Jr.|MEM;Rudy Gobert|MIN;Evan Mobley|CLE;Victor Wembanyama|SAS
+= roy 1953
+Don Meineke|FTW;Ray Felix|BAL;Bob Pettit|MLH;Maurice Stokes|ROC;Tom Heinsohn|BOS;Woody Sauldsberry|PHW;Elgin Baylor|MNL;Wilt Chamberlain|PHW;Oscar Robertson|CIN;Walt Bellamy|CHP
+Terry Dischinger|CHZ;Jerry Lucas|CIN;Willis Reed|NYK;Rick Barry|SFW;Dave Bing|DET;Earl Monroe|BAL;Wes Unseld|BAL;Kareem Abdul-Jabbar|MIL;Geoff Petrie|POR+Dave Cowens|BOS;Sidney Wicks|POR
+Bob McAdoo|BUF;Ernie DiGregorio|BUF;Jamaal Wilkes|GSW;Alvan Adams|PHX;Adrian Dantley|BUF;Walter Davis|PHX;Phil Ford|KCK;Larry Bird|BOS;Darrell Griffith|UTA;Buck Williams|NJN
+Terry Cummings|SDC;Ralph Sampson|HOU;Michael Jordan|CHI;Patrick Ewing|NYK;Chuck Person|IND;Mark Jackson|NYK;Mitch Richmond|GSW;David Robinson|SAS;Derrick Coleman|NJN;Larry Johnson|CHH
+Shaquille O'Neal|ORL;Chris Webber|GSW;Jason Kidd|DAL+Grant Hill|DET;Damon Stoudamire|TOR;Allen Iverson|PHI;Tim Duncan|SAS;Vince Carter|TOR;Steve Francis|HOU+Elton Brand|CHI;Mike Miller|ORL;Pau Gasol|MEM
+Amar'e Stoudemire|PHX;LeBron James|CLE;Emeka Okafor|CHA;Chris Paul|NOK;Brandon Roy|POR;Kevin Durant|SEA;Derrick Rose|CHI;Tyreke Evans|SAC;Blake Griffin|LAC;Kyrie Irving|CLE
+Damian Lillard|POR;Michael Carter-Williams|PHI;Andrew Wiggins|MIN;Karl-Anthony Towns|MIN;Malcolm Brogdon|MIL;Ben Simmons|PHI;Luka Dončić|DAL;Ja Morant|MEM;LaMelo Ball|CHA;Scottie Barnes|TOR;Paolo Banchero|ORL;Victor Wembanyama|SAS;Stephon Castle|SAS;Cooper Flagg|DAL
+= smoy 1983
+Bobby Jones|PHI;Kevin McHale|BOS;Kevin McHale|BOS;Bill Walton|BOS;Ricky Pierce|MIL;Roy Tarpley|DAL;Eddie Johnson|PHX;Ricky Pierce|MIL;Detlef Schrempf|IND;Detlef Schrempf|IND
+Clifford Robinson|POR;Dell Curry|CHH;Anthony Mason|NYK;Toni Kukoc|CHI;John Starks|NYK;Danny Manning|PHX;Darrell Armstrong|ORL;Rodney Rogers|PHX;Aaron McKie|PHI;Corliss Williamson|DET
+Bobby Jackson|SAC;Antawn Jamison|DAL;Ben Gordon|CHI;Mike Miller|MEM;Leandro Barbosa|PHX;Manu Ginobili|SAS;Jason Terry|DAL;Jamal Crawford|ATL;Lamar Odom|LAL;James Harden|OKC
+J.R. Smith|NYK;Jamal Crawford|LAC;Lou Williams|TOR;Jamal Crawford|LAC;Eric Gordon|HOU;Lou Williams|LAC;Lou Williams|LAC;Montrezl Harrell|LAC;Jordan Clarkson|UTA;Tyler Herro|MIA;Malcolm Brogdon|BOS;Naz Reid|MIN;Payton Pritchard|BOS;Keldon Johnson|SAS
+= mip 1986
+Alvin Robertson|SAS;Dale Ellis|SEA;Kevin Duckworth|POR;Kevin Johnson|PHX;Rony Seikaly|MIA;Scott Skiles|ORL;Pervis Ellison|WSB;Mahmoud Abdul-Rauf|DEN;Don MacLean|WSB;Dana Barros|PHI
+Gheorghe Muresan|WSB;Isaac Austin|MIA;Alan Henderson|ATL;Darrell Armstrong|ORL;Jalen Rose|IND;Tracy McGrady|ORL;Jermaine O'Neal|IND;Gilbert Arenas|GSW;Zach Randolph|POR;Bobby Simmons|LAC
+Boris Diaw|PHX;Monta Ellis|GSW;Hedo Turkoglu|ORL;Danny Granger|IND;Aaron Brooks|HOU;Kevin Love|MIN;Ryan Anderson|ORL;Paul George|IND;Goran Dragic|PHX;Jimmy Butler|CHI
+CJ McCollum|POR;Giannis Antetokounmpo|MIL;Victor Oladipo|IND;Pascal Siakam|TOR;Brandon Ingram|NOP;Julius Randle|NYK;Ja Morant|MEM;Lauri Markkanen|UTA;Tyrese Maxey|PHI;Dyson Daniels|ATL;Nickeil Alexander-Walker|ATL
+= clutch 2023
+De'Aaron Fox|SAC;Stephen Curry|GSW;Jalen Brunson|NYK;Shai Gilgeous-Alexander|OKC
+= coy 1963
+Harry Gallatin|STL;Alex Hannum|SFW;Red Auerbach|BOS;Dolph Schayes|PHI;Johnny Kerr|CHI;Richie Guerin|STL;Gene Shue|BAL;Red Holzman|NYK;Dick Motta|CHI;Bill Sharman|LAL
+Tom Heinsohn|BOS;Ray Scott|DET;Phil Johnson|KCO;Bill Fitch|CLE;Tom Nissalke|HOU;Hubie Brown|ATL;Cotton Fitzsimmons|KCK;Bill Fitch|BOS;Jack McKinney|IND;Gene Shue|WSB
+Don Nelson|MIL;Frank Layden|UTA;Don Nelson|MIL;Mike Fratello|ATL;Mike Schuler|POR;Doug Moe|DEN;Cotton Fitzsimmons|PHX;Pat Riley|LAL;Don Chaney|HOU;Don Nelson|GSW
+Pat Riley|NYK;Lenny Wilkens|ATL;Del Harris|LAL;Phil Jackson|CHI;Pat Riley|MIA;Larry Bird|IND;Mike Dunleavy|POR;Doc Rivers|ORL;Larry Brown|PHI;Rick Carlisle|DET
+Gregg Popovich|SAS;Hubie Brown|MEM;Mike D'Antoni|PHX;Avery Johnson|DAL;Sam Mitchell|TOR;Byron Scott|NOH;Mike Brown|CLE;Scott Brooks|OKC;Tom Thibodeau|CHI;Gregg Popovich|SAS
+George Karl|DEN;Gregg Popovich|SAS;Mike Budenholzer|ATL;Steve Kerr|GSW;Mike D'Antoni|HOU;Dwane Casey|TOR;Mike Budenholzer|MIL;Nick Nurse|TOR;Tom Thibodeau|NYK;Monty Williams|PHX;Mike Brown|SAC;Mark Daigneault|OKC;Kenny Atkinson|CLE;Joe Mazzulla|BOS
+= fmvp 1969
+Jerry West|LAL;Willis Reed|NYK;Kareem Abdul-Jabbar|MIL;Wilt Chamberlain|LAL;Willis Reed|NYK;John Havlicek|BOS;Rick Barry|GSW;Jo Jo White|BOS;Bill Walton|POR;Wes Unseld|WSB
+Dennis Johnson|SEA;Magic Johnson|LAL;Cedric Maxwell|BOS;Magic Johnson|LAL;Moses Malone|PHI;Larry Bird|BOS;Kareem Abdul-Jabbar|LAL;Larry Bird|BOS;Magic Johnson|LAL;James Worthy|LAL
+Joe Dumars|DET;Isiah Thomas|DET;Michael Jordan|CHI;Michael Jordan|CHI;Michael Jordan|CHI;Hakeem Olajuwon|HOU;Hakeem Olajuwon|HOU;Michael Jordan|CHI;Michael Jordan|CHI;Michael Jordan|CHI
+Tim Duncan|SAS;Shaquille O'Neal|LAL;Shaquille O'Neal|LAL;Shaquille O'Neal|LAL;Tim Duncan|SAS;Chauncey Billups|DET;Tim Duncan|SAS;Dwyane Wade|MIA;Tony Parker|SAS;Paul Pierce|BOS
+Kobe Bryant|LAL;Kobe Bryant|LAL;Dirk Nowitzki|DAL;LeBron James|MIA;LeBron James|MIA;Kawhi Leonard|SAS;Andre Iguodala|GSW;LeBron James|CLE;Kevin Durant|GSW;Kevin Durant|GSW;Kawhi Leonard|TOR;LeBron James|LAL;Giannis Antetokounmpo|MIL;Stephen Curry|GSW;Nikola Jokić|DEN;Jaylen Brown|BOS;Shai Gilgeous-Alexander|OKC;Jalen Brunson|NYK
+= all-nba
+1947 1 Max Zaslofsky, Bones McKinney, Joe Fulks, Bob Feerick, Stan Miasek
+1947 2 Frankie Baumholtz, Ernie Calverley, Chick Halbert, John Logan, Fred Scolari
+1948 1 Max Zaslofsky, Howie Dallmar, Joe Fulks, Bob Feerick, Ed Sadowski
+1948 2 Carl Braun, Buddy Jeannette, John Logan, Stan Miasek, Fred Scolari
+1949 1 Max Zaslofsky, Bob Davies, Joe Fulks, Jim Pollard, George Mikan
+1949 2 Bob Feerick, John Logan, Bones McKinney, Arnie Risen, Kenny Sailors
+1950 1 Max Zaslofsky, Bob Davies, Alex Groza, Jim Pollard, George Mikan
+1950 2 Ralph Beard, Frankie Brian, Al Cervi, Fred Schaus, Dolph Schayes
+1951 1 Ralph Beard, Bob Davies, Alex Groza, Ed Macauley, George Mikan
+1951 2 Frankie Brian, Vern Mikkelsen, Joe Fulks, Dick McGuire, Dolph Schayes
+1952 1 George Mikan, Bob Cousy, Ed Macauley, Paul Arizin, Bob Davies*, Dolph Schayes*
+1952 2 Larry Foust, Vern Mikkelsen, Andy Phillip, Jim Pollard, Bobby Wanzer
+1953 1 George Mikan, Dolph Schayes, Neil Johnston, Bob Cousy, Ed Macauley
+1953 2 Bob Davies, Vern Mikkelsen, Andy Phillip, Bill Sharman, Bobby Wanzer
+1954 1 George Mikan, Dolph Schayes, Neil Johnston, Bob Cousy, Harry Gallatin
+1954 2 Carl Braun, Ed Macauley, Jim Pollard, Paul Seymour, Bobby Wanzer
+1955 1 Bob Pettit, Dolph Schayes, Neil Johnston, Bob Cousy, Larry Foust
+1955 2 Bill Sharman, Paul Seymour, Vern Mikkelsen, Harry Gallatin, Slater Martin
+1956 1 Bob Pettit, Paul Arizin, Neil Johnston, Bob Cousy, Bill Sharman
+1956 2 Maurice Stokes, Dolph Schayes, Clyde Lovellette, Jack George, Slater Martin
+1957 1 Dolph Schayes, Paul Arizin, Bob Pettit, Bob Cousy, Bill Sharman
+1957 2 Maurice Stokes, George Yardley, Neil Johnston, Dick Garmaker, Slater Martin
+1958 1 Dolph Schayes, George Yardley, Bob Pettit, Bob Cousy, Bill Sharman
+1958 2 Maurice Stokes, Cliff Hagan, Bill Russell, Tom Gola, Slater Martin
+1959 1 Elgin Baylor, Bob Pettit, Bill Russell, Bob Cousy, Bill Sharman
+1959 2 Paul Arizin, Cliff Hagan, Dolph Schayes, Richie Guerin, Slater Martin
+1960 1 Elgin Baylor, Bob Pettit, Wilt Chamberlain, Bob Cousy, Gene Shue
+1960 2 Jack Twyman, Dolph Schayes, Bill Russell, Richie Griffin, Bill Sharman
+1961 1 Elgin Baylor, Bob Pettit, Wilt Chamberlain, Bob Cousy, Oscar Robertson
+1961 2 Tom Heinsohn, Dolph Schayes, Bill Russell, Larry Costello, Gene Shue
+1962 1 Elgin Baylor, Bob Pettit, Wilt Chamberlain, Jerry West, Oscar Robertson
+1962 2 Tom Heinsohn, Jack Twyman, Bill Russell, Richie Guerin, Bob Cousy
+1963 1 Elgin Baylor, Bob Pettit, Bill Russell, Jerry West, Oscar Robertson
+1963 2 Tom Heinsohn, Bailey Howell, Wilt Chamberlain, Hal Greer, Bob Cousy
+1964 1 Elgin Baylor, Bob Pettit, Wilt Chamberlain, Jerry West, Oscar Robertson
+1964 2 Tom Heinsohn, Jerry Lucas, Bill Russell, Hal Greer, John Havlicek
+1965 1 Elgin Baylor, Jerry Lucas, Bill Russell, Jerry West, Oscar Robertson
+1965 2 Bob Pettit, Gus Johnson, Wilt Chamberlain, Hal Greer, Sam Jones
+1966 1 Rick Barry, Jerry Lucas, Wilt Chamberlain, Jerry West, Oscar Robertson
+1966 2 John Havlicek, Gus Johnson, Bill Russell, Hal Greer, Sam Jones
+1967 1 Rick Barry, Elgin Baylor, Wilt Chamberlain, Jerry West, Oscar Robertson
+1967 2 Willis Reed, Jerry Lucas, Bill Russell, Hal Greer, Sam Jones
+1968 1 Jerry Lucas, Elgin Baylor, Wilt Chamberlain, Dave Bing, Oscar Robertson
+1968 2 Willis Reed, John Havlicek, Bill Russell, Hal Greer, Jerry West
+1969 1 Billy Cunningham, Elgin Baylor, Wes Unseld, Earl Monroe, Oscar Robertson
+1969 2 Dave DeBusschere, John Havlicek, Willis Reed, Hal Greer, Jerry West
+1970 1 Billy Cunningham, Connie Hawkins, Willis Reed, Walt Frazier, Jerry West
+1970 2 Gus Johnson, John Havlicek, Kareem Abdul-Jabbar, Lou Hudson, Oscar Robertson
+1971 1 Billy Cunningham, John Havlicek, Kareem Abdul-Jabbar, Dave Bing, Jerry West
+1971 2 Gus Johnson, Bob Love, Willis Reed, Walt Frazier, Oscar Robertson
+1972 1 Spencer Haywood, John Havlicek, Kareem Abdul-Jabbar, Walt Frazier, Jerry West
+1972 2 Billy Cunningham, Bob Love, Wilt Chamberlain, Tiny Archibald, Archie Clark
+1973 1 Spencer Haywood, John Havlicek, Kareem Abdul-Jabbar, Tiny Archibald, Jerry West
+1973 2 Elvin Hayes, Rick Barry, Dave Cowens, Walt Frazier, Pete Maravich
+1974 1 Rick Barry, John Havlicek, Kareem Abdul-Jabbar, Gail Goodrich, Walt Frazier
+1974 2 Elvin Hayes, Spencer Haywood, Bob McAdoo, Dave Bing, Norm Van Lier
+1975 1 Rick Barry, Elvin Hayes, Bob McAdoo, Tiny Archibald, Walt Frazier
+1975 2 John Havlicek, Spencer Haywood, Dave Cowens, Phil Chenier, Jo Jo White
+1976 1 Rick Barry, George McGinnis, Kareem Abdul-Jabbar, Pete Maravich, Tiny Archibald
+1976 2 John Havlicek, Elvin Hayes, Dave Cowens, Phil Smith, Randy Smith
+1977 1 Elvin Hayes, David Thompson, Kareem Abdul-Jabbar, Pete Maravich, Paul Westphal
+1977 2 Julius Erving, George McGinnis, Bill Walton, George Gervin, Jo Jo White
+1978 1 Julius Erving, Truck Robinson, Bill Walton, George Gervin, David Thompson
+1978 2 Maurice Lucas, Walter Davis, Kareem Abdul-Jabbar, Pete Maravich, Paul Westphal
+1979 1 Elvin Hayes, Marques Johnson, Moses Malone, George Gervin, Paul Westphal
+1979 2 Bob Dandridge, Walter Davis, Kareem Abdul-Jabbar, Phil Ford, World B. Free
+1980 1 Julius Erving, Larry Bird, Kareem Abdul-Jabbar, George Gervin, Paul Westphal
+1980 2 Dan Roundfield, Marques Johnson, Moses Malone, Dennis Johnson, Gus Williams
+1981 1 Julius Erving, Larry Bird, Kareem Abdul-Jabbar, George Gervin, Dennis Johnson
+1981 2 Adrian Dantley, Marques Johnson, Moses Malone, Tiny Archibald, Otis Birdsong
+1982 1 Julius Erving, Larry Bird, Moses Malone, George Gervin, Gus Williams
+1982 2 Alex English, Bernard King, Robert Parish, Sidney Moncrief, Magic Johnson
+1983 1 Julius Erving, Larry Bird, Moses Malone, Sidney Moncrief, Magic Johnson
+1983 2 Alex English, Buck Williams, Kareem Abdul-Jabbar, George Gervin, Isiah Thomas
+1984 1 Bernard King, Larry Bird, Kareem Abdul-Jabbar, Isiah Thomas, Magic Johnson
+1984 2 Adrian Dantley, Julius Erving, Moses Malone, Sidney Moncrief, Jim Paxson
+1985 1 Bernard King, Larry Bird, Moses Malone, Isiah Thomas, Magic Johnson
+1985 2 Terry Cummings, Ralph Sampson, Kareem Abdul-Jabbar, Sidney Moncrief, Michael Jordan
+1986 1 Dominique Wilkins, Larry Bird, Kareem Abdul-Jabbar, Isiah Thomas, Magic Johnson
+1986 2 Charles Barkley, Alex English, Hakeem Olajuwon, Sidney Moncrief, Alvin Robertson
+1987 1 Kevin McHale, Larry Bird, Hakeem Olajuwon, Michael Jordan, Magic Johnson
+1987 2 Charles Barkley, Dominique Wilkins, Moses Malone, Fat Lever, Isiah Thomas
+1988 1 Charles Barkley, Larry Bird, Hakeem Olajuwon, Michael Jordan, Magic Johnson
+1988 2 Karl Malone, Dominique Wilkins, Patrick Ewing, John Stockton, Clyde Drexler
+1989 1 Charles Barkley, Karl Malone, Hakeem Olajuwon, Michael Jordan, Magic Johnson
+1989 2 Chris Mullin, Tom Chambers, Patrick Ewing, John Stockton, Kevin Johnson
+1989 3 Terry Cummings, Dominique Wilkins, Robert Parish, Dale Ellis, Mark Price
+1990 1 Charles Barkley, Karl Malone, Patrick Ewing, Michael Jordan, Magic Johnson
+1990 2 Larry Bird, Tom Chambers, Hakeem Olajuwon, John Stockton, Kevin Johnson
+1990 3 Chris Mullin, James Worthy, David Robinson, Joe Dumars, Clyde Drexler
+1991 1 Charles Barkley, Karl Malone, David Robinson, Michael Jordan, Magic Johnson
+1991 2 Chris Mullin, Dominique Wilkins, Patrick Ewing, Clyde Drexler, Kevin Johnson
+1991 3 Bernard King, James Worthy, Hakeem Olajuwon, Joe Dumars, John Stockton
+1992 1 Chris Mullin, Karl Malone, David Robinson, Michael Jordan, Clyde Drexler
+1992 2 Charles Barkley, Scottie Pippen, Patrick Ewing, Tim Hardaway, John Stockton
+1992 3 Dennis Rodman, Kevin Willis, Brad Daugherty, Kevin Johnson, Mark Price
+1993 1 Charles Barkley, Karl Malone, Hakeem Olajuwon, Michael Jordan, Mark Price
+1993 2 Larry Johnson, Dominique Wilkins, Patrick Ewing, Joe Dumars, John Stockton
+1993 3 Derrick Coleman, Scottie Pippen, David Robinson, Tim Hardaway, Drazen Petrovic
+1994 1 Scottie Pippen, Karl Malone, Hakeem Olajuwon, John Stockton, Latrell Sprewell
+1994 2 Charles Barkley, Shawn Kemp, David Robinson, Kevin Johnson, Mitch Richmond
+1994 3 Derrick Coleman, Dominique Wilkins, Shaquille O'Neal, Gary Payton, Mark Price
+1995 1 Scottie Pippen, Karl Malone, David Robinson, John Stockton, Anfernee Hardaway
+1995 2 Charles Barkley, Shawn Kemp, Shaquille O'Neal, Gary Payton, Mitch Richmond
+1995 3 Dennis Rodman, Detlef Schrempf, Hakeem Olajuwon, Reggie Miller, Clyde Drexler
+1996 1 Scottie Pippen, Karl Malone, David Robinson, Michael Jordan, Anfernee Hardaway
+1996 2 Grant Hill, Shawn Kemp, Hakeem Olajuwon, Gary Payton, John Stockton
+1996 3 Charles Barkley, Juwan Howard, Shaquille O'Neal, Reggie Miller, Mitch Richmond
+1997 1 Grant Hill, Karl Malone, Hakeem Olajuwon, Michael Jordan, Tim Hardaway
+1997 2 Scottie Pippen, Glen Rice, Patrick Ewing, Gary Payton, Mitch Richmond
+1997 3 Vin Baker, Anthony Mason, Shaquille O'Neal, Anfernee Hardaway, John Stockton
+1998 1 Tim Duncan, Karl Malone, Shaquille O'Neal, Michael Jordan, Gary Payton
+1998 2 Grant Hill, Vin Baker, David Robinson, Tim Hardaway, Rod Strickland
+1998 3 Scottie Pippen, Glen Rice, Dikembe Mutombo, Reggie Miller, Mitch Richmond
+1999 1 Tim Duncan, Karl Malone, Alonzo Mourning, Allen Iverson, Jason Kidd
+1999 2 Grant Hill, Chris Webber, Shaquille O'Neal, Tim Hardaway, Gary Payton
+1999 3 Kevin Garnett, Antonio McDyess, Hakeem Olajuwon, Kobe Bryant, John Stockton
+2000 1 Tim Duncan, Kevin Garnett, Shaquille O'Neal, Gary Payton, Jason Kidd
+2000 2 Grant Hill, Karl Malone, Alonzo Mourning, Kobe Bryant, Allen Iverson
+2000 3 Vince Carter, Chris Webber, David Robinson, Eddie Jones, Stephon Marbury
+2001 1 Tim Duncan, Chris Webber, Shaquille O'Neal, Allen Iverson, Jason Kidd
+2001 2 Kevin Garnett, Vince Carter, Dikembe Mutombo, Kobe Bryant, Tracy McGrady
+2001 3 Karl Malone, Dirk Nowitzki, David Robinson, Ray Allen, Gary Payton
+2002 1 Tim Duncan, Tracy McGrady, Shaquille O'Neal, Kobe Bryant, Jason Kidd
+2002 2 Kevin Garnett, Chris Webber, Dirk Nowitzki, Allen Iverson, Gary Payton
+2002 3 Jermaine O'Neal, Ben Wallace, Dikembe Mutombo, Steve Nash, Paul Pierce
+2003 1 Tim Duncan, Kevin Garnett, Shaquille O'Neal, Kobe Bryant, Tracy McGrady
+2003 2 Dirk Nowitzki, Chris Webber, Ben Wallace, Allen Iverson, Jason Kidd
+2003 3 Jamal Mashburn, Paul Pierce, Jermaine O'Neal, Stephon Marbury, Steve Nash
+2004 1 Tim Duncan, Kevin Garnett, Shaquille O'Neal, Kobe Bryant, Jason Kidd
+2004 2 Tracy McGrady, Peja Stojakovic, Jermaine O'Neal, Ben Wallace, Sam Cassell
+2004 3 Ron Artest, Dirk Nowitzki, Yao Ming, Baron Davis, Michael Redd
+2005 1 Tim Duncan, Dirk Nowitzki, Shaquille O'Neal, Allen Iverson, Steve Nash
+2005 2 Kevin Garnett, LeBron James, Amar'e Stoudemire, Ray Allen, Dwyane Wade
+2005 3 Shawn Marion, Tracy McGrady, Ben Wallace, Gilbert Arenas, Kobe Bryant
+2006 1 LeBron James, Dirk Nowitzki, Shaquille O'Neal, Kobe Bryant, Steve Nash
+2006 2 Elton Brand, Tim Duncan, Ben Wallace, Chauncey Billups, Dwyane Wade
+2006 3 Carmelo Anthony, Shawn Marion, Yao Ming, Gilbert Arenas, Allen Iverson
+2007 1 Tim Duncan, Dirk Nowitzki, Amar'e Stoudemire, Kobe Bryant, Steve Nash
+2007 2 Chris Bosh, LeBron James, Yao Ming, Gilbert Arenas, Tracy McGrady
+2007 3 Carmelo Anthony, Kevin Garnett, Dwight Howard, Chauncey Billups, Dwyane Wade
+2008 1 Kevin Garnett, LeBron James, Dwight Howard, Kobe Bryant, Chris Paul
+2008 2 Tim Duncan, Dirk Nowitzki, Amar'e Stoudemire, Steve Nash, Deron Williams
+2008 3 Carlos Boozer, Paul Pierce, Yao Ming, Manu Ginobili, Tracy McGrady
+2009 1 Dirk Nowitzki, LeBron James, Dwight Howard, Kobe Bryant, Dwyane Wade
+2009 2 Tim Duncan, Paul Pierce, Yao Ming, Chris Paul, Brandon Roy
+2009 3 Carmelo Anthony, Pau Gasol, Shaquille O'Neal, Chauncey Billups, Tony Parker
+2010 1 Kevin Durant, LeBron James, Dwight Howard, Kobe Bryant, Dwyane Wade
+2010 2 Carmelo Anthony, Dirk Nowitzki, Amar'e Stoudemire, Steve Nash, Deron Williams
+2010 3 Tim Duncan, Pau Gasol, Andrew Bogut, Joe Johnson, Brandon Roy
+2011 1 Kevin Durant, LeBron James, Dwight Howard, Kobe Bryant, Derrick Rose
+2011 2 Pau Gasol, Dirk Nowitzki, Amar'e Stoudemire, Dwyane Wade, Russell Westbrook
+2011 3 LaMarcus Aldridge, Zach Randolph, Al Horford, Manu Ginobili, Chris Paul
+2012 1 Kevin Durant, LeBron James, Dwight Howard, Kobe Bryant, Chris Paul
+2012 2 Kevin Love, Blake Griffin, Andrew Bynum, Tony Parker, Russell Westbrook
+2012 3 Carmelo Anthony, Dirk Nowitzki, Tyson Chandler, Dwyane Wade, Rajon Rondo
+2013 1 LeBron James, Kevin Durant, Tim Duncan, Kobe Bryant, Chris Paul
+2013 2 Carmelo Anthony, Blake Griffin, Marc Gasol, Tony Parker, Russell Westbrook
+2013 3 David Lee, Paul George, Dwight Howard, Dwyane Wade, James Harden
+2014 1 Kevin Durant, LeBron James, Joakim Noah, James Harden, Chris Paul
+2014 2 Blake Griffin, Kevin Love, Dwight Howard, Stephen Curry, Tony Parker
+2014 3 Paul George, LaMarcus Aldridge, Al Jefferson, Goran Dragic, Damian Lillard
+2015 1 LeBron James, Anthony Davis, Marc Gasol, Stephen Curry, James Harden
+2015 2 LaMarcus Aldridge, DeMarcus Cousins, Pau Gasol, Russell Westbrook, Chris Paul
+2015 3 Blake Griffin, Tim Duncan, DeAndre Jordan, Klay Thompson, Kyrie Irving
+2016 1 LeBron James, Kawhi Leonard, DeAndre Jordan, Stephen Curry, Russell Westbrook
+2016 2 Kevin Durant, Draymond Green, DeMarcus Cousins, Chris Paul, Damian Lillard
+2016 3 Paul George, LaMarcus Aldridge, Andre Drummond, Klay Thompson, Kyle Lowry
+2017 1 LeBron James, Kawhi Leonard, Anthony Davis, James Harden, Russell Westbrook
+2017 2 Giannis Antetokounmpo, Kevin Durant, Rudy Gobert, Stephen Curry, Isaiah Thomas
+2017 3 Draymond Green, Jimmy Butler, DeAndre Jordan, John Wall, DeMar DeRozan
+2018 1 LeBron James, Kevin Durant, Anthony Davis, James Harden, Damian Lillard
+2018 2 LaMarcus Aldridge, Giannis Antetokounmpo, Joel Embiid, DeMar DeRozan, Russell Westbrook
+2018 3 Paul George, Jimmy Butler, Karl-Anthony Towns, Stephen Curry, Victor Oladipo
+2019 1 Giannis Antetokounmpo, Paul George, Nikola Jokić, James Harden, Stephen Curry
+2019 2 Kevin Durant, Kawhi Leonard, Joel Embiid, Damian Lillard, Kyrie Irving
+2019 3 Blake Griffin, LeBron James, Rudy Gobert, Russell Westbrook, Kemba Walker
+2020 1 Giannis Antetokounmpo, LeBron James, Anthony Davis, James Harden, Luka Dončić
+2020 2 Kawhi Leonard, Pascal Siakam, Nikola Jokić, Damian Lillard, Chris Paul
+2020 3 Jayson Tatum, Jimmy Butler, Rudy Gobert, Ben Simmons, Russell Westbrook
+2021 1 Giannis Antetokounmpo, Kawhi Leonard, Nikola Jokić, Stephen Curry, Luka Dončić
+2021 2 Julius Randle, LeBron James, Joel Embiid, Chris Paul, Damian Lillard
+2021 3 Jimmy Butler, Paul George, Rudy Gobert, Bradley Beal, Kyrie Irving
+2022 1 Giannis Antetokounmpo, Jayson Tatum, Nikola Jokić, Devin Booker, Luka Dončić
+2022 2 DeMar DeRozan, Kevin Durant, Joel Embiid, Ja Morant, Stephen Curry
+2022 3 Pascal Siakam, LeBron James, Karl-Anthony Towns, Chris Paul, Trae Young
+2023 1 Giannis Antetokounmpo, Jayson Tatum, Joel Embiid, Shai Gilgeous-Alexander, Luka Dončić
+2023 2 Jimmy Butler, Jaylen Brown, Nikola Jokić, Donovan Mitchell, Stephen Curry
+2023 3 Julius Randle, LeBron James, Domantas Sabonis, De'Aaron Fox, Damian Lillard
+2024 1 Giannis Antetokounmpo, Luka Dončić, Shai Gilgeous-Alexander, Nikola Jokić, Jayson Tatum
+2024 2 Jalen Brunson, Anthony Davis, Kevin Durant, Anthony Edwards, Kawhi Leonard
+2024 3 Devin Booker, Stephen Curry, Tyrese Haliburton, LeBron James, Domantas Sabonis
+2025 1 Giannis Antetokounmpo, Shai Gilgeous-Alexander, Nikola Jokić, Donovan Mitchell, Jayson Tatum
+2025 2 Jalen Brunson, Stephen Curry, Anthony Edwards, LeBron James, Evan Mobley
+2025 3 Cade Cunningham, Tyrese Haliburton, James Harden, Karl-Anthony Towns, Jalen Williams
+2026 1 Shai Gilgeous-Alexander, Nikola Jokić, Victor Wembanyama, Luka Dončić, Cade Cunningham
+2026 2 Jaylen Brown, Kawhi Leonard, Donovan Mitchell, Kevin Durant, Jalen Brunson
+2026 3 Tyrese Maxey, Jamal Murray, Jalen Johnson, Jalen Duren, Chet Holmgren
+= all-defensive
+1969 1 Nate Thurmond, Bill Russell, Jerry Sloan, Dave DeBusschere, Walt Frazier
+1969 2 Rudy LaRusso, John Havlicek, Bill Bridges, Tom Sanders, Jerry West
+1970 1 Gus Johnson, Willis Reed, Jerry West, Dave DeBusschere, Walt Frazier
+1970 2 Kareem Abdul-Jabbar, John Havlicek, Bill Bridges, Joe Caldwell, Jerry Sloan
+1971 1 Gus Johnson, Nate Thurmond, Jerry West, Dave DeBusschere, Walt Frazier
+1971 2 Kareem Abdul-Jabbar, John Havlicek, Jerry Sloan, Paul Silas, Norm Van Lier
+1972 1 Wilt Chamberlain, John Havlicek, Jerry West, Dave DeBusschere, Walt Frazier*, Jerry Sloan*
+1972 2 Don Chaney, Nate Thurmond, Bob Love, Paul Silas, Norm Van Lier
+1973 1 Wilt Chamberlain, John Havlicek, Jerry West, Dave DeBusschere, Walt Frazier
+1973 2 Don Chaney, Nate Thurmond, Mike Riordan, Paul Silas, Norm Van Lier
+1974 1 Kareem Abdul-Jabbar, John Havlicek, Norm Van Lier, Dave DeBusschere, Jerry Sloan*, Walt Frazier*
+1974 2 Don Chaney, Nate Thurmond, Elvin Hayes, Bob Love, Dick Van Arsdale*, Jim Price*
+1975 1 Kareem Abdul-Jabbar, John Havlicek, Paul Silas, Walt Frazier, Jerry Sloan
+1975 2 Don Chaney, Dave Cowens, Elvin Hayes, Bob Love, Norm Van Lier
+1976 1 Dave Cowens, John Havlicek, Paul Silas, Norm Van Lier, Slick Watts
+1976 2 Jim Brewer, Phil Smith, Jim Cleamons, Jamaal Wilkes, Kareem Abdul-Jabbar
+1977 1 E.C. Coleman, Bobby Jones, Bill Walton, Norm Van Lier, Don Buse
+1977 2 Jim Brewer, Don Chaney, Brian Taylor, Jamaal Wilkes, Kareem Abdul-Jabbar
+1978 1 Lionel Hollins, Bobby Jones, Bill Walton, Maurice Lucas, Don Buse
+1978 2 Quinn Buckner, E.C. Coleman, Bob Gross, Norm Van Lier, Artis Gilmore*, Kareem Abdul-Jabbar*
+1979 1 Dennis Johnson, Bobby Jones, Kareem Abdul-Jabbar, Bob Dandridge, Don Buse
+1979 2 M.L. Carr, Lionel Hollins, Eddie Johnson, Maurice Lucas, Moses Malone
+1980 1 Dennis Johnson, Bobby Jones, Kareem Abdul-Jabbar, Dan Roundfield, Micheal Ray Richardson*, Don Buse*
+1980 2 Quinn Buckner, Dave Cowens, Eddie Johnson, Kermit Washington, Scott Wedman
+1981 1 Dennis Johnson, Bobby Jones, Kareem Abdul-Jabbar, Caldwell Jones, Micheal Ray Richardson
+1981 2 Quinn Buckner, George Johnson, Kermit Washington, Dan Roundfield, Dudley Bradley*, Michael Cooper*
+1982 1 Dennis Johnson, Bobby Jones, Dan Roundfield, Caldwell Jones, Michael Cooper
+1982 2 Quinn Buckner, Sidney Moncrief, Lonnie Shelton, Jack Sikma, Larry Bird
+1983 1 Moses Malone, Bobby Jones, Dan Roundfield, Sidney Moncrief, Maurice Cheeks*, Dennis Johnson*
+1983 2 T.R. Dunn, Michael Cooper, Kevin McHale, Tree Rollins, Larry Bird
+1984 1 Maurice Cheeks, Bobby Jones, Michael Cooper, Sidney Moncrief, Tree Rollins
+1984 2 T.R. Dunn, Dennis Johnson, Dan Roundfield, Kareem Abdul-Jabbar, Larry Bird
+1985 1 Maurice Cheeks, Mark Eaton, Michael Cooper, Sidney Moncrief, Paul Pressey
+1985 2 T.R. Dunn, Dennis Johnson, Bobby Jones, Hakeem Olajuwon, Danny Vranes
+1986 1 Maurice Cheeks, Mark Eaton, Kevin McHale, Sidney Moncrief, Paul Pressey
+1986 2 Manute Bol, Dennis Johnson, Michael Cooper, Bill Hanzlik, Alvin Robertson
+1987 1 Michael Cooper, Dennis Johnson, Alvin Robertson, Kevin McHale, Hakeem Olajuwon
+1987 2 Maurice Cheeks, Derek Harper, Rodney McCray, Paul Pressey, Mark Eaton
+1988 1 Michael Cooper, Michael Jordan, Rodney McCray, Kevin McHale, Hakeem Olajuwon
+1988 2 Fat Lever, Karl Malone, Buck Williams, Alvin Robertson, Mark Eaton*, Patrick Ewing*
+1989 1 Joe Dumars, Michael Jordan, Mark Eaton, Dennis Rodman, Larry Nance
+1989 2 Patrick Ewing, A.C. Green, Kevin McHale, Alvin Robertson, John Stockton
+1990 1 Joe Dumars, Michael Jordan, Hakeem Olajuwon, Dennis Rodman, Buck Williams
+1990 2 Derek Harper, Rick Mahorn, Kevin McHale, Alvin Robertson, David Robinson
+1991 1 Alvin Robertson, Michael Jordan, David Robinson, Dennis Rodman, Buck Williams
+1991 2 Joe Dumars, Dan Majerle, Hakeem Olajuwon, Scottie Pippen, John Stockton
+1992 1 Joe Dumars, Michael Jordan, David Robinson, Dennis Rodman, Scottie Pippen
+1992 2 Patrick Ewing, Buck Williams, Micheal Williams, Larry Nance, John Stockton
+1993 1 Joe Dumars, Michael Jordan, Hakeem Olajuwon, Dennis Rodman, Scottie Pippen
+1993 2 Dan Majerle, Horace Grant, David Robinson, Larry Nance, John Starks
+1994 1 Mookie Blaylock, Charles Oakley, Hakeem Olajuwon, Gary Payton, Scottie Pippen
+1994 2 Nate McMillan, Horace Grant, David Robinson, Dennis Rodman, Latrell Sprewell
+1995 1 Mookie Blaylock, Dennis Rodman, David Robinson, Gary Payton, Scottie Pippen
+1995 2 Nate McMillan, Horace Grant, Derrick McKey, Dikembe Mutombo, John Stockton
+1996 1 Michael Jordan, Dennis Rodman, David Robinson, Gary Payton, Scottie Pippen
+1996 2 Mookie Blaylock, Horace Grant, Derrick McKey, Hakeem Olajuwon, Bobby Phills
+1997 1 Michael Jordan, Karl Malone, Dikembe Mutombo, Gary Payton, Scottie Pippen
+1997 2 Mookie Blaylock, P.J. Brown, Anthony Mason, Hakeem Olajuwon, John Stockton
+1998 1 Michael Jordan, Karl Malone, Dikembe Mutombo, Gary Payton, Scottie Pippen
+1998 2 Mookie Blaylock, Eddie Jones, Tim Duncan, Charles Oakley, David Robinson
+1999 1 Tim Duncan, Gary Payton, Alonzo Mourning, Jason Kidd, Karl Malone*, Scottie Pippen*
+1999 2 Mookie Blaylock, Eddie Jones, P.J. Brown, Dikembe Mutombo, Theo Ratliff
+2000 1 Kobe Bryant, Gary Payton, Kevin Garnett, Alonzo Mourning, Tim Duncan
+2000 2 Jason Kidd, Eddie Jones, Scottie Pippen, Clifford Robinson, Shaquille O'Neal
+2001 1 Jason Kidd, Gary Payton, Kevin Garnett, Dikembe Mutombo, Tim Duncan
+2001 2 Kobe Bryant, Bruce Bowen, Doug Christie, P.J. Brown, Shaquille O'Neal
+2002 1 Jason Kidd, Gary Payton, Kevin Garnett, Ben Wallace, Tim Duncan
+2002 2 Kobe Bryant, Bruce Bowen, Doug Christie, Dikembe Mutombo, Clifford Robinson
+2003 1 Doug Christie, Kobe Bryant, Kevin Garnett, Ben Wallace, Tim Duncan
+2003 2 Ron Artest, Bruce Bowen, Shaquille O'Neal, Eric Snow, Jason Kidd
+2004 1 Ron Artest, Bruce Bowen, Kevin Garnett, Ben Wallace, Kobe Bryant
+2004 2 Doug Christie, Tim Duncan, Andrei Kirilenko, Theo Ratliff, Jason Kidd
+2005 1 Tim Duncan, Bruce Bowen, Kevin Garnett, Ben Wallace, Larry Hughes
+2005 2 Chauncey Billups, Marcus Camby, Andrei Kirilenko, Tayshaun Prince, Jason Kidd*, Dwyane Wade*
+2006 1 Ron Artest, Bruce Bowen, Andrei Kirilenko, Ben Wallace, Kobe Bryant*, Jason Kidd*
+2006 2 Chauncey Billups, Marcus Camby, Tim Duncan, Kevin Garnett, Tayshaun Prince
+2007 1 Kobe Bryant, Bruce Bowen, Marcus Camby, Tim Duncan, Raja Bell
+2007 2 Kevin Garnett, Kirk Hinrich, Jason Kidd, Ben Wallace, Tayshaun Prince
+2008 1 Kobe Bryant, Bruce Bowen, Marcus Camby, Tim Duncan, Kevin Garnett
+2008 2 Shane Battier, Raja Bell, Dwight Howard, Chris Paul, Tayshaun Prince
+2009 1 Kobe Bryant, Kevin Garnett, Dwight Howard, LeBron James, Chris Paul
+2009 2 Tim Duncan, Ron Artest, Shane Battier, Rajon Rondo, Dwyane Wade
+2010 1 Kobe Bryant, Gerald Wallace, Dwight Howard, LeBron James, Rajon Rondo
+2010 2 Tim Duncan, Thabo Sefolosha, Josh Smith, Anderson Varejao, Dwyane Wade
+2011 1 Kobe Bryant, Kevin Garnett, Dwight Howard, LeBron James, Rajon Rondo
+2011 2 Tony Allen, Tyson Chandler, Andre Iguodala, Joakim Noah, Chris Paul
+2012 1 Chris Paul, Tony Allen, Dwight Howard, LeBron James, Serge Ibaka
+2012 2 Kobe Bryant, Rajon Rondo, Tyson Chandler, Luol Deng, Kevin Garnett
+2013 1 LeBron James, Serge Ibaka, Tyson Chandler*, Joakim Noah*, Tony Allen, Chris Paul
+2013 2 Tim Duncan, Paul George, Marc Gasol, Avery Bradley, Mike Conley
+2014 1 Joakim Noah, Paul George, Chris Paul, Serge Ibaka, Andre Iguodala
+2014 2 LeBron James, Patrick Beverley, Jimmy Butler, Kawhi Leonard, Roy Hibbert
+2015 1 Kawhi Leonard, Draymond Green, Tony Allen, DeAndre Jordan, Chris Paul
+2015 2 Anthony Davis, Jimmy Butler, Andrew Bogut, John Wall, Tim Duncan
+2016 1 Kawhi Leonard, Draymond Green, DeAndre Jordan, Avery Bradley, Chris Paul
+2016 2 Paul Millsap, Paul George, Hassan Whiteside, Tony Allen, Jimmy Butler
+2017 1 Draymond Green, Rudy Gobert, Kawhi Leonard, Chris Paul, Patrick Beverley
+2017 2 Tony Allen, Danny Green, Giannis Antetokounmpo, Andre Roberson, Anthony Davis
+2018 1 Rudy Gobert, Anthony Davis, Victor Oladipo, Jrue Holiday, Robert Covington
+2018 2 Joel Embiid, Draymond Green, Al Horford, Dejounte Murray, Jimmy Butler
+2019 1 Rudy Gobert, Paul George, Giannis Antetokounmpo, Marcus Smart, Eric Bledsoe
+2019 2 Jrue Holiday, Klay Thompson, Joel Embiid, Draymond Green, Kawhi Leonard
+2020 1 Rudy Gobert, Giannis Antetokounmpo, Anthony Davis, Marcus Smart, Ben Simmons
+2020 2 Brook Lopez, Kawhi Leonard, Bam Adebayo, Patrick Beverley, Eric Bledsoe
+2021 1 Rudy Gobert, Ben Simmons, Draymond Green, Jrue Holiday, Giannis Antetokounmpo
+2021 2 Bam Adebayo, Jimmy Butler, Joel Embiid, Matisse Thybulle, Kawhi Leonard
+2022 1 Marcus Smart, Mikal Bridges, Rudy Gobert, Giannis Antetokounmpo, Jaren Jackson Jr.
+2022 2 Bam Adebayo, Jrue Holiday, Matisse Thybulle, Robert Williams, Draymond Green
+2023 1 Alex Caruso, Jrue Holiday, Jaren Jackson Jr., Brook Lopez, Evan Mobley
+2023 2 Bam Adebayo, OG Anunoby, Dillon Brooks, Draymond Green, Derrick White
+2024 1 Bam Adebayo, Anthony Davis, Rudy Gobert, Herbert Jones, Victor Wembanyama
+2024 2 Alex Caruso, Jrue Holiday, Jaden McDaniels, Jalen Suggs, Derrick White
+2025 1 Dyson Daniels, Luguentz Dort, Draymond Green, Evan Mobley, Amen Thompson
+2025 2 Toumani Camara, Rudy Gobert, Jaren Jackson Jr., Jalen Williams, Ivica Zubac
+2026 1 Victor Wembanyama, Chet Holmgren, Ausar Thompson, Rudy Gobert, Derrick White
+2026 2 Scottie Barnes, Cason Wallace, Bam Adebayo, OG Anunoby, Dyson Daniels
+= all-rookie
+1963 1 Zelmo Beaty, Dave DeBusschere, Terry Dischinger, John Havlicek, Chet Walker
+1964 1 Art Heyman, Gus Johnson, Jerry Lucas, Rod Thorn, Nate Thurmond
+1965 1 Jim Barnes, Luke Jackson, Howard Komives, Willis Reed, Joe Caldwell, Wali Jones
+1966 1 Rick Barry, Billy Cunningham, Fred Hetzel, Dick Van Arsdale, Tom Van Arsdale
+1967 1 Dave Bing, Lou Hudson, Jack Marin, Erwin Mueller, Cazzie Russell
+1968 1 Walt Frazier, Phil Jackson, Earl Monroe, Bob Rule, Al Tucker
+1969 1 Gary Gregor, Art Harris, Elvin Hayes, Bill Hewitt, Wes Unseld
+1970 1 Kareem Abdul-Jabbar, Bob Dandridge, Mike Davis, Dick Garrett, Jo Jo White
+1971 1 Dave Cowens, Bob Lanier, Pete Maravich, Calvin Murphy, Geoff Petrie
+1972 1 Austin Carr, Phil Chenier, Clifford Ray, Elmore Smith, Sidney Wicks
+1973 1 Freddie Boyd, Dwight Davis, Bob McAdoo, Lloyd Neal, Jim Price
+1974 1 Mike Bantom, Ron Behagen, John Brown, Ernie DiGregorio, Nick Weatherspoon
+1975 1 Tom Burleson, John Drew, Scott Wedman, Jamaal Wilkes, Brian Winters
+1976 1 Alvan Adams, Lionel Hollins, Joe Meriweather, John Shumate, Gus Williams
+1977 1 Adrian Dantley, Mitch Kupchak, Ron Lee, John Lucas, Scott May
+1978 1 Walter Davis, Marques Johnson, Bernard King, Norm Nixon, Jack Sikma
+1979 1 Ron Brewer, Phil Ford, Reggie Theus, Mychal Thompson, Terry Tyler
+1980 1 Bill Cartwright, Larry Bird, Dave Greenwood, Magic Johnson, Calvin Natt
+1981 1 Joe Barry Carroll, Darrell Griffith, Kevin McHale, Kelvin Ransey, Larry Smith
+1982 1 Jeff Ruland, Isiah Thomas, Kelly Tripucka, Jay Vincent, Buck Williams
+1983 1 Terry Cummings, Quintin Dailey, Clark Kellogg, Dominique Wilkins, James Worthy
+1984 1 Jeff Malone, Ralph Sampson, Byron Scott, Steve Stipanovich, Thurl Bailey, Darrell Walker
+1985 1 Charles Barkley, Sam Bowie, Michael Jordan, Hakeem Olajuwon, Sam Perkins
+1986 1 Joe Dumars, Patrick Ewing, Karl Malone, Xavier McDaniel, Charles Oakley
+1987 1 Brad Daugherty, Ron Harper, Chuck Person, Roy Tarpley, John Williams
+1988 1 Greg Anderson, Armen Gilliam, Mark Jackson, Derrick McKey, Kenny Smith
+1989 1 Willie Anderson, Hersey Hawkins, Mitch Richmond, Charles Smith, Rik Smits
+1989 2 Rex Chapman, Kevin Edwards, Chris Morris, Brian Shaw, Rod Strickland
+1990 1 Vlade Divac, Sherman Douglas, Tim Hardaway, Pooh Richardson, David Robinson
+1990 2 Blue Edwards, Sean Elliott, Stacey King, J.R. Reid, Glen Rice
+1991 1 Dee Brown, Derrick Coleman, Kendall Gill, Dennis Scott, Lionel Simmons
+1991 2 Mahmoud Abdul-Rauf, Willie Burton, Travis Mays, Gary Payton, Felton Spencer
+1992 1 Stacey Augmon, Larry Johnson, Dikembe Mutombo, Billy Owens, Steve Smith
+1992 2 Terrell Brandon, Rick Fox, Mark Macon, Stanley Roberts, Larry Stewart
+1993 1 LaPhonso Ellis, Tom Gugliotta, Christian Laettner, Alonzo Mourning, Shaquille O'Neal
+1993 2 Richard Dumas, Robert Horry, Latrell Sprewell, Clarence Weatherspoon, Walt Williams
+1994 1 Vin Baker, Anfernee Hardaway, Jamal Mashburn, Isaiah Rider, Chris Webber
+1994 2 Shawn Bradley, Lindsey Hunter, Toni Kukoc, Dino Radja, Nick Van Exel
+1995 1 Brian Grant, Grant Hill, Eddie Jones, Jason Kidd, Glenn Robinson
+1995 2 Juwan Howard, Eric Montross, Wesley Person, Jalen Rose, Donyell Marshall, Sharone Wright
+1996 1 Antonio McDyess, Joe Smith, Jerry Stackhouse, Damon Stoudamire, Michael Finley, Arvydas Sabonis
+1996 2 Brent Barry, Tyus Edney, Kevin Garnett, Bryant Reeves, Rasheed Wallace
+1997 1 Shareef Abdur-Rahim, Marcus Camby, Allen Iverson, Stephon Marbury, Antoine Walker
+1997 2 Ray Allen, Kobe Bryant, Kerry Kittles, Travis Knight, Matt Maloney
+1998 1 Tim Duncan, Zydrunas Ilgauskas, Brevin Knight, Ron Mercer, Keith Van Horn
+1998 2 Derek Anderson, Cedric Henderson, Bobby Jackson, Maurice Taylor, Tim Thomas
+1999 1 Mike Bibby, Vince Carter, Matt Harpring, Paul Pierce, Jason Williams
+1999 2 Michael Dickerson, Michael Doleac, Antawn Jamison, Cuttino Mobley, Michael Olowokandi
+2000 1 Elton Brand, Steve Francis, Andre Miller, Lamar Odom, Wally Szczerbiak
+2000 2 Ron Artest, Chucky Atkins, Shawn Marion, James Posey, Jason Terry
+2001 1 Marc Jackson, Kenyon Martin, Darius Miles, Mike Miller, Morris Peterson
+2001 2 Courtney Alexander, Marcus Fizer, Desmond Mason, Chris Mihm, Hedo Turkoglu
+2002 1 Shane Battier, Pau Gasol, Andrei Kirilenko, Tony Parker, Jason Richardson
+2002 2 Eddie Griffin, Richard Jefferson, Zeljko Rebraca, Jamaal Tinsley, Joe Johnson, Vladimir Radmanovic
+2003 1 Caron Butler, Drew Gooden, Nene, Yao Ming, Amar'e Stoudemire
+2003 2 Carlos Boozer, J.R. Bremer, Manu Ginobili, Gordan Giricek, Jay Williams
+2004 1 Carmelo Anthony, Chris Bosh, Kirk Hinrich, LeBron James, Dwyane Wade
+2004 2 Marquis Daniels, T.J. Ford, Udonis Haslem, Jarvis Hayes, Josh Howard
+2005 1 Luol Deng, Ben Gordon, Dwight Howard, Andre Iguodala, Emeka Okafor
+2005 2 Josh Childress, Al Jefferson, Nenad Krstic, Jameer Nelson, Josh Smith
+2006 1 Andrew Bogut, Channing Frye, Chris Paul, Charlie Villanueva, Deron Williams
+2006 2 Raymond Felton, Ryan Gomes, Danny Granger, Luther Head, Marvin Williams
+2007 1 Andrea Bargnani, Randy Foye, Rudy Gay, Brandon Roy, LaMarcus Aldridge, Jorge Garbajosa
+2007 2 Paul Millsap, Adam Morrison, Craig Smith, Tyrus Thomas, Walter Herrmann, Rajon Rondo, Marcus Williams
+2008 1 Kevin Durant, Jeff Green, Al Horford, Luis Scola, Al Thornton
+2008 2 Carl Landry, Jamario Moon, Juan Carlos Navarro, Rodney Stuckey, Thaddeus Young
+2009 1 Michael Beasley, Brook Lopez, O.J. Mayo, Derrick Rose, Russell Westbrook
+2009 2 Mario Chalmers, Marc Gasol, Eric Gordon, Kevin Love, D.J. Augustin, Rudy Fernandez
+2010 1 Darren Collison, Stephen Curry, Tyreke Evans, Taj Gibson, Brandon Jennings
+2010 2 DeJuan Blair, Jonny Flynn, James Harden, Jonas Jerebko, Marcus Thornton
+2011 1 DeMarcus Cousins, Landry Fields, Blake Griffin, Gary Neal, John Wall
+2011 2 Eric Bledsoe, Derrick Favors, Paul George, Wesley Johnson, Greg Monroe
+2012 1 Kyrie Irving, Ricky Rubio, Kenneth Faried, Klay Thompson, Iman Shumpert, Kawhi Leonard, Brandon Knight
+2012 2 Chandler Parsons, Isaiah Thomas, MarShon Brooks, Derrick Williams, Tristan Thompson
+2013 1 Damian Lillard, Bradley Beal, Anthony Davis, Dion Waiters, Harrison Barnes
+2013 2 Andre Drummond, Jonas Valanciunas, Michael Kidd-Gilchrist, Kyle Singler, Tyler Zeller
+2014 1 Michael Carter-Williams, Victor Oladipo, Trey Burke, Mason Plumlee, Tim Hardaway Jr.
+2014 2 Kelly Olynyk, Giannis Antetokounmpo, Gorgui Dieng, Cody Zeller, Steven Adams
+2015 1 Andrew Wiggins, Nikola Mirotic, Nerlens Noel, Elfrid Payton, Jordan Clarkson
+2015 2 Marcus Smart, Zach LaVine, Bojan Bogdanovic, Jusuf Nurkic, Langston Galloway
+2016 1 Karl-Anthony Towns, Kristaps Porzingis, Devin Booker, Nikola Jokić, Jahlil Okafor
+2016 2 Justise Winslow, D'Angelo Russell, Emmanuel Mudiay, Myles Turner, Willie Cauley-Stein
+2017 1 Malcolm Brogdon, Dario Saric, Joel Embiid, Buddy Hield, Willy Hernangomez
+2017 2 Jamal Murray, Jaylen Brown, Marquese Chriss, Brandon Ingram, Yogi Ferrell
+2018 1 Kyle Kuzma, Lauri Markkanen, Donovan Mitchell, Ben Simmons, Jayson Tatum
+2018 2 Lonzo Ball, Bogdan Bogdanovic, John Collins, Josh Jackson, Dennis Smith Jr.
+2019 1 Luka Dončić, Trae Young, Deandre Ayton, Jaren Jackson Jr., Marvin Bagley III
+2019 2 Shai Gilgeous-Alexander, Collin Sexton, Landry Shamet, Mitchell Robinson, Kevin Huerter
+2020 1 Ja Morant, Kendrick Nunn, Brandon Clarke, Zion Williamson, Eric Paschall
+2020 2 Tyler Herro, Terence Davis, Coby White, PJ Washington, Rui Hachimura
+2021 1 LaMelo Ball, Anthony Edwards, Tyrese Haliburton, Saddiq Bey, Jae'Sean Tate
+2021 2 Immanuel Quickley, Desmond Bane, Isaiah Stewart, Isaac Okoro, Patrick Williams
+2022 1 Scottie Barnes, Cade Cunningham, Evan Mobley, Franz Wagner, Jalen Green
+2022 2 Herbert Jones, Josh Giddey, Bones Hyland, Ayo Dosunmu, Chris Duarte
+2023 1 Paolo Banchero, Walker Kessler, Jalen Williams, Bennedict Mathurin, Keegan Murray
+2023 2 Jalen Duren, Jaden Ivey, Tari Eason, Jabari Smith Jr., Jeremy Sochan
+2024 1 Chet Holmgren, Victor Wembanyama, Brandon Miller, Jaime Jaquez Jr., Brandin Podziemski
+2024 2 Dereck Lively II, Amen Thompson, Keyonte George, Cason Wallace, GG Jackson
+2025 1 Stephon Castle, Zach Edey, Zaccharie Risacher, Alex Sarr, Jaylen Wells
+2025 2 Matas Buzelis, Bub Carrington, Donovan Clingan, Yves Missi, Kel'el Ware
+2026 1 Cedric Coward, VJ Edgecombe, Cooper Flagg, Dylan Harper, Kon Knueppel
+2026 2 Ace Bailey, Jeremiah Fears, Collin Murray-Boyles, Derik Queen, Maxime Raynaud

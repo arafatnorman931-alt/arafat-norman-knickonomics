@@ -4,7 +4,7 @@ import { StoryList } from '@/components/news/story-list'
 import { CareerTable } from '@/components/player/career-table'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { STORIES } from '@/lib/news/store'
-import { AWARDS_CHECKED, CAREERS_READY, VOTES_LOADED, buildProfile, canonicalId } from '@/lib/players/profile'
+import { AWARDS_CHECKED, CAREERS_READY, buildProfile, canonicalId } from '@/lib/players/profile'
 import { shardOf } from '@/lib/players/shard.mjs'
 import { AdvancedTable, BioFacts, FactList, Neighbors } from '@/components/player/history-sections'
 import { bioOf, careerComplete, factsFor, neighbors, playerOf, rowsOf } from '@/lib/history/store'
@@ -95,7 +95,7 @@ export default async function PlayerPage({ params }: Props) {
         <h2 id="honors-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Awards and honors</h2>
         {bio && bio.stars.length > 0 && <p className="mt-3"><span className="font-semibold">At least {bio.stars.length} × All-Star</span> <span className="text-sm text-slate-300">{bio.stars.join(', ')} (on file through 2010; years he was picked but did not play can be missing)</span></p>}
         {p.honors.length > 0 && <ul className="mt-3 divide-y divide-white/10">{p.honors.map((h) => <li key={h.label} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2"><span className="font-semibold">{h.count} × {h.label}</span><span className="text-sm text-slate-300">{h.seasons}</span><Source s={h.source} /></li>)}</ul>}
-        <p className="mt-3 text-sm text-slate-300">On file: MVP and Rookie of the Year votes for {VOTES_LOADED.join(', ')} (checked {AWARDS_CHECKED}), championship rosters since 1996–97, and All-Star rosters through 2010. All-NBA, All-Defensive and other honors are missing, so an empty list does not mean none were won. Check the <a className="underline underline-offset-4" href="https://www.nba.com/news/history-all-time-awards" target="_blank" rel="noreferrer">NBA award history</a>.</p>
+        <p className="mt-3 text-sm text-slate-300">On file: every winner of the major player awards, every All-NBA, All-Defensive and All-Rookie team (checked {AWARDS_CHECKED}), championship rosters since 1996–97, and All-Star rosters through 2010. All-Star picks after 2010 and titles before 1997 are missing. Check the <a className="underline underline-offset-4" href="https://www.nba.com/news/history-all-time-awards" target="_blank" rel="noreferrer">NBA award history</a>.</p>
         {p.aboRank && <p className="mt-3 border-t border-white/10 pt-3 text-sm"><span className="mr-2 rounded-full border border-violet-300/40 bg-violet-300/10 px-2 py-0.5 text-[11px] text-violet-200">ABO ranking, not an award</span>{p.aboRank}.</p>}
       </section>
 
