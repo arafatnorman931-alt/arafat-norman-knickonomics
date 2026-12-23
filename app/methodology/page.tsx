@@ -209,6 +209,20 @@ export default function MethodologyPage() {
         <p className="mt-2">Limits: the archive has no BPM, VORP or defensive win shares, so PER above 15 stands in and defense is judged on steals, blocks and rebounds alone. The test covers full seasons, so early-season estimates are less certain than they look. Sixth Man cannot be tested and borrows the Rookie value. Team record is not used.</p>
       </Section>
 
+      <Section id="salary-value" title="Player Salary and Team Salary estimates">
+        <p>These estimates compare modeled basketball production with pay. They are not profit, revenue or money earned.</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Impact reading: the total pay of all rated players is shared out by production above a replacement player, which is (BPM + 2) × minutes. Everyone gets at least the lowest salary among rated players.</li>
+          <li>Market reading: what the player at the same place in ABO’s performance ranking would earn if pay followed performance exactly.</li>
+          <li>Estimated production value is the average of the two. The two readings are the range shown with it.</li>
+          <li>Estimated surplus = production value − salary. ABO ROI = surplus ÷ salary × 100.</li>
+          <li>Salary Efficiency Index: 0 to 100, half from the rank in surplus dollars and half from the rank in value per salary dollar. Using both keeps cheap contracts from winning on the ratio alone. 90 and up is exceptional, 75 high, 50 moderate, 25 low.</li>
+          <li>Teams: total league payroll is shared out by winning above a 10-win team, once by record and once by points scored and allowed. The value is the average of the two.</li>
+          <li>Colors: green when the whole range is above pay, red when it is all below, neutral when pay falls inside the range.</li>
+        </ul>
+        <p className="mt-2">To be rated, a player needs 25% of his team’s games, 10 minutes a game and a listed salary. Limits: part-season results are compared with full-season salaries by share, so early numbers move a lot. BPM measures defense only roughly. Missed games lower value whatever the reason. The model has not been tested on past seasons, because full past salary lists are not on file.</p>
+      </Section>
+
       <Section id="contracts" title="Contracts, payrolls and luxury tax">
         <ul className="list-disc space-y-1 pl-5">
           <li>Maximum salary: 25%, 30% or 35% of the cap by years of service. Raises are 8% (own team) or 5% (new team) of the first season’s pay, not compounded.</li>

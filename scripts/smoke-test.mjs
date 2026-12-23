@@ -28,6 +28,8 @@ const PAGES = [
   { path: '/nba-model', text: 'NBA Player Model' },
   { path: '/awards', text: 'NBA award voting' },
   { path: '/finances', text: null },
+  { path: '/player-salary', text: 'Player Salary' },
+  { path: '/team-salary', text: 'Team Salary' },
   { path: '/contracts', text: 'NBA contracts and the salary cap' },
   { path: '/compare', text: null },
   { path: '/simulator', text: null },
@@ -90,7 +92,7 @@ try {
       const categories = page.locator('#categories a')
       if (await categories.count() !== 21) fail('Landing page: expected all 21 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
-      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
+      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/player-salary', '/team-salary', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
       await page.locator('#categories a[href="/champions"]').click()
@@ -327,6 +329,19 @@ try {
       await page.locator('#then-now').getByLabel('Season').selectOption('2026–27')
       if (!(await page.locator('[data-testid="then-now"]').textContent()).includes('10.0%')) fail(`Contracts (${vp.name}): cap share is wrong`)
       if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Contracts (${vp.name}): page is too wide`)
+      for (const [path, views] of [['/player-salary', ['Highest paid', 'Best value for salary', 'Salary vs. production', 'Contract steals']], ['/team-salary', ['Biggest payrolls', 'Best value for payroll', 'Cost of winning', 'Price of a championship', 'Where the money goes']]]) {
+        await page.goto(BASE + path, { waitUntil: 'networkidle' })
+        for (const v of views) {
+          await page.getByRole('button', { name: v, exact: true }).first().click()
+          if (!(await page.locator('main section li').count())) fail(`${path} (${vp.name}): ${v} is empty`)
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+          if (wide > 1) fail(`${path} (${vp.name}): ${v} is ${wide}px too wide`)
+        }
+      }
+      await page.goto(BASE + '/player-salary', { waitUntil: 'networkidle' })
+      await page.getByRole('searchbox', { name: 'Find a player' }).fill('dončić')
+      await page.locator('main section summary').first().click()
+      if (!(await page.getByText('Estimated production value').first().isVisible())) fail(`Player Salary (${vp.name}): details did not open`)
       await page.goto(BASE + '/finances?team=ORL', { waitUntil: 'networkidle' })
       if (!(await page.locator('#payroll').getByText('Two teams pay Kevin Porter Jr.').isVisible())) fail(`Finances (${vp.name}): shared salary note missing`)
       if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Finances (${vp.name}): page is too wide`)

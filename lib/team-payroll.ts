@@ -21,7 +21,7 @@ export const taxOn = (over: number, repeater: boolean) => luxuryTax(NOW.tax! + o
 
 // The list prints some maximum salaries at an early $166M cap projection. The final cap is $164.961M.
 const EARLY_CAP = 166_000_000
-const finalAmount = (n: number) => { const t = MAX_TIERS.find((x) => n === EARLY_CAP * x.share); return t ? maxSalary(LEAGUE_SEASON, t.share)! : n }
+export const finalAmount = (n: number) => { const t = MAX_TIERS.find((x) => n === EARLY_CAP * x.share); return t ? maxSalary(LEAGUE_SEASON, t.share)! : n }
 export const CORRECTED = LEAGUE.salaries.rows.filter((r) => finalAmount(r.amount) !== r.amount).length
 
 type Row = { id: string; name: string; amount: number }

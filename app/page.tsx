@@ -1,4 +1,4 @@
-import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, ListOrdered, BookUser, Gem } from 'lucide-react'
+import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, ListOrdered, BookUser, Gem } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
@@ -52,6 +52,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
         <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Discover the Realm of Basketball Analytics</p>
       </header>
+      <section aria-label="Money" className="mb-12">
+        <ul className="grid gap-3 md:grid-cols-2">
+          {[
+            { title: 'Player Salary', href: '/player-salary', detail: 'Every salary ranked, and who gives the most back for it', icon: Wallet },
+            { title: 'Team Salary', href: '/team-salary', detail: 'Payrolls, the cost of a win and the price of a championship', icon: Landmark },
+          ].map(({ title, href, detail, icon: Icon }) => (
+            <li key={href}>
+              <a href={href} className="group flex h-full min-h-44 flex-col justify-between gap-6 rounded-2xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-950 p-6 transition-colors hover:border-[var(--team-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--team-accent)] md:p-8">
+                <span className="flex items-center justify-between"><Icon aria-hidden="true" className="size-8 text-[var(--team-accent)]" /><ArrowUpRight aria-hidden="true" className="size-6 text-slate-400 transition-colors group-hover:text-white" /></span>
+                <span><span className="block text-2xl font-bold tracking-tight md:text-3xl">{title}</span><span className="mt-2 block text-slate-300">{detail}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div id="categories" className="space-y-12">
         {groups.map(group => (
           <section key={group.title} aria-label={group.title}>
