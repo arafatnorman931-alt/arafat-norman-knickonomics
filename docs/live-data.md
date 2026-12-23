@@ -4,6 +4,8 @@
 - `data/current-season.json` and `data/league/current.json` hold the current season. `lib/league/store.ts` joins them and is what pages import.
 - `lib/league/player-model.mjs` is the NBA Player Model. `/awards`, the Analytics Lab award tab and Breakers use it; `/nba-model` runs the same formulas on generated `public/nba-model/data.js`. A browser test compares the two.
 - `scripts/update-live-data.mjs` (workflow `live-data.yml`) adds finished games. Each commit makes Vercel publish the new data.
+- `scripts/update-season.mjs` (workflow `daily-stats.yml`, 13:17 and 16:47 UTC) adds up every current player from SportsDataverse box scores, CC BY 4.0, no key. `lib/league/advanced.mjs` calculates PER, win shares, box plus-minus and VORP. Salaries, injuries and trades are not in that source and stay by hand.
+- With `DAILY=1` the tests check structure and totals but not exact figures, which change every day. Pull requests check both.
 - `app/api/nba/*` serves scores on request with one shared 30-second cache.
 - `lib/feeds/registry.ts` works out each category's status from dates and feed results. `/data-status` shows it.
 
@@ -30,7 +32,7 @@ A failed check keeps the last verified file and is listed on `/data-status`.
 ## Why not the other sources
 - NBA.com: refuses the site's server (HTTP 403) and its terms restrict statistics databases. The old calls were removed.
 - Basketball-Reference and Stathead: terms limit bulk reuse. The older `update-stats.yml` steps stay off behind their permission variables.
-- Proof Sports, Spreadsheet Sports, Sleeper, Real, Spotrac, SalarySwish, ESPN: no license for automated reuse was established.
+- Proof Sports, Spreadsheet Sports, Sleeper, Real, Spotrac, SalarySwish, ESPN: no license for automated reuse was established. SportsDataverse collects from ESPN and publishes under CC BY 4.0; see the open question in `history-data.md`.
 
 ## Player search and career profiles
 - `public/search/players.json` is the search index; `/player/<NBA person ID>` is the profile. Old codes such as `/player/curryst01` redirect.

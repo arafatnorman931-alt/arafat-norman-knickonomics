@@ -68,7 +68,7 @@ export function buildProfile(id: string): Profile | null {
 
   const onFile: OnFile[] = historySeasons().filter((r) => has(r.playerId)).map((r) => ({ season: r.season, end: Number(r.season.slice(0, 4)) + 1, team: r.team, g: r.g, min: null, fg: r.fg, fga: r.fga, tp: r.tp, tpa: r.tpa, ft: r.ft, fta: r.fta, trb: null, ast: null, stl: null, blk: null, tov: null, pts: r.pts }))
   const now = row && currentSeasons().find((r) => r.playerId === row.id)
-  if (row && now) onFile.push({ season: LEAGUE_SEASON, end: Number(LEAGUE_SEASON.slice(0, 4)) + 1, team: franchiseAbbr(row.team) ?? row.team, g: now.g, min: row.mp * row.g, fg: now.fg, fga: now.fga, tp: now.tp, tpa: now.tpa, ft: now.ft, fta: now.fta, trb: row.trb * row.g, ast: row.ast * row.g, stl: row.stl * row.g, blk: row.blk * row.g, tov: row.tov * row.g, pts: now.pts })
+  if (row && now) onFile.push({ season: LEAGUE_SEASON, end: Number(LEAGUE_SEASON.slice(0, 4)) + 1, team: franchiseAbbr(row.team) ?? row.team, g: now.g, min: row.mpT ?? row.mp * row.g, fg: now.fg, fga: now.fga, tp: now.tp, tpa: now.tpa, ft: now.ft, fta: now.fta, trb: row.trbT ?? row.trb * row.g, ast: row.astT ?? row.ast * row.g, stl: row.stlT ?? row.stl * row.g, blk: row.blkT ?? row.blk * row.g, tov: row.tovT ?? row.tov * row.g, pts: now.pts })
   onFile.sort((a, b) => a.end - b.end)
 
   const club = OFFICIAL_MEMBER_SEASONS.filter((m) => has(m.id))

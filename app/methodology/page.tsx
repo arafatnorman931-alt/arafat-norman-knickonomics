@@ -35,7 +35,7 @@ const SOURCES = [
   { label: 'U.S. Bureau of Labor Statistics CPI-U', url: CPI_SOURCE_URL, use: 'Inflation adjustment' },
   { label: SALARY_CAP_SOURCE.label, url: SALARY_CAP_SOURCE.url, use: 'Salary cap by season, 1984–85 to 2026–27 (cap share and cap-dollar figures)' },
   { label: CURRENT_CAP_SOURCE.label, url: CURRENT_CAP_SOURCE.url, use: '2026–27 salary cap ($164.961M)' },
-  { label: 'Basketball-Reference player pages and season totals', url: 'https://www.basketball-reference.com/', use: '50–40–90 makes, attempts and games; daily current-season totals' },
+  { label: 'Basketball-Reference player pages and season totals', url: 'https://www.basketball-reference.com/', use: '50–40–90 makes, attempts and games of past seasons' },
   { label: MEMBERS_SOURCE.label, url: MEMBERS_SOURCE.url, use: 'List of official 50–40–90 seasons and qualification rules' },
   { label: 'NBA.com stats and image CDN', url: 'https://www.nba.com/stats', use: 'Fallback current-season totals, player index for headshot IDs, team logos and player headshots' },
   { label: 'ShamSports CBA Glossary (luxury tax)', url: 'https://www.shamsports.com/cbaglossary/luxurytax.htm', use: '2023 CBA tax rates' },
@@ -171,11 +171,20 @@ export default function MethodologyPage() {
 
       <Section id="automation" title="Automatic updates">
         <p>
-          A GitHub Actions workflow runs every morning. It downloads current-season totals (Basketball-Reference first,
-          NBA.com stats as a fallback; no paid APIs), validates them — at least 150 players, makes never above attempts,
-          points reconciling exactly, no collapse in player count — and only then commits the new snapshot. If every
-          source fails, the site keeps showing the last verified snapshot with its date. The same job refreshes the map of
-          NBA player IDs used for headshots.
+          Every morning a job adds up the box scores of every game played so far this season, from{' '}
+          <a href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer" className="underline underline-offset-4">SportsDataverse</a>{' '}
+          (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-4">CC BY 4.0</a>, collected by them from ESPN). It updates every player&apos;s totals, averages, last 5, 10 and 20 games, game highs and
+          rankings. Each game must match the final score, no player may lose games, and the site&apos;s full tests must pass. If anything
+          fails, the last good numbers stay up with their date.
+        </p>
+        <p className="mt-2">Salaries, injuries and trades are not part of this job. They keep the date shown next to them.</p>
+      </Section>
+
+      <Section id="advanced" title="This season's advanced stats">
+        <p>
+          PER, true shooting and defensive win shares use the published formulas. Box plus-minus and VORP are ABO&apos;s estimate, built on
+          the published BPM 2.0 method. For games through December 19, 2026, they were compared with Basketball-Reference for 307 players with
+          250 or more minutes: PER was 0.06 apart on average, box plus-minus 0.24 and VORP 0.03. A single player can differ by more.
         </p>
       </Section>
 

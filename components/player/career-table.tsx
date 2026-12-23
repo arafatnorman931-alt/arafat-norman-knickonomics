@@ -86,7 +86,7 @@ export function CareerTable({ id, shard, ready, onFile, complete = false }: { id
       {!partial && archiveLoading && <p role="status" className="mt-2 text-sm text-slate-300">Loading career statistics…</p>}
       {!partial && archiveFailed && <p role="status" className="mt-2 text-sm text-amber-200">Career statistics failed to load. Reload the page to try again.</p>}
       {hasArchive && <p className="mt-2 text-xs text-slate-400">Sources: <a href={archiveReport.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">DatabaseBasketball</a> to 2009–10, and <a href={archiveReport.modern.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{archiveReport.modern.label}</a> (<a href={archiveReport.modern.licenseUrl} target="_blank" rel="noreferrer" className="underline">{archiveReport.modern.license}</a>, totaled by ABO) after that. NBA games only. Seasons split between teams are combined.</p>}
-      {hasSnapshot && <p className="mt-2 text-xs text-slate-400">This season comes from ABO’s daily snapshot, so its totals are approximate.</p>}
+      {hasSnapshot && <p className="mt-2 text-xs text-slate-400">This season is added up from box scores each morning.</p>}
       {full && <p className="mt-2 text-xs text-slate-400">Licensed box-score source: <a href="https://nba.balldontlie.io/" className="underline" target="_blank" rel="noreferrer">BALLDONTLIE</a>.</p>}
       {(rows.length > 0) && <div className="mt-3 flex flex-wrap gap-2">
         {(full || hasArchive || hasPlayoffs) && (['regular', 'playoffs'] as const).map((p) => <button key={p} type="button" aria-pressed={phase === p} onClick={() => setPhase(p)} className={pill(phase === p)}>{p === 'regular' ? 'Regular season' : 'Playoffs'}</button>)}

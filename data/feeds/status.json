@@ -11,9 +11,28 @@
    "records": 437,
    "teams": 30,
    "note": "437 finished games (437 new)"
+  },
+  "player-stats": {
+   "ok": true,
+   "lastSuccess": "2026-12-23T14:07:25.370Z",
+   "lastAttempt": "2026-12-23T14:07:25.370Z",
+   "source": {
+    "label": "SportsDataverse hoopR box scores (CC BY 4.0)",
+    "url": "https://github.com/sportsdataverse/hoopR-nba-data"
+   },
+   "records": 501,
+   "players": 501,
+   "teams": 30,
+   "note": "501 players from 437 box scores"
   }
  },
  "log": [
+  {
+   "at": "2026-12-23T14:07:25.370Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "501 players from 437 box scores"
+  },
   {
    "at": "2026-12-23T08:52:10.484Z",
    "feed": "results",

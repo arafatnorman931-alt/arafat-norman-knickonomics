@@ -59,7 +59,7 @@ jobs:
         run: |
           node scripts/sync-model-data.mjs
           node --import ./scripts/lib/register.mjs scripts/build-player-index.mjs
-          node --import ./scripts/lib/register.mjs scripts/test.mjs
+          DAILY=1 node --import ./scripts/lib/register.mjs scripts/test.mjs
 
       - name: Commit verified data
         if: env.HAS_KEY == 'true'
