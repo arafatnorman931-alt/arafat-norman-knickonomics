@@ -19,6 +19,8 @@ import bioJson from '@/data/history/bio.json'
 import teamsJson from '@/data/history/teams.json'
 import reportJson from '@/data/careers/archive-report.json'
 import indexJson from '@/public/search/players.json'
+import seasonJson from '@/data/current-season.json'
+import seasonGamesJson from '@/data/league/games.json'
 import {
   CAREER_GAMES, FIELDS, PLAYOFF_GAMES, STATS, advanced, comboSince, comboText, combosFor, leagueContext, meets, per36, pg, qualifies, rankBy,
   rule, seasonLabel, statOf, sum, unadjustedPer, unpackAll, valueOf, type Advanced, type Combo, type Line, type Mode, type Packed, type SeasonRow, type Stat, type TeamSeason,
@@ -50,6 +52,25 @@ for (const r of ROWS) mine.set(r.id, [...(mine.get(r.id) ?? []), r])
 for (const l of mine.values()) l.sort((a, b) => a.end - b.end)
 export const rowsOf = (id: string, phase?: 0 | 1) => (mine.get(id) ?? []).filter((r) => phase === undefined || r.phase === phase)
 
+// ——— This season so far ———
+// Career totals and career averages include it, and move every morning. Single-season lists, PER and every
+// other claim about a full season use ROWS alone, because an unfinished season cannot be compared with a full one.
+type Now = { name: string; team: string; nbaId?: number; split?: boolean } & Record<'g' | 'min' | 'pts' | 'trb' | 'ast' | 'stl' | 'blk' | 'tov' | 'fg' | 'fga' | 'tp' | 'tpa' | 'ft' | 'fta', number>
+const NOW_YEAR = Number(seasonJson.season.slice(0, 4)) + 1
+const CODES: Record<string, string> = { BRK: 'BKN', CHO: 'CHA' }
+/** Empty once the season is part of the finished files, so it is never counted twice. */
+export const LIVE_ROWS: SeasonRow[] = NOW_YEAR <= LAST ? [] : (seasonJson.players as unknown as Now[]).flatMap((p) => (p.nbaId ? [{
+  id: String(p.nbaId), end: NOW_YEAR, phase: 0 as const, team: p.split ? 'TOT' : CODES[p.team] ?? p.team, g: p.g, min: p.min, pts: p.pts, trb: p.trb, ast: p.ast, stl: p.stl, blk: p.blk, tov: p.tov, fg: p.fg, fga: p.fga, tp: p.tp, tpa: p.tpa, ft: p.ft, fta: p.fta, orb: null, drb: null, pf: null,
+}] : []))
+/** Last season a career list can include, finished or not. */
+export const THROUGH = LIVE_ROWS.length ? NOW_YEAR : LAST
+/** Date of the newest game counted, or null when only finished seasons are. */
+export const LIVE_AS_OF = LIVE_ROWS.length ? seasonGamesJson.through : null
+const CAREER_ROWS = [...ROWS, ...LIVE_ROWS]
+const liveOf = new Map(LIVE_ROWS.map((r) => [r.id, r]))
+const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+export const LIVE_DATE = LIVE_AS_OF && longDate(LIVE_AS_OF)
+
 // ——— Season context ———
 const teamSeasons = new Map<string, TeamSeason>()
 const yearTeams = new Map<number, TeamSeason[]>()
@@ -78,6 +99,7 @@ export function advancedOf(r: SeasonRow): Advanced {
 // ——— Leaderboards ———
 export type Query = { scope: 'season' | 'career'; phase: 0 | 1; stat: string; mode: Mode; from: number; to: number; team: string; pos: string; status: '' | 'active' | 'retired' }
 export type LeaderRow = { id: string; end: number | null; team: string; line: Line; value: number; rank: number; span: string }
+const posOf = (id: string) => BIO[id]?.pos ?? BY_ID.get(id)?.pos
 const cache = new Map<string, LeaderRow[]>()
 export function leaders(q: Query): LeaderRow[] {
   const key = JSON.stringify(q)
@@ -85,8 +107,8 @@ export function leaders(q: Query): LeaderRow[] {
   if (had) return had
   const s = statOf(q.stat)
   const from = Math.max(q.from, s.since)
-  const windowed = q.scope === 'career' && (q.from > FIRST || q.to < LAST || q.team !== '')
-  const pool = ROWS.filter((r) => r.phase === q.phase && r.end >= from && r.end <= q.to && (!q.team || r.team === q.team) && (!q.pos || BIO[r.id]?.pos === q.pos) && (!q.status || (BY_ID.get(r.id)?.active ? 'active' : 'retired') === q.status))
+  const windowed = isWindowed(q)
+  const pool = (q.scope === 'career' ? CAREER_ROWS : ROWS).filter((r) => r.phase === q.phase && r.end >= from && r.end <= q.to && (!q.team || r.team === q.team) && (!q.pos || posOf(r.id) === q.pos) && (!q.status || (BY_ID.get(r.id)?.active ? 'active' : 'retired') === q.status))
   let list: Omit<LeaderRow, 'value' | 'rank'>[]
   if (q.scope === 'season') list = pool.filter((r) => qualifies(s, r, 'season', q.phase, q.mode, seasonGames(r.end))).map((r) => ({ id: r.id, end: r.end, team: r.team, line: r, span: seasonLabel(r.end) }))
   else {
@@ -94,7 +116,7 @@ export function leaders(q: Query): LeaderRow[] {
     for (const r of pool) by.set(r.id, [...(by.get(r.id) ?? []), r])
     list = [...by].map(([id, rows]) => {
       const ends = rows.map((r) => r.end)
-      return { id, end: null, team: q.team || BIO[id]?.teams.at(-1) || '', line: sum(rows), span: `${seasonLabel(Math.min(...ends))} to ${seasonLabel(Math.max(...ends))}` }
+      return { id, end: null, team: q.team || BIO[id]?.teams.at(-1) || rows.at(-1)!.team, line: sum(rows), span: `${seasonLabel(Math.min(...ends))} to ${seasonLabel(Math.max(...ends))}` }
     }).filter((x) => qualifies(s, x.line, 'career', q.phase, q.mode, 82, windowed))
   }
   const out = rankBy(list, (x) => valueOf(s, x.line, q.mode)).map(({ row, value, rank }) => ({ ...row, value, rank }))
@@ -102,9 +124,9 @@ export function leaders(q: Query): LeaderRow[] {
   cache.set(key, out)
   return out
 }
-export const isWindowed = (q: Query) => q.scope === 'career' && (q.from > FIRST || q.to < LAST || q.team !== '')
+export const isWindowed = (q: Query) => q.scope === 'career' && (q.from > FIRST || q.to < (q.phase ? LAST : THROUGH) || q.team !== '')
 export const ruleFor = (q: Query) => rule(statOf(q.stat), q.scope, q.phase, q.mode, isWindowed(q))
-const ALL: Query = { scope: 'career', phase: 0, stat: 'pts', mode: 'total', from: FIRST, to: LAST, team: '', pos: '', status: '' }
+const ALL: Query = { scope: 'career', phase: 0, stat: 'pts', mode: 'total', from: FIRST, to: THROUGH, team: '', pos: '', status: '' }
 export const defaults = ALL
 /** Ids → place, for one leaderboard. Used by the profiles. */
 const places = new Map<string, { at: Map<string, LeaderRow>; of: number }>()
@@ -162,6 +184,7 @@ export function factsFor(id: string): Fact[] {
   if (!reg.length) return []
   const out: Fact[] = []
   const thru = `through ${seasonLabel(LAST)}`
+  const live = liveOf.get(id), today = LIVE_DATE ? `through ${LIVE_DATE}` : thru
   const whole = !BY_ID.get(id)?.active // an active career is counted through the last finished season
   const peers = (ids: Iterable<string>) => [...ids].filter((x) => x !== id).sort((a, b) => (BY_ID.get(b)?.weight ?? 0) - (BY_ID.get(a)?.weight ?? 0)).slice(0, 5).map((x) => ({ id: x, name: nameOf(x) }))
   const seasons = qualifiedOf(id)
@@ -177,7 +200,7 @@ export function factsFor(id: string): Fact[] {
   if (tops.length) { const { k, ys } = tops[0]; const s = statOf(k), holders = [...seasonTops.get(k)!].filter(([, y]) => y.length >= ys.length); out.push({ kind: 'League leader', title: `League-best average in ${s.unit}${ys.length > 1 ? `, ${ys.length} times` : ''}`, text: `Posted the league’s highest ${s.unit} per game${tops.length > 1 ? `. He also led in ${tops.slice(1).map((t) => `${statOf(t.k).unit} (${t.ys.length}×)`).join(' and ')}` : ''}.`, season: seasonList(ys), criteria: `${allSeasons}. One rule for every year, so it can differ from the official title`, coverage: `${seasonLabel(s.since)} through ${seasonLabel(LAST)}`, count: `${holders.length} ${holders.length === 1 ? 'player has' : 'players have'} led ${ys.length > 1 ? `${ys.length}+ times` : 'at least once'}`, peers: peers(holders.map(([x]) => x)), score: 70 + Math.min(25, ys.length * 4) }) }
   // 3. All-time rank in a career total.
   const career = STATS.filter((s) => s.kind === 'count' && !['tov', 'min', 'fg', 'ft'].includes(s.key)).flatMap((s) => { const p = place({ stat: s.key, mode: 'total' }); const r = p.at.get(id); return r && r.rank <= 100 && r.value > 0 ? [{ s, r, of: p.of }] : [] }).sort((a, b) => a.r.rank - b.r.rank)
-  if (career.length) { const { s, r, of } = career[0]; out.push({ kind: 'Career ranking', title: `${ord(r.rank)} in career ${s.unit} ${thru}`, text: `${fmt(s, r.value, 'total')} career ${s.unit}${career.length > 1 ? `. Also ${career.slice(1, 3).map((c) => `${ord(c.r.rank)} in ${c.s.unit}`).join(' and ')}` : ''}.`, season: r.span, criteria: 'Regular-season career totals, no minimum', coverage: `${seasonLabel(s.since)} through ${seasonLabel(LAST)}. Later seasons would change this rank`, count: `${of.toLocaleString('en-US')} players ranked`, peers: [], score: 98 - r.rank * 0.6 }) }
+  if (career.length) { const { s, r, of } = career[0]; out.push({ kind: 'Career ranking', title: `${ord(r.rank)} in career ${s.unit} ${today}`, text: `${fmt(s, r.value, 'total')} career ${s.unit}${career.length > 1 ? `. Also ${career.slice(1, 3).map((c) => `${ord(c.r.rank)} in ${c.s.unit}`).join(' and ')}` : ''}.`, season: r.span, criteria: 'Regular-season career totals, no minimum', coverage: `${seasonLabel(s.since)} ${today}. Later games can change this rank`, count: `${of.toLocaleString('en-US')} players ranked`, peers: [], score: 98 - r.rank * 0.6 }) }
   // 4. Peak season by PER.
   const pk = perBest.get(id)
   if (pk && pk.rank <= perSeasons.length / 3) out.push({ kind: 'Peak season', title: `Peak PER of ${pk.value.toFixed(1)}${whole ? '' : ' on file'}`, text: `His best season ${whole ? '' : `${thru} `}ranks ${ord(pk.rank)} of ${perSeasons.length.toLocaleString('en-US')} qualifying seasons. The league average is always 15.`, season: seasonLabel(pk.row.end), criteria: '1,500 minutes per 82 games, prorated; seasons split between teams are left out', coverage: `${seasonLabel(1978)} through ${seasonLabel(LAST)}`, count: `${pk.rank === 1 ? 'No season is' : `${pk.rank - 1} ${pk.rank === 2 ? 'season is' : 'seasons are'}`} higher`, peers: [], score: 88 - (pk.rank / perSeasons.length) * 130 })
@@ -191,9 +214,9 @@ export function factsFor(id: string): Fact[] {
   const team = seasons.length ? reg.filter((r) => r.team !== 'TOT').flatMap((r) => (['pts', 'trb', 'ast', 'stl', 'blk', 'tp'] as const).flatMap((k) => { const l = leaders({ ...ALL, scope: 'season', stat: k, mode: 'total', team: r.team }); const x = l.find((y) => y.id === id); return x && x.rank === 1 && x.value > 0 && new Set(l.map((y) => y.end)).size >= 10 ? [{ s: statOf(k), x, code: r.team }] : [] })) : []
   if (team.length) { const { s, x, code } = team[0]; const also = [...new Set(team.filter((t) => t.code === code && t.s.key !== s.key).map((t) => t.s.unit))]; out.push({ kind: 'Team record', title: `${teamName(code)} season high in ${s.unit} ${thru}`, text: `${fmt(s, x.value, 'total')} ${s.unit}, the most in one season under that team name${also.length ? `. Also first in ${also.join(' and ')}` : ''}.`, season: seasonLabel(x.end!), criteria: 'Regular-season totals; seasons split between teams are left out', coverage: `${COVERAGE}. A later season may have passed it`, count: '1st of all seasons on file', peers: [], score: 82 }) }
   // 8. Milestones.
-  const tot = sum(reg)
+  const tot = sum(live ? [...reg, live] : reg)
   const miles = MILES.flatMap(([k, steps, word]) => { const v = tot[k as 'pts']; const step = v === null ? undefined : steps.find((x) => v! >= x); if (!step) return []; const l = leaders({ ...ALL, stat: k, mode: 'total' }).filter((x) => x.value >= step); return [{ step, word, n: l.length, ids: l.map((x) => x.id) }] }).sort((a, b) => a.n - b.n)
-  if (miles.length) { const m = miles[0]; out.push({ kind: 'Milestone', title: `${m.step.toLocaleString('en-US')} career ${m.word}`, text: `One of ${m.n} players past the mark ${thru}.`, season: `${seasonLabel(reg[0].end)} to ${seasonLabel(reg[reg.length - 1].end)}`, criteria: 'Regular-season career totals', coverage: COVERAGE, count: `${m.n} players`, peers: peers(m.ids), score: 80 - m.n * 0.3 }) }
+  if (miles.length) { const m = miles[0]; out.push({ kind: 'Milestone', title: `${m.step.toLocaleString('en-US')} career ${m.word}`, text: `One of ${m.n} players past the mark ${today}.`, season: `${seasonLabel(reg[0].end)} to ${seasonLabel((live ?? reg[reg.length - 1]).end)}`, criteria: 'Regular-season career totals', coverage: `${seasonLabel(FIRST)} ${today}`, count: `${m.n} players`, peers: peers(m.ids), score: 80 - m.n * 0.3 }) }
   // 9. All-Star selections.
   const stars = BIO[id]?.stars ?? []
   if (stars.length) out.push({ kind: 'All-Star', title: `At least ${stars.length} All-Star ${stars.length === 1 ? 'selection' : 'selections'}`, text: 'The list on file can miss years when he was picked but did not play.', season: stars.length <= 3 ? stars.join(', ') : `${stars[0]} to ${stars[stars.length - 1]}`, criteria: 'Listed for an NBA All-Star Game', coverage: '1951 through 2010 All-Star Games, not complete', count: `${stars.length} on file`, peers: [], score: 60 + Math.min(30, stars.length * 2.5) })

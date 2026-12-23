@@ -61,8 +61,6 @@ export function Leaderboards() {
             <option value="season">Regular season</option>
             {(['5', '10', '20'] as const).map((n) => <option key={n} value={`last${n}`} disabled={!hasForm || advanced}>Last {n} games{hasForm ? '' : ' (needs live feed)'}</option>)}
             <option disabled>Playoffs (start in April)</option>
-            <option disabled>Career (no permitted source)</option>
-            <option disabled>All-time (no permitted source)</option>
           </select>
         </label>
         <label className="text-sm">Team<select value={team} onChange={(e) => setTeam(e.target.value)} className={field}><option value="">All teams</option>{teams.map((t) => <option key={t}>{t}</option>)}</select></label>

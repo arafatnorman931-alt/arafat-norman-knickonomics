@@ -5,6 +5,7 @@ What is on file is counted in [DATA_COVERAGE.md](DATA_COVERAGE.md).
 ## How it works
 - `scripts/import-archive.mjs` turns the archive's CSV files into `public/careers-archive/*.json` (season rows, 16 shards), `data/history/bio.json` and `data/history/teams.json`.
 - `lib/history/engine.ts` holds the formulas and qualification rules. `lib/history/store.ts` loads the rows on the server and answers the leaders pages and profiles. The browser only receives the rows it shows.
+- `LIVE_ROWS` in the store is this season so far, from `data/current-season.json`. Only regular-season career lists, career rankings and milestones use it. Once `archive-report.json` covers the season it turns itself off, so nothing is counted twice. Players with games for two teams this season carry `split`, and lists for one team leave that season out.
 - `data/careers/archive-ids.json` maps each archive player to a permanent NBA ID. 150 were matched one by one, using career years and, for shared names, birth dates on NBA.com player pages.
 
 ## Rebuild

@@ -700,6 +700,24 @@ test('leaders: known all-time and single-season leaders, ties share a rank, filt
   for (const s of heng.STATS) for (const mode of ['total', 'pergame', 'per36']) { const l = hist.leaders({ ...hist.defaults, stat: s.key, mode }); if (s.key === 'min' && mode === 'per36') continue; ok(l.length > 50, s.key + mode); for (let i = 1; i < l.length; i++) if (l[i].value > l[i - 1].value || l[i].rank < l[i - 1].rank || (l[i].value === l[i - 1].value) !== (l[i].rank === l[i - 1].rank)) throw new Error('order ' + s.key) }
   ok(hist.leaders({ ...hist.defaults, stat: 'stl' }).every((r) => !r.span.startsWith('195')), 'steals before they were kept')
 })
+const teamsFile = JSON.parse(readFileSync(resolve(ROOT, 'data/history/teams.json'), 'utf8'))
+test('leaders: career lists include this season once, and nothing else does', () => {
+  const now = JSON.parse(readFileSync(resolve(ROOT, 'data/current-season.json'), 'utf8')), live = new Map(hist.LIVE_ROWS.map((r) => [r.id, r]))
+  eq([live.size, hist.THROUGH], [now.players.length, hist.LAST + 1])
+  const known = new Set(Object.keys(teamsFile.names))
+  ok(hist.LIVE_ROWS.every((r) => known.has(r.team) || r.team === 'TOT'), 'team codes match the finished seasons')
+  for (const k of ['pts', 'trb', 'ast', 'tp', 'min', 'g']) {
+    const rows = hist.leaders({ ...hist.defaults, stat: k }), at = new Map(rows.map((r) => [r.id, r.value]))
+    eq(rows.length, at.size)
+    for (const [id, r] of live) { const before = hist.rowsOf(id, 0).reduce((t, x) => t + (x[k] ?? NaN), 0); if (!Number.isNaN(before)) ok(Math.abs(at.get(id) - before - r[k]) < 1e-6, `${id} ${k}`) }
+  }
+  const lines = lr.linesFor('2544'), site = hist.leaders(hist.defaults).find((r) => r.id === '2544').value
+  eq(Math.round(lines.reduce((t, r) => t + r.tot.pts, 0)), site) // Ask ABO and the leaders page agree
+  ok(hist.leaders({ ...hist.defaults, scope: 'season', mode: 'pergame' }).every((r) => r.end <= hist.LAST), 'unfinished season in a single-season list')
+  ok(hist.leaders({ ...hist.defaults, phase: 1 }).every((r) => !r.span.endsWith(heng.seasonLabel(hist.THROUGH))), 'playoffs')
+  ok(hist.leaders({ ...hist.defaults, to: 2010 }).every((r) => r.line.g === hist.rowsOf(r.id, 0).filter((x) => x.end <= 2010).reduce((t, x) => t + x.g, 0)), 'older eras')
+  eq([hist.isWindowed(hist.defaults), hist.isWindowed({ ...hist.defaults, phase: 1 }), hist.isWindowed({ ...hist.defaults, to: 2010 })], [false, false, true])
+})
 test('rare feats: every claim on every profile has a rule, coverage and a count that includes the player', () => {
   let players = 0, facts = 0
   for (const p of hist.INDEX) {

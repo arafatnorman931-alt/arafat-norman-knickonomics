@@ -1,6 +1,6 @@
 {
  "season": "2026–27",
- "updatedAt": "2026-12-23T14:07:25.370Z",
+ "updatedAt": "2026-12-23T15:07:16.325Z",
  "coverage": "full",
  "coverageNote": "Every player with a 2026–27 regular-season game, added up from open box scores each morning.",
  "source": {
@@ -566,7 +566,8 @@
    "blk": 10,
    "tov": 56,
    "min": 935,
-   "nbaId": 1629008
+   "nbaId": 1629008,
+   "split": true
   },
   {
    "playerId": "herroty01",
@@ -1466,7 +1467,8 @@
    "blk": 12,
    "tov": 57,
    "min": 791,
-   "nbaId": 1630224
+   "nbaId": 1630224,
+   "split": true
   },
   {
    "playerId": "irvinky01",
@@ -2146,7 +2148,8 @@
    "blk": 6,
    "tov": 33,
    "min": 662,
-   "nbaId": 1630530
+   "nbaId": 1630530,
+   "split": true
   },
   {
    "playerId": "nesmiaa01",
@@ -2186,7 +2189,8 @@
    "blk": 6,
    "tov": 30,
    "min": 708,
-   "nbaId": 1629060
+   "nbaId": 1629060,
+   "split": true
   },
   {
    "playerId": "nembhan01",
@@ -2686,7 +2690,8 @@
    "blk": 5,
    "tov": 35,
    "min": 520,
-   "nbaId": 1629673
+   "nbaId": 1629673,
+   "split": true
   },
   {
    "playerId": "thomame01",
@@ -2826,7 +2831,8 @@
    "blk": 22,
    "tov": 29,
    "min": 707,
-   "nbaId": 1627884
+   "nbaId": 1627884,
+   "split": true
   },
   {
    "playerId": "foxde01",
@@ -3446,7 +3452,8 @@
    "blk": 13,
    "tov": 25,
    "min": 671,
-   "nbaId": 203932
+   "nbaId": 203932,
+   "split": true
   },
   {
    "playerId": "hausesa01",
@@ -4046,7 +4053,8 @@
    "blk": 5,
    "tov": 37,
    "min": 454,
-   "nbaId": 1627749
+   "nbaId": 1627749,
+   "split": true
   },
   {
    "playerId": "claytwa01",
@@ -4766,7 +4774,8 @@
    "blk": 12,
    "tov": 39,
    "min": 632,
-   "nbaId": 1627739
+   "nbaId": 1627739,
+   "split": true
   },
   {
    "playerId": "richawi02",
@@ -6146,7 +6155,8 @@
    "blk": 1,
    "tov": 10,
    "min": 324,
-   "nbaId": 1642363
+   "nbaId": 1642363,
+   "split": true
   },
   {
    "playerId": "porteke02",
@@ -8666,7 +8676,8 @@
    "blk": 1,
    "tov": 2,
    "min": 143,
-   "nbaId": 1629611
+   "nbaId": 1629611,
+   "split": true
   },
   {
    "playerId": "diallal01",
@@ -8826,7 +8837,8 @@
    "blk": 1,
    "tov": 1,
    "min": 44,
-   "nbaId": 1631104
+   "nbaId": 1631104,
+   "split": true
   },
   {
    "playerId": "looneke01",
@@ -8966,7 +8978,8 @@
    "blk": 0,
    "tov": 2,
    "min": 36,
-   "nbaId": 1643721
+   "nbaId": 1643721,
+   "split": true
   },
   {
    "playerId": "poweldr01",
@@ -9246,7 +9259,8 @@
    "blk": 2,
    "tov": 7,
    "min": 54,
-   "nbaId": 1643133
+   "nbaId": 1643133,
+   "split": true
   },
   {
    "playerId": "enarutr01",
