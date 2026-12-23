@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { FullHistory } from '@/components/shooting/full-history'
+import { RULES_SOURCE, SCAN, SCAN_META } from '@/lib/shooting/archive-scan'
 import { FiftyFortyNinety } from '@/components/shooting/fifty-forty-ninety'
 
 export const metadata: Metadata = {
@@ -19,7 +21,7 @@ export default function FiftyFortyNinetyPage() {
           chasing it right now.
         </p>
       </header>
-      <FiftyFortyNinety />
+      <FiftyFortyNinety><FullHistory rows={SCAN} meta={SCAN_META} source={RULES_SOURCE} /></FiftyFortyNinety>
     </main>
   )
 }

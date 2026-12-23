@@ -18,6 +18,7 @@ import { applyTeamTheme, teamTheme } from '@/lib/teams'
 const SECTIONS = [
   { id: 'club', label: 'Club' },
   { id: 'near-misses', label: 'Near misses' },
+  { id: 'all-shooters', label: 'Every shooter' },
   { id: 'never', label: 'Never qualified' },
   { id: 'active', label: 'Active players' },
   { id: 'race', label: 'Season race' },
@@ -235,7 +236,7 @@ function MemberCard({ r, rank, onOpen }: { r: Ranked; rank: number; onOpen: (id:
   )
 }
 
-export function FiftyFortyNinety() {
+export function FiftyFortyNinety({ children }: { children?: React.ReactNode }) {
   const data = useMemo(() => buildDataset(), [])
   const [profileId, setProfileId] = useState('curryst01')
   const [profileQuery, setProfileQuery] = useState('')
@@ -384,6 +385,8 @@ export function FiftyFortyNinety() {
           historical scan in the update workflow to widen it. Ties break on fewer makes short, then composite score.
         </p>
       </Card>
+
+      {children}
 
       <Card id="never" title="Greatest shooters who never made it" subtitle="Tracked shooters with no official 50–40–90 season: career shooting and their closest qualified season.">
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

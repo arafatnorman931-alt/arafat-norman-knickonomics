@@ -142,6 +142,12 @@ try {
       await page.locator('#compare select').first().selectOption({ index: 3 })
       const rows = await page.locator('#compare table tbody tr').count()
       if (rows !== 3) fail(`50–40–90 (${vp.name}): comparison table should have 3 rows, found ${rows}`)
+      const every = page.locator('#all-shooters')
+      if (!(await every.locator('ol > li').first().textContent()).includes('Steve Nash')) fail(`Every shooter (${vp.name}): Nash 2006–07 should be the closest miss`)
+      await every.getByRole('button', { name: /^Reached it/ }).click()
+      if ((await every.locator('ol > li').count()) !== 9) fail(`Every shooter (${vp.name}): expected the nine official seasons`)
+      await every.getByRole('button', { name: 'Today’s rules' }).click()
+      if ((await every.locator('ol > li').count()) !== 8) fail(`Every shooter (${vp.name}): Nowitzki should drop out under today’s rules`)
       // Images: logos/headshots should load from the NBA CDN (warn only: the CDN is outside our control).
       const loaded = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length)
       const total = await page.evaluate(() => document.images.length)
