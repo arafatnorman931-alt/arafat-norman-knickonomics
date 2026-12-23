@@ -49,6 +49,7 @@ export function PlayerSalary({ rows, past, meta, rated, legends }: PlayerSalaryP
   }
   return (
     <div className="grid gap-6">
+      <Link href="/player-worth" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--team-accent)] bg-slate-950/80 px-5 py-3 hover:bg-slate-900"><span><span className="block font-semibold">What Is This Player Worth?</span><span className="block text-sm text-slate-300">Pick anyone and see a fair salary</span></span><span aria-hidden="true">›</span></Link>
       <Tabs tabs={VIEWS} value={view} onChange={pick} label="Player salary views" />
       {view === 'legends' ? <section className={panel} aria-labelledby="ul-h">
         <h2 id="ul-h" className="text-xl font-semibold text-emerald-300">Underpaid legends</h2>
@@ -116,7 +117,7 @@ function Row({ r, n, view, rated }: { r: SalaryRow; n: number; view: View; rated
         <h3 className="mt-4 text-sm font-semibold">Contract</h3>
         <dl className="mt-2 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">{facts.map(([k, v]) => <div key={k}><dt className="text-xs text-slate-400">{k}</dt><dd className={v === 'Not on file' ? 'text-slate-500' : 'font-medium'}>{v}</dd></div>)}</dl>
         {r.next && <p className="mt-2 text-sm text-slate-300">{r.next}.</p>}
-        <p className="mt-3 flex flex-wrap gap-4 text-sm">{r.id && <Link className="underline underline-offset-4" href={`/player/${r.id}`}>Full profile</Link>}<Link className="underline underline-offset-4" href={`/team-salary?team=${r.team}`}>{r.team} payroll</Link></p>
+        <p className="mt-3 flex flex-wrap gap-4 text-sm">{r.id && <Link className="underline underline-offset-4" href={`/player/${r.id}`}>Full profile</Link>}{w && <Link className="underline underline-offset-4" href={`/player-worth?player=${r.bref}`}>What is he worth?</Link>}<Link className="underline underline-offset-4" href={`/team-salary?team=${r.team}`}>{r.team} payroll</Link></p>
       </div>
     </details></li>
   )

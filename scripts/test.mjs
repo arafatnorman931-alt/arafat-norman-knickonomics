@@ -430,6 +430,17 @@ test('win projections: minutes add to 240, stay under 38, track the 30 real team
   if (errs.length === 30) ok(Math.sqrt(errs.reduce((a, e) => a + e * e, 0) / 30) < 4, 'projection has drifted from real results')
   const all = [...rd.POOL].filter((p) => p.bpm !== null && p.games > 10).sort((a, b) => b.bpm - a.bpm); ok(rm.project(all.slice(0, 10)).wins > rm.project(all.slice(-10)).wins + 30)
 })
+const wo = await import('../lib/worth/model.ts')
+const wd = await import('../lib/worth/data.ts')
+test('fair salary is the average of three readings and stays inside its range', () => {
+  const f = wo.fair({ impact: 10, healthy: 16, place: 20, comp: 30 }, false); eq([f.value, f.low, f.high], [20, 10, 30]); eq(wo.fair({ impact: 10, healthy: 16, place: 20, comp: 30 }, true).value, 22)
+  eq(wd.VALUED.length, sd.RATED)
+  for (const p of wd.VALUED) { ok(p.healthy >= p.impact - 1, p.name); eq(p.comps.length, 5, p.name); ok(p.comps.every((c) => c.id !== p.id && c.age >= 25) && p.comps.some((c) => c.salary === p.comp), p.name) }
+})
+test('contract offers respect the maximum, the minimum and age', () => {
+  const o = wo.offer(80e6, 24, 3, 100e6, 0.25, 1e6); ok(o.capped && o.yearly.every((n) => n === 25e6)); ok(wo.offer(0.5e6, 30, 2, 100e6, 0.3, 1e6).yearly.every((n) => n === 1e6))
+  const old = wo.offer(20e6, 34, 3, 100e6, 0.35, 1e6), young = wo.offer(20e6, 21, 3, 100e6, 0.35, 1e6); ok(old.total < 60e6 && young.total > 60e6)
+})
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
   const d = store.HISTORY.map((x) => x.date)

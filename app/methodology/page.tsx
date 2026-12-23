@@ -223,6 +223,17 @@ export default function MethodologyPage() {
         <p className="mt-2">To be rated, a player needs 25% of his team’s games, 10 minutes a game and a listed salary. Limits: part-season results are compared with full-season salaries by share, so early numbers move a lot. BPM measures defense only roughly. Missed games lower value whatever the reason. The model has not been tested on past seasons, because full past salary lists are not on file.</p>
       </Section>
 
+      <Section id="player-worth" title="What Is This Player Worth?">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>His production: rated players’ total pay, shared by (BPM + 2) × minutes. With “played every game” on, his minutes are counted for every team game.</li>
+          <li>His place in the league: the salary found at the same place in the pay order as he holds in ABO’s performance order.</li>
+          <li>Similar players: the middle salary of the five closest players of the same position type aged 25 or older, matched on points, rebounds, assists, steals and blocks, true shooting, offensive and defensive BPM, minutes, games and age. Younger players are left out because most are on draft-position pay.</li>
+          <li>Fair salary is the plain average of the three. The lowest and highest are the range.</li>
+          <li>New contracts: each later year is multiplied by the usual change at that age, from +25% at 19 to −19% at 35 and over. That was measured on regulars from 1996–97 to 2009–10 and smoothed. Pay stays between the league minimum and the maximum: 25%, 30% or 35% of the cap by years in the league.</li>
+        </ul>
+        <p className="mt-2">Check: for the 234 rated players aged 25 or older, fair salary and real salary move together (correlation 0.69), and half the estimates land within $6.5 million of real pay. Real pay is not proof of fair pay, so this only shows the scale is sensible. A third of a season is a small sample, and hot starts look too expensive.</p>
+      </Section>
+
       <Section id="roster" title="Build Your Own Roster">
         <ul className="list-disc space-y-1 pl-5">
           <li>Minutes: 240 a game are shared by each player’s usual minutes. Starters get 15% more, nobody plays over 38, and nobody goes more than 35% above his usual load. Leftover minutes go to a replacement player (BPM −2).</li>

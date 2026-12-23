@@ -32,6 +32,7 @@ const PAGES = [
   { path: '/team-salary', text: 'Team Salary' },
   { path: '/unfulfilling-salaries', text: 'Unfulfilling Salaries' },
   { path: '/unfulfilling-salaries/john-wall-2017', text: 'The Financial Damage' },
+  { path: '/player-worth', text: 'What Is This Player Worth?' },
   { path: '/roster-builder', text: 'Build Your Own Roster' },
   { path: '/contracts', text: 'NBA contracts and the salary cap' },
   { path: '/compare', text: null },
@@ -342,6 +343,11 @@ try {
           if (wide > 1) fail(`${path} (${vp.name}): ${v} is ${wide}px too wide`)
         }
       }
+      await page.goto(BASE + '/player-worth', { waitUntil: 'networkidle' })
+      await page.getByRole('searchbox', { name: 'Find a player' }).fill('jokic')
+      await page.getByRole('button', { name: /Nikola Jokić/ }).first().click()
+      if (!(await page.getByRole('heading', { name: 'Nikola Jokić' }).isVisible())) fail(`Player worth (${vp.name}): could not pick a player`)
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Player worth (${vp.name}): too wide`)
       await page.goto(BASE + '/roster-builder', { waitUntil: 'networkidle' })
       for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Add / }).first().click()
       if (!(await page.getByText(/^projected, /).isVisible())) fail(`Roster builder (${vp.name}): no projection after six picks`)
