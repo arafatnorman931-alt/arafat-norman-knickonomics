@@ -1,0 +1,30 @@
+{
+  "source": {
+    "label": "DatabaseBasketball historical archive (2009 edition)",
+    "url": "https://www.databasebasketball.com/stats_download.htm",
+    "mirror": "https://github.com/briandk/2009-nba-data",
+    "permission": "Reuse with attribution; report discovered errors"
+  },
+  "coverage": {
+    "regular": [
+      1947,
+      2010
+    ],
+    "playoffs": [
+      1950,
+      2009
+    ]
+  },
+  "indexed": 5201,
+  "playersWithArchive": 3472,
+  "regularRows": 16770,
+  "playoffRows": 7492,
+  "unmatchedOrAmbiguous": 130,
+  "invalidRowsSkipped": 7,
+  "shards": 16,
+  "partial": true,
+  "sourceBlobs": {
+    "regular": "3f0262450be396016ed46f7f6670e37fb38cd0a7",
+    "playoffs": "f5869d78f58696cf8eaf7473b0d0ff9d235163b0"
+  }
+}
