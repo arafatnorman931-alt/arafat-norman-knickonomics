@@ -356,6 +356,30 @@ test('attendance: 30 teams, and this season’s averages follow from the totals'
   eq(Object.keys(att.ATTENDANCE).sort(), clubs.map((c) => c.abbr).sort())
   for (const [t, [g, total, avg]] of Object.entries(att.ATTENDANCE)) ok(Math.abs(total / g - avg) <= 1, t)
 })
+const wm = await import('../lib/salary/model.ts')
+const sd = await import('../lib/salary/data.ts')
+test('ABO ROI follows its stated formula', () => { eq(Math.round(wm.roi(35, 15) * 10) / 10, 133.3); eq(wm.roi(10, 20), -50); eq([90, 89.9, 75, 50, 25, 0].map(wm.tierOf), ['Exceptional value', 'High value', 'High value', 'Moderate value', 'Low value', 'Poor value']) })
+test('player values share out exactly the pay of rated players, and every range holds its estimate', () => {
+  const r = sd.SALARIES.filter((x) => x.worth), sum = (f) => r.reduce((t, x) => t + f(x), 0)
+  eq(r.length, sd.RATED)
+  ok(Math.abs(sum((x) => x.worth.value) / sum((x) => x.salary) - 1) < 1e-6, 'values do not add up to pay')
+  for (const x of r) ok(x.worth.low <= x.worth.value && x.worth.value <= x.worth.high && x.worth.index >= 0 && x.worth.index <= 100 && Math.abs(x.worth.surplus - (x.worth.value - x.salary)) < 1, x.name)
+})
+test('no player is listed twice, ranks follow pay, and unrated players get no estimate', () => {
+  eq(new Set(sd.SALARIES.map((r) => r.bref)).size, sd.SALARIES.length)
+  ok(sd.SALARIES.every((r, i, a) => i === 0 || a[i - 1].salary >= r.salary), 'order')
+  ok(sd.SALARIES.some((r) => !r.worth) && sd.SALARIES.every((r) => (r.worth === null) === (r.valueRank === null)), 'unrated')
+})
+test('a superstar on a maximum contract is not marked down just for being expensive', () => {
+  const [a, b] = wm.playerWorth([{ id: 'star', salary: 58, bpm: 10, minutes: 1000, score: 3 }, { id: 'costly', salary: 40, bpm: -2, minutes: 900, score: -1 }, { id: 'mid', salary: 12, bpm: 0, minutes: 900, score: 0.5 }, { id: 'low', salary: 2, bpm: -1.5, minutes: 500, score: -0.5 }], 2)
+  ok(a.surplus > 0 && b.surplus < 0 && a.index > b.index, JSON.stringify([a, b]))
+})
+test('team rows: 30 teams, salary groups never double-count, and values add up to payroll', () => {
+  eq(sd.TEAMS.length, 30)
+  for (const t of sd.TEAMS) { ok(Math.abs(t.groups.reduce((x, g) => x + g.amount, 0) - t.high) < 1, t.team); const n = t.groups.flatMap((g) => g.players.map((p) => p.name)); eq(new Set(n).size, n.length, t.team) }
+  if (sd.TEAMS.every((t) => t.worth)) ok(Math.abs(sd.TEAMS.reduce((x, t) => x + t.worth.value, 0) / sd.TEAMS.reduce((x, t) => x + t.payroll, 0) - 1) < 1e-6, 'team values')
+  eq(sd.TITLES.length, 30)
+})
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
   const d = store.HISTORY.map((x) => x.date)
