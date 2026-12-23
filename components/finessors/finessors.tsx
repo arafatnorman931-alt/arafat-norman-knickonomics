@@ -54,6 +54,7 @@ export function Finessors({ rows, now, idle, colors, meta }: Props) {
             </Link></li>
           ))}</ol>
           {!list.length && <p className="mt-2 text-sm text-slate-300">No contract matches all of these. Clear a filter.</p>}
+          <p className="mt-4 text-sm text-slate-300">Checked but not ranked: Hassan Whiteside’s $98 million Miami contract came out at about fair value. Jontay Porter only had two-way and other small deals, so there is no major contract to judge. Keith Van Horn’s and Erick Dampier’s contract totals are still waiting on a reliable source.</p>
         </>}
         {view === 'hall' && <>
           <p className="mt-1 text-sm text-slate-300">The six highest Finesse Index scores among the contracts researched so far.</p>
