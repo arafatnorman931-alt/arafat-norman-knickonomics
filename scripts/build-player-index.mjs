@@ -36,18 +36,33 @@ export function matchFeedPlayers(feed, list, overrides = {}, currentEnd = 0) {
   return { ids, unmatched }
 }
 
-export function buildIndex({ list, aliases, careers, overrides, currentEnd }) {
+/** Archive details → the extra search columns: career years, position and every team code. */
+export function archiveColumns(id, bio, span, live) {
+  const b = bio[id]
+  if (!b) return { years: '', pos: live?.pos ?? '', teams: live?.team ?? '', aka: [], pts: 0 }
+  const s = span.get(String(id))
+  // The archive ends in 2009–10, so only careers that clearly ended before then get a last year.
+  const years = !s ? '' : s.to <= 2008 && !live ? (s.from === s.to ? label(s.from) : `${s.from - 1}–${s.to}`) : `Debut ${label(s.from)}`
+  return { years, pos: live?.pos || b.pos || '', teams: [...new Set([live?.team, ...[...b.teams].reverse()].filter(Boolean))].join(' '), aka: b.aka ? [b.aka] : [], pts: s?.pts ?? 0 }
+}
+
+export function buildIndex({ list, aliases, careers, overrides, currentEnd, bio = {}, span = new Map() }) {
   const known = new Map() // extra weight and current team, from data already on the site
   const bump = (bref, n) => { const id = nbaPersonId(bref); if (id) known.set(String(id), (known.get(String(id)) ?? 0) + n) }
   for (const b of BREAKERS) bump(b.id, 40)
   for (const p of PLAYERS) bump(p.id, 15)
   for (const v of AWARD_VOTES) for (const c of v.candidates) bump(c.id, 4)
   for (const s of championSeasons) for (const p of s.players) bump(p.id, 2)
-  const team = new Map()
-  for (const r of LEAGUE_ROWS) { const id = String(r.nbaId ?? nbaPersonId(r.id) ?? ''); if (id) { team.set(id, franchiseAbbr(r.team) ?? r.team); known.set(id, (known.get(id) ?? 0) + Math.round(r.pts)) } }
+  const team = new Map(), livePos = new Map()
+  const POS = { PG: 'G', SG: 'G', SF: 'F', PF: 'F', C: 'C' }
+  for (const r of LEAGUE_ROWS) { const id = String(r.nbaId ?? nbaPersonId(r.id) ?? ''); if (id) { livePos.set(id, POS[r.pos] ?? r.pos?.[0] ?? ''); team.set(id, franchiseAbbr(r.team) ?? r.team); known.set(id, (known.get(id) ?? 0) + Math.round(r.pts)) } }
 
   if (!careers.length) {
-    const rows = list.map(([id, name, active]) => [id, name, active || team.has(String(id)) ? 1 : 0, team.get(String(id)) ?? '', '', aliases[id] ?? [], known.get(String(id)) ?? 0])
+    const rows = list.map(([id, name, active]) => {
+      const on = active || team.has(String(id)) ? 1 : 0
+      const x = archiveColumns(id, bio, span, on ? { pos: livePos.get(String(id)) ?? '', team: team.get(String(id)) ?? '' } : null)
+      return [id, name, on, team.get(String(id)) ?? '', x.years, [...new Set([...(aliases[id] ?? []), ...x.aka])], (known.get(String(id)) ?? 0) + Math.round(x.pts / 1000), x.pos, x.teams]
+    })
     return { rows, shards: null, report: { mode: 'all NBA players', indexed: rows.length, eligible: null, unmatched: [] } }
   }
   const ok = eligible(careers, currentEnd)
@@ -76,13 +91,23 @@ export function buildIndex({ list, aliases, careers, overrides, currentEnd }) {
   return { rows, shards, report: { mode: 'last 30 seasons', indexed: rows.length, eligible: ok.size, unmatched } }
 }
 
+/** First and last archived season and career points for each player. */
+export function archiveSpan(root) {
+  const span = new Map()
+  for (let i = 0; i < 16; i++) for (const [id, rows] of Object.entries(JSON.parse(readFileSync(`${root}public/careers-archive/${i}.json`, 'utf8')))) {
+    const reg = rows.filter((r) => r[1] === 0)
+    if (reg.length) span.set(id, { from: Math.min(...reg.map((r) => r[0])), to: Math.max(...reg.map((r) => r[0])), pts: reg.reduce((a, r) => a + r[5], 0) })
+  }
+  return span
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url))
   const read = (p) => JSON.parse(readFileSync(root + p, 'utf8'))
   const manifest = read('data/careers/manifest.json')
   // Only a complete import may narrow the index; a partial one would hide eligible players.
   const careers = manifest.complete ? readdirSync(root + 'data/careers/seasons').filter((f) => /^\d{4}\.json$/.test(f)).flatMap((f) => read('data/careers/seasons/' + f)) : []
-  const { rows, shards, report } = buildIndex({ list: read('data/players/nba-list.json').players, aliases: read('data/players/aliases.json'), careers, overrides: read('data/careers/id-overrides.json'), currentEnd: Number(LEAGUE_SEASON.slice(0, 4)) + 1 })
+  const { rows, shards, report } = buildIndex({ list: read('data/players/nba-list.json').players, aliases: read('data/players/aliases.json'), careers, overrides: read('data/careers/id-overrides.json'), bio: read('data/history/bio.json'), span: archiveSpan(root), currentEnd: Number(LEAGUE_SEASON.slice(0, 4)) + 1 })
   const text = `{"complete":${manifest.complete},"players":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`
   const out = root + 'public/search/players.json'
   if (process.argv.includes('--check')) {

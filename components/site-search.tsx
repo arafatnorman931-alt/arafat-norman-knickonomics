@@ -5,11 +5,13 @@ import { Search } from 'lucide-react'
 import { PlayerHeadshot } from '@/components/media'
 import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
-import { prepare, searchPlayers } from '@/lib/players/search.mjs'
+import { positionLabel, prepare, searchPlayers } from '@/lib/players/search.mjs'
 
 type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page'; playerId?:string; team?:string }
 
 const PAGES: Result[] = [
+  { title: 'All-time leaders', subtitle: 'Career and season leaderboards by era, team and position', href: '/leaders', kind: 'Page' },
+  { title: 'Player directory', subtitle: 'Browse every NBA player', href: '/directory', kind: 'Page' },
   { title: 'Staff earnings', subtitle: 'Coach and executive compensation', href: '/champions#staff-earnings', kind: 'Page' },
   { title: 'Player contracts and salaries', subtitle: 'Compare historical player contracts', href: '/champions#compare-players', kind: 'Page' },
   { title: 'Home — Explore categories', subtitle: 'All ABO categories', href: '/', kind: 'Page' },
@@ -49,7 +51,7 @@ function buildIndex(): Result[] {
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-').toLowerCase()
 
-type Row = [number | string, string, 0 | 1, string, string, string[], number]
+type Row = [number | string, string, 0 | 1, string, string, string[], number, string, string]
 type Prepared = ReturnType<typeof prepare>
 let loading: Promise<Prepared> | null = null
 /** The player list is fetched once, the first time someone uses search. */
@@ -70,7 +72,7 @@ export function SiteSearch() {
     const terms = normalize(q).split(/\s+/).filter(Boolean)
     if (!terms.length) return []
     const other = index.filter((r) => terms.every((t) => normalize(`${r.title} ${r.subtitle}`).includes(t)))
-    const people: Result[] = players ? searchPlayers(players, q, 8).map((p) => ({ title: p.name, subtitle: [p.years, p.team, p.active ? 'Active' : ''].filter(Boolean).join(' · ') || 'Career profile', href: `/player/${p.id}`, kind: 'Player', playerId: `nba-${p.id}`, team: p.team || undefined })) : []
+    const people: Result[] = players ? searchPlayers(players, q, 8).map((p) => ({ title: p.name, subtitle: [p.team || p.teams.slice(0, 3).join(', '), positionLabel(p.pos), p.years, p.active ? 'Active' : ''].filter(Boolean).join(' · ') || 'Career profile', href: `/player/${p.id}`, kind: 'Player', playerId: `nba-${p.id}`, team: p.team || p.teams[0] || undefined })) : []
     // A search that names a team, season or page exactly still finds it first.
     const exact = other.filter((r) => normalize(r.title) === normalize(q.trim()))
     return [...exact, ...people, ...other.filter((r) => !exact.includes(r)).slice(0, people.length ? 4 : 12)].slice(0, 12)
@@ -130,7 +132,7 @@ export function SiteSearch() {
         <div className="fixed inset-x-4 top-[3.75rem] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96 rounded-xl border border-white/15 bg-slate-950 p-1 shadow-2xl">
           {waiting && <p role="status" className="p-3 text-sm text-slate-400">Loading players…</p>}
           {failed && <p role="status" className="p-3 text-sm text-amber-200">Players could not load. <button type="button" onClick={load} className="min-h-9 underline underline-offset-4">Try again</button></p>}
-          {!waiting && results.length === 0 && <p role="status" className="p-3 text-sm text-slate-300">Nothing matches “{q.trim()}”. Try a last name.</p>}
+          {!waiting && results.length === 0 && <p role="status" className="p-3 text-sm text-slate-300">Nothing matches “{q.trim()}”. Try a last name, a team or a position.</p>}
           <ul id="site-search-results" ref={listRef} role="listbox" aria-label="Search results" className="max-h-[65vh] overflow-y-auto">
             {results.map((r, i) => (
               <li key={`${r.kind}-${r.href}`} id={`site-search-${i}`} role="option" aria-selected={i === active}>
