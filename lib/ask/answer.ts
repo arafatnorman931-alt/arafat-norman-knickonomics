@@ -17,6 +17,7 @@ import { INDEX, MODERN, TEAM_NAMES, SOURCE as ARCHIVE, bioOf, comboWords, factsF
 import { clutchRace, coyRace, mipRace } from '@/lib/league/extra-races'
 import { LEAGUE, LEAGUE_GAMES, LEAGUE_ROWS, race, raceChances } from '@/lib/league/store'
 import { franchiseAbbr, nbaPersonId } from '@/lib/media'
+import { DUMP_ROWS } from '@/lib/dumps/data'
 import * as Rt from '@/lib/ratings/store'
 import { STORIES, NEWS_UPDATED } from '@/lib/news/store'
 import { CODES, fold } from '@/lib/players/search.mjs'
@@ -502,7 +503,6 @@ function missing(r: Read): Out {
   if (m === 'games') { const near: Plan = { ...p, topic: p.ids.length ? 'line' : 'leaders', stat: /assist/.test(r.text) ? 'ast' : /rebound/.test(r.text) ? 'trb' : 'pts', conds: [], mode: 'pergame', scope: 'season', limit: 10 }, alt = p.ids.length ? line(near) : leaders(near); return { ...alt, ok: false, tag: 'Not on file', title: 'That game-by-game detail is not on file', text: `I have each player’s career highs and counts since 2001–02, but not a searchable log of every game. The closest I can calculate is season averages: ${alt.text}` } }
   const say: Record<string, [string, string, Link[]]> = {
     extremes: ['Lists by age and size are not built yet', 'Name one player and I can show his listed height, weight, birth date and college where they are on file.', [{ label: 'Player directory', href: '/directory' }]],
-    dumps: ['Salary dumps are not on file yet', 'The site has no list of trades made mainly to move salary. I can show the contracts that returned the least for the money.', [{ label: 'Unfulfilling Salaries', href: '/unfulfilling-salaries' }]],
     buyouts: ['Buyouts and dead money are mostly not on file', 'Few buyout amounts are published. Where one was reported, the contract’s story page says so.', [{ label: 'Unfulfilling Salaries', href: '/unfulfilling-salaries' }]],
     coaches: ['Coach records are limited', 'The site has the coaches of the 30 most recent champions, Coach of the Year winners and some reported staff pay. Career coaching records are not on file.', [{ label: 'Staff earnings', href: '/champions#staff-earnings' }, { label: 'Champions', href: '/champions' }]],
     video: ['Videos and social posts are not searched here', 'Ask ABO answers from the site’s statistics, salaries and history.', [{ label: 'News Center', href: '/news' }]],
@@ -510,6 +510,15 @@ function missing(r: Read): Out {
   }
   const [title, text, links] = say[m]
   return make({ ok: false, tag: 'Not on file', title, text, links, next: ['Worst contracts ever', 'Who has won Coach of the Year the most?', 'Highest payrolls'] })
+}
+/** Trades made mainly to move salary. */
+function dumps(p: Plan): Out {
+  const fr = (t: string) => Rt.franchise(t), one = p.teams.length || p.ids.length
+  const all = DUMP_ROWS.filter((d) => (!p.teams.length || p.teams.includes(fr(d.from)) || p.teams.includes(fr(d.to))) && (!p.ids.length || d.players.some((x) => p.ids.includes(x.id))) && (p.from === null || (d.end >= p.from && d.end <= (p.to ?? p.from)))).sort((a, b) => b.share - a.share)
+  const base = { tag: 'Reported' as Tag, asOf: '2026-12-23', coverage: `The site has ${DUMP_ROWS.length} researched trades from 2007 on, not every one. Salaries are reported figures; the share of the cap is calculated.` }
+  if (!all.length) return make({ ...base, ok: false, tag: 'Not on file', title: 'No salary dump on file for that', text: 'It may not have been researched yet.', links: [{ label: 'Salary Dumps', href: '/salary-dumps' }], next: ['Biggest salary dumps'] })
+  const d = all[0], who = list(d.players.map((x) => x.name))
+  return make({ ...base, title: one ? 'Salary-dump trades' : 'Biggest salary dumps on file', text: `${one ? 'The' : 'By share of the salary cap, the largest is this one: the'} ${d.fromName} sent ${who} to the ${d.toName} (${d.when}). That was ${mil(d.salary)}, or ${pct(d.share * 100)} of the cap${d.average ? ', as a yearly average' : ''}. ${d.why}`, blocks: [{ type: 'table', columns: [col('Player', 'player'), col('From', 'text'), col('To', 'text'), col('Date', 'text'), col('Salary', 'money'), col('Cost', 'text')], rows: all.slice(0, p.limit).map((x) => row(x.players[0].id, x.from, [x.players.map((y) => y.name).join(', '), x.from, x.to, x.when, x.salary, x.price], `/salary-dumps#${x.slug}`)) }], sources: d.sources.map((x) => ({ label: x.label, href: x.url })), links: [{ label: 'Salary Dumps', href: '/salary-dumps' }], ids: all.slice(0, 5).map((x) => x.players[0].id), next: ['Worst contracts ever', 'Highest payrolls'] })
 }
 const RT_SOURCE: Link = { label: 'SportsDataverse play-by-play and box scores (CC BY 4.0)', href: 'https://github.com/sportsdataverse/sportsdataverse-data' }
 const pm = (n: number) => `${n > 0.049 ? '+' : ''}${n.toFixed(1)}`.replace('-0.0', '0.0').replace('-', '−')
@@ -549,7 +558,7 @@ function rating(p: Plan, text = ''): Out {
 const STARTERS = ['Which championship team had the lowest payroll?', 'Compare prime Kobe Bryant and prime Michael Jordan', 'Who averaged 25 points earning less than $10 million?', 'Build the best roster for $150 million', 'MVP race', 'What would Michael Jordan’s salary equal today?']
 
 const RUN: Record<Plan['topic'], (p: Plan, text: string) => Out> = {
-  leaders, filter, compare, player, line, team, salary, payroll, winvalue: payroll, capline, convert, earnings, value, steals: value, overpaid: value, legends: () => legends(), worth, finesse: contracts, decline: contracts, idle, wasted: () => wasted(), titles, champion, award, draft, standings, scores, injuries, race: raceNow, club, rare, roster, news, bio, best, define, squad, avgpay, deals, peakyear, games, rating,
+  leaders, filter, compare, player, line, team, salary, payroll, winvalue: payroll, capline, convert, earnings, value, steals: value, overpaid: value, legends: () => legends(), worth, finesse: contracts, decline: contracts, idle, wasted: () => wasted(), titles, champion, award, draft, standings, scores, injuries, race: raceNow, club, rare, roster, news, bio, best, define, squad, avgpay, deals, peakyear, games, rating, dumps,
 }
 const TOPICS = new Set(Object.keys(RUN))
 /** Follow-up context comes back from the browser, so only known values are kept. */

@@ -1,4 +1,5 @@
 // Server-side facts for a career profile, taken only from verified data already in the project.
+import { DUMPS } from '@/lib/dumps/trades'
 import { CONTRACTS } from '@/lib/finessors/contracts'
 import listJson from '@/data/players/nba-list.json'
 import idsJson from '@/data/nba-player-ids.json'
@@ -106,6 +107,7 @@ export function buildProfile(id: string): Profile | null {
   const links = [
     row?.salary != null && { label: 'What is he worth?', href: `/player-worth?player=${row.id}` },
     ...CONTRACTS.filter((c) => c.nba === id).map((c) => ({ label: `${c.team} contract story, ${c.first - 1}–${String(c.first + c.years - 1).slice(-2)}`, href: `/unfulfilling-salaries/${c.slug}` })),
+    ...DUMPS.filter((d) => d.players.some((p) => p.id === id)).map((d) => ({ label: `Salary-dump trade, ${d.when}`, href: `/salary-dumps#${d.slug}` })),
     breaker && { label: 'Analytic Breakers', href: `/analytic-breakers?player=${breaker.slug}` },
     PLAYERS.some((p) => has(p.id)) && { label: '50–40–90 profile', href: `/fifty-forty-ninety?player=${PLAYERS.find((p) => has(p.id))!.id}#profiles` },
     (row?.salary != null || titles.length > 0) && { label: 'Salaries', href: `/players?player=${encodeURIComponent(row?.name ?? titles[0].players.find((p) => has(p.id))!.name)}` },

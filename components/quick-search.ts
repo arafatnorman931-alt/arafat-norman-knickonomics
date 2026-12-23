@@ -23,6 +23,7 @@ const PAGES: Result[] = [
   { title: 'NBA Analytics Lab', subtitle: 'Player rankings, comparison, awards and custom statistical weights', href: '/analytics-lab', kind: 'Page' },
   { title: 'Player Salary', subtitle: 'Salaries ranked, value for money, contract steals', href: '/player-salary', kind: 'Page' },
   { title: 'Team Salary', subtitle: 'Payrolls, cost per win, price of a championship', href: '/team-salary', kind: 'Page' },
+  { title: 'Salary Dumps', subtitle: 'Trades made to move salary, and what they cost in picks', href: '/salary-dumps', kind: 'Page' },
   { title: 'Unfulfilling Salaries', subtitle: 'Worst contract returns, Finesse Index, player stories', href: '/unfulfilling-salaries', kind: 'Page' },
   { title: 'What Is This Player Worth?', subtitle: 'Estimated fair salary and a fair new contract', href: '/player-worth', kind: 'Page' },
   { title: 'Build Your Own Roster', subtitle: 'Salary Cap Challenge and Realistic GM mode', href: '/roster-builder', kind: 'Page' },

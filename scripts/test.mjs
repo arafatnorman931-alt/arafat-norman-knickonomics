@@ -339,6 +339,14 @@ test('playoff lines belong to someone who was on that team that season', () => {
 })
 const extra = await import('../lib/league/extra-races.ts')
 test('clutch race: shares total 100% and follow close-game points', () => { const l = extra.clutchRace(); ok(l.length > 40); eq(l.reduce((t, x) => t + x.share, 0), 10000); ok(l.every((x, i) => !i || x.pts <= l[i - 1].pts)) })
+const { DUMP_ROWS } = await import('../lib/dumps/data.ts')
+test('salary dumps: real players on the right teams, sourced, with sensible money', () => {
+  eq(new Set(DUMP_ROWS.map((d) => d.slug)).size, DUMP_ROWS.length)
+  for (const d of DUMP_ROWS) {
+    ok(d.sources.length && d.sources.every((s) => s.url.startsWith('https://')), d.slug); ok(d.share > 0.02 && d.share < 0.45, `${d.slug} ${d.share}`); ok(d.net === null || d.net <= d.salary, d.slug); ok(!d.owed || d.owed >= d.salary, d.slug)
+    for (const p of d.players) { eq(HS.nameOf(p.id).normalize('NFD').replace(/[\u0300-\u036f]/g, ''), p.name, d.slug); ok(HS.ROWS.some((r) => r.id === p.id && Rt.franchise(r.team) === Rt.franchise(d.from) && r.end >= d.end - 1 && r.end <= d.end), `${p.name} was not on ${d.from}`) }
+  }
+})
 test('salary histories: known seasons, one two-way amount, and no invented clubs', () => {
   const at = (n, y) => payRecords.find((r) => r.name === n && r.year === y)
   eq([at('Carmelo Anthony', 2017).salary, at('Vince Carter', 2003).salary, at('Tracy McGrady', 2008).salary, at('Paul George', 2024).salary], [24559380, 10067750, 19014187, 45640084])

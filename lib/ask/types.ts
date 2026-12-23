@@ -17,7 +17,7 @@ export type StatKey = 'pts' | 'trb' | 'ast' | 'stl' | 'blk' | 'tp' | 'tov' | 'mi
 export type Cond = { stat: StatKey | 'salary' | 'cap'; op: 'min' | 'max'; value: number }
 export type Topic =
   | 'leaders' | 'filter' | 'compare' | 'player' | 'line' | 'team' | 'salary' | 'payroll' | 'capline' | 'convert' | 'earnings' | 'value' | 'steals' | 'overpaid' | 'legends' | 'worth' | 'finesse' | 'decline' | 'idle' | 'wasted' | 'titles' | 'champion'
-  | 'award' | 'draft' | 'standings' | 'scores' | 'injuries' | 'race' | 'club' | 'rare' | 'roster' | 'news' | 'winvalue' | 'bio' | 'best' | 'define' | 'squad' | 'avgpay' | 'deals' | 'peakyear' | 'games' | 'rating'
+  | 'award' | 'draft' | 'standings' | 'scores' | 'injuries' | 'race' | 'club' | 'rare' | 'roster' | 'news' | 'winvalue' | 'bio' | 'best' | 'define' | 'squad' | 'avgpay' | 'deals' | 'peakyear' | 'games' | 'rating' | 'dumps'
 export type Pos = '' | 'G' | 'F' | 'C' | 'PG' | 'SG' | 'SF' | 'PF'
 export type Plan = {
   topic: Topic; ids: string[]; teams: string[]; stat: StatKey; mode: 'pergame' | 'total' | 'per36'; scope: 'season' | 'career'; phase: 0 | 1; from: number | null; to: number | null; pos: Pos

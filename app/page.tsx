@@ -1,5 +1,5 @@
 import { AskBox } from '@/components/ask/ask-box'
-import { ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem } from 'lucide-react'
+import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
@@ -56,11 +56,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       </header>
       <AskBox className="mb-6" />
       <section aria-label="Money" className="mb-12">
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[
             { title: 'Player Salary', href: '/player-salary', detail: 'Every salary ranked, and who gives the most back for it', icon: Wallet },
             { title: 'Team Salary', href: '/team-salary', detail: 'Payrolls, the cost of a win, and a team you build yourself', icon: Landmark },
             { title: 'Unfulfilling Salaries', href: '/unfulfilling-salaries', detail: 'Contracts that paid far more than they got back, and the story of each', icon: TrendingDown },
+            { title: 'Salary Dumps', href: '/salary-dumps', detail: 'Trades made to move a salary, and the picks it took', icon: Truck },
           ].map(({ title, href, detail, icon: Icon }) => (
             <li key={href}>
               <a href={href} className="group flex h-full min-h-44 flex-col justify-between gap-6 rounded-2xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-950 p-6 transition-colors hover:border-[var(--team-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--team-accent)] md:p-8">
