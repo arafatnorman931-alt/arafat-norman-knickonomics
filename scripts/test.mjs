@@ -494,6 +494,28 @@ test('50–40–90 scan: the archive agrees with the Basketball-Reference rows o
   }
   ok(same >= 119 && close <= 5, `${same} the same, ${close} within two`)
 })
+const brk = await import('@/lib/breakers/data')
+const who = (n) => brk.PROFILES.find((p) => p.player.name === n)
+test('breakers: every player on the owner’s list is there with an NBA ID, and no artwork was lost', () => {
+  for (const n of ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'James Harden', 'Chris Paul', 'Allen Iverson', 'Karl Malone', 'John Stockton', 'Damian Lillard', 'Joel Embiid']) ok(who(n), 'missing ' + n)
+  ok(brk.PROFILES.every((p) => p.id), 'player without an NBA ID')
+  eq(brk.PROFILES.filter((p) => p.player.assets.banner && p.player.assets.mobile).length, 22)
+})
+test('breakers: the facts on the new banners match the archive', () => {
+  const m = hist.rowsOf(who('Karl Malone').id, 0), s = hist.rowsOf(who('John Stockton').id, 0)
+  eq([heng.sum(m).pts, heng.sum(m).g, heng.sum(s).ast, heng.sum(s).stl], [36928, 1476, 15806, 3265])
+  eq(m.filter((r) => r.pts / r.g >= 20).map((r) => r.end), Array.from({ length: 17 }, (_, i) => 1987 + i))
+  eq((s.find((r) => r.end === 1990).ast / 78).toFixed(1), '14.5')
+  for (const stat of ['ast', 'stl']) eq(hist.nameOf(hist.leaders({ ...hist.defaults, stat })[0].id), 'John Stockton')
+})
+test('breakers: primes, stretches and playoffs', () => {
+  const j = who('Michael Jordan'), w = who('Wilt Chamberlain')
+  eq([j.prime.from, j.prime.to, j.prime.by], [1987, 1991, 'per'])
+  eq([w.prime.by, w.stretches[0].word, w.stretches[0].rank, w.stretches[0].value.toFixed(1)], ['production', 'points', 1, '44.6'])
+  eq([j.playoffs.g, j.playoffs.pts.toFixed(1)], [179, '33.4'])
+  eq([who('Stephen Curry').prime.by, who('Nikola Jokić').prime], ['points', null])
+  for (const p of brk.PROFILES) { eq(new Set(p.seasons.map((s) => s.end)).size, p.seasons.length); if (p.pay.some((r) => !(r.salary > 0) || !/^https:/.test(r.source))) throw new Error('salary without a source: ' + p.player.name) }
+})
 test('value index: hand-worked example', () => {
   const p = (id, z, salary) => ({ id, name: id, team: '', pos: '', note: '', salary, z, pct: z })
   const r = vm.rate([p('a', [2, 0], 10), p('b', [0, 0], 30), p('c', [-2, 0], 20), p('d', [1, 0], null)], [1, 0], 50)

@@ -1372,6 +1372,153 @@
    "artText": [
     "THE DREAM"
    ]
+  },
+  {
+   "id": "malonka01",
+   "name": "Karl Malone",
+   "headline": "THE MAILMAN DELIVERS",
+   "team": "UTA",
+   "tier": "legend",
+   "facts": [
+    {
+     "text": "36,928 career regular-season points",
+     "verified": true,
+     "source": {
+      "label": "DatabaseBasketball archive, season totals",
+      "url": "https://www.databasebasketball.com/stats_download.htm"
+     }
+    },
+    {
+     "text": "Averaged 20 or more points in 17 straight seasons, 1986–87 to 2002–03",
+     "verified": true,
+     "source": {
+      "label": "DatabaseBasketball archive, season totals",
+      "url": "https://www.databasebasketball.com/stats_download.htm"
+     }
+    },
+    {
+     "text": "Played 1,476 regular-season games",
+     "verified": true,
+     "source": {
+      "label": "DatabaseBasketball archive, season totals",
+      "url": "https://www.databasebasketball.com/stats_download.htm"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "malonka01",
+   "prompts": {
+    "banner": "",
+    "mobile": ""
+   },
+   "assets": {
+    "banner": null,
+    "mobile": null
+   },
+   "status": "coded",
+   "statusNote": "Banner drawn by the site in team colours. No artwork has been made.",
+   "artText": [
+    "THE MAILMAN DELIVERS"
+   ]
+  },
+  {
+   "id": "stockjo01",
+   "name": "John Stockton",
+   "headline": "15,806 ASSISTS",
+   "team": "UTA",
+   "tier": "legend",
+   "facts": [
+    {
+     "text": "15,806 career assists, first on the all-time list through 2009–10",
+     "verified": true,
+     "source": {
+      "label": "DatabaseBasketball archive, season totals",
+      "url": "https://www.databasebasketball.com/stats_download.htm"
+     }
+    },
+    {
+     "text": "3,265 career steals, first on the all-time list through 2009–10",
+     "verified": true,
+     "source": {
+      "label": "DatabaseBasketball archive, season totals",
+      "url": "https://www.databasebasketball.com/stats_download.htm"
+     }
+    },
+    {
+     "text": "14.5 assists a game in 1989–90",
+     "verified": true,
+     "source": {
+      "label": "DatabaseBasketball archive, season totals",
+      "url": "https://www.databasebasketball.com/stats_download.htm"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "stockjo01",
+   "prompts": {
+    "banner": "",
+    "mobile": ""
+   },
+   "assets": {
+    "banner": null,
+    "mobile": null
+   },
+   "status": "coded",
+   "statusNote": "Banner drawn by the site in team colours. No artwork has been made.",
+   "artText": [
+    "15,806 ASSISTS"
+   ]
+  },
+  {
+   "id": "embiijo01",
+   "name": "Joel Embiid",
+   "headline": "THE PROCESS",
+   "team": "PHI",
+   "tier": "star",
+   "facts": [
+    {
+     "text": "Most Valuable Player, 2022–23",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Embiid named 2022–23 MVP",
+      "url": "https://www.nba.com/sixers/news/joel-embiid-named-2022-23-kia-nba-most-valuable-player"
+     }
+    },
+    {
+     "text": "33.1 points a game in 2022–23, his second straight scoring title",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Embiid named 2022–23 MVP",
+      "url": "https://www.nba.com/sixers/news/joel-embiid-named-2022-23-kia-nba-most-valuable-player"
+     }
+    },
+    {
+     "text": "76ers-record 70 points against San Antonio, January 22, 2024",
+     "verified": true,
+     "source": {
+      "label": "NBA.com: Embiid sets 76ers record",
+      "url": "https://www.nba.com/sixers/news/joel-embiid-sets-76ers-franchise-record-with-70-points"
+     }
+    }
+   ],
+   "eras": [],
+   "jerseys": [],
+   "slug": "embiijo01",
+   "prompts": {
+    "banner": "",
+    "mobile": ""
+   },
+   "assets": {
+    "banner": null,
+    "mobile": null
+   },
+   "status": "coded",
+   "statusNote": "Banner drawn by the site in team colours. No artwork has been made.",
+   "artText": [
+    "THE PROCESS"
+   ]
   }
  ]
 }

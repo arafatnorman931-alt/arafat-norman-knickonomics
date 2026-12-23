@@ -1,5 +1,7 @@
 import { DataStamp } from '@/components/data/data-stamp'
 import type { Metadata } from 'next'
+import { PlayerHistory } from '@/components/breakers/player-history'
+import { PROFILES } from '@/lib/breakers/data'
 import { AnalyticBreakers } from '@/components/breakers/analytic-breakers'
 
 export const metadata: Metadata = {
@@ -16,7 +18,7 @@ export default function AnalyticBreakersPage() {
         <p className="mt-3 max-w-3xl text-slate-300">The players who broke the numbers: cinematic banners, the verified feats behind every headline, and their careers era by era.</p>
       </header>
       <DataStamp ids={['breakers']} className="mb-6" />
-      <AnalyticBreakers />
+      <AnalyticBreakers history={Object.fromEntries(PROFILES.map((p) => [p.player.slug, <PlayerHistory key={p.player.slug} profile={p} />]))} stats={Object.fromEntries(PROFILES.map((p) => [p.player.slug, p.seasons]))} />
     </main>
   )
 }
