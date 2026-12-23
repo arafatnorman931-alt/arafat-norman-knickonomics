@@ -209,6 +209,17 @@ export default function MethodologyPage() {
         <p className="mt-2">Limits: the archive has no BPM, VORP or defensive win shares, so PER above 15 stands in and defense is judged on steals, blocks and rebounds alone. The test covers full seasons, so early-season estimates are less certain than they look. Sixth Man cannot be tested and borrows the Rookie value. Team record is not used.</p>
       </Section>
 
+      <Section id="contracts" title="Contracts, payrolls and luxury tax">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Maximum salary: 25%, 30% or 35% of the cap by years of service. Raises are 8% (own team) or 5% (new team) of the first season’s pay, not compounded.</li>
+          <li>Extension totals are shown as reported. A maximum deal is recalculated once the cap for its first season is final. Otherwise it stays a labelled projection.</li>
+          <li>Team payroll adds the listed salaries. A player paid by two teams is listed in full under both, so those teams show a range.</li>
+          <li>Luxury tax: each $6.064 million over the 2026–27 line is taxed at a rising rate, from $1.00 per dollar, or $3.00 for repeat taxpayers. ABO’s formula reproduces all 16 published bills to within $3.</li>
+          <li>Then and now: cap dollars apply the salary’s share of its own cap to today’s cap. Price-adjusted dollars use CPI-U.</li>
+        </ul>
+        <p className="mt-2">Limits: ticket revenue, team expenses by type and most staff pay are private, so they stay unavailable. Guarantees, incentives and pay for released players are mostly not on file.</p>
+      </Section>
+
       <Section id="history" title="All-time leaders, advanced stats and rare feats">
         <p>These come from the DatabaseBasketball archive, which may be reused with credit. It covers regular seasons from 1946–47 to 2009–10 and playoffs from 1949–50 to 2008–09. ABA seasons are left out. ABO counts everything itself, so no claim is written by hand.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">

@@ -17,6 +17,7 @@ export const NAV_LINKS = [
   { href: '/awards', label: 'Awards', desktop: true },
   { href: '/fifty-forty-ninety', label: '50-40-90', desktop: true },
   { href: '/finances', label: 'Finances', desktop: true },
+  { href: '/contracts', label: 'Contracts', desktop: false },
   { href: '/compare', label: 'Compare', desktop: false },
   { href: '/players', label: 'Players', desktop: true },
   { href: '/simulator', label: 'Simulator', desktop: false },

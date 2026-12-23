@@ -1,6 +1,8 @@
 import { DataStamp } from '@/components/data/data-stamp'
 import type { Metadata } from 'next'
 import { FinancesDashboard } from '@/components/finances-dashboard'
+import { NOW } from '@/lib/contracts'
+import { CORRECTED, PAYROLLS, PAYROLL_META, TAX_TRACKER_SOURCE } from '@/lib/team-payroll'
 
 export const metadata: Metadata = {
   title: 'Team Finances | A Basketball Omnia',
@@ -18,8 +20,8 @@ export default function FinancesPage() {
           from Forbes&apos; published estimates and labelled line by line.
         </p>
       </header>
-      <DataStamp ids={['finances']} className="mb-6" />
-      <FinancesDashboard />
+      <DataStamp ids={['finances', 'contracts']} className="mb-6" />
+      <FinancesDashboard payroll={{ payrolls: PAYROLLS, ...PAYROLL_META, taxSource: TAX_TRACKER_SOURCE, corrected: CORRECTED, lines: { cap: NOW.cap, tax: NOW.tax!, apron1: NOW.apron1!, apron2: NOW.apron2! } }} />
     </main>
   )
 }

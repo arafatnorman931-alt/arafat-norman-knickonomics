@@ -7,8 +7,10 @@
 // 2025 annual average is the BLS average of the 11 available months.
 
 export const CPI_ANNUAL: Record<number, number> = {
-  // 1985 is included only to adjust the 1985 Bulls purchase price.
-  1985: 107.6,
+  // 1984–1996: BLS annual averages, as printed in BLS Table 35 (Report on the American Workforce)
+  // and FRED series USACPIBLS.
+  1984: 103.9, 1985: 107.6, 1986: 109.6, 1987: 113.6, 1988: 118.3, 1989: 124.0, 1990: 130.7,
+  1991: 136.2, 1992: 140.3, 1993: 144.5, 1994: 148.2, 1995: 152.4, 1996: 156.9,
   1997: 160.5, 1998: 163.0, 1999: 166.6, 2000: 172.2, 2001: 177.1,
   2002: 179.9, 2003: 184.0, 2004: 188.9, 2005: 195.3, 2006: 201.6,
   2007: 207.342, 2008: 215.303, 2009: 214.537, 2010: 218.056, 2011: 224.939,

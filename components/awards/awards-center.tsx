@@ -10,6 +10,7 @@ import { RankingBadge } from '@/components/awards/ranking-badge'
 import { allScored, careerLeaders, racesByMargin, seasonsLoaded } from '@/lib/awards/analysis'
 import { AWARD_DATA_RETRIEVED } from '@/lib/awards/history'
 import { fmtHundredths } from '@/lib/awards/percentages'
+import { AWARD_WINNERS } from '@/lib/awards/winners'
 import { AWARDS, type AwardId } from '@/lib/awards/types'
 
 const pct1 = (x: number) => `${(x * 100).toFixed(1)}%`
@@ -76,7 +77,7 @@ export function AwardsCenter() {
           <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <label className="min-w-0 text-sm">Award
               <select value={award} onChange={(e) => setAward(e.target.value as AwardId)} className="mt-1 block h-11 w-full max-w-full rounded-lg border border-white/20 bg-slate-950 px-2 text-base sm:w-auto">
-                {AWARDS.map((a) => <option key={a.id} value={a.id}>{a.name}{seasonsLoaded(a.id).length ? '' : ' (winners only)'}</option>)}
+                {AWARDS.map((a) => <option key={a.id} value={a.id}>{a.name}{seasonsLoaded(a.id).length ? '' : AWARD_WINNERS[a.id] ? ' (winners only)' : ' (not on file)'}</option>)}
               </select>
             </label>
             <label className="text-sm">Season
@@ -90,7 +91,7 @@ export function AwardsCenter() {
 
         {!vote ? (
           <p className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">
-            Full vote counts for {info.name} are not loaded, only the winners above. Seasons are added only from complete published records.
+            Full vote counts for {info.name} are not loaded{AWARD_WINNERS[info.id] ? ', only the winners above' : ', and neither are its winners'}. Seasons are added only from complete published records.
           </p>
         ) : (
           <>
