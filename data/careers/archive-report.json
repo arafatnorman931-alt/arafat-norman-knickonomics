@@ -17,7 +17,7 @@
   },
   "indexed": 5201,
   "playersWithArchive": 3596,
-  "regularRows": 17381,
+  "regularRows": 17383,
   "playoffRows": 7755,
   "withPosition": 3596,
   "withHeight": 3596,
@@ -30,7 +30,7 @@
     "WATSOBO01"
   ],
   "unmatchedOrAmbiguous": 4,
-  "invalidRowsSkipped": 9,
+  "invalidRowsSkipped": 7,
   "shards": 16,
   "partial": true,
   "sourceBlobs": {

@@ -1,3 +1,4 @@
+import REPORT from '@/data/careers/archive-report.json'
 import type { Metadata } from 'next'
 import { DataBadge, SourceLink } from '@/components/data-badge'
 import { CPI_2026, CPI_2026_LATEST_MONTH, CPI_SOURCE_URL } from '@/lib/cpi'
@@ -211,7 +212,7 @@ export default function MethodologyPage() {
           <li>Rare combinations use round-number bars only, then count every player who cleared all of them in one season.</li>
           <li>Similar careers: distance between players on ten per-36, shooting and playing-time measures, each scaled by how much it varies.</li>
         </ul>
-        <p className="mt-2">Limits: seasons after 2009–10 are missing, so a rank or a count can be out of date. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. Nine archive rows whose points do not add up were left out.</p>
+        <p className="mt-2">Limits: seasons after 2009–10 are missing, so a rank or a count can be out of date. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. {REPORT.invalidRowsSkipped} archive rows whose points do not add up were left out.</p>
       </Section>
 
       <Section id="live-data" title="How current-season data is kept consistent">
