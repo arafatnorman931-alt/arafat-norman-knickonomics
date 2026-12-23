@@ -339,6 +339,14 @@ test('rookie contracts add up; extensions are plausible and sourced', () => {
   // A maximum deal that started when the cap was known must equal the reported total.
   for (const e of con.EXTENSIONS.filter((x) => x.share && x.start === 2026)) ok(Math.abs(e.total - e.reported) <= 3, `${e.name} ${e.total}`)
 })
+test('maximum deals under way agree with the salary each player is listed at', () => {
+  const listed = new Map(store.LEAGUE.salaries.rows.map((r) => [r.name, r.amount]))
+  const active = con.EXTENSIONS.filter((e) => e.projected && e.start <= con.NOW.end)
+  ok(active.every((e) => e.basis === 'Estimated'), 'a deal under way is still labelled a projection')
+  let n = 0
+  for (const e of active) { const pay = listed.get(e.name); if (!pay) continue; n++; const due = con.maxSalary(con.seasonEndLabel(e.start), e.share) * (1 + 0.08 * (con.NOW.end - e.start)); ok(Math.abs(pay / due - 1) < 0.01, `${e.name}: listed ${pay}, worked out ${due}`) }
+  ok(n >= 12, `only ${n} compared`)
+})
 test('team payrolls cover 30 teams, count nobody twice, and the tax formula matches every published bill', () => {
   eq(pay.PAYROLLS.map((p) => p.team).sort(), clubs.map((c) => c.abbr).sort())
   for (const p of pay.PAYROLLS) { const ids = [...p.sure, ...p.shared].map((r) => r.id); eq(new Set(ids).size, ids.length, p.team) }
