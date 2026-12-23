@@ -400,6 +400,74 @@ test('careers: window counts this season as one of 30, playoffs count, and earli
   })
 }
 
+// ——— Archive history: rankings, advanced statistics, rare feats and search ———
+const hist = await import('@/lib/history/store')
+const heng = await import('@/lib/history/engine')
+const idFor = (n) => { const l = hist.INDEX.filter((p) => p.name === n); eq(l.length, 1); return l[0].id }
+const totals = (n) => heng.sum(hist.rowsOf(idFor(n), 0))
+test('archive: career totals match the published record for finished careers', () => {
+  // Games, points, rebounds, assists as published by the NBA.
+  for (const [n, g, pts, trb, ast] of [['Michael Jordan', 1072, 32292, 6672, 5633], ['Kareem Abdul-Jabbar', 1560, 38387, 17440, 5660], ['Wilt Chamberlain', 1045, 31419, 23924, 4643], ['Karl Malone', 1476, 36928, 14968, 5248], ['John Stockton', 1504, 19711, 4051, 15806], ['Magic Johnson', 906, 17707, 6559, 10141], ['Larry Bird', 897, 21791, 8974, 5695], ['Hakeem Olajuwon', 1238, 26946, 13748, 3058]]) { const t = totals(n); eq([n, t.g, t.pts, t.ast], [n, g, pts, ast]); ok(Math.abs(t.trb - trb) <= 1, `${n} rebounds ${t.trb}, published ${trb}`) } // the archive has Malone one rebound short
+})
+test('archive: players who share a name were matched to the right person', () => {
+  const span = (id) => { const r = hist.rowsOf(id, 0); return r.length ? [r[0].end, r[r.length - 1].end] : null }
+  eq([span('121'), span('201607')], [[1986, 2002], null]) // Ewing, not Ewing Jr.
+  eq([span('77819'), span('77818')], [[1980, 1990], [1957, 1958]]) // Jim Paxson and his father
+  eq([span('2399')[0], span('76616')[0]], [2003, 1977]) // the Dunleavys
+  eq([span('698'), span('77144')], [[1982, 1999], [1978, 1987]]) // two Eddie Johnsons
+  eq([span('293')[1] <= 1997, span('1520')], [true, [1998, 2006]]) // a mixed-up Charles Smith record is split
+})
+test('archive: PER is scaled to 15 and lands on well-known peak seasons', () => {
+  const per = (n, y) => hist.advancedOf(hist.rowsOf(idFor(n), 0).find((r) => r.end === y)).per
+  for (const [n, y, v] of [['Michael Jordan', 1988, 31.7], ['LeBron James', 2009, 31.7], ["Shaquille O'Neal", 2000, 30.6], ['Tracy McGrady', 2003, 30.3]]) ok(Math.abs(per(n, y) - v) < 0.3, `${n} ${y}: ${per(n, y)}`)
+  let w = 0, m = 0
+  for (const r of hist.ROWS) if (r.phase === 0 && r.end === 1996 && r.min && r.team !== 'TOT') { const p = hist.advancedOf(r).per; if (p !== null) { w += p * r.min; m += r.min } }
+  ok(Math.abs(w / m - 15) < 0.5, /* traded players are left out here */ 'league average ' + w / m)
+  eq(hist.advancedOf(hist.rowsOf(idFor('Wilt Chamberlain'), 0)[0]).per, null)
+})
+test('archive: a full scan finds exactly the official 50–40–90 seasons through 2009–10', () => {
+  // The minimums for threes changed over time; 25 was the lowest ever used, 82 is today's.
+  const found = hist.ROWS.filter((r) => r.phase === 0 && r.end <= 2010 && r.fg >= 300 && (r.tp ?? 0) >= 25 && r.ft >= 125 && r.fg / r.fga >= 0.4995 && r.tp / r.tpa >= 0.3995 && r.ft / r.fta >= 0.8995).map((r) => `${hist.nameOf(r.id)} ${r.end}`)
+  for (const x of ['Larry Bird 1987', 'Larry Bird 1988', 'Mark Price 1989', 'Reggie Miller 1994', 'Steve Nash 2006', 'Dirk Nowitzki 2007', 'Steve Nash 2008', 'Steve Nash 2009', 'Steve Nash 2010']) ok(found.includes(x), 'missing ' + x)
+  eq(found.filter((x) => !/Bird|Price|Miller|Nash|Nowitzki|Calder/.test(x)), [])
+})
+test('leaders: known all-time and single-season leaders, ties share a rank, filters hold', () => {
+  const top = (q) => hist.nameOf(hist.leaders({ ...hist.defaults, ...q })[0].id)
+  eq([top({}), top({ stat: 'trb' }), top({ stat: 'ast' }), top({ stat: 'blk' }), top({ mode: 'pergame' }), top({ scope: 'season', stat: 'ast', mode: 'pergame' })], ['Kareem Abdul-Jabbar', 'Wilt Chamberlain', 'John Stockton', 'Hakeem Olajuwon', 'Michael Jordan', 'John Stockton'])
+  const bulls = hist.leaders({ ...hist.defaults, scope: 'season', team: 'CHI', pos: 'G' })
+  ok(bulls.length > 50 && bulls.every((r) => r.team === 'CHI' && hist.bioOf(r.id).pos === 'G'), 'team and position filter')
+  for (const s of heng.STATS) for (const mode of ['total', 'pergame', 'per36']) { const l = hist.leaders({ ...hist.defaults, stat: s.key, mode }); if (s.key === 'min' && mode === 'per36') continue; ok(l.length > 50, s.key + mode); for (let i = 1; i < l.length; i++) if (l[i].value > l[i - 1].value || l[i].rank < l[i - 1].rank || (l[i].value === l[i - 1].value) !== (l[i].rank === l[i - 1].rank)) throw new Error('order ' + s.key) }
+  ok(hist.leaders({ ...hist.defaults, stat: 'stl' }).every((r) => !r.span.startsWith('195')), 'steals before they were kept')
+})
+test('rare feats: every claim on every profile has a rule, coverage and a count that includes the player', () => {
+  let players = 0, facts = 0
+  for (const p of hist.INDEX) {
+    const f = hist.factsFor(p.id)
+    if (f.length) players++
+    facts += f.length
+    if (f.length && !hist.rowsOf(p.id, 0).length) throw new Error('claim without data: ' + p.name)
+    for (const x of f) if (!x.title || !x.text || !x.season || !x.criteria || !x.coverage || !x.count || /undefined|NaN|null|Infinity/.test(JSON.stringify(x)) || x.peers.some((q) => q.id === p.id)) throw new Error(`${p.name}: ${JSON.stringify(x)}`)
+  }
+  ok(players > 2000 && facts > 4000, `${players} players, ${facts} facts`)
+  const rare = hist.factsFor('893').find((x) => x.kind === 'Rare combination')
+  ok(/only player/.test(rare.title) && /through 2009–10/.test(rare.title), rare.title)
+})
+test('rare feats: the count is right when done by hand', () => {
+  // 20 points and 10 rebounds a game on 60% shooting.
+  const c = { key: 'x', parts: [[0, 20], [1, 10], [6, 0.6]] }
+  const who = new Set(hist.ROWS.filter((r) => r.phase === 0 && r.g >= Math.ceil((58 * hist.seasonGames(r.end)) / 82) && r.pts / r.g >= 20 && r.trb / r.g >= 10 && r.fg / r.fga >= 0.6).map((r) => r.id))
+  eq(new Set(hist.ROWS.filter((r) => r.phase === 0 && r.g >= Math.ceil((58 * hist.seasonGames(r.end)) / 82) && heng.meets(r, c)).map((r) => r.id)), who)
+})
+test('search: typing errors, teams, positions and combinations', () => {
+  for (const [q, n] of [['shaquile oneal', "Shaquille O'Neal"], ['nowitski', 'Dirk Nowitzki'], ['antetokoumpo', 'Giannis Antetokounmpo'], ['micheal jordan', 'Michael Jordan'], ['lebrn james', 'LeBron James'], ['olajuwan', 'Hakeem Olajuwon'], ['patrick ewing', 'Patrick Ewing'], ['ron artest', 'Metta World Peace'], ['steve smith', 'Steven Smith'], ['jordan bulls', 'Michael Jordan']]) eq([q, find(q)[0]?.name], [q, n])
+  const guards = psearch.searchPlayers(prepared, 'knicks guards', 200)
+  ok(guards.length > 40 && guards.every((p) => p.pos === 'G' && p.teams.includes('NYK')), 'team and position')
+  ok(find('sonics').every((p) => p.teams.some((t) => ['SEA', 'OKC'].includes(t))), 'old team name')
+  eq(find('houston')[0].name.includes('Houston'), true)
+  eq(find('qqqqqqqq'), [])
+  eq([psearch.distance('ab', 'ba', 1), psearch.distance('abc', 'xyz', 1)], [1, Infinity])
+})
+
 // Audit the attributed archive before making its rows public.
 test('historical career archive: coverage, identity, valid shot totals and no duplicate seasons', () => {
   const report = JSON.parse(readFileSync(resolve(ROOT, 'data/careers/archive-report.json'), 'utf8'))
