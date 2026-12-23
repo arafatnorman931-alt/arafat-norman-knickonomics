@@ -92,9 +92,10 @@ try {
       const categories = page.locator('#categories a')
       if (await categories.count() !== 21) fail('Landing page: expected all 21 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
-      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/player-salary', '/team-salary', '/champions#inflation-tools']) {
+      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
+      for (const href of ['/player-salary', '/team-salary']) if (!(await page.locator(`main section[aria-label="Money"] a[href="${href}"]`).isVisible())) fail('Landing page: missing money card ' + href)
       await page.locator('#categories a[href="/champions"]').click()
       await page.waitForURL(/\/champions/)
       if (!(await page.locator('#season-select').isVisible())) fail('Landing page: Champions link did not open dashboard')
