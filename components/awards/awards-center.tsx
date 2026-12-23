@@ -87,7 +87,7 @@ export function AwardsCenter() {
             </label>
           </div>
         </div>
-        <p className="mt-3 text-xs text-slate-400">{info.trophy ? `${info.trophy}. ` : ''}Eligibility: {info.eligibility}{info.ballot ? ` Ballot points: ${info.ballot.join('-')}.` : ''}</p>
+        <p className="mt-3 text-xs text-slate-400">{info.trophy ? `${info.trophy}. ` : ''}Eligibility: {info.eligibility}{info.ballot ? ` Ballot points: ${(vote?.ballot ?? info.ballot).join('-')}.` : ''}</p>
 
         {!vote ? (
           <p className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">

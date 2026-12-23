@@ -1,0 +1,421 @@
+{
+ "at": "2026-12-23T16:15:24.869Z",
+ "total": 620304,
+ "verified": 615925,
+ "calculated": 4245,
+ "estimated": 16,
+ "missing": 134,
+ "notDisclosed": 674,
+ "notApplicable": 44798,
+ "completeness": 99.978,
+ "lastSuccess": "2026-12-23T15:07:16.325Z",
+ "failedImports": 0,
+ "sources": [
+  {
+   "feed": "player-stats",
+   "runs": 2,
+   "ok": 2
+  },
+  {
+   "feed": "results",
+   "runs": 1,
+   "ok": 1
+  },
+  {
+   "feed": "season-totals",
+   "runs": 6,
+   "ok": 6
+  }
+ ],
+ "sets": [
+  {
+   "id": "careers",
+   "label": "Season statistics since 1946–47",
+   "page": "/directory",
+   "kind": "verified",
+   "total": 406425,
+   "have": 406421,
+   "missing": 4,
+   "na": 30951,
+   "hidden": 0,
+   "cause": "The older archive has no figure for some players in the first years a statistic was kept",
+   "examples": [
+    "2008–09 min: 1 players",
+    "1951–52 min: 1 players",
+    "2009–10 min: 1 players",
+    "2005–06 min: 1 players"
+   ]
+  },
+  {
+   "id": "playoffs",
+   "label": "Playoff statistics since 1949–50",
+   "page": "/directory",
+   "kind": "verified",
+   "total": 179256,
+   "have": 179256,
+   "missing": 0,
+   "na": 13847,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  },
+  {
+   "id": "season",
+   "label": "This season’s player statistics",
+   "page": "/stats",
+   "kind": "verified",
+   "total": 7014,
+   "have": 7014,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  },
+  {
+   "id": "advanced",
+   "label": "This season’s advanced statistics",
+   "page": "/analytics-lab",
+   "kind": "calculated",
+   "total": 3507,
+   "have": 3498,
+   "missing": 9,
+   "na": 0,
+   "hidden": 0,
+   "cause": "True shooting cannot be worked out for a player who has not taken a shot",
+   "examples": [
+    "Jonas Aidoo: ts",
+    "Reece Beekman: ts",
+    "Maliq Brown: ts",
+    "Kobe Bufkin: ts",
+    "Harrison Ingram: ts",
+    "Drew Timme: ts"
+   ]
+  },
+  {
+   "id": "bios",
+   "label": "Player details",
+   "page": "/directory",
+   "kind": "verified",
+   "total": 20660,
+   "have": 20654,
+   "missing": 6,
+   "na": 0,
+   "hidden": 0,
+   "cause": "Not in either open archive",
+   "examples": [
+    "Don Bielke: birth date",
+    "Eddie Hughes: weight",
+    "Murray Mitchell: weight",
+    "Paul Nolen: weight",
+    "Ray Wertis: weight",
+    "Bob Wood: weight"
+   ]
+  },
+  {
+   "id": "new-players",
+   "label": "Details for players on this season’s rosters",
+   "page": "/directory",
+   "kind": "verified",
+   "total": 536,
+   "have": 535,
+   "missing": 1,
+   "na": 0,
+   "hidden": 0,
+   "cause": "Signed after the last import",
+   "examples": [
+    "Otega Oweh"
+   ]
+  },
+  {
+   "id": "salaries",
+   "label": "This season’s salaries",
+   "page": "/player-salary",
+   "kind": "verified",
+   "total": 501,
+   "have": 494,
+   "missing": 7,
+   "na": 0,
+   "hidden": 0,
+   "cause": "Short deals and released players who are not on the contract or two-way lists",
+   "examples": [
+    "Quenton Jackson (IND)",
+    "Dylan Cardwell (SAC)",
+    "Blake Wesley (IND)",
+    "Riley Minix (CLE)",
+    "Tristan Enaruna (CLE)",
+    "Dalen Terry (OKC)"
+   ]
+  },
+  {
+   "id": "past-salaries",
+   "label": "Past salaries tracked by the site",
+   "page": "/players",
+   "kind": "verified",
+   "total": 751,
+   "have": 695,
+   "missing": 56,
+   "na": 0,
+   "hidden": 0,
+   "cause": "No single-season figure found, or published figures disagree",
+   "examples": [
+    "Charles Barkley, 1988–89",
+    "Charles Barkley, 1989–90",
+    "Charles Barkley, 1992–93",
+    "Charles Barkley, 1993–94",
+    "Charles Barkley, 1994–95",
+    "Charles Barkley, 1995–96"
+   ]
+  },
+  {
+   "id": "title-finances",
+   "label": "Championship team finances",
+   "page": "/champions",
+   "kind": "verified",
+   "total": 150,
+   "have": 134,
+   "missing": 16,
+   "na": 0,
+   "hidden": 44,
+   "cause": "No figure for that exact season has been found",
+   "examples": [
+    "Los Angeles Lakers, 2009–10: revenue",
+    "Los Angeles Lakers, 2009–10: operating income",
+    "San Antonio Spurs, 2006–07: revenue",
+    "San Antonio Spurs, 2006–07: operating income",
+    "San Antonio Spurs, 2006–07: team value",
+    "Miami Heat, 2005–06: revenue"
+   ]
+  },
+  {
+   "id": "franchises",
+   "label": "Franchise finances",
+   "page": "/finances",
+   "kind": "verified",
+   "total": 240,
+   "have": 205,
+   "missing": 35,
+   "na": 0,
+   "hidden": 630,
+   "cause": "Not yet confirmed with a source",
+   "examples": [
+    "Golden State Warriors: arena owner",
+    "New York Knicks: arena owner",
+    "Los Angeles Lakers: arena owner",
+    "Los Angeles Clippers: arena owner",
+    "Boston Celtics: arena owner",
+    "Chicago Bulls: arena owner"
+   ]
+  },
+  {
+   "id": "attendance",
+   "label": "Home attendance since 2001–02",
+   "page": "/finances#attendance",
+   "kind": "calculated",
+   "total": 747,
+   "have": 747,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  },
+  {
+   "id": "award-winners",
+   "label": "Major award winners",
+   "page": "/awards",
+   "kind": "verified",
+   "total": 457,
+   "have": 457,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  },
+  {
+   "id": "award-votes",
+   "label": "Full MVP and Rookie votes, last 30 seasons",
+   "page": "/awards",
+   "kind": "verified",
+   "total": 60,
+   "have": 60,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  }
+ ],
+ "checks": [
+  {
+   "id": "dup-players",
+   "label": "No player is listed twice",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 5201,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "dup-seasons",
+   "label": "No season is counted twice",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 37087,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "points",
+   "label": "Points equal the shots made",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 37588,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "makes",
+   "label": "No one made more shots than he took",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 37588,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "finite",
+   "label": "No broken numbers in this season’s data",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 501,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "team-points",
+   "label": "Player points add up to team points",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 30,
+   "examples": [],
+   "note": "Off by 0 of 98,456 points"
+  },
+  {
+   "id": "standings",
+   "label": "League wins equal league losses",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 30,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "ranks",
+   "label": "All-time ranks are in order",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 6,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "salary-dupes",
+   "label": "One salary per player and season",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 1258,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "salary-range",
+   "label": "Salaries are possible amounts",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": 1258,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "fresh-stats",
+   "label": "Player statistics are current",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": null,
+   "examples": [],
+   "note": "Through 2026-12-22"
+  },
+  {
+   "id": "fresh-salaries",
+   "label": "Contract list is recent",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": null,
+   "examples": [],
+   "note": "Read by hand 2026-12-20"
+  },
+  {
+   "id": "fresh-injuries",
+   "label": "Injury report is recent",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": null,
+   "examples": [],
+   "note": "Read by hand 2026-12-20"
+  },
+  {
+   "id": "fresh-two-way",
+   "label": "Two-way list is recent",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": null,
+   "examples": [],
+   "note": "Read by hand 2026-12-20"
+  },
+  {
+   "id": "fresh-coaches",
+   "label": "Coach list is recent",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": null,
+   "examples": [],
+   "note": "Read by hand 2026-12-23"
+  },
+  {
+   "id": "feeds",
+   "label": "No data feed is failing",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 2,
+   "examples": [],
+   "note": ""
+  }
+ ],
+ "web": null,
+ "history": [
+  [
+   "2026-12-23",
+   99.978,
+   134,
+   0
+  ]
+ ]
+}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
+import { MoreRace } from '@/components/league/more-races'
 import { Move, RankTrend } from '@/components/league/rank-trend'
 import { RankingBadge } from '@/components/awards/ranking-badge'
 import calibration from '@/data/awards/calibration.json'
@@ -21,9 +22,7 @@ export const RACES = [
 ] as const
 export type RaceId = (typeof RACES)[number]['id']
 const WHY: Partial<Record<RaceId, string>> = {
-  mip: 'This race needs every player’s 2025–26 statistics to measure improvement, and no complete, permitted copy is loaded.',
   clutch: 'This race needs scoring in the last five minutes of close games, which is not in the data.',
-  coy: 'This race needs team records and a documented expectation for each team. No such model exists here yet.',
 }
 const RECORDS = new Map((standingsJson.rows as unknown as { team: string; w: number; l: number }[]).map((r) => [r.team, `${r.w}-${r.l}`]))
 type Last5 = { g: number; pts: number; trb: number; ast: number }
@@ -114,7 +113,7 @@ export function AwardRaces({ only, initial = 'mvp' }: { only?: RaceId; initial?:
     <div>
       {!only && <label className="block max-w-sm text-sm">Race<select value={id} onChange={(e) => setPicked(e.target.value as RaceId)} className="mt-1 block h-11 w-full rounded-lg border border-white/20 bg-slate-950 px-2 text-base">{RACES.map((r) => <option key={r.id} value={r.id}>{r.name}{WHY[r.id] ? ' (not available)' : ''}</option>)}</select></label>}
       <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-300"><RankingBadge kind="analytical" />An ABO projection for {LEAGUE_SEASON}, not a vote.</p>
-      {!rule ? <p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">{WHY[id]} No ranking is shown.</p> : (
+      {id === 'mip' || id === 'coy' ? <MoreRace id={id} /> : !rule ? <p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">{WHY[id]} No ranking is shown.</p> : (
         <>
           {(teamRace ? teamRace.teams : [null]).map((t) => (
             <div key={t ?? 'all'} className="mt-3">

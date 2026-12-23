@@ -207,8 +207,10 @@ try {
         if (parts[2] !== '100.00%') fail(`${name} (${vp.name}): win estimates total ${parts[2]}`)
         if (!mine.length || JSON.stringify(mine) !== JSON.stringify(model[name])) fail(`${name} (${vp.name}): Awards page and NBA Model disagree: ${JSON.stringify(mine)} vs ${JSON.stringify(model[name])}`)
       }
-      for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'clutch', 'coy']) await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
-      if (!(await page.getByText('No ranking is shown.').isVisible())) fail(`Awards (${vp.name}): Coach race should say it is unavailable`)
+      for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'coy']) {
+        await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
+        if (id === 'mip' || id === 'coy') { const shares = await page.locator('[aria-labelledby="race-h"] ol > li [data-share]').count(), total = await page.locator('[data-testid="chance-total"] dd').allTextContents(); if (shares !== 10 || total[2] !== '100.00%') fail(`${id} race (${vp.name}): ${shares} rows, total ${total[2]}`) }
+      }
       await page.goto(BASE + '/stats', { waitUntil: 'networkidle' })
       for (const label of ['Rebounds', 'FG%', 'Box plus/minus', 'Points']) {
         await page.getByLabel('Statistic').selectOption({ label })

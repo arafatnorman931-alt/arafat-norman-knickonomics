@@ -13,7 +13,7 @@ const BASE = 'https://www.nba.com/news/'
 export const PAGES = {
   mvp: 'history-mvp-award-winners', dpoy: 'history-defensive-player-of-the-year-winners', roy: 'history-rookie-of-the-year-winners',
   smoy: 'history-sixth-man-of-the-year-winners', mip: 'history-most-improved-award-winners', clutch: 'clutch-player-of-the-year-award-winners',
-  coy: 'history-coach-of-the-year-winners', fmvp: 'history-finals-mvp-winners', 'all-nba': 'history-all-nba-teams',
+  coy: 'history-coach-of-the-year-winners', fmvp: 'history-finals-mvp-winners', eoy: 'history-executive-of-the-year-winners', 'cup-mvp': 'https://en.wikipedia.org/wiki/NBA_Cup', 'all-nba': 'history-all-nba-teams',
   'all-defensive': 'history-all-defensive-team', 'all-rookie': 'history-all-rookie-teams',
 }
 // Names the source prints differently from the player list, or that two players share. Checked by hand.
@@ -39,7 +39,7 @@ function find(raw, end, award) {
   const pool = IDS[name] ? [h.playerOf(String(IDS[name]))] : by.get(key(name)) ?? []
   const hit = end <= h.LAST ? pool.filter((p) => h.rowsOf(p.id, 0).some((r) => r.end === end)) : pool
   if (hit.length !== 1) { errors.push(`${award} ${end}: ${name} matched ${hit.length} players`); return null }
-  if (end > h.LAST && h.careerComplete(hit[0].id)) errors.push(`${award} ${end}: ${name} had already retired`)
+  if (end > h.LAST && !hit[0].active) errors.push(`${award} ${end}: ${name} had already retired`)
   return hit[0]
 }
 const out = {}
@@ -56,7 +56,7 @@ for (const line of readFileSync(root + 'data/awards/nba-history.txt', 'utf8').sp
     const winners = season.split('+')
     for (const w of winners) {
       const [name, code] = w.split('|')
-      const p = award === 'coy' ? { id: '', name } : find(name, end, award)
+      const p = award === 'coy' || award === 'eoy' ? { id: '', name } : find(name, end, award)
       if (p) out[award].push([end, p.id, p.name, code, 0, winners.length > 1 ? 1 : 0])
     }
     end++
@@ -65,7 +65,7 @@ for (const line of readFileSync(root + 'data/awards/nba-history.txt', 'utf8').sp
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
 const json = JSON.stringify({
   retrieved: '23 Dec 2026', fields: ['seasonEnd', 'playerId', 'name', 'team', 'teamTier', 'tie'],
-  sources: Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [k, BASE + v])), awards: out,
+  sources: Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [k, v.startsWith('http') ? v : BASE + v])), awards: out,
 }).replace(/\],\[/g, '],\n[') + '\n'
 const file = root + 'data/awards/winners.json'
 if (process.argv.includes('--check')) { if (readFileSync(file, 'utf8') !== json) { console.error('winners.json is out of date'); process.exit(1) } } else writeFileSync(file, json)

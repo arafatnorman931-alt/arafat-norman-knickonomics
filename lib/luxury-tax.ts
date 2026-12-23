@@ -45,3 +45,7 @@ export function luxuryTax(
   }
   return tax
 }
+
+/** What each taxpayer owed for 2025–26. Every other team was under the line, a true zero. */
+export const TAX_BILLS_2025_26: Record<string, number> = { CLE: 68_671_517, GSW: 67_909_145, NYK: 45_063_450, LAL: 22_266_323, HOU: 7_174_303, LAC: 6_665_742, MIN: 6_137_583 }
+export const TAX_BILLS_SOURCE = { label: 'Yahoo Sports: 2025–26 luxury tax bills', url: 'https://sports.yahoo.com/articles/ranking-nba-franchises-luxury-tax-112000738.html' }

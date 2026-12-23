@@ -46,7 +46,7 @@ export default async function PlayerPage({ params }: Props) {
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-300">
             {p.team && <span className="flex items-center gap-1.5"><TeamLogo team={p.team} size={20} />{p.team}</span>}
             {(p.pos || entry?.pos) && <span>{p.pos || positionLabel(entry!.pos)}</span>}
-            <span>{p.years || (p.active ? 'Active' : 'Career years not on file')}</span>
+            <span>{p.years || (p.active ? 'Active' : 'No NBA games on record')}</span>
             {p.injury && <span className="text-amber-200">Injury report: {p.injury.toLowerCase()}</span>}
           </p>
         </div>

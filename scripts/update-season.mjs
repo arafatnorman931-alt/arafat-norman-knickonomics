@@ -15,6 +15,16 @@ import { seasonEndYear, seasonLabel, validateRows } from './lib/sources.mjs'
 import { eastern, rebuildSeason } from './update-live-data.mjs'
 
 export const SDV_SOURCE = { label: 'SportsDataverse hoopR box scores (CC BY 4.0)', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }
+/** Three tries, waiting longer each time. A 404 is an answer, not a failure. If all fail, the last good numbers stay. */
+export async function withRetries(run, tries = 3, wait = 5000) {
+  let last
+  for (let i = 0; i < tries; i++) {
+    try { const r = await run(); if (r.ok || r.status === 404) return r; last = r } catch (e) { last = e }
+    if (i < tries - 1) await new Promise((ok) => setTimeout(ok, wait * 3 ** i))
+  }
+  if (last instanceof Error) throw last
+  return last
+}
 const FILE = (end) => `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_${end}.csv`
 const TEAM = { GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS' }
 const NBA = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS DAL DEN GSW HOU LAC LAL MEM MIN NOP OKC PHX POR SAC SAS UTA'.split(' '))
@@ -160,7 +170,7 @@ async function main() {
   const end = Number(process.env.SEASON_END_YEAR) || seasonEndYear(), now = new Date().toISOString()
   let csv
   if (arg('--file')) csv = readFileSync(arg('--file'), 'utf8')
-  else { const r = await fetch(FILE(end), { signal: AbortSignal.timeout(120_000) }); if (r.status === 404) { console.log(`No ${seasonLabel(end)} box scores yet. Nothing changed.`); return } if (!r.ok) throw new Error(`box scores: HTTP ${r.status}`); csv = await r.text() }
+  else { const r = await withRetries(() => fetch(FILE(end), { signal: AbortSignal.timeout(120_000) })); if (r.status === 404) { console.log(`No ${seasonLabel(end)} box scores yet. Nothing changed.`); return } if (!r.ok) throw new Error(`box scores: HTTP ${r.status}`); csv = await r.text() }
   const status = read('feeds/status.json', { feeds: {}, log: [] }), current = read('current-season.json')
   const out = buildSeason({ csv, store: read('feeds/games.json'), league: read('league/current.json'), current, espn: read('history/espn-ids.json'), bref: read('nba-player-ids.json').ids, list: read('players/nba-list.json').players, bio: read('history/bio.json'), history: read('league/rank-history.json'), end, now, through: arg('--through') ?? undefined })
   if (!out) { console.log('No regular-season games yet. Nothing changed.'); return }
@@ -168,7 +178,12 @@ async function main() {
   console.log(`${r.players} players, ${r.games} games through ${r.asOf}.${r.check ? ` ${r.check.matched} of ${r.check.checked} match the last verified snapshot.` : ''}`)
   for (const [k, l] of [['Not counted', r.left], ['Points do not match the final score', r.wrong], ['No box score yet', r.missing], ['New players', r.fresh]]) if (l.length) console.log(`${k}: ${l.join(', ')}`)
   const same = JSON.stringify(current.players) === JSON.stringify(out.current.players) && current.source.label === out.current.source.label
-  if (same) { console.log('Nothing new since the last run.'); return }
+  if (same) {
+    console.log('Nothing new since the last run.')
+    const f = status.feeds['player-stats']
+    if (f && !f.ok) { delete f.error; status.feeds['player-stats'] = { ...f, ok: true, lastSuccess: now, lastAttempt: now }; writeFileSync(path('feeds/status.json'), JSON.stringify(status, null, 1) + '\n') } // the source is back
+    return
+  }
   if (process.argv.includes('--dry-run')) return
   const rows = (o) => { const { rows: list, ...rest } = o; return `${JSON.stringify(rest).slice(0, -1)},"rows":[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]}\n` }
   const parts = Object.entries(out.league).map(([k, v]) => `${JSON.stringify(k)}: ${v?.rows ? `{"asOf":${JSON.stringify(v.asOf)},"source":${JSON.stringify(v.source)},"rows":[\n${v.rows.map((x) => JSON.stringify(x)).join(',\n')}\n]}` : JSON.stringify(v)}`)
@@ -181,4 +196,11 @@ async function main() {
   status.log = [{ at: now, feed: 'player-stats', ok: true, note: `${r.players} players from ${r.games} box scores` }, ...status.log].slice(0, 80)
   writeFileSync(path('feeds/status.json'), JSON.stringify(status, null, 1) + '\n')
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
+/** Writes a failure to the public log, so /data-status shows it and the last good data stays in place. */
+function recordFailure(error) {
+  const path = fileURLToPath(new URL('../data/feeds/status.json', import.meta.url)), status = JSON.parse(readFileSync(path, 'utf8')), at = new Date().toISOString(), note = String(error.message ?? error).slice(0, 200)
+  status.feeds['player-stats'] = { ...status.feeds['player-stats'], ok: false, lastAttempt: at, error: note }
+  status.log = [{ at, feed: 'player-stats', ok: false, note }, ...status.log].slice(0, 80)
+  writeFileSync(path, JSON.stringify(status, null, 1) + '\n')
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) { try { await main() } catch (e) { if (process.env.RECORD_FAILURES) recordFailure(e); throw e } }

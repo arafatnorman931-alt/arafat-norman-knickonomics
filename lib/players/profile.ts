@@ -113,7 +113,7 @@ export function buildProfile(id: string): Profile | null {
   ].filter((x): x is { label: string; href: string } => Boolean(x))
 
   return {
-    id, name, active: entry?.[2] === 1, team: row ? franchiseAbbr(row.team) ?? row.team : entry?.[3] ?? '', years: entry?.[4] ?? '', pos: row?.pos ?? '',
+    id, name, active: entry?.[2] === 1, team: row ? franchiseAbbr(row.team) ?? row.team : entry?.[3] ?? '', years: entry?.[4] || (row ? `Debut ${LEAGUE_SEASON}` : ''), pos: row?.pos ?? '',
     onFile, highlights: highlights.slice(0, 3), feats, honors, links,
     aboRank: scored !== undefined && scored >= 0 ? `No. ${scored + 1} in the ABO Best Player model for ${LEAGUE_SEASON}` : null,
     injury: row?.injury ? { O: 'Out', D: 'Day to day', S: 'Out for the season' }[row.injury.status] : null,

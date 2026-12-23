@@ -9,6 +9,7 @@ import { fold } from '@/lib/players/search.mjs'
 import { capShare, toCurrentCapDollars } from '@/lib/salary-cap'
 import { records } from '@/lib/salary-records'
 import { playerWorth, teamWorth, type Worth } from '@/lib/salary/model'
+import { TWO_WAY, TWO_WAY_PAY } from '@/lib/salary/two-way'
 import { SEASON_RESULTS } from '@/lib/season-results'
 import { PAYROLLS, finalAmount } from '@/lib/team-payroll'
 import { DEFAULT_CURRENT } from '@/lib/value/data'
@@ -57,6 +58,12 @@ export const SALARIES: SalaryRow[] = listed.map((r, i) => {
   }
 }).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
 export const RATED = rated.length
+/** Listed apart from SALARIES: this pay does not count against the cap and is outside the value model. */
+export const TWO_WAYS: SalaryRow[] = TWO_WAY.map((t) => ({
+  id: t.nba, bref: t.bref ?? '', name: t.name, team: t.team, pos: t.pos, age: t.age, salary: TWO_WAY_PAY.amount, rank: 1 + listed.filter((r) => r.amount > TWO_WAY_PAY.amount).length, cap: TWO_WAY_PAY.amount / NOW.cap,
+  contract: { type: 'Two-way contract', total: null, years: null, ends: null, note: 'Full-season amount. Not counted against the salary cap', source: TWO_WAY_PAY.source.url }, next: null, career: null,
+  line: t.row ? `${t.row.pts.toFixed(1)} PTS, ${t.row.trb.toFixed(1)} REB, ${t.row.ast.toFixed(1)} AST, ${t.row.stl.toFixed(1)} STL, ${t.row.blk.toFixed(1)} BLK` : '', games: t.row?.g ?? null, injury: null, worth: null, paidRank: null, madeRank: null, valueRank: null,
+})).sort((a, b) => a.name.localeCompare(b.name))
 
 // ——— Past seasons: only the salaries already on file ———
 export type PastRow = { name: string; bref: string; team: string; salary: number; cap: number | null; capDollars: number | null; today: number | null; source: string }

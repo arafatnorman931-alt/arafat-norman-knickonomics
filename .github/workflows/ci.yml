@@ -35,6 +35,9 @@ jobs:
       - name: Player search index is current
         run: node --import ./scripts/lib/register.mjs scripts/build-player-index.mjs --check
 
+      - name: Data completeness has not dropped
+        run: node --import ./scripts/lib/register.mjs scripts/audit-data.mjs --check
+
       - name: Type check
         run: pnpm typecheck
 

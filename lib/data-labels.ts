@@ -1,12 +1,14 @@
 // Data-quality labels used on every financial figure in Champonomics.
 //
 //   Reported          Supported by a credible published source (linked).
+//   Calculated        Added up by ABO from published records, with nothing assumed.
 //   Estimated         Calculated by Champonomics from reported inputs using a documented method.
 //   Benchmark         League-wide or industry figure used for context, not the team's own number.
 //   Assumption        A user-adjustable value for hypothetical modelling only.
+//   Not disclosed     Private: teams do not publish it, so no search can find it.
 //   Data unavailable  No sufficiently reliable figure exists. Never shown as zero.
 
-export type DataLabel = 'Reported' | 'Estimated' | 'Benchmark' | 'Assumption' | 'Data unavailable'
+export type DataLabel = 'Reported' | 'Calculated' | 'Estimated' | 'Benchmark' | 'Assumption' | 'Not disclosed' | 'Data unavailable'
 
 export type Source = { label: string; url: string }
 
@@ -24,14 +26,21 @@ export type Figure = {
 
 export const LABEL_DESCRIPTIONS: Record<DataLabel, string> = {
   Reported: 'Supported by a credible published source, linked beside the figure.',
+  Calculated: 'Added up by ABO from published records, with nothing assumed.',
   Estimated: 'Calculated by Champonomics from reported inputs using the documented method.',
   Benchmark: 'League-wide or industry figure shown for context; not this team’s own number.',
   Assumption: 'Hypothetical value for modelling. Change it in the simulator.',
+  'Not disclosed': 'Private information that teams do not publish. It is not zero.',
   'Data unavailable': 'No sufficiently reliable figure exists. It is not zero.',
 }
 
 export function unavailable(note?: string, period?: string): Figure {
   return { value: null, label: 'Data unavailable', note, period }
+}
+
+/** For figures teams keep private, as opposed to ones ABO has not found yet. */
+export function undisclosed(note?: string, period?: string): Figure {
+  return { value: null, label: 'Not disclosed', note, period }
 }
 
 export function reported(value: number, source: Source, period?: string, note?: string): Figure {

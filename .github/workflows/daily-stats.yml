@@ -30,6 +30,9 @@ jobs:
           node-version: 22
 
       - name: Add new games and check them
+        id: stats
+        env:
+          RECORD_FAILURES: 1
         run: |
           set -o pipefail
           node --import ./scripts/lib/register.mjs scripts/update-season.mjs | tee -a "$GITHUB_STEP_SUMMARY"
@@ -48,5 +51,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data: player stats $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash
+          git push
+
+      - name: Record the failure where visitors can see it
+        if: failure() && steps.stats.outcome == 'failure'
+        run: |
+          git checkout -- . ':!data/feeds/status.json'
+          git add data/feeds/status.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: record a failed update $(date -u +%Y-%m-%d)"
           git pull --rebase --autostash
           git push

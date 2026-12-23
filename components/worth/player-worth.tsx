@@ -58,6 +58,6 @@ export function PlayerWorth({ players, unrated, cap, floor, veteranMinimum, seas
       <p className="mt-3 text-xs text-slate-400">In this season’s dollars, with no allowance for a rising cap. Real contracts usually go up each year; this shows what he should be worth in each one.</p></section>
 
     <p className="flex flex-wrap gap-4 text-sm">{p.nba && <Link href={`/player/${p.nba}`} className="underline underline-offset-4">{p.name}’s full profile</Link>}<Link href="/player-salary" className="underline underline-offset-4">All player salaries</Link></p>
-    <p className="text-xs text-slate-400"><DataBadge label="Estimated" /> A model of basketball value, not a prediction of what a team will offer. {season} statistics through {statsAsOf}. Playoff performance is not included because it is not on file for current players. <a className="underline" href="/methodology#player-worth">How it works</a>.</p>
+    <p className="text-xs text-slate-400"><DataBadge label="Estimated" /> A model of basketball value, not a prediction of what a team will offer. {season} statistics through {statsAsOf}. Only this season counts; playoff performance is left out. <a className="underline" href="/methodology#player-worth">How it works</a>.</p>
   </div>
 }

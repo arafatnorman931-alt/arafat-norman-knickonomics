@@ -45,7 +45,7 @@ export function AwardWinners({ votesFor }: { votesFor: (award: AwardId, season: 
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         <label className="text-sm">Winners of<select value={award} onChange={(e) => setAward(e.target.value as AwardId)} className={field}>{LIST.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
         <label className="text-sm">Years<select value={decade} onChange={(e) => setDecade(e.target.value)} className={field}><option value="all">All seasons</option>{decades.map((d) => <option key={d} value={d}>{d}s</option>)}</select></label>
-        <label className="text-sm">{award === 'coy' ? 'Coach' : 'Player'}<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Any name" className={field} /></label>
+        <label className="text-sm">{award === 'coy' ? 'Coach' : award === 'eoy' ? 'Executive' : 'Player'}<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Any name" className={field} /></label>
       </div>
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

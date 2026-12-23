@@ -1,0 +1,45 @@
+name: Data quality
+
+# Once a day, after the stats job: counts what is missing, checks the numbers against each other, opens the
+# live site's main pages and a thirtieth of the profiles, and looks for missing photos and dead source links.
+# The result is stored in data/quality/report.json and shown on /data-status. Free, no key, nothing is repaired
+# automatically. If a serious check fails the run is marked failed, and GitHub emails the owner.
+
+on:
+  schedule:
+    - cron: '23 17 * * *' # 12:23 pm in New York in winter, after both stats runs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the data and the live site
+        id: audit
+        run: |
+          set -o pipefail
+          node --import ./scripts/lib/register.mjs scripts/audit-data.mjs --strict --site https://arafat-norman-knickonomics.vercel.app | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Store the report
+        if: always()
+        run: |
+          git add data/quality
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: quality report $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash
+          git push

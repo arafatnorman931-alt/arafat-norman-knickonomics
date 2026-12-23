@@ -1,4 +1,5 @@
 import calibration from '@/data/awards/calibration.json'
+import awardContext from '@/data/awards/context.json'
 import REPORT from '@/data/careers/archive-report.json'
 import type { Metadata } from 'next'
 import { DataBadge, SourceLink } from '@/components/data-badge'
@@ -51,6 +52,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   )
 }
 
+const MORE = awardContext.races
 const CAL = calibration.races
 
 export default function MethodologyPage() {
@@ -216,6 +218,8 @@ export default function MethodologyPage() {
         <p className="mt-2">Win estimates split 100% across every eligible player. Each player’s weight is e raised to (steepness × his weighted score, before it becomes a percentile). The weights are divided by their total and rounded so they add up to exactly 100.00%.</p>
         <p className="mt-2">Steepness decides how far the favorite stands out. ABO chose the values that best fit the real winners: MVP {CAL.mvp.steepness}, Rookie {CAL.roy.steepness}, Defensive Player {CAL.dpoy.steepness}. In that test the favorite won {CAL.mvp.favoriteWon} of {CAL.mvp.seasons} MVPs, {CAL.roy.favoriteWon} of {CAL.roy.seasons} Rookie awards and {CAL.dpoy.favoriteWon} of {CAL.dpoy.seasons} Defensive Player awards.</p>
         <p className="mt-2">Limits: the archive has no BPM, VORP or defensive win shares, so PER above 15 stands in and defense is judged on steals, blocks and rebounds alone. The test covers full seasons, so early-season estimates are less certain than they look. Sixth Man cannot be tested and borrows the Rookie value. Team record is not used.</p>
+        <p className="mt-2"><strong>Most Improved.</strong> Production a game is points + 1.2 × rebounds + 1.5 × assists + 2 × steals and blocks, minus turnovers, 0.7 × missed shots and 0.4 × missed free throws. The score is half the rise over last season, half the rise over his best season before, plus 10% of his current level; second-year players lose 2 points. On {MORE.mip.seasons} past seasons the favorite won {MORE.mip.favoriteWon} and the winner was in the top five {MORE.mip.topFive} times.</p>
+        <p className="mt-2"><strong>Coach of the Year.</strong> A team’s expected winning percentage is .500 plus 64% of its distance from .500 last season, which is how far teams have drifted back since 1980. The score is the gap above that, plus 30% of the current percentage. On {MORE.coy.seasons} past seasons the favorite won {MORE.coy.favoriteWon} and the winner was in the top five {MORE.coy.topFive} times.</p>
       </Section>
 
       <Section id="salary-value" title="Player Salary and Team Salary estimates">
