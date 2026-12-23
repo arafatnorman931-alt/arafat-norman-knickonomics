@@ -22,6 +22,7 @@ const PAGES: Result[] = [
   { title: 'Player Salary', subtitle: 'Salaries ranked, value for money, contract steals', href: '/player-salary', kind: 'Page' },
   { title: 'Team Salary', subtitle: 'Payrolls, cost per win, price of a championship', href: '/team-salary', kind: 'Page' },
   { title: 'Unfulfilling Salaries', subtitle: 'Worst contract returns, Finesse Index, player stories', href: '/unfulfilling-salaries', kind: 'Page' },
+  { title: 'Build Your Own Roster', subtitle: 'Salary Cap Challenge and Realistic GM mode', href: '/roster-builder', kind: 'Page' },
   { title: 'Contracts and salary cap', subtitle: 'Cap history, max and rookie deals, extensions, career earnings', href: '/contracts', kind: 'Page' },
   { title: 'Team finances', subtitle: 'Revenue, expenses, statements, valuation', href: '/finances', kind: 'Page' },
   { title: 'Compare champions', subtitle: 'Side-by-side championship economics', href: '/compare', kind: 'Page' },
