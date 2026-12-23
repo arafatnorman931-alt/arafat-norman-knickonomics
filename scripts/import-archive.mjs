@@ -34,14 +34,17 @@ export function toRow(r, phase) {
 /** Points must equal 2 × field goals + threes + free throws, and makes can never exceed attempts. */
 export const valid = (r) => r[3] > 0 && r[11] <= r[12] && r[15] <= r[16] && (r[13] ?? 0) <= (r[14] ?? 0) && r[5] === 2 * r[11] + (r[13] ?? 0) + r[15]
 
-export function buildArchive({ regular, playoffs, players, draft, allstar, ids, names, teamCodes, typos = {} }) {
+export function buildArchive({ regular, playoffs, players, draft, allstar, ids, names, teamCodes, typos = {}, fixes = {} }) {
   const idOf = (r) => { const code = r.ilkid.toUpperCase(); return ids[code === 'SMITHCH01' && num(r.year) > 1997 ? 'SMITHCH03' : code] }
   const nba = (r) => r.leag !== 'A'
   const out = new Map(), teams = new Map(), unmatched = new Set()
   let invalid = 0
   for (const [phase, list] of [[0, regular], [1, playoffs]]) {
     const by = new Map()
-    for (const r of list.filter(nba)) {
+    for (const raw of list.filter(nba)) {
+      const key0 = `${raw.ilkid.trim().toUpperCase()}|${raw.year}|${raw.team.trim()}`, right = phase === 1 && key0 in fixes ? fixes[key0] : undefined
+      if (right === null) continue
+      const r = right ? { ...raw, ilkid: right } : raw
       const id = idOf(r)
       if (!id) { unmatched.add(r.ilkid.toUpperCase()); continue }
       const row = toRow(r, phase)
@@ -98,9 +101,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = process.argv[process.argv.indexOf('--dir') + 1]
   if (!process.argv.includes('--dir') || !dir) { console.error('Pass --dir <archive data folder>'); process.exit(1) }
   const csv = (f) => parseCsv(readFileSync(`${dir}/${f}.csv`, 'utf8'))
-  const { matched, reviewed, allStarTypos } = JSON.parse(readFileSync(root + 'data/careers/archive-ids.json', 'utf8'))
+  const { matched, reviewed, allStarTypos, playoffFixes } = JSON.parse(readFileSync(root + 'data/careers/archive-ids.json', 'utf8'))
   const names = new Map(JSON.parse(readFileSync(root + 'data/players/nba-list.json', 'utf8')).players.map(([id, n]) => [String(id), n]))
-  const { rows, bio, invalid, unmatched } = buildArchive({ regular: csv('player_regular_season'), playoffs: csv('player_playoffs'), players: csv('players'), draft: csv('draft'), allstar: csv('player_allstar'), ids: { ...matched, ...reviewed }, names, typos: allStarTypos, teamCodes: csv('teams').map((t) => t.team) })
+  const { rows, bio, invalid, unmatched } = buildArchive({ regular: csv('player_regular_season'), playoffs: csv('player_playoffs'), players: csv('players'), draft: csv('draft'), allstar: csv('player_allstar'), ids: { ...matched, ...reviewed }, names, typos: allStarTypos, fixes: playoffFixes, teamCodes: csv('teams').map((t) => t.team) })
   const all = [...rows.values()].flat()
   const span = (phase) => { const y = all.filter((r) => r[1] === phase).map((r) => r[0]); return [Math.min(...y), Math.max(...y)] }
   const reportPath = root + 'data/careers/archive-report.json'
