@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T17:04:02.347Z",
+ "at": "2026-12-23T20:46:25.109Z",
  "total": 623336,
  "verified": 616108,
  "calculated": 7094,
@@ -440,9 +440,76 @@
    "of": 1,
    "examples": [],
    "note": ""
+  },
+  {
+   "id": "pages",
+   "label": "Every page opens without broken text",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 200,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "photos",
+   "label": "Every current player has a photo",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": 501,
+   "examples": [],
+   "note": "A player without one is shown with his initials"
+  },
+  {
+   "id": "links",
+   "label": "Source links still work",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": 134,
+   "examples": [],
+   "note": ""
   }
  ],
- "web": null,
+ "web": {
+  "at": "2026-12-23T20:46:25.109Z",
+  "pages": 200,
+  "photos": 501,
+  "links": 134,
+  "checks": [
+   {
+    "id": "pages",
+    "label": "Every page opens without broken text",
+    "ok": true,
+    "level": "error",
+    "problems": 0,
+    "of": 200,
+    "examples": [],
+    "note": ""
+   },
+   {
+    "id": "photos",
+    "label": "Every current player has a photo",
+    "ok": true,
+    "level": "warning",
+    "problems": 0,
+    "of": 501,
+    "examples": [],
+    "note": "A player without one is shown with his initials"
+   },
+   {
+    "id": "links",
+    "label": "Source links still work",
+    "ok": true,
+    "level": "warning",
+    "problems": 0,
+    "of": 134,
+    "examples": [],
+    "note": ""
+   }
+  ]
+ },
  "history": [
   [
    "2026-12-23",
