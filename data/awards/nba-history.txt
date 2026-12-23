@@ -47,6 +47,15 @@ Dennis Johnson|SEA;Magic Johnson|LAL;Cedric Maxwell|BOS;Magic Johnson|LAL;Moses 
 Joe Dumars|DET;Isiah Thomas|DET;Michael Jordan|CHI;Michael Jordan|CHI;Michael Jordan|CHI;Hakeem Olajuwon|HOU;Hakeem Olajuwon|HOU;Michael Jordan|CHI;Michael Jordan|CHI;Michael Jordan|CHI
 Tim Duncan|SAS;Shaquille O'Neal|LAL;Shaquille O'Neal|LAL;Shaquille O'Neal|LAL;Tim Duncan|SAS;Chauncey Billups|DET;Tim Duncan|SAS;Dwyane Wade|MIA;Tony Parker|SAS;Paul Pierce|BOS
 Kobe Bryant|LAL;Kobe Bryant|LAL;Dirk Nowitzki|DAL;LeBron James|MIA;LeBron James|MIA;Kawhi Leonard|SAS;Andre Iguodala|GSW;LeBron James|CLE;Kevin Durant|GSW;Kevin Durant|GSW;Kawhi Leonard|TOR;LeBron James|LAL;Giannis Antetokounmpo|MIL;Stephen Curry|GSW;Nikola Jokić|DEN;Jaylen Brown|BOS;Shai Gilgeous-Alexander|OKC;Jalen Brunson|NYK
+= eoy 1973
+Joe Axelson|KCO;Eddie Donovan|BUF;Dick Vertlieb|GSW;Jerry Colangelo|PHX;Ray Patterson|HOU;Angelo Drossos|SAS;Bob Ferry|WSB;Red Auerbach|BOS;Jerry Colangelo|PHX;Bob Ferry|WSB
+Zollie Volchok|SEA;Frank Layden|UTA;Vince Boryla|DEN;Stan Kasten|ATL;Stan Kasten|ATL;Jerry Krause|CHI;Jerry Colangelo|PHX;Bob Bass|SAS;Bucky Buckwalter|POR;Wayne Embry|CLE
+Jerry Colangelo|PHX;Bob Whitsitt|SEA;Jerry West|LAL;Jerry Krause|CHI;Bob Bass|CHA;Wayne Embry|CLE;Geoff Petrie|SAC;John Gabriel|ORL;Geoff Petrie|SAC;Rod Thorn|NJN
+Joe Dumars|DET;Jerry West|MEM;Bryan Colangelo|PHX;Elgin Baylor|LAC;Bryan Colangelo|TOR;Danny Ainge|BOS;Mark Warkentien|DEN;John Hammond|MIL;Gar Forman|CHI+Pat Riley|MIA;Larry Bird|IND
+Masai Ujiri|DEN;R.C. Buford|SAS;Bob Myers|GSW;R.C. Buford|SAS;Bob Myers|GSW;Daryl Morey|HOU;Jon Horst|MIL;Lawrence Frank|LAC;James Jones|PHX;Zach Kleiman|MEM
+Monte McNair|SAC;Brad Stevens|BOS;Sam Presti|OKC;Brad Stevens|BOS
+= cup-mvp 2024
+LeBron James|LAL;Giannis Antetokounmpo|MIL;Jalen Brunson|NYK;Jayson Tatum|BOS
 = all-nba
 1947 1 Max Zaslofsky, Bones McKinney, Joe Fulks, Bob Feerick, Stan Miasek
 1947 2 Frankie Baumholtz, Ernie Calverley, Chick Halbert, John Logan, Fred Scolari

@@ -132,7 +132,7 @@ export function understand(q: string, find: Find, ctx: Context | null): Read {
   const champs = rest.match(/\b(champions?|title teams?|championship)\b/)
   if (champs && (topic === 'leaders' || topic === 'filter') && !r.plan?.noTitle) odd.push(champs[0])
   const strange = rest.split(' ').filter((w) => /^[a-z]{4,}$/.test(w) && !COMMON.has(w) && !PLAIN.has(w) && !BALL.test(w) && !odd.some((x) => x.includes(w)) && !r.people.some((p) => fold(p.name).split(' ').some((n: string) => distance(w, n, 2) <= 2)))
-  return { ...r, skipped: r.plan && !r.missing ? [...new Set([...odd, ...strange])].slice(0, 4) : [] }
+  return { ...r, skipped: r.plan && !r.missing ? [...new Set([...odd, ...strange])].filter((x) => topic !== 'rating' || !/^(lineups?|five|man|court|floor|difference|impact|rating|ratings|better|worse)$/.test(x)).slice(0, 4) : [] }
 }
 function read(q: string, find: Find, ctx: Context | null): Read {
   const raw = q.slice(0, 300), t0 = clean(raw)
@@ -185,6 +185,13 @@ function read(q: string, find: Find, ctx: Context | null): Read {
       if (re(t, /\btotals?\b/)) m.mode = 'total'
       if (Object.keys(m).length) return { plan: { ...base, ...old, ...m } as Plan, people: who.found, fixed: who.fixed, missing: null, outside: false, text: t0, follow: true }
     }
+  }
+
+  // ——— Net rating ———
+  if (re(t, /\b(net|offensive|defensive) ratings?\b|\b(on|off) (the )?(court|floor)\b.*\b(ratings?|better|worse|net|differen\w+|impact)\b|\b(rating|net|impact)\b.*\b(on|off) (the )?(court|floor)\b|\bon off\b|\b(ortg|drtg|netrtg)\b|\b(lineups?|five man|5 man)\b.*\b(ratings?|best|worst|top)\b.*|\b(best|worst|top)\b.*\b(five man|5 man|lineups?)\b/) && !cash && !re(t, /\b(build|salary cap|budget|all time|starting)\b.*\blineups?\b/)) {
+    const m = re(t, /\b(lineups?|five man|5 man)\b/) ? 'lineup' : re(t, /\bon off\b|differen|\bimpact\b/) ? 'diff' : re(t, /\boffensive ratings?|ortg\b/) ? 'ortg' : re(t, /\bdefensive ratings?|drtg\b/) ? 'drtg' : re(t, /\boff (the )?(court|floor)\b/) ? 'offNet' : 'onNet'
+    const team = m !== 'lineup' && m !== 'diff' && !some && (teams.length > 0 || re(t, /\bteams?\b/)) && !re(t, /\bplayers?\b/)
+    return out('rating', { game: team ? `rt:team-${m}` : `rt:${m}` })
   }
 
   // ——— Things the site does not hold ———

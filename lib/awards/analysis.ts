@@ -21,11 +21,12 @@ export function completeness(vote: AwardVote): Completeness {
   const info = AWARDS.find((a) => a.id === vote.award)
   const listedPoints = vote.candidates.reduce((s, c) => s + c.points, 0)
   const firstPlaceVotes = vote.candidates.reduce((s, c) => s + c.first, 0)
-  if (!info?.ballot) return { complete: false, voters: null, expectedPoints: null, listedPoints, firstPlaceVotes, reason: 'No ranked ballot to check against' }
-  const firstValue = info.ballot[0]
+  const ballot = vote.ballot ?? info?.ballot
+  if (!ballot) return { complete: false, voters: null, expectedPoints: null, listedPoints, firstPlaceVotes, reason: 'No ranked ballot to check against' }
+  const firstValue = ballot[0]
   const voters = vote.pointsMax / firstValue
   if (!Number.isInteger(voters)) return { complete: false, voters: null, expectedPoints: null, listedPoints, firstPlaceVotes, reason: 'Points maximum does not match the ballot' }
-  const expectedPoints = voters * info.ballot.reduce((a, b) => a + b, 0)
+  const expectedPoints = voters * ballot.reduce((a, b) => a + b, 0)
   const complete = listedPoints === expectedPoints && firstPlaceVotes === voters
   return {
     complete,

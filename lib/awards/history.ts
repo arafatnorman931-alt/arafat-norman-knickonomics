@@ -6,6 +6,7 @@
 // To add a season: append an AwardVote with every candidate who received a vote.
 
 import type { AwardId } from '@/lib/awards/types'
+import votesJson from '@/data/awards/votes.json'
 
 export type Candidate = {
   rank: string
@@ -27,6 +28,8 @@ export type AwardVote = {
   /** Season label, e.g. "2025–26". */
   season: string
   pointsMax: number
+  /** Points on one ballot, when that season used a different one. Rookie voters named one player before 2002–03. */
+  ballot?: number[]
   source: { label: string; url: string }
   candidates: Candidate[]
 }
@@ -36,7 +39,7 @@ type Row = [string, string, string, number, string, number, number, number, numb
 const rows = (r: Row[]): Candidate[] =>
   r.map(([rank, name, id, age, team, first, points, g, pts, trb, ast]) => ({ rank, name, id, age, team, first, points, g, pts, trb, ast }))
 
-export const AWARD_VOTES: AwardVote[] = [
+const byHand: AwardVote[] = [
   {
     award: 'mvp', season: '2025–26', pointsMax: 1000, source: src(2026),
     candidates: rows([
@@ -146,4 +149,9 @@ export const AWARD_VOTES: AwardVote[] = [
   },
 ]
 
-export const AWARD_DATA_RETRIEVED = '2026-12-14'
+// 1996–97 to 2022–23: votes and points from the same pages, read on 23 Dec 2026. Ages, teams and averages are ABO's own.
+type Stored = { award: string; end: number; max: number; ballot?: number[]; rows: Row[] }
+const stored: AwardVote[] = (votesJson as unknown as Stored[]).map((v) => ({ award: v.award as AwardId, season: `${v.end - 1}–${String(v.end).slice(-2)}`, pointsMax: v.max, ballot: v.ballot, source: src(v.end), candidates: rows(v.rows) }))
+export const AWARD_VOTES: AwardVote[] = [...byHand, ...stored].sort((a, b) => b.season.localeCompare(a.season))
+
+export const AWARD_DATA_RETRIEVED = '2026-12-23'

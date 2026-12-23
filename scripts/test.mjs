@@ -167,8 +167,12 @@ test('largest remainder: always sums to exactly 100.00% (10,000 hundredths)', ()
   }
   eq(awardsP.largestRemainder([1, 1, 1]), [3334, 3333, 3333])
 })
-test('every loaded award vote is complete and its shares sum to 100.00%', () => {
+test('every award vote adds up to the exact point, except four whose published tables are short', () => {
+  const short = ['mvp 2012–13', 'roy 2012–13', 'mvp 2011–12', 'roy 2011–12']
+  eq(awardsA.allScored().filter((v) => !v.completeness.complete).map((v) => `${v.award} ${v.season}`).sort(), [...short].sort())
+  eq(awardsA.allScored().filter((v) => ['mvp', 'roy'].includes(v.award)).length, 60)
   for (const v of awardsA.allScored()) {
+    if (short.includes(`${v.award} ${v.season}`)) { ok(v.candidates.every((c) => c.shareHundredths === null), v.season); continue }
     ok(v.completeness.complete, `${v.award} ${v.season}: ${v.completeness.reason}`)
     eq(v.candidates.reduce((s, c) => s + c.shareHundredths, 0), 10000, `${v.award} ${v.season}`)
   }
@@ -299,9 +303,53 @@ test('award winners: every season present, once, and in step with the source fil
   }
 })
 test('award winners agree with every loaded ballot and with known career totals', () => {
-  for (const v of awardsA.allScored()) eq(AWARD_WINNERS[v.award].filter((w) => seasonOf(w.end) === v.season).map((w) => w.name), [v.candidates[0].name], `${v.award} ${v.season}`)
+  for (const v of awardsA.allScored()) eq(AWARD_WINNERS[v.award].filter((w) => seasonOf(w.end) === v.season).map((w) => w.name).sort(), v.candidates.filter((c) => parseInt(c.rank, 10) === 1).map((c) => c.name).sort(), `${v.award} ${v.season}`)
   const lead = (a) => { const t = mostWins(AWARD_WINNERS[a])[0]; return [t.name, t.count] }
   eq([lead('mvp'), lead('fmvp'), lead('all-nba'), lead('all-defensive')], [['Kareem Abdul-Jabbar', 6], ['Michael Jordan', 6], ['LeBron James', 21], ['Tim Duncan', 15]])
+})
+const more = await import('../lib/league/more-races.mjs'), { records: payRecords } = await import('../lib/salary-records.ts'), { TWO_WAY } = await import('../lib/salary/two-way.ts'), { ATTENDANCE } = await import('../lib/attendance.ts')
+test('most improved and coach races: tested on past winners, and a bigger rise ranks higher', () => {
+  const ctx = JSON.parse(readFileSync(resolve(ROOT, 'data/awards/context.json'), 'utf8')), coaches = JSON.parse(readFileSync(resolve(ROOT, 'data/league/coaches.json'), 'utf8'))
+  eq([ctx.races.mip.seasons, ctx.races.coy.seasons, Object.keys(ctx.teams).length, Object.keys(coaches.coaches).length], [41, 47, 30, 30])
+  ok(ctx.races.mip.topFive >= 25 && ctx.races.coy.topFive >= 38, 'track record')
+  ok(more.mipScore(30, 20, 20, false) > more.mipScore(30, 28, 28, false) && more.mipScore(30, 20, 20, true) < more.mipScore(30, 20, 20, false), 'bigger rise ranks higher, second year counts less')
+  ok(more.coyScore(0.7, 0.3) > more.coyScore(0.7, 0.7), 'beating expectations ranks higher')
+})
+const Rt = await import('../lib/ratings/store.ts'), { VIEWS } = await import('../lib/ratings/views.ts'), HS = await import('../lib/history/store.ts')
+test('net rating: published team and player seasons, and offense minus defense everywhere', () => {
+  const near = (a, b, d, m) => ok(Math.abs(a - b) <= d, `${m}: ${a} against ${b}`), team = (t, y) => Rt.teamRates(Rt.TEAM_ROWS.find((r) => r.team === t && r.end === y && !r.phase))
+  near(team('CHI', 1996).net, 13.4, 0.2, 'Bulls 1996'); near(team('BOS', 2024).net, 11.6, 0.3, 'Celtics 2024'); near(team('GSW', 2016).net, 10.7, 0.5, 'Warriors 2016')
+  const one = (id, y) => Rt.rates(Rt.ratingsOf(id).find((r) => r.end === y && !r.phase))
+  near(one('201939', 2016).ortg, 124.5, 1, 'Curry offense'); near(one('201939', 2016).drtg, 103.1, 1, 'Curry defense'); near(one('893', 1996).ortg, 124, 1, 'Jordan offense')
+  for (const r of Rt.PLAYER_ROWS) { const v = Rt.rates(r); for (const [a, b, c] of [['ortg', 'drtg', 'net'], ['onO', 'onD', 'onNet'], ['offO', 'offD', 'offNet'], ['onNet', 'offNet', 'diff']]) if (v[c] !== null) ok(Number.isFinite(v[c]) && Math.abs(v[a] - v[b] - v[c]) < 1e-9, `${r.id} ${r.end} ${c}`) }
+  eq(Rt.rates(Rt.ratingsOf('893').find((r) => r.end === 1996)).diff, null) // no play-by-play then: blank, not zero
+})
+test('net rating covers every player and team of the last 30 seasons, one champion a season, and all sections and rankings', () => {
+  const rated = new Set(Rt.PLAYER_ROWS.filter((r) => r.end >= Rt.LAST_30).map((r) => r.id)), played = [...new Set([...HS.ROWS, ...HS.LIVE_ROWS].filter((r) => r.end >= Rt.LAST_30 && r.min > 0).map((r) => r.id))]
+  eq(played.filter((id) => !rated.has(id)).map(HS.nameOf), [])
+  for (let y = Rt.LAST_30; y <= Rt.NOW_END; y++) eq(Rt.TEAM_ROWS.filter((t) => t.end === y && !t.phase).length, y < 2005 ? 29 : 30, `teams in ${y}`)
+  eq(VIEWS.length, 11); eq(Rt.RANKINGS.length, 20)
+  for (const r of Rt.RANKINGS) { const l = Rt.list({ scope: r.scope, phase: r.phase, from: r.phase ? Rt.FIRST_PBP : Rt.LAST_30, to: Rt.NOW_END, team: '', pos: '', min: r.min, find: '', metric: r.metric, asc: r.asc, champions: r.champions }); ok(l.length > 100, r.title); ok(l.every((x, i) => !i || (r.asc ? 1 : -1) * (x.rates[r.metric] - l[i - 1].rates[r.metric]) >= 0), r.title) }
+  for (const [y, t] of Rt.CHAMPIONS) ok(Rt.TEAM_ROWS.some((r) => r.end === y && r.team === t && !r.phase), `champion ${t} ${y}`)
+})
+test('playoff lines belong to someone who was on that team that season', () => {
+  const ids = JSON.parse(readFileSync(resolve(ROOT, 'data/careers/archive-ids.json'), 'utf8')); eq(Object.keys(ids.playoffFixes).length > 50, true)
+  const jackson = HS.ROWS.find((r) => r.id === '1536' && r.end === 2003 && r.phase === 1); eq([jackson.g, jackson.pts, jackson.team], [24, 307, 'SAS'])
+  eq(HS.ROWS.filter((r) => r.id === '78249' && r.end > 1960).length, 0)
+})
+const extra = await import('../lib/league/extra-races.ts')
+test('clutch race: shares total 100% and follow close-game points', () => { const l = extra.clutchRace(); ok(l.length > 40); eq(l.reduce((t, x) => t + x.share, 0), 10000); ok(l.every((x, i) => !i || x.pts <= l[i - 1].pts)) })
+test('salary histories: known seasons, one two-way amount, and no invented clubs', () => {
+  const at = (n, y) => payRecords.find((r) => r.name === n && r.year === y)
+  eq([at('Carmelo Anthony', 2017).salary, at('Vince Carter', 2003).salary, at('Tracy McGrady', 2008).salary, at('Paul George', 2024).salary], [24559380, 10067750, 19014187, 45640084])
+  eq([at('Steve Nash', 2005).salary, at('Charles Barkley', 1993).salary], [null, null]) // sources disagree or are silent
+  eq([at('Tracy McGrady', 2005).team, at('Vince Carter', 2010).team], ['Houston Rockets', 'Orlando Magic'])
+  ok(!payRecords.some((r) => r.team === 'Team not recorded'), 'club')
+  ok(TWO_WAY.length > 60 && TWO_WAY.length <= 90, `two-way ${TWO_WAY.length}`)
+})
+test('attendance: averages match the published 2024–25 table for all 30 teams', () => {
+  const att = JSON.parse(readFileSync(resolve(ROOT, 'data/history/attendance.json'), 'utf8')).teams
+  for (const [t, r] of Object.entries(ATTENDANCE)) { const [n, total] = att[t]['2025'], avg = total / n; ok(Math.abs(avg - r[4]) / r[4] < 0.03, `${t}: ${avg} against ${r[4]}`) }
 })
 test('race estimates cover the whole pool, total 100.00% and follow the model order', () => {
   for (const id of ['mvp', 'dpoy', 'roy', 'smoy']) {

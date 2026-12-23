@@ -16,10 +16,14 @@ import {
   ZAxis,
 } from 'recharts'
 import { TeamPayrollPanel, type PayrollProps } from '@/components/contracts/team-payroll'
+import attendanceJson from '@/data/history/attendance.json'
+import { AttendanceHistory } from '@/components/attendance-history'
+import { TAX_BILLS_2025_26, TAX_BILLS_SOURCE } from '@/lib/luxury-tax'
+import { PAYROLL_2025_26, PAYROLL_2025_26_SOURCE } from '@/lib/payroll-2025-26'
 import { ATTENDANCE, ATTENDANCE_FULL_SOURCE, ATTENDANCE_NOW_SOURCE, ATTENDANCE_THROUGH } from '@/lib/attendance'
 import { championSeasons } from '@/lib/champions'
 import { to2026 } from '@/lib/cpi'
-import { cagr, ratio, type Figure, unavailable } from '@/lib/data-labels'
+import { cagr, ratio, type Figure, unavailable, undisclosed } from '@/lib/data-labels'
 import { FORBES_LISTS, FORBES_SEASONS, FRANCHISES, franchise, leagueStats, type ForbesSeason } from '@/lib/franchises'
 import { summarize, usd, usdCompact } from '@/lib/payroll'
 import { forbesFigures } from '@/lib/season-finance'
@@ -77,6 +81,7 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
   const team = franchise(abbr) ?? FRANCHISES[0]
   const theme = teamTheme(team.abbr)
   const attendance = ATTENDANCE[team.abbr]
+  const full = (attendanceJson.teams as unknown as Record<string, Record<string, [number, number, number]>>)[team.abbr]?.['2026']
 
   useEffect(() => {
     applyTeamTheme(theme)
@@ -92,7 +97,8 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
   // Championship seasons for this franchise that overlap the Forbes seasons give a real payroll figure.
   const payrollFor = (season: ForbesSeason): Figure => {
     const champ = championSeasons.find((s) => s.abbr === team.abbr && s.season === season)
-    if (!champ) return unavailable('Full payrolls are on file for title seasons and for 2026–27 (above).', `${season} season`)
+    if (!champ && season === LATEST) return { value: PAYROLL_2025_26[team.abbr], label: 'Reported', period: `${season} season`, note: 'As tracked on March 6, 2026', source: PAYROLL_2025_26_SOURCE }
+    if (!champ) return unavailable('Full payrolls are on file for title seasons, 2025–26 and 2026–27 (above).', `${season} season`)
     const sum = summarize(champ)
     return {
       value: sum.payroll,
@@ -220,7 +226,7 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
       <TeamPayrollPanel abbr={team.abbr} name={team.name} onPick={(a) => { setAbbr(a); document.getElementById('payroll')?.scrollIntoView() }} data={payroll} />
 
       {/* Revenue dashboard */}
-      <Panel id="revenue" title="Revenue: where the money comes from" subtitle={`${team.name}, ${LATEST}. Teams do not publish line-item revenue, so most components are unavailable at team level; league benchmarks are shown for context.`}>
+      <Panel id="revenue" title="Revenue: where the money comes from" subtitle={`${team.name}, ${LATEST}. Teams do not publish line-item revenue, so most components are not disclosed; league benchmarks are shown for context.`}>
         <dl className="divide-y divide-white/10">
           <FigureRow name="Total revenue" figure={latest?.revenue ?? unavailable()} />
           <FigureRow
@@ -236,7 +242,7 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
             figure={{ value: 13_000_000, label: 'Benchmark', period: '2025–26 season', note: 'Forbes estimate; down from $40M in 2023–24', source: BENCHMARK_SOURCES.localMedia }}
           />
           {['Ticket sales (gate receipts)', 'Average ticket price', 'Merchandise', 'Concessions', 'Parking', 'Playoff revenue', 'Other operating revenue'].map((n) => (
-            <FigureRow key={n} name={n} figure={unavailable('Not published at team level', `${LATEST} season`)} />
+            <FigureRow key={n} name={n} figure={undisclosed('Not published at team level', `${LATEST} season`)} />
           ))}
         </dl>
         {attendance && (
@@ -245,8 +251,9 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
             <dl className="divide-y divide-white/10">
               <FigureRow name={`Average per game, 2026–27 (${attendance[0]} games)`} format="number" figure={{ value: attendance[2], label: 'Reported', period: `Through ${ATTENDANCE_THROUGH}`, note: `${attendance[1].toLocaleString('en-US')} in total`, source: ATTENDANCE_NOW_SOURCE }} />
               <FigureRow name="Average per game, 2024–25" format="number" figure={{ value: attendance[4], label: 'Reported', period: 'Full regular season', note: `${attendance[3].toLocaleString('en-US')} in total`, source: ATTENDANCE_FULL_SOURCE }} />
-              <FigureRow name="Full 2025–26 season" figure={unavailable('No complete table could be read from a public source')} />
+              <FigureRow name="Average per game, 2025–26" format="number" figure={full ? { value: Math.round(full[1] / full[0]), label: 'Calculated', period: `${full[0]} home games`, note: `${full[1].toLocaleString('en-US')} in total`, source: attendanceJson.source } : unavailable()} />
             </dl>
+            <AttendanceHistory team={team.abbr} name={team.name} />
           </div>
         )}
         {teamChampionships.length > 0 && (
@@ -297,16 +304,16 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
             <h3 className="font-semibold">Basketball operations</h3>
             <dl className="divide-y divide-white/10">
               <FigureRow name="Player salaries" figure={payrollFor(LATEST)} />
-              <FigureRow name="Luxury tax payments" figure={unavailable('See championship seasons for reported tax bills; use the simulator to estimate', `${LATEST} season`)} />
-              <FigureRow name="Coaching salaries" figure={unavailable('Not disclosed by teams', `${LATEST} season`)} />
-              <FigureRow name="Team travel" figure={unavailable('Not disclosed by teams', `${LATEST} season`)} />
+              <FigureRow name="Luxury tax payments" figure={{ value: TAX_BILLS_2025_26[team.abbr] ?? 0, label: 'Reported', period: `${LATEST} season`, note: TAX_BILLS_2025_26[team.abbr] ? undefined : 'Under the tax line, so nothing was owed', source: TAX_BILLS_SOURCE }} />
+              <FigureRow name="Coaching salaries" figure={undisclosed('Not disclosed by teams', `${LATEST} season`)} />
+              <FigureRow name="Team travel" figure={undisclosed('Not disclosed by teams', `${LATEST} season`)} />
             </dl>
           </div>
           <div>
             <h3 className="font-semibold">General business operations</h3>
             <dl className="divide-y divide-white/10">
               {['Employee compensation (business side)', 'Arena operating expenses', 'Marketing', 'Administrative expenses', 'Other operating costs'].map((n) => (
-                <FigureRow key={n} name={n} figure={unavailable('Not disclosed by teams', `${LATEST} season`)} />
+                <FigureRow key={n} name={n} figure={undisclosed('Not disclosed by teams', `${LATEST} season`)} />
               ))}
             </dl>
           </div>
@@ -342,9 +349,9 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
                 { name: 'Revenue', vals: statement.map((c) => c.rev), label: 'Reported' as const },
                 { name: 'Operating expenses', vals: statement.map((c) => (c.opex === null ? null : -c.opex)), label: 'Estimated' as const },
                 { name: 'Operating income (EBITDA)', vals: statement.map((c) => c.oi), label: 'Reported' as const, bold: true },
-                { name: 'Interest, depreciation & amortization', vals: statement.map(() => null), label: 'Data unavailable' as const },
-                { name: 'Income taxes', vals: statement.map(() => null), label: 'Data unavailable' as const },
-                { name: 'Net income', vals: statement.map(() => null), label: 'Data unavailable' as const, bold: true },
+                { name: 'Interest, depreciation & amortization', vals: statement.map(() => null), label: 'Not disclosed' as const },
+                { name: 'Income taxes', vals: statement.map(() => null), label: 'Not disclosed' as const },
+                { name: 'Net income', vals: statement.map(() => null), label: 'Not disclosed' as const, bold: true },
               ].map((row) => (
                 <tr key={row.name}>
                   <th scope="row" className={`py-2 pr-4 text-left ${row.bold ? 'font-semibold text-white' : 'font-normal text-slate-300'}`}>{row.name}</th>
@@ -395,9 +402,9 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
 
         <h3 className="mt-6 font-semibold">Balance sheet</h3>
         <dl className="divide-y divide-white/10">
-          <FigureRow name="Total assets (book value)" figure={unavailable('NBA teams are privately held and do not publish balance sheets')} />
-          <FigureRow name="Total liabilities" figure={unavailable('Team debt is not publicly disclosed in reliable detail')} />
-          <FigureRow name="Owners’ equity (book value)" figure={unavailable('Cannot be derived without assets and liabilities')} />
+          <FigureRow name="Total assets (book value)" figure={undisclosed('NBA teams are privately held and do not publish balance sheets')} />
+          <FigureRow name="Total liabilities" figure={undisclosed('Team debt is not publicly disclosed in reliable detail')} />
+          <FigureRow name="Owners’ equity (book value)" figure={undisclosed('Cannot be derived without assets and liabilities')} />
           <FigureRow name="Memo: Forbes enterprise value (market estimate)" figure={latest?.franchiseValue ?? unavailable()} />
         </dl>
         <p className="mt-3 text-xs text-slate-400">
@@ -433,7 +440,7 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
           ) : (
             <FigureRow name="Arena ownership" figure={unavailable(`${team.arena}: ownership/lease terms not yet sourced`)} />
           )}
-          <FigureRow name="Ownership spending (capital contributions)" figure={unavailable('Not publicly disclosed')} />
+          <FigureRow name="Ownership spending (capital contributions)" figure={undisclosed('Not publicly disclosed')} />
         </dl>
 
         <h3 className="mt-6 font-semibold">Ownership transactions</h3>

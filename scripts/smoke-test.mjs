@@ -44,6 +44,21 @@ const PAGES = [
   { path: '/player/201939', text: 'What Makes This Player Different?' },
   { path: '/player/121', text: 'Most similar careers' },
   { path: '/player/406', text: 'Rankings and team highs counted by ABO are listed above.' },
+  { path: '/net-rating', text: 'How to read these numbers' },
+  { path: '/net-rating/current-season', text: 'ranked by on-court net rating' },
+  { path: '/net-rating/current-season?kind=teams', text: 'San Antonio Spurs' },
+  { path: '/net-rating/regular-season?scope=season&sort=diff', text: 'Draymond Green' },
+  { path: '/net-rating/playoffs', text: 'ranked by on-court net rating' },
+  { path: '/net-rating/by-year?season=1996', text: 'Chicago Bulls' },
+  { path: '/net-rating/by-player?q=jokic', text: 'Nikola Jokić' },
+  { path: '/net-rating/by-player?player=203999', text: 'His most-used lineups' },
+  { path: '/net-rating/by-team?team=GSW&season=2016', text: 'Most-used lineups' },
+  { path: '/net-rating/historical-rankings?list=drtg-best', text: 'David Robinson' },
+  { path: '/net-rating/historical-estimates', text: 'Estimated.' },
+  { path: '/net-rating/championship-teams', text: 'Chicago Bulls' },
+  { path: '/net-rating/lineup-ratings', text: 'five-man units' },
+  { path: '/net-rating/league-relative', text: 'ranked by on-court net against the league' },
+  { path: '/net-rating/regular-season?sort=bogus&page=-9&team=%3Cx%3E&from=abc&min=-1', text: 'ranked by' },
   { path: '/leaders', text: 'Kareem Abdul-Jabbar' },
   { path: '/leaders?scope=season&stat=pts&mode=pergame', text: '50.4' },
   { path: '/leaders?stat=stl&era=1950s', text: 'No player on file' },
@@ -95,7 +110,7 @@ try {
       const page = await ctx.newPage()
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })
       const categories = page.locator('#categories a')
-      if (await categories.count() !== 21) fail('Landing page: expected all 21 categories')
+      if (await categories.count() !== 22) fail('Landing page: expected all 22 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
       for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
@@ -207,8 +222,10 @@ try {
         if (parts[2] !== '100.00%') fail(`${name} (${vp.name}): win estimates total ${parts[2]}`)
         if (!mine.length || JSON.stringify(mine) !== JSON.stringify(model[name])) fail(`${name} (${vp.name}): Awards page and NBA Model disagree: ${JSON.stringify(mine)} vs ${JSON.stringify(model[name])}`)
       }
-      for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'clutch', 'coy']) await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
-      if (!(await page.getByText('No ranking is shown.').isVisible())) fail(`Awards (${vp.name}): Coach race should say it is unavailable`)
+      for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'coy']) {
+        await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
+        if (id === 'mip' || id === 'coy') { const shares = await page.locator('[aria-labelledby="race-h"] ol > li [data-share]').count(), total = await page.locator('[data-testid="chance-total"] dd').allTextContents(); if (shares !== 10 || total[2] !== '100.00%') fail(`${id} race (${vp.name}): ${shares} rows, total ${total[2]}`) }
+      }
       await page.goto(BASE + '/stats', { waitUntil: 'networkidle' })
       for (const label of ['Rebounds', 'FG%', 'Box plus/minus', 'Points']) {
         await page.getByLabel('Statistic').selectOption({ label })
@@ -305,6 +322,9 @@ try {
       await page.goto(BASE + '/player/121', { waitUntil: 'networkidle' })
       await page.getByRole('button', { name: 'Totals', exact: true }).click()
       if (!(await page.locator('tfoot').first().textContent()).includes('24,815')) fail(`Ewing profile (${vp.name}): career points are not 24,815`)
+      // The career row must be right before any script runs, never this season alone.
+      const early = (await (await fetch(BASE + '/player/2544')).text()).match(/<tfoot.*?<\/tfoot>/s)?.[0].replace(/<[^>]+>/g, ' ') ?? ''
+      if (!(Number(early.match(/Career\s+(\d+)/)?.[1]) >= 1622)) fail(`LeBron profile: the first career row reads "${early.slice(0, 40)}"`)
       await page.goto(BASE + '/player/curryst01', { waitUntil: 'networkidle' })
       if (!page.url().endsWith('/player/201939')) fail('Old player code did not redirect to the profile')
       for (const label of ['Analytic Breakers', '50–40–90 profile', 'Salaries']) if (!(await page.getByRole('link', { name: label, exact: true }).first().count())) fail(`Curry profile: missing ${label} link`)

@@ -4,9 +4,11 @@ import { usd } from '@/lib/payroll'
 
 const STYLES: Record<DataLabel, string> = {
   Reported: 'border-emerald-300/40 bg-emerald-300/10 text-emerald-200',
+  Calculated: 'border-teal-300/40 bg-teal-300/10 text-teal-200',
   Estimated: 'border-sky-300/40 bg-sky-300/10 text-sky-200',
   Benchmark: 'border-violet-300/40 bg-violet-300/10 text-violet-200',
   Assumption: 'border-amber-300/40 bg-amber-300/10 text-amber-200',
+  'Not disclosed': 'border-white/20 bg-white/5 text-slate-300',
   'Data unavailable': 'border-white/20 bg-white/5 text-slate-300',
 }
 

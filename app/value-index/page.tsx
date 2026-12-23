@@ -32,7 +32,7 @@ export default function ValueIndexPage() {
         <p className="mt-4">Tiers come from the performance percentile: {TIERS.map(([t, min]) => `${t} ${min ? `${min}+` : 'below 20'}`).join(', ')}. The weights are ABO’s judgment. They were not fitted to wins or tested as a forecast.</p>
         <h3 className="mt-6 font-semibold text-white">Limits</h3>
         <ul className="mt-2 list-disc space-y-2 pl-5">
-          <li><strong>Consistency and playoffs are not in the season view.</strong> Game logs are not on file, and the {M.season} playoffs have not started. Both count in the career view.</li>
+          <li><strong>Consistency and playoffs are not in the season view.</strong> A season in progress is too short to judge consistency, and the {M.season} playoffs have not started. Both count in the career view.</li>
           <li>Contract value uses one season’s salary. Years left, options, bonuses and guarantees are not on file.</li>
           <li>Salaries follow league rules. Rookie deals are capped, so good young players look like bargains, and so do veterans on minimum contracts. A dot above the line does not prove that a team made a bad deal.</li>
           <li>Players need {MIN_SHARE * 100}% of their team’s games and {MIN_MINUTES} minutes a game. Early in a season, small samples move ranks a lot, and injured stars can be missing or low.</li>

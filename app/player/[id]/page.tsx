@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { StoryList } from '@/components/news/story-list'
+import { RatingPanel } from '@/components/ratings/panel'
 import { CareerTable } from '@/components/player/career-table'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { STORIES } from '@/lib/news/store'
@@ -46,7 +47,7 @@ export default async function PlayerPage({ params }: Props) {
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-300">
             {p.team && <span className="flex items-center gap-1.5"><TeamLogo team={p.team} size={20} />{p.team}</span>}
             {(p.pos || entry?.pos) && <span>{p.pos || positionLabel(entry!.pos)}</span>}
-            <span>{p.years || (p.active ? 'Active' : 'Career years not on file')}</span>
+            <span>{p.years || (p.active ? 'Active' : 'No NBA games on record')}</span>
             {p.injury && <span className="text-amber-200">Injury report: {p.injury.toLowerCase()}</span>}
           </p>
         </div>
@@ -74,7 +75,7 @@ export default async function PlayerPage({ params }: Props) {
 
       <section className={panel} aria-labelledby="career-h">
         <h2 id="career-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Career stats</h2>
-        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} onFile={p.onFile} complete={careerComplete(p.id) || p.onFile.length > 0} />
+        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} seasons={rowsOf(p.id)} onFile={p.onFile} complete={careerComplete(p.id) || p.onFile.length > 0} />
       </section>
 
       {gamesOf(p.id) && <section className={panel} aria-labelledby="highs-h">
@@ -86,6 +87,8 @@ export default async function PlayerPage({ params }: Props) {
         <h2 id="adv-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Advanced stats</h2>
         <AdvancedTable id={p.id} />
       </section>}
+
+      <RatingPanel id={p.id} className={panel} />
 
       {similar.length > 0 && <section className={panel} aria-labelledby="sim-h">
         <h2 id="sim-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Most similar careers</h2>

@@ -1,4 +1,6 @@
+import { ESTIMATE } from '@/lib/ratings/store'
 import calibration from '@/data/awards/calibration.json'
+import awardContext from '@/data/awards/context.json'
 import REPORT from '@/data/careers/archive-report.json'
 import type { Metadata } from 'next'
 import { DataBadge, SourceLink } from '@/components/data-badge'
@@ -51,6 +53,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   )
 }
 
+const MORE = awardContext.races
 const CAL = calibration.races
 
 export default function MethodologyPage() {
@@ -216,6 +219,8 @@ export default function MethodologyPage() {
         <p className="mt-2">Win estimates split 100% across every eligible player. Each player’s weight is e raised to (steepness × his weighted score, before it becomes a percentile). The weights are divided by their total and rounded so they add up to exactly 100.00%.</p>
         <p className="mt-2">Steepness decides how far the favorite stands out. ABO chose the values that best fit the real winners: MVP {CAL.mvp.steepness}, Rookie {CAL.roy.steepness}, Defensive Player {CAL.dpoy.steepness}. In that test the favorite won {CAL.mvp.favoriteWon} of {CAL.mvp.seasons} MVPs, {CAL.roy.favoriteWon} of {CAL.roy.seasons} Rookie awards and {CAL.dpoy.favoriteWon} of {CAL.dpoy.seasons} Defensive Player awards.</p>
         <p className="mt-2">Limits: the archive has no BPM, VORP or defensive win shares, so PER above 15 stands in and defense is judged on steals, blocks and rebounds alone. The test covers full seasons, so early-season estimates are less certain than they look. Sixth Man cannot be tested and borrows the Rookie value. Team record is not used.</p>
+        <p className="mt-2"><strong>Most Improved.</strong> Production a game is points + 1.2 × rebounds + 1.5 × assists + 2 × steals and blocks, minus turnovers, 0.7 × missed shots and 0.4 × missed free throws. The score is half the rise over last season, half the rise over his best season before, plus 10% of his current level; second-year players lose 2 points. On {MORE.mip.seasons} past seasons the favorite won {MORE.mip.favoriteWon} and the winner was in the top five {MORE.mip.topFive} times.</p>
+        <p className="mt-2"><strong>Coach of the Year.</strong> A team’s expected winning percentage is .500 plus 64% of its distance from .500 last season, which is how far teams have drifted back since 1980. The score is the gap above that, plus 30% of the current percentage. On {MORE.coy.seasons} past seasons the favorite won {MORE.coy.favoriteWon} and the winner was in the top five {MORE.coy.topFive} times.</p>
       </Section>
 
       <Section id="salary-value" title="Player Salary and Team Salary estimates">
@@ -307,6 +312,19 @@ export default function MethodologyPage() {
         <p className="mt-2">Regular-season career lists, rankings and milestones include this season and update each morning. Single-season lists, full-season claims, PER rankings and playoff lists use finished seasons only, because a season in progress cannot be compared with a full one. Limits: totals can differ from official ones by a point or two, and minutes are rounded by game. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. {REPORT.invalidRowsSkipped} archive rows whose points do not add up were left out.</p>
       </Section>
 
+      <Section id="net-rating" title="Net Rating">
+        <p>Every rating is points per 100 possessions. ABO calculates all of them; none are copied from another site.</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><strong>Teams.</strong> Possessions come from the usual box-score formula: shots, free throws, turnovers and the share of misses rebounded, averaged over both teams. It needs turnovers and offensive rebounds, kept since 1973–74.</li>
+          <li><strong>Estimates before 1973–74.</strong> Possessions are estimated as {ESTIMATE.ratio} × (shots + 0.44 × free throws tried). The factor was set on {ESTIMATE.tested} team seasons from 1973–74 to 1979–80. There it missed offense and defense by {ESTIMATE.miss[0]} points on average and net rating by {ESTIMATE.miss[2]}.</li>
+          <li><strong>A player’s own ratings.</strong> Dean Oliver’s published method, from <em>Basketball on Paper</em>: points produced per 100 possessions he uses, and points allowed per 100 he faces. They need player turnovers, kept since 1977–78.</li>
+          <li><strong>On and off the court.</strong> ABO rebuilds the ten players on the floor for every play since 2002–03. Free throws count for the ten who were there at the foul. Off-court numbers use only games he played in. In checks, rebuilt plus-minus was within two points of the official figure for 95% to 99.9% of player games since 2008–09.</li>
+          <li><strong>Missing games.</strong> A game whose rebuilt score is more than four points off is left out. Since 2003–04 at least 90% of regular-season games are in; 2002–03 has about three in four, so it is not ranked. The 2004–05 and 2005–06 playoffs have about two in three.</li>
+          <li><strong>Careers.</strong> Points and possessions are added up over all seasons, never averaged.</li>
+          <li><strong>League-relative.</strong> The rating minus the league average that season, weighted by his possessions.</li>
+          <li><strong>Lineups.</strong> Five-man units with at least 100 minutes together in a season, or 40 in one postseason.</li>
+        </ul>
+      </Section>
       <Section id="live-data" title="How current-season data is kept consistent">
         <p>Current-season pages read one shared data store. When the live feed is connected, a scheduled job adds up box scores after games finish. It checks that every team&apos;s player points equal its final score, and that its totals match the last verified snapshot before replacing it. A failed check keeps the last verified data and marks it delayed. See <a className="underline" href="/data-status">Data status</a>.</p>
       </Section>

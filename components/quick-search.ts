@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
+import { VIEWS } from '@/lib/ratings/views'
 import { positionLabel, prepare, searchPlayers } from '@/lib/players/search.mjs'
 
 export type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page' | 'Ask'; playerId?:string; team?:string }
@@ -10,6 +11,8 @@ export type Result = { title: string; subtitle: string; href: string; kind: 'Sea
 const PAGES: Result[] = [
   { title: 'Ask ABO', subtitle: 'Ask a basketball question and get a calculated answer', href: '/ask', kind: 'Page' },
   { title: 'ABO Value Index', subtitle: 'Performance against pay, contract value, tiers and your own weights', href: '/value-index', kind: 'Page' },
+  { title: 'Net Rating', subtitle: 'Offensive, defensive, net and on/off ratings for players, teams and lineups', href: '/net-rating', kind: 'Page' },
+  ...VIEWS.map((v): Result => ({ title: `Net Rating: ${v.title}`, subtitle: v.detail, href: `/net-rating/${v.id}`, kind: 'Page' })),
   { title: 'All-time leaders', subtitle: 'Career and season leaderboards by era, team and position', href: '/leaders', kind: 'Page' },
   { title: 'Player directory', subtitle: 'Browse every NBA player', href: '/directory', kind: 'Page' },
   { title: 'Staff earnings', subtitle: 'Coach and executive compensation', href: '/champions#staff-earnings', kind: 'Page' },

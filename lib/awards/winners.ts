@@ -20,7 +20,7 @@ export const AWARD_WINNERS = Object.fromEntries(
   Object.entries(json.awards as unknown as Record<string, Row[]>).map(([k, v]) => [k, v.map(([end, id, name, team, tier, tie]) => ({ end, id, name, team, tier, tie: tie === 1 }))]),
 ) as Partial<Record<AwardId, Winner[]>>
 export const WINNERS_RETRIEVED = json.retrieved
-export const winnersSource = (a: AwardId) => ({ label: 'NBA.com', url: (json.sources as Record<string, string>)[a] })
+export const winnersSource = (a: AwardId) => { const url = (json.sources as Record<string, string>)[a]; return { label: url.includes('nba.com') ? 'NBA.com' : 'Wikipedia', url } }
 export const TIER = ['', 'First Team', 'Second Team', 'Third Team']
 export const seasonOf = (end: number) => `${end - 1}–${String(end).slice(-2)}`
 

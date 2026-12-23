@@ -5,40 +5,19 @@ import { TeamLogo } from '@/components/media'
 import { label, ordinal, perGame, share, sumRows } from '@/lib/careers/careers.mjs'
 import archiveReport from '@/data/careers/archive-report.json'
 import type { OnFile } from '@/lib/players/profile'
+import type { SeasonRow } from '@/lib/history/engine'
 
 type Line = { [k: string]: number | string | null | undefined; g: number }
 type Row = { [k: string]: number | string | null | undefined; g: number; end: number; phase: 'regular' | 'playoffs'; team: string; origin?: 'archive' | 'snapshot' | 'feed' }
-type Packed = [number, number, string, number, ...Array<number | null>]
-const unpack = (x: Packed): Row => ({
-  end: x[0], phase: x[1] === 1 ? 'playoffs' : 'regular', team: x[2], g: x[3],
-  min: x[4], pts: x[5], trb: x[6], ast: x[7], stl: x[8], blk: x[9], tov: x[10],
-  fg: x[11], fga: x[12], tp: x[13], tpa: x[14], ft: x[15], fta: x[16], drb: x[18],
-  origin: 'archive',
-})
 type Best = { rank: number; of: number; stat: string; value: number; end: number; minG: number } | null
 type State = { rows: Row[]; best: Best } | null
 const pct = (v: number | null) => (v === null ? '—' : v >= 1 ? '1.000' : v.toFixed(3).replace(/^0/, ''))
 
-/** Loads the player's full career only after the profile is open. */
-export function CareerTable({ id, shard, ready, onFile, complete = false }: { id: string; shard: number; ready: boolean; onFile: OnFile[]; complete?: boolean }) {
+/** Finished seasons arrive with the page, so the career row is right from the first paint. */
+export function CareerTable({ id, shard, ready, seasons, onFile, complete = false }: { id: string; shard: number; ready: boolean; seasons: SeasonRow[]; onFile: OnFile[]; complete?: boolean }) {
   const [career, setCareer] = useState<State>(null)
   const [failed, setFailed] = useState(false)
-  const [archive, setArchive] = useState<Row[]>([])
-  const [archiveLoading, setArchiveLoading] = useState(true)
-  const [archiveFailed, setArchiveFailed] = useState(false)
-  useEffect(() => {
-    let cancelled = false
-    setArchive([])
-    setArchiveFailed(false)
-    if (!/^\d+$/.test(id)) { setArchiveLoading(false); return }
-    setArchiveLoading(true)
-    fetch('/careers-archive/' + (Number(id) % archiveReport.shards) + '.json')
-      .then(r => { if (!r.ok) throw new Error('archive unavailable'); return r.json() })
-      .then((j: Record<string, Packed[]>) => { if (!cancelled) setArchive((j[id] ?? []).map(unpack)) })
-      .catch(() => { if (!cancelled) setArchiveFailed(true) })
-      .finally(() => { if (!cancelled) setArchiveLoading(false) })
-    return () => { cancelled = true }
-  }, [id])
+  const archive: Row[] = seasons.map((r) => ({ ...r, phase: r.phase ? 'playoffs' : 'regular', origin: 'archive' }))
   const [phase, setPhase] = useState<'regular' | 'playoffs'>('regular')
   const [view, setView] = useState<'pergame' | 'totals' | 'per36'>('pergame')
   useEffect(() => {
@@ -79,12 +58,10 @@ export function CareerTable({ id, shard, ready, onFile, complete = false }: { id
     <div>
       {full && career.best && <p className="mt-2 rounded-lg bg-white/5 p-3 text-sm">Best league standing: {career.best.value.toFixed(1)} {career.best.stat} per game in {label(career.best.end)}, {career.best.rank === 1 ? 'first' : ordinal(career.best.rank)} of {career.best.of} players with {career.best.minG}+ games and 15+ minutes a game.</p>}
       {partial && <p role="status" className="mt-2 text-sm text-slate-300">
-        {archiveLoading ? 'Loading historical statistics…' : rows.length ? 'Partial career coverage. These are the seasons currently on file, not necessarily the player’s entire career.' : 'No season statistics are currently on file for this player.'}
+        {rows.length ? 'Partial career coverage. These are the seasons currently on file, not necessarily the player’s entire career.' : 'No season statistics are currently on file for this player.'}
         {ready && !failed && !full ? ' Loading licensed career data…' : ''}
-        {archiveFailed || failed ? ' One data source failed to load. Reload the page to try again.' : ''}
+        {failed ? ' One data source failed to load. Reload the page to try again.' : ''}
       </p>}
-      {!partial && archiveLoading && <p role="status" className="mt-2 text-sm text-slate-300">Loading career statistics…</p>}
-      {!partial && archiveFailed && <p role="status" className="mt-2 text-sm text-amber-200">Career statistics failed to load. Reload the page to try again.</p>}
       {hasArchive && <p className="mt-2 text-xs text-slate-400">Sources: <a href={archiveReport.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">DatabaseBasketball</a> to 2009–10, and <a href={archiveReport.modern.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{archiveReport.modern.label}</a> (<a href={archiveReport.modern.licenseUrl} target="_blank" rel="noreferrer" className="underline">{archiveReport.modern.license}</a>, totaled by ABO) after that. NBA games only. Seasons split between teams are combined.</p>}
       {hasSnapshot && <p className="mt-2 text-xs text-slate-400">This season is added up from box scores each morning.</p>}
       {full && <p className="mt-2 text-xs text-slate-400">Licensed box-score source: <a href="https://nba.balldontlie.io/" className="underline" target="_blank" rel="noreferrer">BALLDONTLIE</a>.</p>}
