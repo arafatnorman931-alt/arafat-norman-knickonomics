@@ -1,0 +1,45 @@
+name: Monthly CPI
+
+# BLS publishes the consumer price index around the middle of each month at 8:30 am in New York.
+# This looks every day from the 9th to the 20th, and every "Salary Now" figure recalculates when a new
+# month arrives. Free API, no key. If a check or a test fails, the last good figure stays.
+
+on:
+  schedule:
+    - cron: '52 13 9-20 * *'
+  workflow_dispatch:
+  # Runs once when the updater itself changes, so a broken updater is noticed at once.
+  push:
+    branches: [main]
+    paths: ['scripts/update-cpi.mjs', '.github/workflows/cpi.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the latest CPI-U from BLS and check it
+        run: |
+          set -o pipefail
+          node scripts/update-cpi.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test and commit
+        run: |
+          if git diff --quiet; then exit 0; fi
+          DAILY=1 node --import ./scripts/lib/register.mjs scripts/test.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cpi.json
+          git commit -m "data: CPI-U $(node -p "require('./data/cpi.json').latest.month")"
+          git pull --rebase --autostash
+          git push
