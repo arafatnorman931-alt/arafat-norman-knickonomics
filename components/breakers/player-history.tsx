@@ -3,6 +3,7 @@ import { FactList } from '@/components/player/history-sections'
 import { seasonLabel } from '@/lib/history/engine'
 import { LAST, type PROFILES } from '@/lib/breakers/data'
 import { CURRENT_CAP_SEASON } from '@/lib/salary-cap'
+import { CpiNote, NowLine, SalaryPair } from '@/components/salary/salary-now'
 import { usd } from '@/lib/payroll'
 
 const panel = 'rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6'
@@ -18,7 +19,7 @@ export function PlayerHistory({ profile: p }: { profile: (typeof PROFILES)[numbe
   const w = p.prime, po = p.playoffs
   const finished = p.seasons.filter((s) => !s.live)
   const later = finished.some((s) => s.end > LAST)
-  const total = p.pay.reduce((a, r) => a + r.salary, 0)
+  const total = p.pay.reduce((a, r) => a + r.salary, 0), totalNow = p.pay.every((r) => r.now !== null) ? p.pay.reduce((a, r) => a + r.now!, 0) : null
   return (
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
       <section className={panel}>
@@ -49,10 +50,10 @@ export function PlayerHistory({ profile: p }: { profile: (typeof PROFILES)[numbe
       <section className={panel}>
         <h3 className="text-xl font-semibold">Salaries on file</h3>
         {p.pay.length === 0 ? <p className="mt-1 text-sm text-slate-300">No published salary for {last} is on file yet.</p> : <>
-          <p className="mt-1 text-sm text-slate-300">{p.pay.length} {p.pay.length === 1 ? 'season' : 'seasons'}, {usd.format(total)} in all. Missing seasons are not counted, so this is not a career total.</p>
-          <div className="relative mt-3 max-h-96 overflow-auto"><table className="w-full min-w-[460px] text-sm"><thead className="sticky top-0 bg-slate-950 text-xs text-slate-400"><tr><th scope="col" className="py-2 text-left font-normal">Season</th><th scope="col" className="text-right font-normal">Salary</th><th scope="col" className="text-right font-normal">Share of cap</th><th scope="col" className="text-right font-normal">In {CURRENT_CAP_SEASON} cap dollars</th><th scope="col" className="pl-4 text-left font-normal">Source</th></tr></thead>
-            <tbody>{p.pay.map((r) => <tr key={r.year} className="border-t border-white/10 tabular-nums"><th scope="row" className="py-2 text-left font-medium">{r.season}</th><td className="text-right">{usd.format(r.salary)}</td><td className="text-right">{r.cap === null ? '—' : `${(r.cap * 100).toFixed(1)}%`}</td><td className="text-right">{r.now === null ? '—' : usd.format(r.now)}</td><td className="pl-4"><a href={r.source} target="_blank" rel="noreferrer" className="underline underline-offset-4">Source<span className="sr-only"> for {r.season}</span></a></td></tr>)}</tbody></table></div>
-          <p className="mt-2 text-xs text-slate-400">Listed contract salary for the season, not take-home pay. Cap dollars are an estimate: the same share of today’s salary cap.</p>
+          <p className="mt-1 text-sm text-slate-300">{p.pay.length} {p.pay.length === 1 ? 'season' : 'seasons'}, {usd.format(total)} in all. Seasons not on file are not counted.</p><div className="mt-3 max-w-md rounded-xl border border-white/10 bg-white/5 p-4"><SalaryPair amount={total} now={totalNow} /></div>
+          <div className="relative mt-3 max-h-96 overflow-auto"><table className="w-full min-w-[460px] text-sm"><thead className="sticky top-0 bg-slate-950 text-xs text-slate-400"><tr><th scope="col" className="py-2 text-left font-normal">Season</th><th scope="col" className="text-right font-normal">Original Salary<span className="block text-sky-300">Salary Now</span></th><th scope="col" className="text-right font-normal">Share of cap</th><th scope="col" className="text-right font-normal">In {CURRENT_CAP_SEASON} cap dollars</th><th scope="col" className="pl-4 text-left font-normal">Source</th></tr></thead>
+            <tbody>{p.pay.map((r) => <tr key={r.year} className="border-t border-white/10 tabular-nums"><th scope="row" className="py-2 text-left font-medium">{r.season}</th><td className="py-2 text-right font-semibold">{usd.format(r.salary)}<NowLine now={r.now} className="font-semibold" /></td><td className="text-right">{r.cap === null ? '—' : `${(r.cap * 100).toFixed(1)}%`}</td><td className="text-right">{r.capNow === null ? '—' : usd.format(r.capNow)}</td><td className="pl-4"><a href={r.source} target="_blank" rel="noreferrer" className="underline underline-offset-4">Source<span className="sr-only"> for {r.season}</span></a></td></tr>)}</tbody></table></div>
+          <p className="mt-2 text-xs text-slate-400">Listed contract salary for the season, not take-home pay. Cap dollars are an estimate: the same share of today’s salary cap, which is not the same as inflation.</p><CpiNote current />
         </>}
       </section>
       {p.id && <p className="px-1 text-sm"><a href={`/player/${p.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Open {p.player.name}’s full profile</a></p>}

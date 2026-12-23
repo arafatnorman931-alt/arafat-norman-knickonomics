@@ -11,7 +11,7 @@ export const tone = (w: Worth, pay: number) => (w.low > pay ? 'text-emerald-300'
 
 export function WorthFacts({ w, pay, payLabel }: { w: Worth; pay: number; payLabel: string }) {
   const facts: [string, string, string?][] = [
-    [payLabel, mil(pay)], ['Estimated production value', mil(w.value)], ['Likely range', `${mil(w.low)} to ${mil(w.high)}`],
+    [`Original ${payLabel === 'Payroll' ? 'Team Salary' : payLabel}`, mil(pay)], [`${payLabel === 'Payroll' ? 'Team Salary' : payLabel} Now`, mil(pay), 'text-sky-300'], ['Estimated production value', mil(w.value)], ['Likely range', `${mil(w.low)} to ${mil(w.high)}`],
     [w.surplus >= 0 ? 'Estimated surplus' : 'Estimated shortfall', signed(w.surplus), tone(w, pay)], ['ABO ROI', `${w.roi >= 0 ? '+' : ''}${pct(w.roi)}`, tone(w, pay)], ['Salary Efficiency Index', `${w.index.toFixed(1)}, ${w.tier.toLowerCase()}`],
   ]
   return <><dl className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-3">{facts.map(([k, v, c]) => <div key={k}><dt className="text-xs text-slate-400">{k}</dt><dd className={`font-semibold tabular-nums ${c ?? ''}`}>{v}</dd></div>)}</dl><p className="mt-2 text-xs text-slate-400"><DataBadge label="Estimated" /> Modeled basketball value, not profit or money earned.</p></>

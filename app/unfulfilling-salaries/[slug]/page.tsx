@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { CpiNote, NowLine } from '@/components/salary/salary-now'
 import { DataBadge } from '@/components/data-badge'
 import { Timeline } from '@/components/finessors/timeline'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
@@ -17,7 +18,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const f = bySlug((await params).slug); return f ? { title: `${f.name}: ${f.years} years, ${mil(f.total)} | Unfulfilling Salaries`, description: `What ${f.name}’s ${f.team} contract cost, what it returned and what happened after he signed.` } : {} }
 const avg = (rows: Row[], k: 'mp' | 'pts' | 'trb' | 'ast' | 'stl' | 'blk') => { const l = rows.filter((r) => r.line), g = l.reduce((t, r) => t + r.line!.g, 0); return g ? l.reduce((t, r) => t + r.line![k] * r.line!.g, 0) / g : null }
 const H = 'text-2xl font-bold tracking-tight md:text-3xl'
-const Facts = ({ list }: { list: [string, string][] }) => <dl className="mt-4 grid grid-cols-2 gap-4 text-sm md:grid-cols-4">{list.map(([k, v]) => <div key={k}><dt className="text-xs text-slate-400">{k}</dt><dd className={`font-semibold tabular-nums ${v === 'Not on file' ? 'text-slate-500' : ''}`}>{v}</dd></div>)}</dl>
+const Facts = ({ list }: { list: [string, string][] }) => <dl className="mt-4 grid grid-cols-2 gap-4 text-sm md:grid-cols-4">{list.map(([k, v]) => <div key={k}><dt className="text-xs text-slate-400">{k}</dt><dd className={`font-semibold tabular-nums ${v === 'Not on file' ? 'text-slate-500' : k === 'Pay now' ? 'text-sky-300' : ''}`}>{v}</dd></div>)}</dl>
 
 export default async function Page({ params }: Props) {
   const f = bySlug((await params).slug)
@@ -59,7 +60,10 @@ export default async function Page({ params }: Props) {
       </section>
 
       <section className={panel}><h2 className={H}>The Financial Damage</h2>
-        <Facts list={[['Pay counted', mil(f.cost)], ['In 2026 dollars', mil(f.today)], ['Estimated production value', mil(f.value)], ['Likely range', `${mil(f.low)} to ${mil(f.high)}`], ['Estimated overpayment', mil(f.gap)], ['ABO ROI', pct(f.roi, 0)], ['Per game', f.perGame ? mil(f.perGame) : 'None played'], ['Per minute', f.perMinute ? usd.format(f.perMinute) : 'None played'], ['Per point', f.perPoint ? usd.format(f.perPoint) : 'None scored'], ['Per rebound', f.rebounds ? usd.format(f.cost / f.rebounds) : 'None'], ['Per assist', f.assists ? usd.format(f.cost / f.assists) : 'None'], ['Pay in seasons without a game', f.zero.seasons ? `${mil(f.zero.pay)}, ${f.zero.seasons} ${f.zero.seasons === 1 ? 'season' : 'seasons'}` : 'None']]} />
+        <Facts list={[['Original pay counted', mil(f.cost)], ['Pay now', mil(f.today)], ['Estimated production value', mil(f.value)], ['Likely range', `${mil(f.low)} to ${mil(f.high)}`], ['Estimated overpayment', mil(f.gap)], ['ABO ROI', pct(f.roi, 0)], ['Per game', f.perGame ? mil(f.perGame) : 'None played'], ['Per minute', f.perMinute ? usd.format(f.perMinute) : 'None played'], ['Per point', f.perPoint ? usd.format(f.perPoint) : 'None scored'], ['Per rebound', f.rebounds ? usd.format(f.cost / f.rebounds) : 'None'], ['Per assist', f.assists ? usd.format(f.cost / f.assists) : 'None'], ['Pay in seasons without a game', f.zero.seasons ? `${mil(f.zero.pay)}, ${f.zero.seasons} ${f.zero.seasons === 1 ? 'season' : 'seasons'}` : 'None']]} />
+        <CpiNote />
+        <h3 className="mt-6 font-semibold">Pay by season</h3>
+        <ul className="mt-2 grid gap-x-8 text-sm sm:grid-cols-2">{f.rows.filter((r) => r.pay !== null).map((r) => <li key={r.end} className="flex justify-between gap-3 border-t border-white/10 py-2"><span>{r.season}</span><span className="text-right tabular-nums">{mil(r.pay!)}<NowLine amount={r.pay!} year={r.end} /></span></li>)}</ul>
         <h3 className="mt-6 font-semibold">ABO Finesse Index: {f.index.toFixed(1)}</h3>
         <ul className="mt-2 divide-y divide-white/10 text-sm">{(Object.keys(PARTS) as Part[]).map((k) => <li key={k} className="py-2"><div className="flex justify-between gap-3"><span>{PARTS[k].label}</span><span className="tabular-nums">{(f.parts[k] * PARTS[k].weight).toFixed(1)} of {PARTS[k].weight}</span></div><div className="mt-1 h-1.5 rounded-full bg-white/10" aria-hidden="true"><span className="block h-full rounded-full bg-[#d95926]" style={{ width: `${f.parts[k] * 100}%` }} /></div></li>)}</ul>
         <p className="mt-3 text-sm text-slate-300">Ranked {f.rank} of {FINESSORS.length}. {f.range[0] === f.range[1] ? 'That place holds when any one weight is changed by half.' : `When any one weight is changed by half, he lands between ${f.range[0]} and ${f.range[1]}.`}</p>

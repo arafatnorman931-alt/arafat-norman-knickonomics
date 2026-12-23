@@ -22,7 +22,9 @@ import { TAX_BILLS_2025_26, TAX_BILLS_SOURCE } from '@/lib/luxury-tax'
 import { PAYROLL_2025_26, PAYROLL_2025_26_SOURCE } from '@/lib/payroll-2025-26'
 import { ATTENDANCE, ATTENDANCE_FULL_SOURCE, ATTENDANCE_NOW_SOURCE, ATTENDANCE_THROUGH } from '@/lib/attendance'
 import { championSeasons } from '@/lib/champions'
-import { to2026 } from '@/lib/cpi'
+import { toNow } from '@/lib/cpi'
+import { CpiNote, SalaryPair } from '@/components/salary/salary-now'
+import type { TeamPast } from '@/lib/salary/past'
 import { cagr, ratio, type Figure, unavailable, undisclosed } from '@/lib/data-labels'
 import { FORBES_LISTS, FORBES_SEASONS, FRANCHISES, franchise, leagueStats, type ForbesSeason } from '@/lib/franchises'
 import { summarize, usd, usdCompact } from '@/lib/payroll'
@@ -70,7 +72,7 @@ const BENCHMARK_SOURCES = {
   localMedia: { label: 'Forbes Brasil — NBA team values 2026', url: 'https://forbes.com.br/forbes-life/forbes-sport/2026/10/warriors-knicks-e-lakers-os-times-mais-valiosos-da-nba-em-2026/' },
 }
 
-export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
+export function FinancesDashboard({ payroll, history }: { payroll: PayrollProps; history: TeamPast[] }) {
   const [abbr, setAbbr] = useState('NYK')
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
   const payrollFor = (season: ForbesSeason): Figure => {
     const champ = championSeasons.find((s) => s.abbr === team.abbr && s.season === season)
     if (!champ && season === LATEST) return { value: PAYROLL_2025_26[team.abbr], label: 'Reported', period: `${season} season`, note: 'As tracked on March 6, 2026', source: PAYROLL_2025_26_SOURCE }
-    if (!champ) return unavailable('Full payrolls are on file for title seasons, 2025–26 and 2026–27 (above).', `${season} season`)
+    if (!champ) { const r = history.find((x) => x.abbr === team.abbr && x.season === season); return r ? { value: r.payroll, label: 'Reported', period: `${season} season`, source: r.source } : unavailable('No payroll on file for this season.', `${season} season`) }
     const sum = summarize(champ)
     return {
       value: sum.payroll,
@@ -303,7 +305,8 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
           <div>
             <h3 className="font-semibold">Basketball operations</h3>
             <dl className="divide-y divide-white/10">
-              <FigureRow name="Player salaries" figure={payrollFor(LATEST)} />
+              <FigureRow name="Player salaries (Original Team Salary)" figure={payrollFor(LATEST)} />
+              <FigureRow name="Team Salary Now" figure={{ ...payrollFor(LATEST), value: toNow(payrollFor(LATEST).value ?? 0, 2026), label: 'Estimated', note: 'Adjusted by BLS CPI-U' }} />
               <FigureRow name="Luxury tax payments" figure={{ value: TAX_BILLS_2025_26[team.abbr] ?? 0, label: 'Reported', period: `${LATEST} season`, note: TAX_BILLS_2025_26[team.abbr] ? undefined : 'Under the tax line, so nothing was owed', source: TAX_BILLS_SOURCE }} />
               <FigureRow name="Coaching salaries" figure={undisclosed('Not disclosed by teams', `${LATEST} season`)} />
               <FigureRow name="Team travel" figure={undisclosed('Not disclosed by teams', `${LATEST} season`)} />
@@ -367,6 +370,11 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
           </table>
         </div>
 
+        <h3 className="mt-6 font-semibold">Player payroll, then and now</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">{statement.map((c) => c.payroll.value !== null && <div key={c.season} className="rounded-xl border border-white/10 bg-white/5 p-4"><p className="mb-2 text-sm font-semibold">{c.season}</p><SalaryPair team amount={c.payroll.value!} year={Number(c.season.slice(0, 4)) + 1} /></div>)}</div>
+        <p className="mt-2 text-sm"><a className="underline underline-offset-4" href="/team-salary?view=history">Every payroll since 1990–91</a></p>
+        <CpiNote className="mt-2" />
+
         <h3 className="mt-6 font-semibold">Financial analysis</h3>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
@@ -382,7 +390,7 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
             <tbody className="divide-y divide-white/10">
               {[
                 { name: 'Operating profit margin', vals: statement.map((c) => ratio(c.oi, c.rev)), fmt: 'pct' as const, method: 'Operating income ÷ revenue' },
-                { name: 'Payroll-to-revenue', vals: statement.map((c) => ratio(c.payroll.value, c.rev)), fmt: 'pct' as const, method: 'Player payroll ÷ revenue (title seasons only)' },
+                { name: 'Payroll-to-revenue', vals: statement.map((c) => ratio(c.payroll.value, c.rev)), fmt: 'pct' as const, method: 'Player payroll ÷ revenue for the season' },
                 { name: 'Value-to-revenue multiple', vals: statement.map((c) => ratio(c.ff?.franchiseValue.value, c.rev)), fmt: 'multiple' as const, method: 'Forbes value ÷ revenue' },
                 { name: 'Revenue growth', vals: [null, revenueGrowth], fmt: 'pct' as const, method: 'Year-over-year change in revenue' },
               ].map((row) => (
@@ -464,8 +472,8 @@ export function FinancesDashboard({ payroll }: { payroll: PayrollProps }) {
                   {a.price !== null && latestValue !== null && (
                     <dl className="mt-3 grid gap-2 sm:grid-cols-3">
                       <div>
-                        <dt className="text-xs text-slate-400">In 2026 dollars (CPI-U)</dt>
-                        <dd className="font-semibold tabular-nums">{usd.format(to2026(a.price, a.year))}</dd>
+                        <dt className="text-xs text-slate-400">Worth now (CPI-U)</dt>
+                        <dd className="font-semibold tabular-nums">{usd.format(toNow(a.price, a.year) ?? a.price)}</dd>
                       </div>
                       <div>
                         <dt className="text-xs text-slate-400">Latest value ÷ price</dt>

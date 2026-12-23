@@ -7,6 +7,7 @@ import { LEAGUE } from '@/lib/league/store'
 import { franchiseAbbr, nbaPersonId } from '@/lib/media'
 import { fold } from '@/lib/players/search.mjs'
 import { INDEX } from '@/lib/history/store'
+import { careerNow } from '@/lib/salary/history'
 
 export const metadata: Metadata = {
   title: 'NBA Contracts and Salary Cap | A Basketball Omnia',
@@ -29,6 +30,7 @@ export default function ContractsPage() {
     const amount = championSeasons.find((s) => s.season === season)?.players.find((p) => p.name === name)?.salary
     return amount ? [{ label: `${name}, ${season}`, season, amount }] : []
   })
+  const earned = Object.fromEntries(CAREER_EARNINGS.map(([name, v]) => [name, careerNow(String(ids[name] ?? ''), v)]))
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14">
       <header className="mb-8">
@@ -37,7 +39,7 @@ export default function ContractsPage() {
         <p className="mt-3 max-w-2xl text-pretty text-base text-slate-300 md:text-lg">What teams can spend, what players can sign for, and what past salaries would be worth now.</p>
       </header>
       <DataStamp ids={['contract-values', 'contracts']} className="mb-6" />
-      <ContractsCenter ids={ids} rookies={rookies} presets={presets} asOf={LEAGUE.salaries.asOf} />
+      <ContractsCenter ids={ids} rookies={rookies} presets={presets} asOf={LEAGUE.salaries.asOf} earned={earned} />
     </main>
   )
 }

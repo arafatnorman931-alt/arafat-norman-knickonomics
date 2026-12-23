@@ -8,7 +8,8 @@ import { seasonResult, winPct } from '@/lib/season-results'
 import { ratio } from '@/lib/data-labels'
 import { FigureRow, LabelLegend } from '@/components/data-badge'
 import { championSeasons } from '@/lib/champions'
-import { CPI_2026, CPI_2026_LATEST_MONTH, CPI_SOURCE_URL, cpiFor } from '@/lib/cpi'
+import { CPI_MONTH, CPI_NOW, CPI_SOURCE_URL, CPI_UPDATED, cpiFor, toNow } from '@/lib/cpi'
+import { NowLine, SalaryPair } from '@/components/salary/salary-now'
 import { num, summarize, usd } from '@/lib/payroll'
 import { applyTeamTheme, teamTheme } from '@/lib/teams'
 import { PayrollTimeline, ThenVsNowBars } from '@/components/finance-charts'
@@ -35,7 +36,7 @@ function Stat({ label, value, note, accent }: { label: string; value: string; no
       <p className="text-sm text-slate-300">{label}</p>
       <p
         className="mt-1 break-words text-2xl font-bold tabular-nums md:text-3xl"
-        style={accent ? { color: 'var(--team-accent)' } : undefined}
+        style={accent ? { color: '#7dd3fc' } : undefined}
       >
         {value}
       </p>
@@ -50,7 +51,7 @@ const money = (n: number | null | undefined) => n == null ? 'Not verified' : num
 function PlayerComparison({ left, right, setLeft, setRight }: { left: string; right: string; setLeft: (v: string) => void; setRight: (v: string) => void }) {
   const [queries, setQueries] = useState(['', ''])
   const entries = [left, right].map(key => comparisonEntries.find(e => e.key === key))
-  const adjusted = entries.map(e => e && e.p.salary !== null ? e.p.salary * CPI_2026 / (cpiFor(e.s.endYear) ?? CPI_2026) : null)
+  const adjusted = entries.map(e => e && e.p.salary !== null ? toNow(e.p.salary, e.s.endYear) : null)
   return <section id="compare-players" className="scroll-mt-4 rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6">
     <h3 className="text-xl font-semibold">Compare Players — contracts &amp; salaries</h3>
     <p className="mt-2 text-sm text-slate-300">Choose any two player-season entries. All amounts are USD; 2026 figures use provisional CPI. Contract schedules are not necessarily actual earnings.</p>
@@ -71,8 +72,8 @@ function PlayerComparison({ left, right, setLeft, setRight }: { left: string; ri
             <h4 className="break-words text-lg font-bold">{entry.p.name}</h4><p className="text-xs text-slate-300">{entry.s.team} · {entry.s.season}</p>
             <dl className="space-y-3 text-sm">
               {[
-                ['Season salary', money(entry.p.salary)],
-                ['Salary in 2026 dollars',money(adjusted[i])],
+                ['Original Salary', money(entry.p.salary)],
+                ['Salary Now',money(adjusted[i])],
                 ['Share of team payroll', payroll && entry.p.salary !== null ? (entry.p.salary/payroll*100).toFixed(2)+'%' : 'Not verified'],
                 ['Contract signed',contract?.signed ?? 'Not verified'],
                 ['Contract team',contract?.team ?? 'Not verified'],
@@ -86,14 +87,14 @@ function PlayerComparison({ left, right, setLeft, setRight }: { left: string; ri
             <h5 className="font-semibold">Original contract schedule</h5>
             {contract ? <><p className="text-xs text-slate-400">Scheduled amounts may include option years; not necessarily earned.</p>{contract.salaries.map((v,j)=><div key={j} className="flex flex-wrap justify-between gap-1 text-xs"><span>{contract.start+j}–{String(contract.start+j+1).slice(-2)}</span><span>{money(v)}</span></div>)}<a className="text-xs underline" href={contract.source} target="_blank" rel="noreferrer">Contract source</a></> : <p className="text-xs text-slate-400">Contract terms not yet available.</p>}
             <h5 className="font-semibold">Championship database salary history</h5>
-            {history.map(e=><div key={e.key} className="text-xs"><a className="underline" href={e.s.salarySource.url} target="_blank" rel="noreferrer">{e.s.season} {e.s.abbr}</a><div>{money(e.p.salary)}</div></div>)}
+            {history.map(e=><div key={e.key} className="text-xs"><a className="underline" href={e.s.salarySource.url} target="_blank" rel="noreferrer">{e.s.season} {e.s.abbr}</a><div>{money(e.p.salary)}</div>{e.p.salary !== null && <NowLine amount={e.p.salary} year={e.s.endYear} />}</div>)}
             <p className="text-xs text-slate-400">Not a complete career earnings record.</p>
           </>}
         </div>
       })}
     </div>
     {adjusted[0] != null && adjusted[1] != null && <div className="mt-4 rounded-lg bg-white/5 p-3 text-sm">
-      <p className="font-semibold">2026-dollar salary difference: {money(Math.abs(adjusted[0]-adjusted[1]))}</p>
+      <p className="font-semibold">Difference in Salary Now: {money(Math.abs(adjusted[0]-adjusted[1]))}</p>
       {adjusted.map((v,i)=><div key={i} className="mt-2"><p className="text-xs">{entries[i]?.p.name}: {money(v)}</p><div className="h-2 rounded bg-white/10"><div className="h-2 rounded" style={{width: ((v ?? 0)/Math.max(1,adjusted[0] ?? 0,adjusted[1] ?? 0)*100)+'%',backgroundColor:entries[i] ? teamTheme(entries[i]!.s.abbr).accent : '#888'}}/></div></div>)}
       {adjusted[1] > 0 && <p className="mt-2 text-xs">Player 1 vs player 2: {((adjusted[0]/adjusted[1]-1)*100).toFixed(1)}%</p>}
     </div>}
@@ -161,7 +162,7 @@ export function ChampionsDashboard() {
           key: s.season,
           label: `${s.season.slice(2)} ${s.abbr}`,
           then: sum.payroll,
-          adjusted: sum.payroll2026,
+          adjusted: sum.payrollNow,
           flagged: !sum.isFullTotal,
         }
       }),
@@ -239,15 +240,15 @@ export function ChampionsDashboard() {
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat
-              label={`Player payroll · ${champion.season} dollars`}
+              label="Original Team Salary"
               value={usd.format(summary.payroll)}
               note={summary.payrollLabel}
             />
-            <Stat label="Payroll in 2026 dollars" value={usd.format(summary.payroll2026)} note="Inflation-adjusted (CPI-U)" accent />
+            <Stat label="Team Salary Now" value={usd.format(summary.payrollNow)} note={`In today’s dollars (CPI-U, ${CPI_MONTH})`} accent />
             <Stat
               label="Inflation multiplier"
               value={`×${summary.factor.toFixed(2)}`}
-              note={`CPI-U ${baseCpi} (${champion.endYear}) → ${CPI_2026} (2026)`}
+              note={`CPI-U ${baseCpi?.toFixed(1)} (${champion.endYear}) → ${CPI_NOW.toFixed(1)} (${CPI_MONTH})`}
             />
             <Stat
               label="Home attendance"
@@ -274,8 +275,8 @@ export function ChampionsDashboard() {
               />
               <Stat
                 label="Payroll per regular-season win"
-                value={usd.format(summary.payroll2026 / result.wins)}
-                note={`2026 dollars · Estimated${summary.isFullTotal ? '' : ' from a partial payroll'}`}
+                value={usd.format(summary.payrollNow / result.wins)}
+                note={`Today’s dollars · Estimated${summary.isFullTotal ? '' : ' from a partial payroll'}`}
               />
             </div>
           )}
@@ -315,7 +316,7 @@ export function ChampionsDashboard() {
           )}
           {champion.endYear === 2026 && (
             <p className="mt-2 text-xs text-slate-400">
-              This season ended in 2026, so its original and 2026-dollar values are almost the same.
+              This season ended in 2026, so its original and current values are almost the same.
             </p>
           )}
         </div>
@@ -384,7 +385,7 @@ export function ChampionsDashboard() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 id="player-chart-h" className="text-xl font-semibold">
-              Player salaries: original vs 2026 dollars
+              Player salaries: original and now
             </h3>
             <p className="mt-1 text-sm text-slate-300">Verified salaries only, highest paid first.</p>
           </div>
@@ -404,9 +405,9 @@ export function ChampionsDashboard() {
               data={chartPlayers}
               thenColor={theme.muted}
               nowColor={theme.accent}
-              thenLabel={`${champion.season} salary`}
-              nowLabel="In 2026 dollars"
-              ariaLabel={`Bar chart of ${champion.team} player salaries in ${champion.season} and in 2026 dollars`}
+              thenLabel="Original Salary"
+              nowLabel="Salary Now"
+              ariaLabel={`Bar chart of ${champion.team} player salaries in ${champion.season} and in today’s dollars`}
             />
           ) : (
             <p className="text-sm text-slate-300">No verified player salaries for this season.</p>
@@ -419,7 +420,7 @@ export function ChampionsDashboard() {
         <div className="border-b border-white/10 p-5 md:p-6">
           <h3 className="text-xl font-semibold">Championship roster &amp; salaries</h3>
           <p className="mt-1 text-sm text-slate-300">
-            Original-season salary, its 2026 purchasing power (CPI-U), and its share of that season&apos;s salary cap restated
+            Original-season salary, Salary Now (its worth in today’s dollars, by CPI-U), and its share of that season&apos;s salary cap restated
             at the {CURRENT_CAP_SEASON} cap. Photos: NBA.com (initials shown when no verified photo is available).
           </p>
         </div>
@@ -443,13 +444,13 @@ export function ChampionsDashboard() {
                           {contract.salaries.map((salary, i) => {
                             const year = contract.start + i
                             const selected = year + 1 === champion.endYear
-                            return <div key={year} className={selected ? 'rounded bg-white/10 p-2 font-semibold' : 'p-2 text-slate-300'}>{year}–{String(year + 1).slice(-2)}: {usd.format(salary)}{selected ? ' · Selected championship season' : ''}</div>
+                            return <div key={year} className={selected ? 'rounded bg-white/10 p-2 font-semibold' : 'p-2 text-slate-300'}>{year}–{String(year + 1).slice(-2)}: {usd.format(salary)}{selected ? ' · Selected championship season' : ''}<NowLine amount={salary} year={year + 1} /></div>
                           })}
                           <a href={contract.source} target="_blank" rel="noopener noreferrer" className="underline">Full reported contract details</a>
                         </> : <>
                           <p>Selected season: {champion.season} · {p.salary === null ? 'Salary unavailable' : usd.format(p.salary)}</p>
                           <p className="text-slate-400">Original contract terms are not available in this database. The salary history below is reported by championship season, not inferred contract terms.</p><a className="block underline" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/search?q=" + encodeURIComponent(p.name + " " + champion.season + " NBA contract salary signing history Spotrac SalarySwish RealGM")}>Find historical contract records</a>
-                          <div className="space-y-1">{championSeasons.flatMap(s => s.players.filter(q => q.name === p.name && q.salary !== null).map(q => ({ season: s.season, team: s.team, salary: q.salary! }))).map(row => <div key={row.season} className="flex justify-between gap-2"><span>{row.season} · {row.team}</span><span>{usd.format(row.salary)}</span></div>)}</div><a className="block underline" href="https://courtsketch.com/transaction_search" target="_blank" rel="noopener noreferrer">Historical transactions (since 2014)</a><a href={champion.salarySource.url} target="_blank" rel="noopener noreferrer" className="underline">Season salary source</a>
+                          <div className="space-y-1">{championSeasons.flatMap(s => s.players.filter(q => q.name === p.name && q.salary !== null).map(q => ({ season: s.season, year: s.endYear, team: s.team, salary: q.salary! }))).map(row => <div key={row.season} className="flex justify-between gap-2"><span>{row.season} · {row.team}</span><span className="text-right">{usd.format(row.salary)}<NowLine amount={row.salary} year={row.year} /></span></div>)}</div><a className="block underline" href="https://courtsketch.com/transaction_search" target="_blank" rel="noopener noreferrer">Historical transactions (since 2014)</a><a href={champion.salarySource.url} target="_blank" rel="noopener noreferrer" className="underline">Season salary source</a>
                         </>}
                       </div>
                     })()}
@@ -470,10 +471,10 @@ export function ChampionsDashboard() {
                   ) : (
                     <>
                       <p className="font-semibold tabular-nums">
-                        {usd.format(p.salary)} <span className="text-xs font-normal text-slate-400">original</span>
+                        <span className="text-xs font-normal text-slate-400">Original Salary</span> {usd.format(p.salary)}
                       </p>
                       <p className="text-sm tabular-nums text-slate-300">
-                        ≈ {usd.format(p.salary * summary.factor)} <span className="text-xs">in 2026</span>
+                        <span className="text-xs font-normal text-sky-200">Salary Now</span> {usd.format(p.salary * summary.factor)}
                       </p>
                       {capShare(p.salary, champion.season) !== null && (
                         <p className="text-xs tabular-nums text-slate-400" title="Share of that season's salary cap, applied to the 2026–27 cap (Estimated)">
@@ -544,7 +545,7 @@ export function ChampionsDashboard() {
       {/* All seasons */}
       <section aria-labelledby="timeline-h" className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
         <h3 id="timeline-h" className="text-xl font-semibold">
-          30 champions: payroll then vs in 2026 dollars
+          30 champions: payroll then and now
         </h3>
         <p className="mt-1 text-sm text-slate-300">
           Tap a bar to load that season. Faded bars are partial payrolls (some salaries unverified), so they are
@@ -555,7 +556,7 @@ export function ChampionsDashboard() {
             data={timeline}
             thenColor={theme.muted}
             nowColor={theme.accent}
-            ariaLabel="Bar chart of every championship payroll from 1996–97 to 2025–26 in original and 2026 dollars"
+            ariaLabel="Bar chart of every championship payroll from 1996–97 to 2025–26 in original and today’s dollars"
             selectedKey={champion.season}
             onSelect={setSeasonKey}
           />
@@ -568,7 +569,7 @@ export function ChampionsDashboard() {
           Inflation-adjusted ≠ today&apos;s salary cap
         </h3>
         <p className="mt-2">
-          A payroll &quot;in 2026 dollars&quot; answers one question: how much everyday purchasing power that money
+          Team Salary Now answers one question: how much everyday purchasing power that money
           represents today. It is <strong className="text-white">not</strong> what the same roster would cost under the
           2026 salary cap. NBA salaries have grown much faster than consumer prices, because league revenue and TV deals
           grew far faster than inflation, so a modern payroll for those players would be far higher than the
@@ -577,15 +578,15 @@ export function ChampionsDashboard() {
         <h4 className="mt-5 font-semibold text-white">How figures are labelled</h4>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li><strong className="text-white">Original amount</strong>: the salary or payroll as reported for that season.</li>
-          <li><strong className="text-white">In 2026 dollars</strong>: original × (2026 CPI-U ÷ CPI-U for the year the season ended).</li>
+          <li><strong className="text-white">Salary Now</strong>: original × (latest CPI-U ÷ CPI-U for the year the season ended).</li>
           <li><strong className="text-white">Reported / Estimated / Benchmark / Assumption / Data unavailable</strong>: every business figure carries one of these labels. See the <a className="underline" href="/methodology#labels">methodology page</a>.</li>
           <li><strong className="text-white">Not verified / not disclosed</strong>: no reliable figure was found. Nothing is guessed.</li>
         </ul>
         <h4 className="mt-5 font-semibold text-white">Sources</h4>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>
-            Inflation: U.S. Bureau of Labor Statistics CPI-U annual averages, 1997–2025. 2026 uses the provisional
-            January–{CPI_2026_LATEST_MONTH} average ({CPI_2026}).{' '}
+            Inflation: U.S. Bureau of Labor Statistics CPI-U. Each season uses the average for the year it ended; today’s dollars use the
+            {CPI_MONTH} index ({CPI_NOW.toFixed(3)}, updated {CPI_UPDATED}).{' '}
             <a className="underline" href={CPI_SOURCE_URL} target="_blank" rel="noopener noreferrer">bls.gov/cpi</a>
           </li>
           <li>Champions, rosters, coaches, executives &amp; attendance: Basketball-Reference team pages.</li>

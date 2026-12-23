@@ -152,7 +152,7 @@ function read(q: string, find: Find, ctx: Context | null): Read {
     ...base, topic: 'leaders', ids: who.found.map((x) => x.id), teams, stat: stat ?? 'pts', phase: re(t, /\b(playoffs?|postseason)\b/) ? 1 : 0, from: y.from, to: y.to, pos,
     limit: lim ? Math.min(50, NUMBER_WORDS[lim[1]] ?? Number(lim[1])) : 10, low: re(t, /\b(lowest|least|fewest|worst|cheapest|smallest)\b/), conds: c.conds, money: cash?.value ?? null, peak: re(t, /\b(prime|peak)\b/), age: ageM ? Number(ageM[1] ?? ageM[2]) : null,
     mode: re(t, /\bper 36\b/) ? 'per36' : re(t, /\b(total|totals|all time|career points|most points|most rebounds|most assists|most steals|most blocks|most threes|most three)\b/) && !re(t, /per game|averag/) ? 'total' : re(t, /\bcareer\b/) && !re(t, /per game|averag|\bseason\b/) ? 'total' : 'pergame',
-    scope: re(t, /\b(career|all time|ever|in history)\b/) && !re(t, /\b(in a season|single season|season|seasons)\b/) ? 'career' : 'season',
+    scope: re(t, /\b(career|all time|ever|in history)\b|\b(has|have)\b.*\b(earned|made)\b/) && !re(t, /\b(in a season|single season|season|seasons)\b/) ? 'career' : 'season',
     pick: pick ? Number(pick[1]) : re(t, /\b(first|number one|top) (overall )?pick\b|\bdrafted (first|number one)\b/) ? 1 : null, noTitle: re(t, /\bwithout (ever )?(winning )?(a |an )?(ring|title|championship)|never won (a )?(title|ring|championship)|ringless\b/), five: re(t, /\bstarting (five|5|lineup)\b/) || (!!cash && re(t, /\b(best|top) (five|5)\b/)),
   }
   const out = (topic: Topic, more: Partial<Plan> = {}): Read => ({ plan: { ...p, ...more, topic }, people: who.found, fixed: who.fixed, missing: null, outside: false, text: t0, follow: false })

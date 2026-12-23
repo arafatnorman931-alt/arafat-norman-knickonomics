@@ -28,7 +28,7 @@ const groups = [
       { title: 'Team Finances', href: '/finances', detail: 'Revenue, operating income and franchise values', icon: DollarSign },
       { title: 'Compare Champions', href: '/compare', detail: 'Compare championship teams across eras', icon: Scale },
       { title: 'Player Contracts & Salaries', href: '/champions#compare-players', detail: 'Compare player salaries and contract schedules', icon: Users },
-      { title: 'Inflation Calculator', href: '/champions#inflation-tools', detail: 'Compare historical dollars with 2026 purchasing power', icon: History },
+      { title: 'Inflation Calculator', href: '/champions#inflation-tools', detail: 'See what any past salary is worth today', icon: History },
       { title: 'Financial Simulator', href: '/simulator', detail: 'Model team revenue, costs and profit', icon: Calculator },
       { title: 'Staff Earnings', href: '/champions#staff-earnings', detail: 'Reported coach and executive compensation', icon: DollarSign },
     ],
@@ -58,8 +58,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <section aria-label="Money" className="mb-12">
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[
-            { title: 'Player Salary', href: '/player-salary', detail: 'Every salary ranked, and who gives the most back for it', icon: Wallet },
-            { title: 'Team Salary', href: '/team-salary', detail: 'Payrolls, the cost of a win, and a team you build yourself', icon: Landmark },
+            { title: 'Player Salary', href: '/player-salary', detail: 'Every salary since 1990, then and in today’s dollars', icon: Wallet },
+            { title: 'Team Salary', href: '/team-salary', detail: 'Every payroll since 1990, then and in today’s dollars', icon: Landmark },
             { title: 'Unfulfilling Salaries', href: '/unfulfilling-salaries', detail: 'Contracts that paid far more than they got back, and the story of each', icon: TrendingDown },
             { title: 'Salary Dumps', href: '/salary-dumps', detail: 'Trades made to move a salary, and the picks it took', icon: Truck },
           ].map(({ title, href, detail, icon: Icon }) => (

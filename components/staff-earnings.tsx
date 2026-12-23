@@ -5,7 +5,7 @@ import type { ChampionSeason } from '@/lib/champions'
 import { staffPay } from '@/lib/finance'
 import { summarize } from '@/lib/payroll'
 import { DataBadge } from '@/components/data-badge'
-import { to2026 } from '@/lib/cpi'
+import { toNow } from '@/lib/cpi'
 import { usd } from '@/lib/payroll'
 import type { TeamTheme } from '@/lib/teams'
 import { ThenVsNowBars } from '@/components/finance-charts'
@@ -58,7 +58,7 @@ export function StaffEarnings({ season, theme }: Props) {
     .map((r) => ({
       label: r.name.split(' / ').pop() ?? r.name,
       then: r.pay.amount as number,
-      adjusted: to2026(r.pay.amount as number, season.endYear),
+      adjusted: toNow(r.pay.amount as number, season.endYear)!,
       flagged: true,
     }))
   const payroll = summarize(season)
@@ -101,8 +101,8 @@ export function StaffEarnings({ season, theme }: Props) {
                     ~{usd.format(r.pay.amount)} <span className="text-xs font-normal text-slate-400">per season</span>
                   </p>
                   <p className="text-sm tabular-nums text-slate-300">
-                    ≈ {usd.format(to2026(r.pay.amount, season.endYear))}{' '}
-                    <span className="text-xs">in 2026 dollars</span>
+                    Now ≈ {usd.format(toNow(r.pay.amount, season.endYear)!)}{' '}
+                    <span className="text-xs">in today’s dollars</span>
                   </p>
                 </>
               )}
@@ -113,13 +113,13 @@ export function StaffEarnings({ season, theme }: Props) {
 
       {chartData.length > 0 && (
         <div className="border-t border-white/10 p-4 md:p-6">
-          <p className="mb-2 text-sm font-medium">Staff pay: original vs 2026 dollars (estimates shown faded)</p>
+          <p className="mb-2 text-sm font-medium">Staff pay: original vs today’s dollars (estimates shown faded)</p>
           <ThenVsNowBars
             data={chartData}
             thenColor={theme.muted}
             nowColor={theme.accent}
             thenLabel="Reported per-season pay"
-            nowLabel="In 2026 dollars"
+            nowLabel="Worth now"
             ariaLabel="Bar chart comparing reported staff pay with its 2026 inflation-adjusted value"
           />
         </div>

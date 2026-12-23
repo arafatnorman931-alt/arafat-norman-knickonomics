@@ -32,7 +32,7 @@ export function RosterBuilder({ pool, real, lines, bracket, names, season, stats
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <Tabs tabs={[['cap', 'Salary Cap Challenge'], ['gm', 'Realistic GM mode']] as [Mode, string][]} value={s.mode} onChange={(mode) => put({ mode })} label="Game mode" />
       {s.mode === 'cap' ? <CapGame {...{ s, put, pool, byId, real, lines, names }} /> : <GmGame {...{ s, put, pool, byId, real, lines, bracket, names }} />}
-      <p className="text-xs text-slate-400"><DataBadge label="Estimated" /> Wins are ABO’s projection for a full season with everyone healthy. {season} salaries, statistics through {statsAsOf}. Your roster is saved on this device only. <a className="underline" href="/methodology#roster">How it works</a>.</p>
+      <p className="text-xs text-slate-400"><DataBadge label="Estimated" /> Wins are ABO’s projection for a full season with everyone healthy. {season} salaries, already in today’s dollars, so Original Salary and Salary Now are the same amount. Statistics through {statsAsOf}. Your roster is saved on this device only. <a className="underline" href="/methodology#roster">How it works</a>.</p>
     </div>
   )
 }

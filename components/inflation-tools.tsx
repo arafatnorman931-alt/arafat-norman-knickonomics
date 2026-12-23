@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { championSeasons } from '@/lib/champions'
-import { CPI_2026, CPI_2026_LATEST_MONTH, cpiFor, inflationFactor } from '@/lib/cpi'
+import { CPI_MONTH, CPI_NOW, CPI_UPDATED, cpiFor, inflationFactor } from '@/lib/cpi'
 import { staffPay } from '@/lib/finance'
 import { summarize, usd } from '@/lib/payroll'
 import { teamTheme, type TeamTheme } from '@/lib/teams'
@@ -44,7 +44,7 @@ function SeasonSelect({
   )
 }
 
-/** Converts any amount from a championship season into 2026 purchasing power. */
+/** Converts any amount from a championship season into today's purchasing power. */
 export function InflationCalculator({ selectedSeason }: { selectedSeason: string }) {
   const id = useId()
   const [seasonKey, setSeasonKey] = useState(selectedSeason)
@@ -67,7 +67,7 @@ export function InflationCalculator({ selectedSeason }: { selectedSeason: string
   useEffect(() => setAmountText(String(Math.round(summarize(season).payroll))), [seasonKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const amount = Number(amountText.replace(/[^0-9.]/g, '')) || 0
-  const factor = inflationFactor(season.endYear)
+  const factor = inflationFactor(season.endYear)!
   const baseCpi = cpiFor(season.endYear)
 
   return (
@@ -76,7 +76,7 @@ export function InflationCalculator({ selectedSeason }: { selectedSeason: string
         Inflation calculator
       </h3>
       <p className="mt-1 text-sm text-slate-300">
-        Pick a championship season and an amount to see its 2026 purchasing power.
+        Pick a championship season and an amount to see what it is worth today.
       </p>
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -113,11 +113,11 @@ export function InflationCalculator({ selectedSeason }: { selectedSeason: string
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-          <p className="text-xs text-slate-400">Original ({season.endYear} dollars)</p>
+          <p className="text-xs text-slate-400">Original amount ({season.season})</p>
           <p className="mt-1 break-words text-xl font-bold tabular-nums">{usd.format(amount)}</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-          <p className="text-xs text-slate-400">Equivalent in 2026 dollars</p>
+          <p className="text-xs text-slate-400">Worth now</p>
           <p className="mt-1 break-words text-xl font-bold tabular-nums" style={{ color: 'var(--team-accent)' }}>
             {usd.format(amount * factor)}
           </p>
@@ -126,13 +126,12 @@ export function InflationCalculator({ selectedSeason }: { selectedSeason: string
           <p className="text-xs text-slate-400">Inflation multiplier</p>
           <p className="mt-1 text-xl font-bold tabular-nums">×{factor.toFixed(3)}</p>
           <p className="text-[11px] text-slate-400">
-            CPI-U {baseCpi} → {CPI_2026}
+            CPI-U {baseCpi?.toFixed(1)} → {CPI_NOW.toFixed(1)}
           </p>
         </div>
       </div>
       <p className="mt-3 text-xs text-slate-400">
-        Formula: 2026 value = original × (2026 CPI-U ÷ {season.endYear} CPI-U). The 2026 CPI-U is the BLS
-        January–{CPI_2026_LATEST_MONTH.split(' ')[0]} 2026 average and is provisional.
+        Worth now = original × (latest CPI-U ÷ {season.endYear} CPI-U). The latest CPI-U is {CPI_MONTH}, updated {CPI_UPDATED}.
       </p>
     </section>
   )
@@ -157,11 +156,11 @@ export function SeasonCompare({ selectedSeason }: { selectedSeason: string }) {
   const data = pair.map(({ s, sum }) => ({
     label: `${s.season} ${s.abbr}`,
     then: sum.payroll,
-    adjusted: sum.payroll2026,
+    adjusted: sum.payrollNow,
     flagged: !sum.isFullTotal,
   }))
   const [x, y] = pair
-  const diff = x.sum.payroll2026 - y.sum.payroll2026
+  const diff = x.sum.payrollNow - y.sum.payrollNow
   const eitherPartial = !x.sum.isFullTotal || !y.sum.isFullTotal
 
   return (
@@ -170,7 +169,7 @@ export function SeasonCompare({ selectedSeason }: { selectedSeason: string }) {
         Compare two championship payrolls
       </h3>
       <p className="mt-1 text-sm text-slate-300">
-        Both payrolls are converted to 2026 dollars so teams from different eras can be compared directly.
+        Both payrolls are converted to today’s dollars so teams from different eras can be compared directly.
       </p>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <SeasonSelect id={`${id}-a`} label="Team A" value={a} onChange={setA} />
@@ -188,14 +187,14 @@ export function SeasonCompare({ selectedSeason }: { selectedSeason: string }) {
           data={data}
           thenColor={x.theme.muted}
           nowColor={x.theme.accent}
-          thenLabel="Original payroll"
-          nowLabel="Payroll in 2026 dollars"
-          ariaLabel="Bar chart comparing two championship payrolls in original and 2026 dollars"
+          thenLabel="Original Team Salary"
+          nowLabel="Team Salary Now"
+          ariaLabel="Bar chart comparing two championship payrolls in original and today’s dollars"
         />
       </div>
 
       <p className="mt-3 text-sm text-slate-200">
-        In 2026 dollars, the {x.s.season} {x.s.team} payroll is{' '}
+        In today’s dollars, the {x.s.season} {x.s.team} payroll is{' '}
         <strong className="tabular-nums">{usd.format(Math.abs(diff))}</strong> {diff >= 0 ? 'more' : 'less'} than the{' '}
         {y.s.season} {y.s.team} payroll.
       </p>
@@ -230,15 +229,15 @@ function CompareCard({
         <p className="font-semibold">
           {season} {team}
         </p>
-        <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+        <dl className="mt-2 grid gap-2 text-sm">
           <div>
-            <dt className="text-xs text-slate-400">Original</dt>
+            <dt className="text-xs text-slate-400">Original Team Salary</dt>
             <dd className="tabular-nums">{usd.format(sum.payroll)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-400">2026 dollars</dt>
-            <dd className="font-semibold tabular-nums" style={{ color: theme.accent }}>
-              {usd.format(sum.payroll2026)}
+            <dt className="text-xs text-sky-200">Team Salary Now</dt>
+            <dd className="font-semibold tabular-nums text-sky-300">
+              {usd.format(sum.payrollNow)}
             </dd>
           </div>
         </dl>

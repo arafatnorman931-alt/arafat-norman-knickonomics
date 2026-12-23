@@ -14,7 +14,7 @@ export default function ComparePage() {
         <p className="text-sm font-medium text-[var(--team-accent)]">A Basketball Omnia · Championship comparison</p>
         <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">Compare championship teams across generations</h1>
         <p className="mt-3 max-w-2xl text-pretty text-base text-slate-300 md:text-lg">
-          Payrolls are converted to 2026 dollars with BLS CPI-U so a 1997 roster and a 2026 roster can be compared on
+          Payrolls are converted to today’s dollars with BLS CPI-U so a 1997 roster and a 2026 roster can be compared on
           purchasing power. Every cell shows its data label.
         </p>
       </header>
