@@ -344,7 +344,7 @@ test('salary dumps: real players on the right teams, sourced, with sensible mone
   eq(new Set(DUMP_ROWS.map((d) => d.slug)).size, DUMP_ROWS.length)
   for (const d of DUMP_ROWS) {
     ok(d.sources.length && d.sources.every((s) => s.url.startsWith('https://')), d.slug); ok(d.share > 0.02 && d.share < 0.45, `${d.slug} ${d.share}`); ok(d.net === null || d.net <= d.salary, d.slug); ok(!d.owed || d.owed >= d.salary, d.slug)
-    for (const p of d.players) { eq(HS.nameOf(p.id).normalize('NFD').replace(/[\u0300-\u036f]/g, ''), p.name, d.slug); ok(HS.ROWS.some((r) => r.id === p.id && Rt.franchise(r.team) === Rt.franchise(d.from) && r.end >= d.end - 1 && r.end <= d.end), `${p.name} was not on ${d.from}`) }
+    for (const p of d.players) { eq(HS.nameOf(p.id).normalize('NFD').replace(/[\u0300-\u036f]/g, ''), p.name, d.slug); ok(Rt.PLAYER_ROWS.some((r) => r.id === p.id && r.teams.some((t) => Rt.franchise(t) === Rt.franchise(d.from)) && r.end >= d.end - 1 && r.end <= d.end), `${p.name} was not on ${d.from}`) }
   }
 })
 test('salary histories: known seasons, one two-way amount, and no invented clubs', () => {
