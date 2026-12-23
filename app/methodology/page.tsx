@@ -1,3 +1,4 @@
+import calibration from '@/data/awards/calibration.json'
 import REPORT from '@/data/careers/archive-report.json'
 import type { Metadata } from 'next'
 import { DataBadge, SourceLink } from '@/components/data-badge'
@@ -49,6 +50,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
     </section>
   )
 }
+
+const CAL = calibration.races
 
 export default function MethodologyPage() {
   return (
@@ -200,7 +203,10 @@ export default function MethodologyPage() {
           <li>Two-Way: offense 60%, defense 40%. Best Player: BPM 55%, Two-Way 35%, minutes 10%.</li>
           <li>Most Valuable: Best Player 50%, VORP 30%, games played 20%.</li>
         </ul>
-        <p className="mt-2">MVP and All-NBA sort by Most Valuable; Defensive Player and All-Defensive by Defense; Rookie, All-Rookie and Sixth Man by Best Player. The 65-game check assumes a team has played as many games as its most-used player. These are projections, never votes, and no win probability is given because the model has not been tested against past voting.</p>
+        <p className="mt-2">MVP and All-NBA sort by Most Valuable; Defensive Player and All-Defensive by Defense; Rookie, All-Rookie and Sixth Man by Best Player. The 65-game check assumes a team has played as many games as its most-used player. These are projections, never votes.</p>
+        <p className="mt-2">Win estimates split 100% across every eligible player. Each player’s weight is e raised to (steepness × his weighted score, before it becomes a percentile). The weights are divided by their total and rounded so they add up to exactly 100.00%.</p>
+        <p className="mt-2">Steepness decides how far the favorite stands out. ABO chose the values that best fit the real winners: MVP {CAL.mvp.steepness}, Rookie {CAL.roy.steepness}, Defensive Player {CAL.dpoy.steepness}. In that test the favorite won {CAL.mvp.favoriteWon} of {CAL.mvp.seasons} MVPs, {CAL.roy.favoriteWon} of {CAL.roy.seasons} Rookie awards and {CAL.dpoy.favoriteWon} of {CAL.dpoy.seasons} Defensive Player awards.</p>
+        <p className="mt-2">Limits: the archive has no BPM, VORP or defensive win shares, so PER above 15 stands in and defense is judged on steals, blocks and rebounds alone. The test covers full seasons, so early-season estimates are less certain than they look. Sixth Man cannot be tested and borrows the Rookie value. Team record is not used.</p>
       </Section>
 
       <Section id="history" title="All-time leaders, advanced stats and rare feats">

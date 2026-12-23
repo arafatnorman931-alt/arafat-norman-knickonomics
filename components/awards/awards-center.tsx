@@ -5,6 +5,7 @@ import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { DataStamp } from '@/components/data/data-stamp'
 import { AwardRaces } from '@/components/league/award-races'
 import { CommunityPolls } from '@/components/awards/community-poll'
+import { AwardWinners } from '@/components/awards/winners'
 import { RankingBadge } from '@/components/awards/ranking-badge'
 import { allScored, careerLeaders, racesByMargin, seasonsLoaded } from '@/lib/awards/analysis'
 import { AWARD_DATA_RETRIEVED } from '@/lib/awards/history'
@@ -48,7 +49,7 @@ export function AwardsCenter() {
         </ul>
       </section>
 
-      <DataStamp ids={['awards', 'award-votes', 'community']} />
+      <DataStamp ids={['awards', 'award-winners', 'award-votes', 'community']} />
 
       <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6" aria-labelledby="race-h">
         <h2 id="race-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>2026–27 races</h2>
@@ -64,16 +65,18 @@ export function AwardsCenter() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6" aria-labelledby="hist-h">
+      <AwardWinners votesFor={(a, s) => (seasonsLoaded(a).includes(s) ? () => { setAward(a); setSeason(s); document.getElementById('votes')?.scrollIntoView({ behavior: 'smooth' }) } : null)} />
+
+      <section id="votes" className="scroll-mt-24 rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6" aria-labelledby="hist-h">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="hist-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>Historical voting</h2>
+            <h2 id="hist-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>Full vote counts</h2>
             <p className="mt-1 text-sm text-slate-300">Every candidate who received a vote. <RankingBadge kind="official" /></p>
           </div>
           <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <label className="min-w-0 text-sm">Award
               <select value={award} onChange={(e) => setAward(e.target.value as AwardId)} className="mt-1 block h-11 w-full max-w-full rounded-lg border border-white/20 bg-slate-950 px-2 text-base sm:w-auto">
-                {AWARDS.map((a) => <option key={a.id} value={a.id}>{a.name}{seasonsLoaded(a.id).length ? '' : ' (data pending)'}</option>)}
+                {AWARDS.map((a) => <option key={a.id} value={a.id}>{a.name}{seasonsLoaded(a.id).length ? '' : ' (winners only)'}</option>)}
               </select>
             </label>
             <label className="text-sm">Season
@@ -87,7 +90,7 @@ export function AwardsCenter() {
 
         {!vote ? (
           <p className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">
-            Voting results for {info.name} are not loaded yet. Seasons are added only from complete published records.
+            Full vote counts for {info.name} are not loaded, only the winners above. Seasons are added only from complete published records.
           </p>
         ) : (
           <>

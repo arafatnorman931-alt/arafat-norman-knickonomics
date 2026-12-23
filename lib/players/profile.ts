@@ -4,8 +4,9 @@ import idsJson from '@/data/nba-player-ids.json'
 import manifestJson from '@/data/careers/manifest.json'
 import indexJson from '@/public/search/players.json'
 import { BREAKERS, verifiedFacts } from '@/lib/artwork'
-import { AWARD_DATA_RETRIEVED, AWARD_VOTES } from '@/lib/awards/history'
+import { AWARD_VOTES } from '@/lib/awards/history'
 import { AWARDS } from '@/lib/awards/types'
+import { AWARD_WINNERS, TIER, WINNERS_RETRIEVED, mostWins, seasonOf, winnersSource } from '@/lib/awards/winners'
 import { championSeasons } from '@/lib/champions'
 import { CATEGORIES, valueFor } from '@/lib/league/categories.mjs'
 import { LEAGUE, LEAGUE_ROWS, LEAGUE_SEASON, SCORED, type LeagueRow } from '@/lib/league/store'
@@ -91,7 +92,13 @@ export function buildProfile(id: string): Profile | null {
   }] : []
 
   const honors: Honor[] = []
-  for (const a of AWARDS) { const w = wins.filter((x) => x.award.id === a.id); if (w.length) honors.push({ label: a.name, count: w.length, seasons: andList(w.map((x) => x.v.season).sort(seasonOrder)), source: w[0].v.source }) }
+  for (const a of AWARDS) {
+    const w = (AWARD_WINNERS[a.id] ?? []).filter((x) => x.id === id)
+    if (!w.length) continue
+    const { tiers } = mostWins(w)[0]
+    const split = [1, 2, 3].filter((t) => tiers[t]).map((t) => `${tiers[t]} ${TIER[t]}`).join(', ')
+    honors.push({ label: a.name.replace(/ Teams$/, ''), count: w.length, seasons: (split ? split + ': ' : '') + andList(w.map((x) => seasonOf(x.end)).sort(seasonOrder)), source: winnersSource(a.id) })
+  }
   if (titles.length) honors.push({ label: 'NBA championship (roster)', count: titles.length, seasons: andList(titles.map((s) => s.season).sort(seasonOrder)), source: { label: 'Basketball-Reference roster', url: titles[0].rosterSourceUrl } })
 
   const scored = row && SCORED.filter((p) => p.q).sort((a, b) => b.best - a.best).findIndex((p) => p.id === row.id)
@@ -110,5 +117,4 @@ export function buildProfile(id: string): Profile | null {
     sameName: [...index.values()].filter((r) => r[1] === name && String(r[0]) !== id).map((r) => ({ id: String(r[0]) })),
   }
 }
-export const AWARDS_CHECKED = AWARD_DATA_RETRIEVED
-export const VOTES_LOADED = [...new Set(AWARD_VOTES.map((v) => v.season))].sort()
+export const AWARDS_CHECKED = WINNERS_RETRIEVED

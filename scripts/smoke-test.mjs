@@ -194,6 +194,8 @@ try {
       for (const [id, name] of [['mvp', 'Most Valuable Player'], ['dpoy', 'Defensive Player of the Year'], ['roy', 'Rookie of the Year'], ['smoy', 'Sixth Man of the Year']]) {
         await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
         const mine = await page.evaluate(() => [...document.querySelectorAll('[aria-labelledby="race-h"] ol > li')].map((li) => li.querySelector('p.font-semibold').textContent + ' ' + li.querySelector('p.text-xl').textContent))
+        const parts = await page.locator('[data-testid="chance-total"] dd').allTextContents()
+        if (parts[2] !== '100.00%') fail(`${name} (${vp.name}): win estimates total ${parts[2]}`)
         if (!mine.length || JSON.stringify(mine) !== JSON.stringify(model[name])) fail(`${name} (${vp.name}): Awards page and NBA Model disagree: ${JSON.stringify(mine)} vs ${JSON.stringify(model[name])}`)
       }
       for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'clutch', 'coy']) await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
@@ -307,6 +309,12 @@ try {
       await page.goto(awards, { waitUntil: 'networkidle' })
       const total = await page.locator('tfoot td').nth(1).textContent()
       if (total?.trim() !== '100.00%') fail(`Awards (${vp.name}): vote shares total "${total}" instead of 100.00%`)
+      const list = page.locator('[aria-labelledby="winners-h"]')
+      for (const id of ['all-nba', 'coy', 'mvp']) { await list.getByLabel('Winners of').selectOption(id); if (!(await list.locator('ul > li').count())) fail(`Awards (${vp.name}): no ${id} winners listed`) }
+      await list.getByRole('searchbox').fill('unseld')
+      if (!(await list.getByRole('link', { name: 'Wes Unseld' }).first().isVisible())) fail(`Awards (${vp.name}): winner search did not find Wes Unseld`)
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      if (wide > 1) fail(`Awards (${vp.name}): page is ${wide}px too wide`)
       await page.close()
     }
     const home = url(process.env.HARNESS ? '/champions?season=2015–16' : '/?season=2015–16')
