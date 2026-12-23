@@ -144,6 +144,17 @@ export const PER_RANKED = perSeasons
 
 const MILES: [keyof Line & string, number[], string][] = [['pts', [30000, 25000, 20000, 15000, 10000], 'points'], ['trb', [20000, 15000, 10000, 5000], 'rebounds'], ['ast', [10000, 7500, 5000], 'assists'], ['stl', [2000, 1500, 1000], 'steals'], ['blk', [3000, 2000, 1000], 'blocks'], ['tp', [2000, 1500, 1000], 'threes']]
 
+/** The rarest round-number combination he averaged over a full season, if 40 or fewer players have done it. */
+export function rarest(id: string): { c: Combo; holders: Map<string, number[]> } | null {
+  const seasons = qualifiedOf(id)
+  let rare: { c: Combo; holders: Map<string, number[]> } | null = null
+  for (const c of new Map(seasons.flatMap(combosFor).map((c) => [c.key, c])).values()) {
+    const holders = comboHolders(c)
+    if (holders.size <= 40 && (!rare || holders.size < rare.holders.size || (holders.size === rare.holders.size && (holders.get(id)!.length > rare.holders.get(id)!.length || (holders.get(id)!.length === rare.holders.get(id)!.length && c.parts.length < rare.c.parts.length))))) rare = { c, holders }
+  }
+  return rare
+}
+export const comboWords = (c: Combo) => comboText(c)
 export function factsFor(id: string): Fact[] {
   const reg = rowsOf(id, 0)
   if (!reg.length) return []
@@ -154,11 +165,7 @@ export function factsFor(id: string): Fact[] {
   const seasons = qualifiedOf(id)
 
   // 1. The rarest round-number combination he averaged over a season.
-  let rare: { c: Combo; holders: Map<string, number[]> } | null = null
-  for (const c of new Map(seasons.flatMap(combosFor).map((c) => [c.key, c])).values()) {
-    const holders = comboHolders(c)
-    if (holders.size <= 40 && (!rare || holders.size < rare.holders.size || (holders.size === rare.holders.size && (holders.get(id)!.length > rare.holders.get(id)!.length || (holders.get(id)!.length === rare.holders.get(id)!.length && c.parts.length < rare.c.parts.length))))) rare = { c, holders }
-  }
+  const rare = rarest(id)
   if (rare) {
     const n = rare.holders.size, when = rare.holders.get(id)!
     out.push({ kind: 'Rare combination', title: n === 1 ? `The only player to do it ${thru}` : `One of ${n} players to do it ${thru}`, text: `Averaged ${comboText(rare.c)} over a full season.`, season: seasonList(when), criteria: allSeasons, coverage: `${seasonLabel(comboSince(rare.c))} through ${seasonLabel(LAST)}`, count: `${n} ${n === 1 ? 'player' : 'players'}`, peers: peers(rare.holders.keys()), score: 100 - n })

@@ -38,7 +38,7 @@ export default async function Page({ params }: Props) {
       <section className={panel}><h2 className={H}>The Rise</h2>
         <p className="mt-3 text-slate-200">{f.why}</p>
         {f.stars.length > 0 && <ul className="mt-3 list-disc pl-5 text-sm text-slate-300">{f.stars.map((s) => <li key={s}>{s}</li>)}</ul>}
-        <Facts list={[...(bio?.draft ? [['Draft', `${bio.draft[0]}, No. ${bio.draft[2]} pick`] as [string, string]] : []), ...(best?.line ? [['Best of the three seasons before', best.season], ['That season', `${best.line.pts.toFixed(1)} PTS, ${best.line.trb.toFixed(1)} REB, ${best.line.ast.toFixed(1)} AST`]] as [string, string][] : [])]} />
+        <Facts list={[...(bio?.draft ? [['Draft', bio.draft[1] === 1 ? `${bio.draft[0]}, No. ${bio.draft[2]} pick` : `${bio.draft[0]}, round ${bio.draft[1]}, pick ${bio.draft[2]}`] as [string, string]] : []), ...(best?.line ? [['Best of the three seasons before', best.season], ['That season', `${best.line.pts.toFixed(1)} PTS, ${best.line.trb.toFixed(1)} REB, ${best.line.ast.toFixed(1)} AST`]] as [string, string][] : [])]} />
       </section>
 
       <section className={panel}><h2 className={H}>Securing the Bag</h2>

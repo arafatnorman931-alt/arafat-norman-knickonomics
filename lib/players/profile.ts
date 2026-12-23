@@ -104,6 +104,7 @@ export function buildProfile(id: string): Profile | null {
 
   const scored = row && SCORED.filter((p) => p.q).sort((a, b) => b.best - a.best).findIndex((p) => p.id === row.id)
   const links = [
+    row?.salary != null && { label: 'What is he worth?', href: `/player-worth?player=${row.id}` },
     ...CONTRACTS.filter((c) => c.nba === id).map((c) => ({ label: `${c.team} contract story, ${c.first - 1}–${String(c.first + c.years - 1).slice(-2)}`, href: `/unfulfilling-salaries/${c.slug}` })),
     breaker && { label: 'Analytic Breakers', href: `/analytic-breakers?player=${breaker.slug}` },
     PLAYERS.some((p) => has(p.id)) && { label: '50–40–90 profile', href: `/fifty-forty-ninety?player=${PLAYERS.find((p) => has(p.id))!.id}#profiles` },

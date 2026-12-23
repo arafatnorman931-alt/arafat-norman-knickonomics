@@ -32,6 +32,8 @@ const PAGES = [
   { path: '/team-salary', text: 'Team Salary' },
   { path: '/unfulfilling-salaries', text: 'Unfulfilling Salaries' },
   { path: '/unfulfilling-salaries/john-wall-2017', text: 'The Financial Damage' },
+  { path: '/ask', text: 'Discover basketball beyond the numbers' },
+  { path: '/player-worth', text: 'What Is This Player Worth?' },
   { path: '/roster-builder', text: 'Build Your Own Roster' },
   { path: '/contracts', text: 'NBA contracts and the salary cap' },
   { path: '/compare', text: null },
@@ -342,6 +344,23 @@ try {
           if (wide > 1) fail(`${path} (${vp.name}): ${v} is ${wide}px too wide`)
         }
       }
+      await page.goto(BASE + '/ask', { waitUntil: 'networkidle' })
+      const box = page.getByRole('combobox', { name: 'Ask anything about basketball' })
+      const say = async (q, want) => { await box.fill(q); await page.keyboard.press('Enter'); try { await page.locator('main article').getByText(want).first().waitFor({ timeout: 15000 }) } catch { fail(`Ask ABO (${vp.name}): “${q}” did not show ${want}`) } }
+      await say('Who are the highest-paid players?', 'Highest-paid players')
+      await say('Which one provided the best value?', 'Best value among those players')
+      await say('Compare prime Kobe Bryant and prime Michael Jordan', 'Kobe Bryant vs. Michael Jordan')
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Ask ABO (${vp.name}): too wide`)
+      await page.getByRole('button', { name: 'New conversation' }).click()
+      if (await page.locator('main article').count()) fail(`Ask ABO (${vp.name}): conversation did not clear`)
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+      await page.locator('#site-search').fill('Who won MVP in 2011?'); await page.keyboard.press('Enter')
+      try { await page.locator('main article').getByText('Derrick Rose').first().waitFor({ timeout: 15000 }) } catch { fail(`Header search (${vp.name}): a question did not open Ask ABO`) }
+      await page.goto(BASE + '/player-worth', { waitUntil: 'networkidle' })
+      await page.getByRole('searchbox', { name: 'Find a player' }).fill('jokic')
+      await page.getByRole('button', { name: /Nikola Jokić/ }).first().click()
+      if (!(await page.getByRole('heading', { name: 'Nikola Jokić' }).isVisible())) fail(`Player worth (${vp.name}): could not pick a player`)
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Player worth (${vp.name}): too wide`)
       await page.goto(BASE + '/roster-builder', { waitUntil: 'networkidle' })
       for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Add / }).first().click()
       if (!(await page.getByText(/^projected, /).isVisible())) fail(`Roster builder (${vp.name}): no projection after six picks`)
