@@ -20,19 +20,25 @@ const SORTS: Record<Sort, { label: string; get: (d: DumpRow) => number | string 
 }
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-export function Dumps({ rows }: { rows: DumpRow[] }) {
-  const [sort, setSort] = useState<Sort>('share'), [goal, setGoal] = useState<'' | Goal>(''), [team, setTeam] = useState(''), [q, setQ] = useState(''), [open, setOpen] = useState('')
-  useEffect(() => { const s = window.location.hash.slice(1); if (rows.some((d) => d.slug === s)) { setOpen(s); requestAnimationFrame(() => document.getElementById(s)?.scrollIntoView({ block: 'center' })) } }, [rows])
+type Span = 'now' | 'last' | 'all'
+export function Dumps({ rows, now }: { rows: DumpRow[]; /** End year of this season. */ now: number }) {
+  const [span, setSpan] = useState<Span>('now'), [sort, setSort] = useState<Sort>('new'), [goal, setGoal] = useState<'' | Goal>(''), [team, setTeam] = useState(''), [q, setQ] = useState(''), [open, setOpen] = useState('')
+  useEffect(() => {
+    const go = () => { const s = window.location.hash.slice(1); if (rows.some((d) => d.slug === s)) { setSpan('all'); setOpen(s); requestAnimationFrame(() => document.getElementById(s)?.scrollIntoView({ block: 'center' })) } }
+    go(); window.addEventListener('hashchange', go)
+    return () => window.removeEventListener('hashchange', go)
+  }, [rows])
   const teams = useMemo(() => [...new Map(rows.flatMap((d) => [[d.from, d.fromName], [d.to, d.toName]] as const))].sort((a, b) => a[1].localeCompare(b[1])), [rows])
   const list = useMemo(() => {
     const get = SORTS[sort].get, need = plain(q.trim())
-    return rows.filter((d) => (!goal || d.goal === goal) && (!team || d.from === team || d.to === team) && (!need || plain(`${d.players.map((p) => p.name).join(' ')} ${d.fromName} ${d.toName} ${d.back} ${d.price}`).includes(need)))
+    return rows.filter((d) => (span === 'all' || d.end === (span === 'now' ? now : now - 1)) && (!goal || d.goal === goal) && (!team || d.from === team || d.to === team) && (!need || plain(`${d.players.map((p) => p.name).join(' ')} ${d.fromName} ${d.toName} ${d.back} ${d.price}`).includes(need)))
       .sort((a, b) => { const x = get(a), y = get(b); if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; return (sort === 'old' ? 1 : -1) * (x < y ? -1 : x > y ? 1 : 0) || b.share - a.share })
-  }, [rows, sort, goal, team, q])
+  }, [rows, now, span, sort, goal, team, q])
   return (
     <section className={panel} aria-labelledby="sd-h">
       <h2 id="sd-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>The trades</h2>
-      <p className="mt-1 text-sm text-slate-300">{rows.length} trades checked so far, from 2007 on. There have been many more. Tap one for the full deal and its sources.</p>
+      <p className="mt-1 text-sm text-slate-300">Tap a trade for the full deal and its sources. {rows.length} are on file, from 2007 on. There have been many more.</p>
+      <div role="group" aria-label="Which trades" className="mt-4 flex flex-wrap gap-2">{([['now', 'This season'], ['last', 'Last season'], ['all', 'All time']] as [Span, string][]).map(([k, t]) => <button key={k} type="button" aria-pressed={span === k} onClick={() => { setSpan(k); setSort(k === 'all' ? 'share' : 'new') }} className={`min-h-11 rounded-full border px-4 text-sm ${span === k ? 'border-white bg-white/15 font-semibold' : 'border-white/20 hover:border-white/60'}`}>{t} ({k === 'all' ? rows.length : rows.filter((d) => d.end === (k === 'now' ? now : now - 1)).length})</button>)}</div>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <label className="col-span-2 text-sm md:col-span-1">Search<input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Player or team" className={field} /></label>
         <label className="col-span-2 text-sm md:col-span-1">Rank by<select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={field}>{Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select></label>
@@ -51,7 +57,7 @@ export function Dumps({ rows }: { rows: DumpRow[] }) {
             <span aria-hidden="true" className={`text-slate-400 transition-transform ${on ? 'rotate-90' : ''}`}>›</span>
           </button>
           {on && <div className="pb-5 pl-8">
-            <p>{d.why}</p>
+            <p>{d.why}</p>{d.mixed && <p className="mt-2 text-sm text-slate-300">{d.mixed}</p>}
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               {([[`${d.fromName} gave up`, `${d.players.map((p) => p.name).join(', ')}. ${d.price}.`], [`${d.fromName} got back`, `${d.back}.`],
                 [d.average ? `Salary, yearly average from ${d.season}` : `Salary sent out, ${d.season}`, `${mil(d.salary)}, ${pct(d.share * 100)} of the cap`], ['Still owed in all', d.owed ? mil(d.owed) : 'Not in these sources'],
@@ -61,7 +67,7 @@ export function Dumps({ rows }: { rows: DumpRow[] }) {
             <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">{d.sources.map((s) => <SourceLink key={s.url} label={s.label} url={s.url} />)}{d.players.map((p) => <a key={p.id} href={`/player/${p.id}`} className="underline underline-offset-4">{p.name}’s profile</a>)}</p>
           </div>}
         </li>) })}</ol>
-      {!list.length && <p className="mt-2 text-sm text-slate-300">No trade matches. Clear a filter or try another name.</p>}
+      {!list.length && <p className="mt-2 text-sm text-slate-300">No trade matches. Try “All time”, clear a filter or use another name.</p>}
     </section>
   )
 }
