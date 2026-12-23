@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <LegacyChampionLinks />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
-        <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Choose a category</p>
+        <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Discover the Realm of Basketball Analytics</p>
       </header>
       <div id="categories" className="space-y-12">
         {groups.map(group => (
