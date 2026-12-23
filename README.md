@@ -16,6 +16,7 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/compare` | **Championship comparison** — pick up to 4 champions; side-by-side table (every cell labelled) plus payroll and win-rate charts. Deep link: `/compare?seasons=2025–26,1996–97`. |
 | `/simulator` | **Financial simulator** — adjust ticket price, attendance, media, sponsorship, salaries and operating costs; revenue, expenses, luxury tax (2023 CBA rates), margin and payroll-to-revenue recalculate live, with a money-flow diagram and modelled income statement. |
 | `/leaders` | **All-time leaders** — career and single-season leaderboards, 1946–47 through 2009–10, by era, season, team, position, status and playoffs. Server-rendered, 25 rows a page. |
+| `/value-index` | **ABO Value Index** — performance against salary with adjustable weights, tiers and contract value; careers view through 2009–10. Model in `lib/value/`. |
 | `/directory` | **Player directory** — every indexed NBA player with name, team, position and status filters. |
 | `/player/<NBA ID>` | **Career profile** — bio, draft, season and playoff tables, advanced stats, calculated rare feats with rule, coverage and count, similar careers, honors. |
 | `/players` | Player financial database and two-player salary comparison (verified totals; unverified figures labelled and excluded), CPI and salary-cap adjusted. |

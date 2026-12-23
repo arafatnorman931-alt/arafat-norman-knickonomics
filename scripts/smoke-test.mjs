@@ -41,6 +41,9 @@ const PAGES = [
   { path: '/leaders?stat=stl&era=1950s', text: 'No player on file' },
   { path: '/leaders?stat=bogus&page=-9&team=%3Cx%3E&season=abc', text: 'Kareem Abdul-Jabbar' },
   { path: '/directory', text: 'Player directory' },
+  { path: '/value-index', text: 'Performance against pay' },
+  { path: '/value-index?view=careers', text: 'Career performance ranking' },
+  { path: '/value-index?w=9-9&pay=abc', text: 'Value Index ranking' },
   { path: '/directory?q=payton&team=OKC&pos=G&status=retired', text: 'Gary Payton' },
   { path: '/about', text: null },
 ]
@@ -84,9 +87,9 @@ try {
       const page = await ctx.newPage()
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })
       const categories = page.locator('#categories a')
-      if (await categories.count() !== 20) fail('Landing page: expected all 20 categories')
+      if (await categories.count() !== 21) fail('Landing page: expected all 21 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
-      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/champions#inflation-tools']) {
+      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
       await page.locator('#categories a[href="/champions"]').click()
@@ -250,6 +253,22 @@ try {
       await page.getByRole('link', { name: 'Next' }).click()
       await page.waitForURL(/page=2/)
       if (!/^\s*2[4-6]/.test(await page.locator('main ol > li').first().textContent())) fail(`Leaders (${vp.name}): page 2 does not continue the ranking`)
+      await page.goto(BASE + '/value-index', { waitUntil: 'networkidle' })
+      await page.getByText('Change what counts').click()
+      const first = () => page.locator('main ol.divide-y > li').first().textContent()
+      const before = await first()
+      await page.getByLabel('How much pay counts').fill('100')
+      await page.waitForURL(/pay=100/)
+      if ((await first()) === before) fail(`Value Index (${vp.name}): the pay weight changed nothing`)
+      await page.reload({ waitUntil: 'networkidle' })
+      if ((await first()) === before) fail(`Value Index (${vp.name}): a shared link lost its weights`)
+      for (const s of await page.locator('input[type=range]').all()) await s.evaluate((el) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '0'); el.dispatchEvent(new Event('input', { bubbles: true })) })
+      await page.getByText('Every weight is zero').waitFor()
+      await page.getByText('Change what counts').click()
+      await page.getByRole('button', { name: 'ABO default' }).click()
+      if ((await first()) !== before) fail(`Value Index (${vp.name}): ABO default did not restore the ranking`)
+      await page.getByLabel('Find a player').fill('jokic')
+      if (!(await first()).includes('Jokić')) fail(`Value Index (${vp.name}): player filter`)
       await page.goto(BASE + '/player/121', { waitUntil: 'networkidle' })
       await page.getByRole('button', { name: 'Totals', exact: true }).click()
       if (!(await page.locator('tfoot').first().textContent()).includes('24,815')) fail(`Ewing profile (${vp.name}): career points are not 24,815`)
