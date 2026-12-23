@@ -71,7 +71,7 @@ export function ValueIndex({ season, careers, seasonLabel }: { season: Set_; car
     <div className="grid gap-6">
       <div role="group" aria-label="Which players to rate" className="flex flex-wrap gap-2">
         <button type="button" aria-pressed={view === 'season'} onClick={() => { setView('season'); reset() }} className={pill(view === 'season')}>{seasonLabel} value</button>
-        <button type="button" aria-pressed={view === 'careers'} onClick={() => { setView('careers'); reset() }} className={pill(view === 'careers')}>Careers, 1977–78 to 2009–10</button>
+        <button type="button" aria-pressed={view === 'careers'} onClick={() => { setView('careers'); reset() }} className={pill(view === 'careers')}>Careers, 1977–78 to 2025–26</button>
       </div>
 
       <details className={panel}>

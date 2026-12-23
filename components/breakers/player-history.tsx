@@ -10,6 +10,7 @@ const one = (v: number | null) => (v === null ? null : v.toFixed(1))
 const ord = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
 const span = (a: number, b: number) => `${seasonLabel(a)} to ${seasonLabel(b)}`
 const Archive = () => <a href="https://www.databasebasketball.com/stats_download.htm" target="_blank" rel="noreferrer" className="underline underline-offset-4">DatabaseBasketball archive</a>
+const Modern = () => <a href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer" className="underline underline-offset-4">SportsDataverse box scores</a>
 const Stats = ({ items }: { items: [string, string | null][] }) => <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3">{items.filter(([, v]) => v !== null).map(([k, v]) => <div key={k}><dt className="text-xs text-slate-400">{k}</dt><dd className="mt-0.5 text-xl font-semibold tabular-nums">{v}</dd></div>)}</dl>
 
 export function PlayerHistory({ profile: p }: { profile: (typeof PROFILES)[number] }) {
@@ -25,9 +26,9 @@ export function PlayerHistory({ profile: p }: { profile: (typeof PROFILES)[numbe
         {w ? <>
           <p className="mt-1 text-sm text-slate-300">Best five years in a row{p.complete || later ? '' : `, counting seasons through ${seasonLabel(LAST)}`}: <strong className="text-white">{span(w.from, w.to)}</strong>, by {{ per: 'PER', production: 'points, rebounds and assists a game', points: 'points a game' }[w.by]}.</p>
           <Stats items={[['Points', one(w.pts)], ['Rebounds', one(w.trb)], ['Assists', one(w.ast)], ['True shooting', w.ts === null ? null : `${(w.ts * 100).toFixed(1)}%`], ['PER', one(w.per)], ['Games', String(w.g)]]} />
-        </> : <p className="mt-1 text-sm text-slate-300">{last} does not have five completed seasons in a row on file. {finished.length === 0 ? `Statistics from ${seasonLabel(LAST + 1)} through ${seasonLabel(2026)} are missing from every free source ABO is allowed to use.` : `The archive ends in ${seasonLabel(LAST)}.`}</p>}
+        </> : <p className="mt-1 text-sm text-slate-300">{last} does not have five completed seasons in a row on file. </p>}
         {finished.length > 1 && <div className="mt-5 border-t border-white/15 pt-5"><CareerChart name={p.player.name} seasons={p.seasons} prime={w} /></div>}
-        {finished.length > 0 && <p className="mt-3 text-xs text-slate-400">Sources: <Archive />{later ? ', and Basketball-Reference shooting totals after 2009–10, which have no rebounds, assists or PER' : ''}. PER starts in 1977–78.</p>}
+        {finished.length > 0 && <p className="mt-3 text-xs text-slate-400">Sources: <Archive /> to 2009–10, <Modern /> after that. PER starts in 1977–78.</p>}
       </section>
 
       {p.stretches.length > 0 && <section className={panel}>
@@ -38,7 +39,7 @@ export function PlayerHistory({ profile: p }: { profile: (typeof PROFILES)[numbe
       </section>}
 
       {po && <section className={panel}>
-        <h3 className="text-xl font-semibold">Playoffs{p.complete ? '' : ` through ${seasonLabel(LAST - 1)}`}</h3>
+        <h3 className="text-xl font-semibold">Playoffs{p.complete ? '' : ` through ${seasonLabel(LAST)}`}</h3>
         <Stats items={[['Points', one(po.pts)], ['Rebounds', one(po.trb)], ['Assists', one(po.ast)], ['Games', String(po.g)]]} />
         {po.best && <p className="mt-4 text-sm text-slate-300">Highest-scoring run of 10 or more games: <strong className="text-white">{po.best.pts.toFixed(1)} points</strong>{po.best.trb !== null && `, ${po.best.trb.toFixed(1)} rebounds`}{po.best.ast !== null && ` and ${po.best.ast.toFixed(1)} assists`} a game over {po.best.g} games in {po.best.end}.</p>}
       </section>}

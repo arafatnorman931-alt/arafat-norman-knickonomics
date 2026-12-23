@@ -1,5 +1,5 @@
-// Rankings, advanced statistics and rare feats, all calculated from the attributed DatabaseBasketball
-// archive. Nothing here is typed in: every claim is a count or a sum over the rows on file, and a
+// Rankings, advanced statistics and rare feats, all calculated from the DatabaseBasketball archive
+// (to 2009–10) and SportsDataverse box scores (after that). Nothing here is typed in: every claim is a count or a sum over the rows on file, and a
 // statistic the league did not record that year stays null.
 export const FIELDS = ['g', 'min', 'pts', 'trb', 'ast', 'stl', 'blk', 'tov', 'fg', 'fga', 'tp', 'tpa', 'ft', 'fta', 'orb', 'drb', 'pf'] as const
 export type Field = (typeof FIELDS)[number]

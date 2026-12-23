@@ -7,7 +7,10 @@ import { STORIES } from '@/lib/news/store'
 import { AWARDS_CHECKED, CAREERS_READY, buildProfile, canonicalId } from '@/lib/players/profile'
 import { shardOf } from '@/lib/players/shard.mjs'
 import { AdvancedTable, BioFacts, FactList, Neighbors } from '@/components/player/history-sections'
-import { bioOf, careerComplete, factsFor, neighbors, playerOf, rowsOf } from '@/lib/history/store'
+import { LAST, bioOf, careerComplete, factsFor, neighbors, playerOf, rowsOf } from '@/lib/history/store'
+import { seasonLabel } from '@/lib/history/engine'
+import { GAMES_SINCE, GAMES_THROUGH, gamesOf } from '@/lib/history/games'
+import { GameHighs } from '@/components/player/game-highs'
 import { positionLabel } from '@/lib/players/search.mjs'
 import { valueFor } from '@/lib/value/data'
 import { teamTheme } from '@/lib/teams'
@@ -57,7 +60,7 @@ export default async function PlayerPage({ params }: Props) {
         <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
           {value.current?.index != null && <div><dt className="text-xs text-slate-400">ABO Value Index, this season</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.current.index.toFixed(1)}</span></dd></div>}
           {value.current && <div><dt className="text-xs text-slate-400">Performance, this season</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.current.performance.toFixed(1)}</span> {value.current.tier}</dd></div>}
-          {value.career && <div><dt className="text-xs text-slate-400">Career performance through 2009–10</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.career.performance.toFixed(1)}</span> {value.career.tier}</dd></div>}
+          {value.career && <div><dt className="text-xs text-slate-400">Career performance through {seasonLabel(LAST)}</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.career.performance.toFixed(1)}</span> {value.career.tier}</dd></div>}
         </dl>
         <p className="mt-2 text-xs text-slate-400">Out of 100, using ABO’s default weights. <a href="/value-index#method" className="underline underline-offset-4">How it works</a></p>
       </section>}
@@ -71,9 +74,13 @@ export default async function PlayerPage({ params }: Props) {
 
       <section className={panel} aria-labelledby="career-h">
         <h2 id="career-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Career stats</h2>
-        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} onFile={p.onFile} complete={careerComplete(p.id)} />
-        <p className="mt-2 text-xs text-slate-400">Single-game career highs, games started and game logs are not on file from a permitted source.</p>
+        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} onFile={p.onFile} complete={careerComplete(p.id) || p.onFile.length > 0} />
       </section>
+
+      {gamesOf(p.id) && <section className={panel} aria-labelledby="highs-h">
+        <h2 id="highs-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Game highs</h2>
+        <GameHighs games={gamesOf(p.id)!} earlier={(rowsOf(p.id, 0)[0]?.end ?? 9999) < GAMES_SINCE} through={GAMES_THROUGH} />
+      </section>}
 
       {rowsOf(p.id, 0).length > 0 && <section className={panel} aria-labelledby="adv-h">
         <h2 id="adv-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Advanced stats</h2>
@@ -93,9 +100,9 @@ export default async function PlayerPage({ params }: Props) {
 
       <section className={panel} aria-labelledby="honors-h">
         <h2 id="honors-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Awards and honors</h2>
-        {bio && bio.stars.length > 0 && <p className="mt-3"><span className="font-semibold">At least {bio.stars.length} × All-Star</span> <span className="text-sm text-slate-300">{bio.stars.join(', ')} (on file through 2010; years he was picked but did not play can be missing)</span></p>}
+        {bio && bio.stars.length > 0 && <p className="mt-3"><span className="font-semibold">At least {bio.stars.length} × All-Star</span> <span className="text-sm text-slate-300">{bio.stars.join(', ')} (years he was picked but did not play can be missing)</span></p>}
         {p.honors.length > 0 && <ul className="mt-3 divide-y divide-white/10">{p.honors.map((h) => <li key={h.label} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2"><span className="font-semibold">{h.count} × {h.label}</span><span className="text-sm text-slate-300">{h.seasons}</span><Source s={h.source} /></li>)}</ul>}
-        <p className="mt-3 text-sm text-slate-300">On file: every winner of the major player awards, every All-NBA, All-Defensive and All-Rookie team (checked {AWARDS_CHECKED}), championship rosters since 1996–97, and All-Star rosters through 2010. All-Star picks after 2010 and titles before 1997 are missing. Check the <a className="underline underline-offset-4" href="https://www.nba.com/news/history-all-time-awards" target="_blank" rel="noreferrer">NBA award history</a>.</p>
+        <p className="mt-3 text-sm text-slate-300">On file: every winner of the major player awards, every All-NBA, All-Defensive and All-Rookie team (checked {AWARDS_CHECKED}), championship rosters since 1996–97, and All-Star rosters. Titles before 1997 are missing. Check the <a className="underline underline-offset-4" href="https://www.nba.com/news/history-all-time-awards" target="_blank" rel="noreferrer">NBA award history</a>.</p>
         {p.aboRank && <p className="mt-3 border-t border-white/10 pt-3 text-sm"><span className="mr-2 rounded-full border border-violet-300/40 bg-violet-300/10 px-2 py-0.5 text-[11px] text-violet-200">ABO ranking, not an award</span>{p.aboRank}.</p>}
       </section>
 

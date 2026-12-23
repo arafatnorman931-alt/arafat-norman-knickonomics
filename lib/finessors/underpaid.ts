@@ -2,7 +2,7 @@
 import { schedule, seasonShare, type SeasonLine } from '@/lib/finessors/model'
 import { AWARD_WINNERS } from '@/lib/awards/winners'
 import { championSeasons } from '@/lib/champions'
-import { bioOf, rowsOf } from '@/lib/history/store'
+import { LAST, bioOf, rowsOf } from '@/lib/history/store'
 import { nbaPersonId } from '@/lib/media'
 import { SALARY_CAP, seasonForEndYear } from '@/lib/salary-cap'
 import { records } from '@/lib/salary-records'
@@ -12,7 +12,7 @@ const titles = new Map(championSeasons.map((c) => [c.season, new Set(c.players.m
 const seen = new Set<string>()
 export const UNDERPAID: Underpaid[] = records.flatMap((r) => {
   const id = r.bref ? String(nbaPersonId(r.bref) ?? '') : '', cap = SALARY_CAP[seasonForEndYear(r.year)]
-  if (!id || !r.verified || !r.salary || !cap || r.year < 1997 || r.year > 2010 || seen.has(`${id}|${r.year}`)) return []
+  if (!id || !r.verified || !r.salary || !cap || r.year < 1997 || r.year > LAST || seen.has(`${id}|${r.year}`)) return []
   const row = rowsOf(id, 0).find((x) => x.end === r.year), stars = bioOf(id)?.stars ?? []
   if (!row?.min || row.g < 20 || !stars.length) return []
   seen.add(`${id}|${r.year}`)

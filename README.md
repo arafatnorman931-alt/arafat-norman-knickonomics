@@ -22,8 +22,8 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/contracts` | **Contracts and salary cap** — cap, tax and apron history, maximum and rookie contracts, extension values and timelines, career earnings, then-and-now converter (`lib/contracts.ts`). |
 | `/compare` | **Championship comparison** — pick up to 4 champions; side-by-side table (every cell labelled) plus payroll and win-rate charts. Deep link: `/compare?seasons=2025–26,1996–97`. |
 | `/simulator` | **Financial simulator** — adjust ticket price, attendance, media, sponsorship, salaries and operating costs; revenue, expenses, luxury tax (2023 CBA rates), margin and payroll-to-revenue recalculate live, with a money-flow diagram and modelled income statement. |
-| `/leaders` | **All-time leaders** — career and single-season leaderboards, 1946–47 through 2009–10, by era, season, team, position, status and playoffs. Server-rendered, 25 rows a page. |
-| `/value-index` | **ABO Value Index** — performance against salary with adjustable weights, tiers and contract value; careers view through 2009–10. Model in `lib/value/`. |
+| `/leaders` | **All-time leaders** — career and single-season leaderboards, 1946–47 through 2025–26, by era, season, team, position, status and playoffs. Server-rendered, 25 rows a page. |
+| `/value-index` | **ABO Value Index** — performance against salary with adjustable weights, tiers and contract value; careers view through 2025–26. Model in `lib/value/`. |
 | `/directory` | **Player directory** — every indexed NBA player with name, team, position and status filters. |
 | `/player/<NBA ID>` | **Career profile** — bio, draft, season and playoff tables, advanced stats, calculated rare feats with rule, coverage and count, similar careers, honors. |
 | `/players` | Player financial database and two-player salary comparison (verified totals; unverified figures labelled and excluded), CPI and salary-cap adjusted. |
@@ -70,6 +70,7 @@ statements mark them unavailable rather than inventing them.
 | Inflation | U.S. Bureau of Labor Statistics CPI-U (all items, U.S. city average, NSA) |
 | Salary cap 1984–85 to 2026–27 (cap-adjusted salaries) | SalarySwish salary-cap history; NBA announcement for 2026–27 |
 | 50–40–90 makes/attempts | Basketball-Reference player pages (retrieved Dec 2026); official seasons per Wikipedia's 50–40–90 club list |
+| Seasons from 2010–11, newer players' details, game highs since 2001–02 | [SportsDataverse hoopR NBA data](https://github.com/sportsdataverse/hoopR-nba-data), CC BY 4.0; `scripts/build-modern.py`, steps in `docs/history-data.md` |
 | Careers, heights, drafts, All-Stars, all-time leaders to 2009–10 | [DatabaseBasketball](https://www.databasebasketball.com/stats_download.htm), free reuse with credit; import steps in `docs/history-data.md` |
 | Current-season totals (daily) | Basketball-Reference season totals, NBA.com stats as fallback |
 | Logos, headshots, player IDs | NBA.com image CDN and player index |

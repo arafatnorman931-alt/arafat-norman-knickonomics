@@ -161,7 +161,7 @@ export default function MethodologyPage() {
           <li>In the current season a player is &ldquo;on pace&rdquo; when his makes clear the minimums prorated by the most games any player has played so far (a proxy for team games).</li>
           <li>&ldquo;Makes short&rdquo; = the fewest misses that would have had to go in, with the same attempts, to reach the published threshold.</li>
           <li>The main near-miss list covers the full careers of the tracked shooters and uses today&apos;s minimums.</li>
-          <li>&ldquo;Every shooter&rdquo; checks every player season from 1979–80 to 2009–10 in the DatabaseBasketball archive, using the minimums in force that season or, if you choose, today&apos;s. That scan finds the nine official seasons of those years and no others.</li>
+          <li>&ldquo;Every shooter&rdquo; checks every player season from 1979–80 to 2025–26, using the minimums in force that season or, if you choose, today&apos;s. That scan finds all 14 official seasons and no others.</li>
         </ul>
         <p className="mt-3 rounded-lg border border-amber-300/40 bg-amber-300/10 p-3 text-amber-50">
           <strong>Temporary ranking formula.</strong> {RANKING_FORMULA.summary} It is a placeholder written by
@@ -230,7 +230,7 @@ export default function MethodologyPage() {
           <li>A single year means the season that ended then: 2005 is 2004–05. “The 1990s” means 1990–91 to 1999–00.</li>
           <li>Per-game lists need 70% of the season’s games, or 5 playoff games. Percentages and PER also need 1,500 minutes. Career averages need up to 400 games.</li>
           <li>“Prime” means a player’s best three seasons in a row on file by PER. Age is his age on February 1 of that season.</li>
-          <li>Full statistics cover 1946–47 to 2009–10 and this season. Game-by-game records, buyouts, trades and career coaching records are not on file, and the answer says so.</li>
+          <li>Full statistics cover every season since 1946–47. Career highs and counts such as triple-doubles start in 2001–02. Logs of every game, buyouts, trades and career coaching records are not on file, and the answer says so.</li>
           <li>Best rosters come from an exact search over salaries in steps of $250,000.</li>
           <li>Questions are not stored on the server. Recent questions are kept in your own browser until you clear them.</li>
         </ul>
@@ -271,7 +271,7 @@ export default function MethodologyPage() {
           <li>Weight test: each weight is halved and then raised by half. Every contract page shows the best and worst place that produces.</li>
           <li>Seasons after a player left count as pay with no production, since his later games were for someone else.</li>
         </ul>
-        <p className="mt-2">Limits: box scores miss most defense, shooting efficiency is not included, and buyout savings or suspended pay are subtracted only where an amount was reported. Only researched contracts are ranked, chosen from well-known cases, so this is not a ranking of every contract. Underpaid seasons on the Player Salary page use the same formula and cover 1996–97 to 2009–10.</p>
+        <p className="mt-2">Limits: box scores miss most defense, shooting efficiency is not included, and buyout savings or suspended pay are subtracted only where an amount was reported. Only researched contracts are ranked, chosen from well-known cases, so this is not a ranking of every contract. Underpaid seasons on the Player Salary page use the same formula and cover 1996–97 to 2025–26.</p>
       </Section>
 
       <Section id="contracts" title="Contracts, payrolls and luxury tax">
@@ -286,7 +286,7 @@ export default function MethodologyPage() {
       </Section>
 
       <Section id="history" title="All-time leaders, advanced stats and rare feats">
-        <p>These come from the DatabaseBasketball archive, which may be reused with credit. It covers regular seasons from 1946–47 to 2009–10 and playoffs from 1949–50 to 2008–09. ABA seasons are left out. ABO counts everything itself, so no claim is written by hand.</p>
+        <p>Seasons to 2009–10, and playoffs to 2009, come from the DatabaseBasketball archive, which may be reused with credit. Later ones are added up by ABO from <a href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer" className="underline underline-offset-4">SportsDataverse’s hoopR box scores</a>, published under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-4">CC BY 4.0</a> and collected by them from ESPN. Where a game had no box score, their published season total is used. All-Star Games, play-in games and NBA Cup finals are not counted. ABA seasons are left out. ABO counts everything itself, so no claim is written by hand.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>True shooting: points ÷ (2 × (FGA + 0.44 × FTA)). Effective FG%: (FG + 0.5 × 3P) ÷ FGA. Turnover rate: turnovers ÷ (FGA + 0.44 × FTA + turnovers).</li>
           <li>PER: John Hollinger’s published formula, adjusted for team pace and scaled so the league average is 15 each season.</li>
@@ -295,7 +295,7 @@ export default function MethodologyPage() {
           <li>Rare combinations use round-number bars only, then count every player who cleared all of them in one season.</li>
           <li>Similar careers: distance between players on ten per-36, shooting and playing-time measures, each scaled by how much it varies.</li>
         </ul>
-        <p className="mt-2">Limits: seasons after 2009–10 are missing, so a rank or a count can be out of date. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. {REPORT.invalidRowsSkipped} archive rows whose points do not add up were left out.</p>
+        <p className="mt-2">Limits: this season joins the lists when it ends. Totals can differ from official ones by a point or two, and minutes are rounded by game. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. {REPORT.invalidRowsSkipped} archive rows whose points do not add up were left out.</p>
       </Section>
 
       <Section id="live-data" title="How current-season data is kept consistent">

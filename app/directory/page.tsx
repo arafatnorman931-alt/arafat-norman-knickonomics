@@ -41,7 +41,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
         <label className="text-sm">Career history<select name="stats" defaultValue={stats} className={control}><option value="">Any</option><option value="yes">On file</option></select></label>
         <div className="col-span-2 flex items-center gap-3 md:col-span-6"><button type="submit" className={submit}>Find players</button><a href="/directory" className="inline-flex min-h-11 items-center px-2 text-sm underline underline-offset-4">Reset</a></div>
       </form>
-      <p role="status" className="mt-6 text-sm text-slate-300">{all.length.toLocaleString('en-US')} {all.length === 1 ? 'player' : 'players'}{(team || pos) ? '. Some players who debuted after 2009–10 have no team or position on file, so they can be missing here' : ''}.</p>
+      <p role="status" className="mt-6 text-sm text-slate-300">{all.length.toLocaleString('en-US')} {all.length === 1 ? 'player' : 'players'}{(team || pos) ? '. A few players who never got into a game have no team or position on file' : ''}.</p>
       {rows.length === 0 ? <p className="mt-4 rounded-2xl border border-white/15 p-6 text-slate-300">No player matches. Check the spelling or remove a filter.</p> : (
         <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((p) => (

@@ -41,8 +41,8 @@ export function archiveColumns(id, bio, span, live) {
   const b = bio[id]
   if (!b) return { years: '', pos: live?.pos ?? '', teams: live?.team ?? '', aka: [], pts: 0 }
   const s = span.get(String(id))
-  // The archive ends in 2009–10, so only careers that clearly ended before then get a last year.
-  const years = !s ? '' : s.to <= 2008 && !live ? (s.from === s.to ? label(s.from) : `${s.from - 1}–${s.to}`) : `Debut ${label(s.from)}`
+  // Every season is on file, so anyone not on a roster now has a first and a last year.
+  const years = !s ? '' : live ? `Debut ${label(s.from)}` : s.from === s.to ? label(s.from) : `${s.from - 1}–${s.to}`
   return { years, pos: live?.pos || b.pos || '', teams: [...new Set([live?.team, ...[...b.teams].reverse()].filter(Boolean))].join(' '), aka: b.aka ? [b.aka] : [], pts: s?.pts ?? 0 }
 }
 

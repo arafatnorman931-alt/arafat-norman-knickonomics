@@ -38,10 +38,10 @@ export default function ValueIndexPage() {
           <li>Players need {MIN_SHARE * 100}% of their team’s games and {MIN_MINUTES} minutes a game. Early in a season, small samples move ranks a lot, and injured stars can be missing or low.</li>
           <li>Several inputs overlap. Box plus/minus and value over replacement are built from the same box score as production.</li>
           <li>{CURRENT.length - PAID} rated players have no listed salary. They get a performance score only.</li>
-          <li>Careers cover {CAREERS.length} players who started in 1977–78 or later and played {CAREER_MIN_GAMES} games by 2009–10. Seasons after that are missing, so LeBron James, Dwyane Wade and others are rated on part of their careers.</li>
+          <li>Careers cover {CAREERS.length} players who started in 1977–78 or later and played {CAREER_MIN_GAMES} games by 2025–26. Active players are rated on their careers so far.</li>
           <li>Steals and blocks miss much of what makes a good defender.</li>
         </ul>
-        <p className="mt-4 text-xs text-slate-400">Sources: <Src s={M.statsSource} />, <Src s={M.paySource} />, <Src s={{ label: 'DatabaseBasketball archive', url: 'https://www.databasebasketball.com/stats_download.htm' }} />. The index is ABO’s own. The <a href="/analytics-lab" className="underline underline-offset-4">Analytics Lab</a> has a separate, simpler ABO Index with a different formula, so its numbers will not match.</p>
+        <p className="mt-4 text-xs text-slate-400">Sources: <Src s={M.statsSource} />, <Src s={M.paySource} />, <Src s={{ label: 'DatabaseBasketball archive', url: 'https://www.databasebasketball.com/stats_download.htm' }} />, <Src s={{ label: 'SportsDataverse box scores', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }} />. The index is ABO’s own. The <a href="/analytics-lab" className="underline underline-offset-4">Analytics Lab</a> has a separate, simpler ABO Index with a different formula, so its numbers will not match.</p>
       </section>
     </main>
   )

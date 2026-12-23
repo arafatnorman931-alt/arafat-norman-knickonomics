@@ -11,11 +11,26 @@ What is on file is counted in [DATA_COVERAGE.md](DATA_COVERAGE.md).
 ```
 git clone https://github.com/briandk/2009-nba-data /tmp/archive
 node --import ./scripts/lib/register.mjs scripts/import-archive.mjs --dir /tmp/archive/data
+python3 scripts/build-modern.py --dir /tmp/sdv   # seasons after 2009–10, see below
 pnpm build:players
+node --import ./scripts/lib/register.mjs scripts/calibrate-awards.mjs
 node --import ./scripts/lib/register.mjs scripts/coverage-report.mjs
 pnpm test
 ```
 The import gives the same output every time, so git history is the backup: to recover, revert the data commit or run the steps above.
+
+## Seasons from 2010–11 on
+`scripts/build-modern.py` adds up box scores from [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data/releases) (hoopR NBA data, CC BY 4.0). Download into one folder, by season:
+- `espn_nba_player_boxscores/player_box_YYYY.parquet` as `pYYYY.parquet` (2002 on)
+- `espn_nba_player_season_stats/player_season_stats_YYYY.parquet` as `psYYYY.parquet` (2010 on)
+- `espn_nba_player_core/player_core_YYYY.parquet` and `espn_nba_draft/draft_YYYY.parquet`
+- `nba/crosswalk/parquet/nba_player_crosswalk_YYYY.parquet` from the hoopR-nba-data repository as `cwYYYY.parquet`
+
+When a season ends, download again and run with `--last` set to its end year. Add the date of each new NBA Cup final to `CUP`.
+
+Checks made on 2026-12-23: 439 of 441 player seasons in 2009–10 equal the older archive in every count; 293 of 300 tracked shooting seasons equal Basketball-Reference and the rest are within two; published career totals for LeBron James, Kobe Bryant and Dirk Nowitzki match; all 14 official 50–40–90 seasons are found.
+
+**Open question.** The CC BY 4.0 license is given by the people who collected the data. They collected it from ESPN, and ESPN has not given ABO permission itself. Individual statistics are facts, but the owner should know this before relying on it commercially.
 
 ## Sources for 2010–11 onward, reviewed 2026-12-22
 | Source | Finding |
