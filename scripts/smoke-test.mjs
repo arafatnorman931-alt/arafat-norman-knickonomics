@@ -32,6 +32,7 @@ const PAGES = [
   { path: '/team-salary', text: 'Team Salary' },
   { path: '/unfulfilling-salaries', text: 'Unfulfilling Salaries' },
   { path: '/unfulfilling-salaries/john-wall-2017', text: 'The Financial Damage' },
+  { path: '/roster-builder', text: 'Build Your Own Roster' },
   { path: '/contracts', text: 'NBA contracts and the salary cap' },
   { path: '/compare', text: null },
   { path: '/simulator', text: null },
@@ -341,6 +342,20 @@ try {
           if (wide > 1) fail(`${path} (${vp.name}): ${v} is ${wide}px too wide`)
         }
       }
+      await page.goto(BASE + '/roster-builder', { waitUntil: 'networkidle' })
+      for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Add / }).first().click()
+      if (!(await page.getByText(/^projected, /).isVisible())) fail(`Roster builder (${vp.name}): no projection after six picks`)
+      await page.reload({ waitUntil: 'networkidle' })
+      if ((await page.getByRole('button', { name: /^Remove / }).count()) !== 6) fail(`Roster builder (${vp.name}): the roster was not saved`)
+      await page.getByRole('button', { name: 'Reset team' }).click()
+      await page.getByRole('button', { name: 'Realistic GM mode' }).click()
+      const boxes = page.locator('fieldset')
+      await boxes.nth(0).getByRole('checkbox').first().check(); await boxes.nth(1).getByRole('checkbox').last().check()
+      await page.getByRole('button', { name: 'Make this trade' }).click()
+      if (!(await page.getByText(/^1\. Traded /).isVisible())) fail(`Roster builder (${vp.name}): trade was not made`)
+      await page.getByRole('button', { name: 'Undo last' }).click()
+      if (await page.getByText(/^1\. Traded /).count()) fail(`Roster builder (${vp.name}): undo failed`)
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Roster builder (${vp.name}): too wide`)
       await page.goto(BASE + '/player-salary', { waitUntil: 'networkidle' })
       await page.getByRole('searchbox', { name: 'Find a player' }).fill('dončić')
       await page.locator('main section summary').first().click()

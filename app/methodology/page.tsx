@@ -223,6 +223,18 @@ export default function MethodologyPage() {
         <p className="mt-2">To be rated, a player needs 25% of his team’s games, 10 minutes a game and a listed salary. Limits: part-season results are compared with full-season salaries by share, so early numbers move a lot. BPM measures defense only roughly. Missed games lower value whatever the reason. The model has not been tested on past seasons, because full past salary lists are not on file.</p>
       </Section>
 
+      <Section id="roster" title="Build Your Own Roster">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Minutes: 240 a game are shared by each player’s usual minutes. Starters get 15% more, nobody plays over 38, and nobody goes more than 35% above his usual load. Leftover minutes go to a replacement player (BPM −2).</li>
+          <li>Each player’s BPM is pulled toward −2 by mixing in 300 minutes of backup play, so a few hot games count for less.</li>
+          <li>Point difference per game = 4.65 + 1.378 × the minutes-weighted total. That line was fitted to the 30 real teams on 23 December 2026. It matched their point differences closely (correlation 0.97, typical miss 1.5 points) for the same games it was fitted to, so it has not been tested on future games.</li>
+          <li>Wins = 41 + 2.7 × point difference, from 4 to 78. The range shown is 3 points either way.</li>
+          <li>Everyone is assumed healthy. Fit, coaching and how players share the ball are not modeled.</li>
+          <li>GM mode checks: 15-player limit, cap room, taking back up to 125% plus $250,000 in a trade, 100% above the first apron, no combining salaries above the second apron, the mid-level exceptions, minimum signings, and the hard caps some moves trigger. Luxury tax uses the team’s real repeat-taxpayer status.</li>
+          <li>Left out: the other team’s side of a trade, draft picks, no-trade clauses, sign-and-trades, the bi-annual exception, trade exceptions, buyouts, spreading out waived pay, and the larger matching allowance for smaller contracts.</li>
+        </ul>
+      </Section>
+
       <Section id="finesse" title="Unfulfilling Salaries and the ABO Finesse Index">
         <p>A higher Finesse Index means a contract paid more than the basketball it got back. It says nothing about honesty or effort.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">

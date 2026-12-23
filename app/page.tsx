@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <ul className="grid gap-3 md:grid-cols-3">
           {[
             { title: 'Player Salary', href: '/player-salary', detail: 'Every salary ranked, and who gives the most back for it', icon: Wallet },
-            { title: 'Team Salary', href: '/team-salary', detail: 'Payrolls, the cost of a win and the price of a championship', icon: Landmark },
+            { title: 'Team Salary', href: '/team-salary', detail: 'Payrolls, the cost of a win, and a team you build yourself', icon: Landmark },
             { title: 'Unfulfilling Salaries', href: '/unfulfilling-salaries', detail: 'Contracts that paid far more than they got back, and the story of each', icon: TrendingDown },
           ].map(({ title, href, detail, icon: Icon }) => (
             <li key={href}>

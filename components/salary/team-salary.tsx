@@ -37,6 +37,7 @@ export function TeamSalary({ teams, titles, names, colors, meta }: TeamSalaryPro
   const current = teams.find((t) => t.team === team)!
   return (
     <div className="grid gap-6">
+      <Link href="/roster-builder" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--team-accent)] bg-slate-950/80 px-5 py-3 hover:bg-slate-900"><span><span className="block font-semibold">Build Your Own Roster</span><span className="block text-sm text-slate-300">Play the cap, or run a real team under real rules</span></span><span aria-hidden="true">›</span></Link>
       <Tabs tabs={VIEWS} value={view} onChange={pick} label="Team salary views" />
       <section className={panel} aria-labelledby="ts-h">
         <h2 id="ts-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>{VIEWS.find((v) => v[0] === view)![1]}</h2>

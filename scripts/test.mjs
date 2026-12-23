@@ -401,6 +401,35 @@ test('every researched contract has sources, sane numbers and no division by zer
 })
 test('games for another team after a release never count toward the contract', () => { const n = fd.bySlug('joakim-noah-2016'); eq(n.games, 53); eq(n.zero.seasons, 2) })
 test('underpaid seasons really are above pay, one row per player and season', () => { ok(UNDERPAID.length >= 10); ok(UNDERPAID.every((u) => u.value >= 1.5 * u.salary)); eq(new Set(UNDERPAID.map((u) => u.id + u.season)).size, UNDERPAID.length) })
+const rm = await import('../lib/roster/model.ts')
+const rd = await import('../lib/roster/data.ts')
+const RL = { cap: 100e6, tax: 121e6, apron1: 127e6, apron2: 134e6, floor: 90e6 }
+const pays = { a: 20e6, b: 10e6, c: 24e6, d: 29e6, e: 26e6, m: 2e6, t: 6e6, f: 14e6 }, payOf = (id) => pays[id]
+const gmAt = (payroll, more = {}) => ({ payroll, ids: ['a', 'b'], dead: [], hardCap: null, usedException: false, ...more })
+test('trade rules: 125% below the first apron with a hard cap, 100% above it, no combining above the second', () => {
+  const v = rm.trade(gmAt(110e6), RL, payOf, ['a'], ['c']); ok(v.ok && v.next.hardCap === RL.apron1 && v.next.payroll === 114e6, JSON.stringify(v))
+  ok(!rm.trade(gmAt(110e6), RL, payOf, ['a'], ['d']).ok, 'over 125%')
+  ok(rm.trade(gmAt(85e6), RL, payOf, ['b'], ['c']).ok, 'cap room')
+  ok(!rm.trade(gmAt(126e6), RL, payOf, ['a'], ['c']).ok, 'first apron')
+  ok(!rm.trade(gmAt(140e6), RL, payOf, ['a', 'b'], ['e']).ok, 'second apron'); ok(rm.trade(gmAt(130e6), RL, payOf, ['a', 'b'], ['e']).ok, 'combining below it')
+  ok(!rm.trade(gmAt(110e6, { hardCap: 113e6 }), RL, payOf, ['a'], ['c']).ok, 'hard cap')
+})
+test('signing rules follow cap room, exceptions, aprons and the 15-player limit', () => {
+  eq(rm.sign(gmAt(70e6), RL, payOf, 'c').way, 'room'); eq(rm.sign(gmAt(105e6), RL, payOf, 'f').way, 'full'); eq(rm.sign(gmAt(127.5e6), RL, payOf, 't').way, 'taxpayer'); eq(rm.sign(gmAt(140e6), RL, payOf, 'm').way, 'minimum')
+  ok(!rm.sign(gmAt(140e6), RL, payOf, 't').ok); ok(!rm.sign(gmAt(105e6), RL, payOf, 'c').ok); ok(!rm.sign(gmAt(105e6, { usedException: true }), RL, payOf, 't').ok)
+  ok(!rm.sign(gmAt(70e6, { ids: Array(15).fill('x') }), RL, payOf, 'm').ok)
+})
+test('waived pay stays on the books and saved moves replay to the same team', () => {
+  const g = rm.waive(gmAt(110e6), 'a'); eq([g.payroll, g.ids, g.dead], [110e6, ['b'], ['a']])
+  const r = rm.replay(gmAt(110e6), [{ kind: 'trade', out: ['a'], in: ['c'] }, { kind: 'waive', id: 'zzz' }], RL, payOf); eq(r.done.length, 1); eq(r.gm.ids, ['b', 'c'])
+})
+test('win projections: minutes add to 240, stay under 38, track the 30 real teams', () => {
+  eq(rd.REAL.length, 30)
+  const byId = new Map(rd.POOL.map((p) => [p.id, p])), errs = []
+  for (const t of rd.REAL) { const p = rm.project(t.ids.map((id) => byId.get(id))); ok(Math.abs(p.mins.reduce((a, b) => a + b, 0) + p.filled - 240) < 0.01 && Math.max(...p.mins) <= 38.0001, t.team); if (t.w + t.l > 5) errs.push(p.net - t.diff) }
+  if (errs.length === 30) ok(Math.sqrt(errs.reduce((a, e) => a + e * e, 0) / 30) < 4, 'projection has drifted from real results')
+  const all = [...rd.POOL].filter((p) => p.bpm !== null && p.games > 10).sort((a, b) => b.bpm - a.bpm); ok(rm.project(all.slice(0, 10)).wins > rm.project(all.slice(-10)).wins + 30)
+})
 test('65-game check', () => eq([pmodel.gamesEligibility(28, 29).status, pmodel.gamesEligibility(14, 29).status, pmodel.gamesEligibility(4, 29).status], ['ok', 'risk', 'out']))
 test('ranking history: real dated snapshots in order, and movement needs an earlier day', () => {
   const d = store.HISTORY.map((x) => x.date)

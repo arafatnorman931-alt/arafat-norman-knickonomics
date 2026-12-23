@@ -20,6 +20,7 @@ export const NAV_LINKS = [
   { href: '/player-salary', label: 'Player Salary', desktop: false },
   { href: '/team-salary', label: 'Team Salary', desktop: false },
   { href: '/unfulfilling-salaries', label: 'Unfulfilling Salaries', desktop: false },
+  { href: '/roster-builder', label: 'Roster Builder', desktop: false },
   { href: '/contracts', label: 'Contracts', desktop: false },
   { href: '/compare', label: 'Compare', desktop: false },
   { href: '/players', label: 'Players', desktop: true },
