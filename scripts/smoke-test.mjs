@@ -170,6 +170,19 @@ try {
       await page.waitForTimeout(2600)
       const ring = await page.locator('[aria-label*="framed by a black mamba"]').count()
       if (ring !== 1) fail(`Breakers (${vp.name}): Black Mamba frame did not complete`)
+      if (!process.env.HARNESS) {
+        const profile = page.locator('#breaker-profile')
+        await page.getByRole('button', { name: /Michael Jordan/ }).last().click()
+        await profile.getByText('1986–87 to 1990–91').first().waitFor()
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        if (wide > 1) fail(`Breakers (${vp.name}): Jordan's page is ${wide}px wider than the screen`)
+        await profile.getByRole('button', { name: 'PER', exact: true }).click()
+        if (!(await profile.locator('[aria-live="polite"]').first().textContent()).includes('31.7')) fail(`Breakers (${vp.name}): Jordan's peak PER should read 31.7`)
+        await profile.locator('svg[role="img"]').first().focus()
+        await page.keyboard.press('ArrowRight')
+        if ((await profile.locator('[aria-live="polite"]').first().textContent()).includes('31.7')) fail(`Breakers (${vp.name}): arrow keys did not move the chart`)
+        for (const n of ['Karl Malone', 'John Stockton', 'Joel Embiid']) if (!(await page.getByRole('button', { name: new RegExp(n) }).count())) fail(`Breakers (${vp.name}): ${n} is missing`)
+      }
       await page.close()
     }
     if (!process.env.HARNESS) {

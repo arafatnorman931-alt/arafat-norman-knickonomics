@@ -11,6 +11,7 @@ import { AWARDS } from '@/lib/awards/types'
 import { championSeasons } from '@/lib/champions'
 import { franchiseAbbr } from '@/lib/media'
 import { usd } from '@/lib/payroll'
+import type { SeasonPoint } from '@/lib/breakers/data'
 import { CURRENT_CAP_SEASON, capShare, toCurrentCapDollars } from '@/lib/salary-cap'
 import { fmtPct, pctOf, ppg } from '@/lib/shooting/core'
 import { historySeasons } from '@/lib/shooting/history'
@@ -22,13 +23,16 @@ const TIERS: { id: BreakerPlayer['tier']; label: string }[] = [
   { id: 'star', label: 'Stars' },
 ]
 
-function EraDetails({ player, era }: { player: BreakerPlayer; era: Era | undefined }) {
+function EraDetails({ player, era, seasons }: { player: BreakerPlayer; era: Era | undefined; seasons: SeasonPoint[] }) {
   const shooting = useMemo(() => historySeasons(), [])
-  if (!era) return <p className="text-sm text-slate-400">No season eras defined for {player.name} yet.</p>
+  if (!era) return <p className="text-sm text-slate-400">No era banners for {player.name} yet. His seasons are charted below.</p>
   if (!era.season) {
     return <p className="text-sm text-slate-300">{era.label}{era.jersey ? ` · jersey No. ${era.jersey}` : ''}. Season-level data for this era is not in the database yet.</p>
   }
   const row = shooting.find((r) => r.playerId === player.id && r.season === era.season)
+  // Seasons outside the tracked shooters come from the archive.
+  const past = row ? undefined : seasons.find((s) => s.season === era.season)
+  const share = (m: number, a: number) => fmtPct(a > 0 ? m / a : null)
   const title = championSeasons.find((s) => s.season === era.season && s.players.some((p) => p.id === player.id))
   const rosterEntry = title?.players.find((p) => p.id === player.id)
   const awards = AWARD_VOTES.filter((v) => v.season === era.season).flatMap((v) => {
@@ -39,9 +43,9 @@ function EraDetails({ player, era }: { player: BreakerPlayer; era: Era | undefin
   const items: [string, string][] = [
     ['Season', `${era.season} · ${era.team}`],
     ['Jersey', jersey ? `No. ${jersey}` : 'Not in database'],
-    ['Games', row ? String(row.g) : 'Not in database'],
-    ['Points per game', row && ppg(row) !== null ? ppg(row)!.toFixed(1) : 'Not in database'],
-    ['FG / 3P / FT', row ? `${fmtPct(pctOf(row, 'fg'))} / ${fmtPct(pctOf(row, 'tp'))} / ${fmtPct(pctOf(row, 'ft'))}` : 'Not in database'],
+    ['Games', row ? String(row.g) : past ? String(past.g) : 'Not in database'],
+    ['Points per game', row && ppg(row) !== null ? ppg(row)!.toFixed(1) : past?.pts != null ? past.pts.toFixed(1) : 'Not in database'],
+    ['FG / 3P / FT', row ? `${fmtPct(pctOf(row, 'fg'))} / ${fmtPct(pctOf(row, 'tp'))} / ${fmtPct(pctOf(row, 'ft'))}` : past ? `${share(past.shooting[0], past.shooting[1])} / ${share(past.shooting[2], past.shooting[3])} / ${share(past.shooting[4], past.shooting[5])}` : 'Not in database'],
     ['Salary', rosterEntry?.salary != null ? usd.format(rosterEntry.salary) : 'Not in database'],
     ['Cap share', rosterEntry?.salary != null && capShare(rosterEntry.salary, era.season) !== null ? `${(capShare(rosterEntry.salary, era.season)! * 100).toFixed(1)}% ≈ ${usd.format(toCurrentCapDollars(rosterEntry.salary, era.season)!)} in ${CURRENT_CAP_SEASON} cap $` : 'Not in database'],
     ['Contract', 'Not in database'],
@@ -79,7 +83,7 @@ function CurrentSeason({ id }: { id: string }) {
   )
 }
 
-function PlayerProfile({ player }: { player: BreakerPlayer }) {
+function PlayerProfile({ player, seasons }: { player: BreakerPlayer; seasons: SeasonPoint[] }) {
   const [eraId, setEraId] = useState(player.eras[0]?.id)
   const [mamba, setMamba] = useState(false)
   useEffect(() => {
@@ -109,7 +113,7 @@ function PlayerProfile({ player }: { player: BreakerPlayer }) {
           ))}
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className={`grid gap-4 ${player.eras.length ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]' : ''}`}>
         <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4">
           <h2 id="breaker-name" className="text-2xl font-bold">{player.name}</h2>
           <p className="text-sm text-slate-400">{player.headline}{player.nickname ? ` · “${player.nickname}”` : ''}</p>
@@ -139,17 +143,17 @@ function PlayerProfile({ player }: { player: BreakerPlayer }) {
           {pending.length > 0 && <p className="mt-3 text-xs text-slate-500">{pending.length} fact{pending.length === 1 ? '' : 's'} awaiting verification (not shown).</p>}
           {player.jerseys.length > 0 && <p className="mt-2 text-xs text-slate-400">Jersey numbers: {player.jerseys.map((j) => j.number).join(', ')}</p>}
         </section>
-        <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4">
+        {player.eras.length > 0 && <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4">
           <h3 className="mb-3 font-semibold">{era ? era.label : 'Career eras'}</h3>
-          <EraDetails player={player} era={era} />
-        </section>
+          <EraDetails player={player} era={era} seasons={seasons} />
+        </section>}
       </div>
       <CurrentSeason id={player.id} />
     </article>
   )
 }
 
-export function AnalyticBreakers() {
+export function AnalyticBreakers({ history = {}, stats = {} }: { history?: Record<string, React.ReactNode>; stats?: Record<string, SeasonPoint[]> }) {
   const [slug, setSlug] = useState(BREAKERS[0].slug)
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get('player')
@@ -166,7 +170,7 @@ export function AnalyticBreakers() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div id="breaker-profile" className="scroll-mt-20"><PlayerProfile player={player} /></div>
+      <div id="breaker-profile" className="scroll-mt-20"><PlayerProfile player={player} seasons={stats[player.slug] ?? []} />{history[player.slug]}</div>
 
       {TIERS.map((tier) => (
         <section key={tier.id} aria-labelledby={`tier-${tier.id}`}>
