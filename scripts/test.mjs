@@ -424,6 +424,12 @@ test('archive: All-Star selections survive misspelled source codes', () => {
   ok(n('Karl Malone') === 13 && hist.factsFor(idFor('Karl Malone')).every((f) => f.kind !== 'All-Star' || f.title.startsWith('At least 13')), 'minimum wording')
   for (const [id] of hist.INDEX.map((p) => [p.id])) { const b = hist.bioOf(id), r = hist.rowsOf(id); if (b?.stars.length && b.stars[0] < r[0].end) throw new Error('All-Star before his debut: ' + hist.nameOf(id)) }
 })
+test('archive: every team code has a name, and a name with a loose comma keeps its seasons', () => {
+  for (const r of hist.ROWS) if (r.team !== 'TOT' && !hist.TEAM_NAMES[r.team]) throw new Error('unknown team ' + r.team)
+  for (const p of hist.INDEX) for (const t of hist.bioOf(p.id)?.teams ?? []) if (!hist.TEAM_NAMES[t]) throw new Error(`${p.name}: unknown team ${t}`)
+  eq(hist.bioOf(idFor('Tim Duncan')).teams, ['SAS'])
+  eq(hist.rowsOf(idFor('Mike Conley'), 0).map((r) => [r.end, r.team, r.g, r.pts]), [[2008, 'MEM', 53, 498], [2009, 'MEM', 82, 895], [2010, 'MEM', 80, 959]])
+})
 test('archive: PER is scaled to 15 and lands on well-known peak seasons', () => {
   const per = (n, y) => hist.advancedOf(hist.rowsOf(idFor(n), 0).find((r) => r.end === y)).per
   for (const [n, y, v] of [['Michael Jordan', 1988, 31.7], ['LeBron James', 2009, 31.7], ["Shaquille O'Neal", 2000, 30.6], ['Tracy McGrady', 2003, 30.3]]) ok(Math.abs(per(n, y) - v) < 0.3, `${n} ${y}: ${per(n, y)}`)

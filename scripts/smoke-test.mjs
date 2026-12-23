@@ -145,7 +145,10 @@ try {
       // Images: logos/headshots should load from the NBA CDN (warn only: the CDN is outside our control).
       const loaded = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth > 0).length)
       const total = await page.evaluate(() => document.images.length)
-      const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length)
+      // A refused image is swapped for its fallback a moment after the browser reports it, so allow for that.
+      const countBroken = () => page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length)
+      let broken = await countBroken()
+      for (let i = 0; broken > 0 && i < 20; i++) { await page.waitForTimeout(250); broken = await countBroken() }
       const sample = await page.evaluate(() => [...document.images].filter((i) => i.getClientRects().length > 0).slice(0, 2).map((i) => `${i.currentSrc || i.src} loading=${i.loading} complete=${i.complete} w=${i.naturalWidth} top=${Math.round(i.getBoundingClientRect().top)}`).join(' | '))
       notices.push(`50–40–90 (${vp.name}): ${loaded}/${total} images loaded, ${broken} broken; CDN requests ${cdnRequests}, responses ${JSON.stringify(cdn)}, failures ${JSON.stringify([...cdnFailures])}; visible sample: ${sample}`)
       if (broken > 0) fail(`50–40–90 (${vp.name}): ${broken} broken images were not replaced by fallbacks`)

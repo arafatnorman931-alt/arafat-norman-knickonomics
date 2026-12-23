@@ -17,20 +17,24 @@ export function parseCsv(text) {
   const [head, ...lines] = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim())
   const cells = (l) => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) ?? []).map((c) => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"').trim())
   const keys = cells(head)
-  return lines.map((l) => { const c = cells(l); return Object.fromEntries(keys.map((k, i) => [k, c[i] ?? ''])) })
+  // "Conley, Jr." was exported with a loose comma, which pushes every later column one place right.
+  return lines.map((l) => { const c = cells(l); if (keys[4] === 'team' && c[4] === 'Jr.') c.splice(4, 1); return Object.fromEntries(keys.map((k, i) => [k, c[i] ?? ''])) })
 }
+/** Codes the archive uses in a few rows → the code it uses for the same team everywhere else. */
+const TEAM_FIXES = { SAN: 'SAS', NEW: 'NJN', NOR: 'NOH', SL1: 'ST1', PHW: 'PH1' }
+const teamCode = (t) => { const c = t.toUpperCase(); return TEAM_FIXES[c] ?? c }
 const num = (v) => (/^-?\d+$/.test(v ?? '') ? Number(v) : 0)
 
 /** One archive line → [end, phase, team, g, min, pts, trb, ast, stl, blk, tov, fg, fga, tp, tpa, ft, fta, oreb, drb, pf] */
 export function toRow(r, phase) {
   const end = num(r.year) + 1
   const kept = (k, v) => (end >= TRACKED[k] ? num(v) : null)
-  return [end, phase, r.team.toUpperCase(), num(r.gp), kept('min', r.minutes) || null, num(r.pts), kept('trb', r.reb), num(r.asts), kept('stl', r.stl), kept('blk', r.blk), kept('tov', r.turnover), num(r.fgm), num(r.fga), kept('tp', r.tpm), kept('tp', r.tpa), num(r.ftm), num(r.fta), kept('oreb', r.oreb), kept('drb', r.dreb), num(r.pf)]
+  return [end, phase, teamCode(r.team), num(r.gp), kept('min', r.minutes) || null, num(r.pts), kept('trb', r.reb), num(r.asts), kept('stl', r.stl), kept('blk', r.blk), kept('tov', r.turnover), num(r.fgm), num(r.fga), kept('tp', r.tpm), kept('tp', r.tpa), num(r.ftm), num(r.fta), kept('oreb', r.oreb), kept('drb', r.dreb), num(r.pf)]
 }
 /** Points must equal 2 × field goals + threes + free throws, and makes can never exceed attempts. */
 export const valid = (r) => r[3] > 0 && r[11] <= r[12] && r[15] <= r[16] && (r[13] ?? 0) <= (r[14] ?? 0) && r[5] === 2 * r[11] + (r[13] ?? 0) + r[15]
 
-export function buildArchive({ regular, playoffs, players, draft, allstar, ids, names, typos = {} }) {
+export function buildArchive({ regular, playoffs, players, draft, allstar, ids, names, teamCodes, typos = {} }) {
   const idOf = (r) => { const code = r.ilkid.toUpperCase(); return ids[code === 'SMITHCH01' && num(r.year) > 1997 ? 'SMITHCH03' : code] }
   const nba = (r) => r.leag !== 'A'
   const out = new Map(), teams = new Map(), unmatched = new Set()
@@ -78,11 +82,13 @@ export function buildArchive({ regular, playoffs, players, draft, allstar, ids, 
       w: num(p?.weight) || old.w || null,
       college: clean(p?.college) ?? old.college ?? null,
       born: born && !/^(0|1[0-8]|2)/.test(born) ? born : old.born ?? null,
-      draft: d && num(d.draft_round) ? [num(d.draft_year), num(d.draft_round), num(d.selection), d.team.toUpperCase()] : old.draft ?? null,
+      draft: d && num(d.draft_round) ? [num(d.draft_year), num(d.draft_round), num(d.selection), teamCode(d.team)] : old.draft ?? null,
       teams: seen, // The archive lists one star before his first season; nobody can be picked before his debut.
       stars: [...(stars.get(id) ?? [])].filter((y) => y >= Math.min(...out.get(String(id)).map((r) => r[0]))).sort((a, b) => a - b),
     }
   }
+  const known = new Set([...teamCodes, 'TOT'])
+  for (const [id, rows] of out) for (const t of [...rows.map((r) => r[2]), ...bio[id].teams]) if (!known.has(t)) throw new Error(`unknown team code ${t} for player ${id}`)
   for (const id of out.keys()) if (!names.has(id)) throw new Error('archive maps to an ID outside the player list: ' + id)
   return { rows: out, bio, invalid, unmatched: [...unmatched].sort() }
 }
@@ -94,7 +100,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const csv = (f) => parseCsv(readFileSync(`${dir}/${f}.csv`, 'utf8'))
   const { matched, reviewed, allStarTypos } = JSON.parse(readFileSync(root + 'data/careers/archive-ids.json', 'utf8'))
   const names = new Map(JSON.parse(readFileSync(root + 'data/players/nba-list.json', 'utf8')).players.map(([id, n]) => [String(id), n]))
-  const { rows, bio, invalid, unmatched } = buildArchive({ regular: csv('player_regular_season'), playoffs: csv('player_playoffs'), players: csv('players'), draft: csv('draft'), allstar: csv('player_allstar'), ids: { ...matched, ...reviewed }, names, typos: allStarTypos })
+  const { rows, bio, invalid, unmatched } = buildArchive({ regular: csv('player_regular_season'), playoffs: csv('player_playoffs'), players: csv('players'), draft: csv('draft'), allstar: csv('player_allstar'), ids: { ...matched, ...reviewed }, names, typos: allStarTypos, teamCodes: csv('teams').map((t) => t.team) })
   const all = [...rows.values()].flat()
   const span = (phase) => { const y = all.filter((r) => r[1] === phase).map((r) => r[0]); return [Math.min(...y), Math.max(...y)] }
   const reportPath = root + 'data/careers/archive-report.json'
