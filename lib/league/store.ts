@@ -17,6 +17,7 @@ export type LeagueRow = {
   g: number; gs: number | null; startShare: number | null; mp: number
   pts: number; trb: number; drb: number; ast: number; stl: number; blk: number; tov: number; tp: number; fga: number; fta: number
   fgT: number; fgaT: number; tpT: number; tpaT: number; ftT: number; ftaT: number; ptsT: number
+  trbT?: number | null; astT?: number | null; stlT?: number | null; blkT?: number | null; tovT?: number | null; mpT?: number | null
   per?: number | null; ts?: number | null; dws?: number | null; obpm?: number | null; dbpm?: number | null; bpm?: number | null; vorp?: number | null
   rookie: boolean; salary: number | null; injury: Injury | null
 }

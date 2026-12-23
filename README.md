@@ -72,7 +72,7 @@ statements mark them unavailable rather than inventing them.
 | 50–40–90 makes/attempts | Basketball-Reference player pages (retrieved Dec 2026); official seasons per Wikipedia's 50–40–90 club list |
 | Seasons from 2010–11, newer players' details, game highs since 2001–02 | [SportsDataverse hoopR NBA data](https://github.com/sportsdataverse/hoopR-nba-data), CC BY 4.0; `scripts/build-modern.py`, steps in `docs/history-data.md` |
 | Careers, heights, drafts, All-Stars, all-time leaders to 2009–10 | [DatabaseBasketball](https://www.databasebasketball.com/stats_download.htm), free reuse with credit; import steps in `docs/history-data.md` |
-| Current-season totals (daily) | Basketball-Reference season totals, NBA.com stats as fallback |
+| Current-season player stats (daily) | [SportsDataverse hoopR NBA box scores](https://github.com/sportsdataverse/hoopR-nba-data), CC BY 4.0; `scripts/update-season.mjs` |
 | Logos, headshots, player IDs | NBA.com image CDN and player index |
 
 ## Project structure
@@ -119,7 +119,8 @@ scripts/
   test.mjs                   Data/calculation tests (pnpm test)
   smoke-test.mjs             Browser smoke tests, phone + desktop (CI)
 .github/workflows/
-  update-stats.yml         Daily data update (commits only validated data)
+  daily-stats.yml          Every current player's stats, each morning
+  update-stats.yml         Headshot IDs; its stats steps stay off (commits only validated data)
   ci.yml                   Tests, type check, production build, smoke tests on every PR
 ```
 
@@ -161,7 +162,9 @@ facts never reach a prompt) and prints the generation plan and credit estimate. 
 
 ## Automatic updates
 
-`.github/workflows/update-stats.yml` runs every morning (and on demand from the Actions tab → *Update stats* →
+`.github/workflows/daily-stats.yml` refreshes every current player each morning from open box scores (free, no key). Steps and checks: `docs/live-data.md`.
+
+The older `.github/workflows/update-stats.yml` runs every morning (and on demand from the Actions tab → *Update stats* →
 *Run workflow*). It fetches current-season totals, validates them (150+ players, makes ≤ attempts, points reconcile
 exactly, no collapse in player count), runs the test suite, and commits `data/` only if everything passes. If every
 source fails, nothing is committed and the site keeps the last verified snapshot. Free sources only; no API keys.

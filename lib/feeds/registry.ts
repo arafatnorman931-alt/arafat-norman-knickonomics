@@ -34,17 +34,18 @@ export function stateOf(feedId: string, now: number, hours = 30, hasData = true)
 const OPEN = 'Feed terms allow public display and storage'
 const SR = 'Source linked. Sports Reference limits bulk reuse; automatic collection stays off without permission'
 const OFF = 'Not scheduled: automatic refresh is off until the live feed is connected'
-const perm = (s: Src) => (/BALLDONTLIE/.test(s.label) ? OPEN : SR)
+const perm = (s: Src) => (/BALLDONTLIE/.test(s.label) ? OPEN : /CC BY/.test(s.label) ? 'CC BY 4.0, reuse with credit' : /^ABO/.test(s.label) ? 'Original ABO calculation' : SR)
 const teamsIn = (rows: { team: string }[]) => new Set(rows.map((r) => r.team)).size
 
 export function categories(now: number, probe: LiveProbe | null = null): Category[] {
   const on = status.feeds
   const auto = (id: string, when: string) => (on[id]?.ok ? when : OFF)
-  const afterGames = 'After completed games (checked every 30 minutes)'
+  const afterGames = 'Every morning, with the games of the night before'
   const scores: State = !probe || !probe.configured ? 'unavailable' : probe.scores.ok ? 'live' : probe.scores.fetchedAt ? 'delayed' : 'unavailable'
   const plan = (needs: string) => (probe?.configured && (probe.tier === 'goat' || probe.tier === needs) ? scores : 'unavailable') as State
   const feedSrc = { label: 'BALLDONTLIE NBA API', url: 'https://nba.balldontlie.io/' }
-  const box = { state: stateOf('player-stats', now), updated: CURRENT.updatedAt, source: CURRENT.source, players: LEAGUE_ROWS.length, teams: teamsIn(LEAGUE_ROWS), permission: perm(CURRENT.source) }
+  // Refreshed once a day, so never called live.
+  const box = { state: 'delayed' as State, updated: CURRENT.updatedAt, source: CURRENT.source, players: LEAGUE_ROWS.length, teams: teamsIn(LEAGUE_ROWS), permission: perm(CURRENT.source) }
   const salaried = LEAGUE_ROWS.filter((r) => r.salary !== null).length
   const live = { updated: probe?.scores.fetchedAt ?? null, source: feedSrc, permission: OPEN }
   return [
@@ -54,7 +55,7 @@ export function categories(now: number, probe: LiveProbe | null = null): Categor
     { id: 'standings', label: 'Standings', page: '/stats', state: stateOf('results', now, 30, standingsJson.rows.length > 0), updated: standingsJson.updatedAt, source: feedSrc, permission: OPEN, teams: standingsJson.rows.length, target: 'After completed games', next: auto('results', afterGames), missing: 'League tiebreak rules; every record until connected' },
     { id: 'season-stats', label: 'Season statistics and leaderboards', page: '/stats', ...box, target: 'After completed games', next: auto('player-stats', afterGames), missing: formJson.rows.length ? 'Usage, team-context ratings, career and all-time lists' : 'Exact totals beyond shooting, last 5/10/20 games, double-doubles, usage, ratings, playoffs, career and all-time lists' },
     { id: 'shooting', label: '50–40–90 and other shooting races', page: '/fifty-forty-ninety', ...box, target: 'After completed games', next: auto('player-stats', afterGames), missing: 'None for the current season' },
-    { id: 'advanced', label: 'Published impact metrics (BPM, VORP, PER)', page: '/analytics-lab', state: 'delayed', updated: LEAGUE.advanced.asOf, source: LEAGUE.advanced.source, permission: SR, players: LEAGUE.advanced.rows.length, teams: 30, target: 'After completed games', next: 'Not scheduled: no permitted automatic source found', missing: 'Offensive, defensive and net rating; win shares per 48; on/off' },
+    { id: 'advanced', label: 'Impact metrics (BPM, VORP, PER)', page: '/analytics-lab', state: 'delayed', updated: LEAGUE.advanced.asOf, source: LEAGUE.advanced.source, permission: perm(LEAGUE.advanced.source), players: LEAGUE.advanced.rows.length, teams: 30, target: 'After completed games', next: auto('player-stats', afterGames), missing: 'Offensive, defensive and net rating; win shares per 48; on/off' },
     { id: 'awards', label: 'Award races (ABO projections)', page: '/awards', state: 'estimated', updated: LEAGUE.box.asOf, source: { label: 'ABO model', url: '/methodology' }, permission: 'Original ABO formulas', players: LEAGUE_ROWS.length, target: 'After completed games', next: auto('player-stats', afterGames), missing: 'Most Improved, Clutch and Coach races; expert ladders; team record in the win estimates' },
     { id: 'award-winners', label: 'Award winners', page: '/awards', state: 'historical', updated: null, source: { label: 'NBA.com award history', url: 'https://www.nba.com/news/history-all-time-awards' }, permission: 'Published facts, credited and linked', target: 'Once a year', next: 'When the NBA announces 2026–27 winners', missing: 'NBA Cup MVP, Executive of the Year and off-court awards' },
     { id: 'award-votes', label: 'Official award voting', page: '/awards', state: 'historical', updated: null, source: { label: 'Basketball-Reference award voting', url: 'https://www.basketball-reference.com/awards/' }, permission: SR, target: 'Once a year', next: 'When the NBA publishes 2026–27 results', missing: `${AWARD_VOTES.length} complete votes loaded (MVP and Rookie of the Year only)` },
@@ -73,7 +74,7 @@ export function categories(now: number, probe: LiveProbe | null = null): Categor
     { id: 'leaders', label: 'All-time leaders and rare feats', page: '/leaders', state: 'historical', updated: '2026-12-23', source: archiveReport.modern, permission: `${archiveReport.modern.license} after 2009–10; DatabaseBasketball, reuse with credit, before`, players: archiveReport.playersWithArchive, target: 'When verified data is available', next: 'When this season ends', missing: 'Single games before 2001–02; win shares, BPM and VORP' },
     { id: 'news', label: 'News Center', page: '/news', state: 'historical', updated: NEWS_UPDATED, source: { label: `${STORIES.length} hand-picked stories, each linked`, url: '/news' }, permission: 'Links to original posts; no copied text or clips', target: 'As news is confirmed', next: 'Manual. X and Instagram feeds need approved access', missing: 'Automatic posts, team accounts' },
     { id: 'finances', label: 'Championship and franchise finances', page: '/finances', state: 'historical', updated: '2026-12-20', source: { label: 'Forbes, SEC filings and linked reports', url: '/methodology' }, permission: 'Individual facts, each linked', teams: 30, target: 'When new disclosures are published', next: 'Manual review', missing: 'Private owner and staff pay; some 1990s salaries' },
-    { id: 'breakers', label: 'The Analytic Breakers', page: '/analytic-breakers', state: 'historical', updated: CURRENT.updatedAt, source: CURRENT.source, permission: SR, target: 'After completed games (active players)', next: auto('player-stats', afterGames), missing: 'Some era salaries' },
+    { id: 'breakers', label: 'The Analytic Breakers', page: '/analytic-breakers', state: 'historical', updated: CURRENT.updatedAt, source: CURRENT.source, permission: perm(CURRENT.source), target: 'After completed games (active players)', next: auto('player-stats', afterGames), missing: 'Some era salaries' },
     { id: 'community', label: 'Community voting', page: '/awards', state: communityConfigured ? 'live' : 'unavailable', updated: null, source: communityConfigured ? { label: 'Supabase', url: 'https://supabase.com/' } : null, permission: 'Visitor votes', target: 'Real time', next: communityConfigured ? 'Real time' : 'When a Supabase project is connected', missing: communityConfigured ? 'None' : 'All votes: no database connected' },
   ]
 }

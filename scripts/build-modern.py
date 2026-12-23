@@ -174,14 +174,18 @@ for r in stars_rows[(stars_rows.season >= A.first) & (stars_rows.season <= A.las
 for i, ys in found.items(): bio[i]['stars'] = sorted(set(bio[i]['stars']) | ys)
 open('data/history/bio.json', 'w').write('{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(bio[k], separators=(',', ':'), ensure_ascii=False) for k in sorted(bio, key=int)) + '\n}\n')
 
+# ESPN id → NBA id for everyone, so the daily update can recognise players.
+open('data/history/espn-ids.json', 'w').write('{\n' + ',\n'.join(f'"{a}":{link[a]}' for a in sorted(link) if a in played) + '\n}\n')
+
 # ——— Single games since 2001–02 ———
 g['nba'] = g.aid.map(link); day = g.game_date.astype(str); out = {}
 five = ['pts', 'trb', 'ast', 'stl', 'blk']; tens = (g[five] >= 10).sum(axis=1); g['dd'] = tens >= 2; g['td'] = tens >= 3; g['qd'] = tens >= 4; g['day'] = day
 g['opp'] = [code(a, e) for a, e in zip(g.opponent_team_abbreviation, g.season)]
-for (i, ph), t in g[g.nba.notna()].groupby(['nba', 'phase']):
+done = g[g.nba.notna() & (g.end <= A.last)]  # this season is added every day by scripts/update-season.mjs
+for (i, ph), t in done.groupby(['nba', 'phase']):
     hi = [[int(t[k].max())] + [t.loc[t[k].idxmax(), 'day'], t.loc[t[k].idxmax(), 'opp']] for k in ['pts', 'trb', 'ast', 'stl', 'blk', 'tp']]
     out.setdefault(i, [None, None])[ph] = [len(t), int(t.dd.sum()), int(t.td.sum()), int(t.qd.sum()), *[int((t.pts >= n).sum()) for n in (30, 40, 50, 60)], int(t.day.min()[:4]) , hi]
-through = max(day)
+through = max(done.day)
 open('data/history/games.json', 'w').write(json.dumps({'through': through, 'first': 2002, 'fields': ['g', 'dd', 'td', 'qd', 'p30', 'p40', 'p50', 'p60', 'since', 'highs'], 'highs': ['pts', 'trb', 'ast', 'stl', 'blk', 'tp'], 'players': {k: out[k] for k in sorted(out, key=int)}}, separators=(',', ':')) + '\n')
 
 rp = json.load(open('data/careers/archive-report.json')); every = [r for sh in shards for l in sh.values() for r in l]

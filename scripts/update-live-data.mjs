@@ -28,20 +28,20 @@ export function expandLogs(store) {
 }
 
 /** Rebuilds both current-season files from game logs, keeping fields the feed does not carry. */
-export function rebuildSeason({ totals, league, current, now, asOf }) {
+export function rebuildSeason({ totals, league, current, now, asOf, source = BDL_SOURCE, slack = 0 }) {
   const oldBox = new Map(league.box.rows.map((r) => [r.id, r]))
   const oldCur = new Map(current.players.map((p) => [p.playerId, p]))
   for (const [id, p] of oldCur) {
     const t = totals.find((x) => x.id === id)
-    if (current.season === league.season && p.g >= 5 && (!t || t.g < p.g)) throw new Error(`${p.name}: games fell from ${p.g} to ${t?.g ?? 0}`)
+    if (current.season === league.season && p.g >= 5 && (!t || t.g < p.g - slack)) throw new Error(`${p.name}: games fell from ${p.g} to ${t?.g ?? 0}`)
   }
   const pg = (t, k) => r3(t[k] / t.g)
   return {
-    league: { ...league, box: { asOf, source: BDL_SOURCE, rows: totals.map((t) => {
+    league: { ...league, box: { asOf, source, rows: totals.map((t) => {
       const o = oldBox.get(t.id)
-      return { id: t.id, name: o?.name ?? t.name, age: o?.age ?? null, team: refCode(t.team), pos: o?.pos ?? t.pos, g: t.g, gs: o?.gs ?? null, gsGames: o ? o.gsGames ?? o.g : null, mp: pg(t, 'min'), ...Object.fromEntries(['fga', 'fta', 'drb', 'trb', 'ast', 'stl', 'blk', 'tov', 'pts'].map((k) => [k, pg(t, k)])) }
+      return { id: t.id, name: o?.name ?? t.name, age: o?.age ?? null, team: refCode(t.team), pos: o?.pos ?? t.pos, g: t.g, gs: t.gs ?? o?.gs ?? null, gsGames: t.gs !== undefined ? t.g : o ? o.gsGames ?? o.g : null, mp: pg(t, 'min'), ...Object.fromEntries(['fga', 'fta', 'drb', 'trb', 'ast', 'stl', 'blk', 'tov', 'pts'].map((k) => [k, pg(t, k)])) }
     }).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name)) } },
-    current: { season: current.season, updatedAt: now, coverage: 'full', coverageNote: `Every player with a ${current.season} regular-season game, added up from verified box scores.`, source: BDL_SOURCE,
+    current: { season: current.season, updatedAt: now, coverage: 'full', coverageNote: `Every player with a ${current.season} regular-season game, added up from verified box scores.`, source,
       players: totals.map((t) => {
         const o = oldCur.get(t.id)
         return { playerId: t.id, name: o?.name ?? oldBox.get(t.id)?.name ?? t.name, team: refCode(t.team), ...Object.fromEntries(['g', 'fg', 'fga', 'tp', 'tpa', 'ft', 'fta', 'pts', 'ast', 'trb', 'stl', 'blk', 'tov'].map((k) => [k, t[k]])), min: r3(t.min), ...(o?.nbaId ? { nbaId: o.nbaId } : {}) }
