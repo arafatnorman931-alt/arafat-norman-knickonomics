@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   { href: '/analytic-breakers', label: 'Breakers', desktop: true },
   { href: '/stats', label: 'Stats', desktop: true },
   { href: '/leaders', label: 'Leaders', desktop: true },
+  { href: '/value-index', label: 'Value Index', desktop: false },
   { href: '/directory', label: 'Directory', desktop: false },
   { href: '/nba-model', label: 'NBA Model', desktop: true },
   { href: '/analytics-lab', label: 'Analytics Lab', desktop: false },

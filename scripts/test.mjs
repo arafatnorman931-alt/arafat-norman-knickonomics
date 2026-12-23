@@ -459,6 +459,30 @@ test('rare feats: every claim on every profile has a rule, coverage and a count 
   const rare = hist.factsFor('893').find((x) => x.kind === 'Rare combination')
   ok(/only player/.test(rare.title) && /through 2009–10/.test(rare.title), rare.title)
 })
+const vm = await import('@/lib/value/model')
+const vd = await import('@/lib/value/data')
+test('value index: hand-worked example', () => {
+  const p = (id, z, salary) => ({ id, name: id, team: '', pos: '', note: '', salary, z, pct: z })
+  const r = vm.rate([p('a', [2, 0], 10), p('b', [0, 0], 30), p('c', [-2, 0], 20), p('d', [1, 0], null)], [1, 0], 50)
+  eq(r.map((x) => x.rank), [1, 3, 4, 2])
+  eq(r.map((x) => Math.round(x.performance)), [100, 33, 0, 67])
+  eq(r.map((x) => x.expected), [30, 20, 10, null])
+  eq(r.map((x) => x.surplus), [20, -10, -10, null])
+  eq(r.map((x) => x.contract), [100, 25, 25, null])
+  eq([r[0].index, r[3].index, r[0].tier, r[2].tier], [100, null, 'Elite', 'Depth'])
+  eq(vm.rate([p('a', [1, 1], 1)], [0, 0], 30), null)
+  eq(vm.standard([5, 5, 5]), [0, 0, 0])
+})
+test('value index: weights total 100, every input is real, and money never moves performance', () => {
+  for (const i of [vm.CURRENT_INPUTS, vm.CAREER_INPUTS]) eq(i.reduce((a, x) => a + x.weight, 0), 100)
+  ok(vd.CURRENT.length > 150 && vd.CAREERS.length > 500, `${vd.CURRENT.length}, ${vd.CAREERS.length}`)
+  for (const [list, n] of [[vd.CURRENT, 6], [vd.CAREERS, 7]]) { eq(new Set(list.map((p) => p.id)).size, list.length); for (const p of list) if (p.z.length !== n || p.pct.length !== n || p.z.some((v) => !Number.isFinite(v) || Math.abs(v) > 4) || p.pct.some((v) => !(v >= 0 && v <= 100))) throw new Error('bad input ' + p.name) }
+  const w = vm.CURRENT_INPUTS.map((i) => i.weight)
+  const free = vm.rate(vd.CURRENT.map((p) => ({ ...p, salary: 1 })), w, 0)
+  eq(free.map((r) => r.performance), vd.DEFAULT_CURRENT.map((r) => r.performance))
+  for (const r of vd.DEFAULT_CURRENT) if ((r.salary === null) !== (r.index === null)) throw new Error('index without a salary: ' + r.name)
+  eq([...vd.DEFAULT_CAREERS].sort((a, b) => a.rank - b.rank)[0].name, 'Michael Jordan')
+})
 test('rare feats: the count is right when done by hand', () => {
   // 20 points and 10 rebounds a game on 60% shooting.
   const c = { key: 'x', parts: [[0, 20], [1, 10], [6, 0.6]] }

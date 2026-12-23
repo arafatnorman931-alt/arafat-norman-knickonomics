@@ -1,4 +1,4 @@
-import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, ListOrdered, BookUser } from 'lucide-react'
+import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, ListOrdered, BookUser, Gem } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
@@ -12,6 +12,7 @@ const groups = [
       { title: 'Player Directory', href: '/directory', detail: 'Every NBA player, active and retired, with a profile', icon: BookUser },
       { title: 'Player Database', href: '/players', detail: 'Find players, salaries and career profiles', icon: Users },
       { title: 'NBA Player Model', href: '/nba-model', detail: 'Rankings, cap manager, injuries and trades', icon: BarChart3 },
+      { title: 'ABO Value Index', href: '/value-index', detail: 'Performance against pay, with your own weights', icon: Gem },
       { title: 'Analytics Lab', href: '/analytics-lab', detail: 'Advanced metrics, custom rankings and comparisons', icon: TrendingUp },
       { title: 'Awards & Races', href: '/awards', detail: 'Award voting history, races and fan voting', icon: Award },
       { title: '50–40–90 Club', href: '/fifty-forty-ninety', detail: 'Shooting milestones, near misses and current race', icon: Target },

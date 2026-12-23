@@ -10,6 +10,7 @@ import { positionLabel, prepare, searchPlayers } from '@/lib/players/search.mjs'
 type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page'; playerId?:string; team?:string }
 
 const PAGES: Result[] = [
+  { title: 'ABO Value Index', subtitle: 'Performance against pay, contract value, tiers and your own weights', href: '/value-index', kind: 'Page' },
   { title: 'All-time leaders', subtitle: 'Career and season leaderboards by era, team and position', href: '/leaders', kind: 'Page' },
   { title: 'Player directory', subtitle: 'Browse every NBA player', href: '/directory', kind: 'Page' },
   { title: 'Staff earnings', subtitle: 'Coach and executive compensation', href: '/champions#staff-earnings', kind: 'Page' },

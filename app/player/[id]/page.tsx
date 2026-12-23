@@ -9,6 +9,7 @@ import { shardOf } from '@/lib/players/shard.mjs'
 import { AdvancedTable, BioFacts, FactList, Neighbors } from '@/components/player/history-sections'
 import { bioOf, careerComplete, factsFor, neighbors, playerOf, rowsOf } from '@/lib/history/store'
 import { positionLabel } from '@/lib/players/search.mjs'
+import { valueFor } from '@/lib/value/data'
 import { teamTheme } from '@/lib/teams'
 import { franchiseAbbr } from '@/lib/media'
 
@@ -27,6 +28,7 @@ export default async function PlayerPage({ params }: Props) {
   if (real !== id) permanentRedirect(`/player/${real}`)
   const p = buildProfile(real)
   if (!p) notFound()
+  const value = valueFor(real)
   const bio = bioOf(real), facts = factsFor(real), similar = neighbors(real), entry = playerOf(real)
   const lastTeam = franchiseAbbr(p.team || entry?.teams[0] || '')
   const theme = teamTheme(lastTeam || 'NYK')
@@ -50,6 +52,15 @@ export default async function PlayerPage({ params }: Props) {
       {p.links.length > 0 && <nav aria-label={`More on ${p.name}`} className="flex flex-wrap gap-2">{p.links.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm hover:border-[var(--team-accent)]">{l.label}</a>)}</nav>}
 
       {bio && <section className={panel} aria-label="Player details"><BioFacts bio={bio} /></section>}
+
+      {(value.current || value.career) && <section className={panel} aria-label="ABO Value Index">
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
+          {value.current?.index != null && <div><dt className="text-xs text-slate-400">ABO Value Index, this season</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.current.index.toFixed(1)}</span></dd></div>}
+          {value.current && <div><dt className="text-xs text-slate-400">Performance, this season</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.current.performance.toFixed(1)}</span> {value.current.tier}</dd></div>}
+          {value.career && <div><dt className="text-xs text-slate-400">Career performance through 2009–10</dt><dd className="mt-0.5"><span className="text-lg font-semibold tabular-nums">{value.career.performance.toFixed(1)}</span> {value.career.tier}</dd></div>}
+        </dl>
+        <p className="mt-2 text-xs text-slate-400">Out of 100, using ABO’s default weights. <a href="/value-index#method" className="underline underline-offset-4">How it works</a></p>
+      </section>}
 
       <section className={panel} aria-labelledby="diff-h">
         <h2 id="diff-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>What Makes This Player Different?</h2>
