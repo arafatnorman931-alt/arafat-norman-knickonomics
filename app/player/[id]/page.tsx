@@ -6,7 +6,11 @@ import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { STORIES } from '@/lib/news/store'
 import { AWARDS_CHECKED, CAREERS_READY, VOTES_LOADED, buildProfile, canonicalId } from '@/lib/players/profile'
 import { shardOf } from '@/lib/players/shard.mjs'
+import { AdvancedTable, BioFacts, FactList, Neighbors } from '@/components/player/history-sections'
+import { bioOf, careerComplete, factsFor, neighbors, playerOf, rowsOf } from '@/lib/history/store'
+import { positionLabel } from '@/lib/players/search.mjs'
 import { teamTheme } from '@/lib/teams'
+import { franchiseAbbr } from '@/lib/media'
 
 type Props = { params: Promise<{ id: string }> }
 const panel = 'rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6'
@@ -23,18 +27,20 @@ export default async function PlayerPage({ params }: Props) {
   if (real !== id) permanentRedirect(`/player/${real}`)
   const p = buildProfile(real)
   if (!p) notFound()
-  const theme = teamTheme(p.team || 'NYK')
+  const bio = bioOf(real), facts = factsFor(real), similar = neighbors(real), entry = playerOf(real)
+  const lastTeam = franchiseAbbr(p.team || entry?.teams[0] || '')
+  const theme = teamTheme(lastTeam || 'NYK')
   const news = STORIES.filter((s) => s.players.some((x) => x.id === p.id)).slice(0, 5)
   const Source = ({ s }: { s: { label: string; url: string } }) => <a href={s.url} target="_blank" rel="noreferrer" className="text-xs text-slate-300 underline underline-offset-4">{s.label}</a>
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 md:px-8 md:py-14" style={{ '--team-accent': theme.accent } as React.CSSProperties}>
       <header className="flex items-center gap-4 md:gap-6">
-        <PlayerHeadshot id={`nba-${p.id}`} name={p.name} team={p.team || undefined} size={104} />
+        <PlayerHeadshot id={`nba-${p.id}`} name={p.name} team={lastTeam || undefined} size={104} />
         <div className="min-w-0">
           <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">{p.name}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-300">
             {p.team && <span className="flex items-center gap-1.5"><TeamLogo team={p.team} size={20} />{p.team}</span>}
-            {p.pos && <span>{p.pos}</span>}
+            {(p.pos || entry?.pos) && <span>{p.pos || positionLabel(entry!.pos)}</span>}
             <span>{p.years || (p.active ? 'Active' : 'Career years not on file')}</span>
             {p.injury && <span className="text-amber-200">Injury report: {p.injury.toLowerCase()}</span>}
           </p>
@@ -43,16 +49,30 @@ export default async function PlayerPage({ params }: Props) {
       {p.sameName.length > 0 && <p className="text-sm text-slate-300">Another NBA player shares this name: {p.sameName.map((s, i) => <a key={s.id} href={`/player/${s.id}`} className="underline underline-offset-4">{p.name} (ID {s.id}){i < p.sameName.length - 1 ? ', ' : ''}</a>)}.</p>}
       {p.links.length > 0 && <nav aria-label={`More on ${p.name}`} className="flex flex-wrap gap-2">{p.links.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm hover:border-[var(--team-accent)]">{l.label}</a>)}</nav>}
 
+      {bio && <section className={panel} aria-label="Player details"><BioFacts bio={bio} /></section>}
+
       <section className={panel} aria-labelledby="diff-h">
-        <h2 id="diff-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>What made this player different?</h2>
-        {p.highlights.length ? <ul className="mt-4 grid gap-4 md:grid-cols-3">{p.highlights.map((h) => <li key={h.title + h.text} className="border-l-2 pl-4" style={{ borderColor: 'var(--team-accent)' }}><h3 className="font-semibold">{h.title}</h3><p className="mt-1 text-sm text-slate-200">{h.text}</p><p className="mt-2"><Source s={h.source} /></p></li>)}</ul>
-          : <p className="mt-3 text-sm text-slate-300">Nothing here can be shown yet, because the data on file is too thin to support a fair claim about {p.name}.</p>}
+        <h2 id="diff-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>What Makes This Player Different?</h2>
+        {p.highlights.length > 0 && <ul className="mt-4 grid gap-4 md:grid-cols-3">{p.highlights.map((h) => <li key={h.title + h.text} className="border-l-2 pl-4" style={{ borderColor: 'var(--team-accent)' }}><h3 className="font-semibold">{h.title}</h3><p className="mt-1 text-sm text-slate-200">{h.text}</p><p className="mt-2"><Source s={h.source} /></p></li>)}</ul>}
+        <FactList facts={facts} />
+        {!p.highlights.length && !facts.length && <p className="mt-3 text-sm text-slate-300">Nothing here can be shown yet, because the data on file is too thin to support a fair claim about {p.name}.</p>}
       </section>
 
       <section className={panel} aria-labelledby="career-h">
         <h2 id="career-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Career stats</h2>
-        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} onFile={p.onFile} />
+        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} onFile={p.onFile} complete={careerComplete(p.id)} />
+        <p className="mt-2 text-xs text-slate-400">Single-game career highs, games started and game logs are not on file from a permitted source.</p>
       </section>
+
+      {rowsOf(p.id, 0).length > 0 && <section className={panel} aria-labelledby="adv-h">
+        <h2 id="adv-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Advanced stats</h2>
+        <AdvancedTable id={p.id} />
+      </section>}
+
+      {similar.length > 0 && <section className={panel} aria-labelledby="sim-h">
+        <h2 id="sim-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Most similar careers</h2>
+        <Neighbors id={p.id} name={p.name} list={similar} />
+      </section>}
 
       <section className={panel} aria-labelledby="feats-h">
         <h2 id="feats-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Historic feats and rare company</h2>
@@ -62,8 +82,9 @@ export default async function PlayerPage({ params }: Props) {
 
       <section className={panel} aria-labelledby="honors-h">
         <h2 id="honors-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Awards and honors</h2>
+        {bio && bio.stars.length > 0 && <p className="mt-3"><span className="font-semibold">{bio.stars.length} × All-Star</span> <span className="text-sm text-slate-300">{bio.stars.join(', ')}{careerComplete(p.id) ? '' : ' (on file through 2009)'}</span></p>}
         {p.honors.length > 0 && <ul className="mt-3 divide-y divide-white/10">{p.honors.map((h) => <li key={h.label} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2"><span className="font-semibold">{h.count} × {h.label}</span><span className="text-sm text-slate-300">{h.seasons}</span><Source s={h.source} /></li>)}</ul>}
-        <p className="mt-3 text-sm text-slate-300">On file: MVP and Rookie of the Year votes for {VOTES_LOADED.join(', ')} (checked {AWARDS_CHECKED}), and championship rosters since 1996–97. All-Star, All-NBA, All-Defensive and other honors are missing, so an empty list does not mean none were won. Check the <a className="underline underline-offset-4" href="https://www.nba.com/news/history-all-time-awards" target="_blank" rel="noreferrer">NBA award history</a>.</p>
+        <p className="mt-3 text-sm text-slate-300">On file: MVP and Rookie of the Year votes for {VOTES_LOADED.join(', ')} (checked {AWARDS_CHECKED}), championship rosters since 1996–97, and All-Star rosters through 2009. All-NBA, All-Defensive and other honors are missing, so an empty list does not mean none were won. Check the <a className="underline underline-offset-4" href="https://www.nba.com/news/history-all-time-awards" target="_blank" rel="noreferrer">NBA award history</a>.</p>
         {p.aboRank && <p className="mt-3 border-t border-white/10 pt-3 text-sm"><span className="mr-2 rounded-full border border-violet-300/40 bg-violet-300/10 px-2 py-0.5 text-[11px] text-violet-200">ABO ranking, not an award</span>{p.aboRank}.</p>}
       </section>
 

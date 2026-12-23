@@ -1,4 +1,4 @@
-import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History } from 'lucide-react'
+import { ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, ListOrdered, BookUser } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
@@ -8,6 +8,8 @@ const groups = [
     items: [
       { title: 'NBA Stats Center', href: '/stats', detail: 'Scores, schedules, leaders and box scores', icon: Activity },
       { title: 'NBA News', href: '/news', detail: 'Official updates, reports and rumors', icon: Newspaper },
+      { title: 'All-Time Leaders', href: '/leaders', detail: 'Career and season leaders by era, team and position', icon: ListOrdered },
+      { title: 'Player Directory', href: '/directory', detail: 'Every NBA player, active and retired, with a profile', icon: BookUser },
       { title: 'Player Database', href: '/players', detail: 'Find players, salaries and career profiles', icon: Users },
       { title: 'NBA Player Model', href: '/nba-model', detail: 'Rankings, cap manager, injuries and trades', icon: BarChart3 },
       { title: 'Analytics Lab', href: '/analytics-lab', detail: 'Advanced metrics, custom rankings and comparisons', icon: TrendingUp },

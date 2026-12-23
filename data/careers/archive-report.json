@@ -16,11 +16,21 @@
     ]
   },
   "indexed": 5201,
-  "playersWithArchive": 3472,
-  "regularRows": 16770,
-  "playoffRows": 7492,
-  "unmatchedOrAmbiguous": 130,
-  "invalidRowsSkipped": 7,
+  "playersWithArchive": 3596,
+  "regularRows": 17381,
+  "playoffRows": 7755,
+  "withPosition": 3596,
+  "withHeight": 3596,
+  "withDraft": 2532,
+  "allStars": 368,
+  "unmatched": [
+    "BEARDAL01",
+    "DAVISDW01",
+    "SMITHTO02",
+    "WATSOBO01"
+  ],
+  "unmatchedOrAmbiguous": 4,
+  "invalidRowsSkipped": 9,
   "shards": 16,
   "partial": true,
   "sourceBlobs": {

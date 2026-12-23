@@ -18,7 +18,7 @@ const url = (path) => {
 }
 
 const PAGES = [
-  ...(!process.env.HARNESS ? [{ path: '/', text: 'Choose a category' }] : []),
+  ...(!process.env.HARNESS ? [{ path: '/', text: 'Discover the Realm of Basketball Analytics' }] : []),
   { path: '/champions', text: 'What does it cost to build an NBA champion?' },
   { path: '/fifty-forty-ninety', text: 'The 50–40–90 Club' },
   { path: '/players', text: 'NBA Player Financial Database' },
@@ -33,7 +33,14 @@ const PAGES = [
   { path: '/methodology', text: 'How every number is sourced and calculated' },
   { path: '/data-status', text: 'Every category' },
   { path: '/news', text: 'ABO News Center' },
-  { path: '/player/201939', text: 'What made this player different?' },
+  { path: '/player/201939', text: 'What Makes This Player Different?' },
+  { path: '/player/121', text: 'Most similar careers' },
+  { path: '/leaders', text: 'Kareem Abdul-Jabbar' },
+  { path: '/leaders?scope=season&stat=pts&mode=pergame', text: '50.4' },
+  { path: '/leaders?stat=stl&era=1950s', text: 'No player on file' },
+  { path: '/leaders?stat=bogus&page=-9&team=%3Cx%3E&season=abc', text: 'Kareem Abdul-Jabbar' },
+  { path: '/directory', text: 'Player directory' },
+  { path: '/directory?q=payton&team=OKC&pos=G&status=retired', text: 'Gary Payton' },
   { path: '/about', text: null },
 ]
 const VIEWPORTS = [
@@ -76,8 +83,9 @@ try {
       const page = await ctx.newPage()
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })
       const categories = page.locator('#categories a')
-      if (await categories.count() !== 18) fail('Landing page: expected all 18 categories')
-      for (const href of ['/champions', '/stats', '/about', '/news', '/champions#inflation-tools']) {
+      if (await categories.count() !== 20) fail('Landing page: expected all 20 categories')
+      for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
+      for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
       await page.locator('#categories a[href="/champions"]').click()
@@ -184,6 +192,10 @@ try {
         { why: 'one game this season', q: 'zikarsky', name: 'Rocco Zikarsky', how: 'click' },
         { why: 'outside the three old lists', q: 'smush parker', name: 'Smush Parker', how: 'enter' },
         { why: 'accents', q: 'jonas valanciunas', name: 'Jonas Valančiūnas', loose: true, how: 'enter' },
+        { why: 'recovered same-name player', q: 'patrick ewing', name: 'Patrick Ewing', id: '121', how: 'enter' },
+        { why: 'typing error', q: 'shaquile oneal', name: "Shaquille O'Neal", id: '406', how: 'enter' },
+        { why: 'typing error in a long surname', q: 'antetokoumpo', loose: true, name: 'Giannis Antetokounmpo', id: '203507', how: 'click' },
+        { why: 'name and team', q: 'bulls jordan', name: 'Michael Jordan', id: '893', how: 'enter' },
         { why: 'alias', q: 'AI', name: 'Allen Iverson', id: '947', how: 'enter' },
       ]
       for (const c of cases) {
@@ -224,6 +236,22 @@ try {
         const hrefs = await page.locator('#site-search-results a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
         if (!hrefs.includes(href)) fail(`Search (${vp.name}): "${q}" lost its ${href} result`)
       }
+      await page.goto(BASE + '/about', { waitUntil: 'networkidle' })
+      await box.fill('spurs center')
+      await page.locator('#site-search-results a[href^="/player/"]').nth(3).waitFor()
+      const texts = await page.locator('#site-search-results a[href^="/player/"]').allTextContents()
+      if (!texts.every((t) => t.includes('Center'))) fail(`Search (${vp.name}): "spurs center" returned ${JSON.stringify(texts)}`)
+      await page.goto(BASE + '/leaders', { waitUntil: 'networkidle' })
+      await page.getByLabel('Statistic').selectOption('ast')
+      await page.getByRole('button', { name: 'Show leaders' }).click()
+      await page.waitForURL(/stat=ast/)
+      if (!(await page.locator('main ol > li').first().textContent()).includes('John Stockton')) fail(`Leaders (${vp.name}): assists filter did not apply`)
+      await page.getByRole('link', { name: 'Next' }).click()
+      await page.waitForURL(/page=2/)
+      if (!/^\s*2[4-6]/.test(await page.locator('main ol > li').first().textContent())) fail(`Leaders (${vp.name}): page 2 does not continue the ranking`)
+      await page.goto(BASE + '/player/121', { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: 'Totals', exact: true }).click()
+      if (!(await page.locator('tfoot').first().textContent()).includes('24,815')) fail(`Ewing profile (${vp.name}): career points are not 24,815`)
       await page.goto(BASE + '/player/curryst01', { waitUntil: 'networkidle' })
       if (!page.url().endsWith('/player/201939')) fail('Old player code did not redirect to the profile')
       for (const label of ['Analytic Breakers', '50–40–90 profile', 'Salaries']) if (!(await page.getByRole('link', { name: label, exact: true }).first().count())) fail(`Curry profile: missing ${label} link`)
