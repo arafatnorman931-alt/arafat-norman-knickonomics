@@ -220,7 +220,7 @@ function read(q: string, find: Find, ctx: Context | null): Read {
   if (re(t, /\b(oldest|youngest|tallest|shortest|heaviest)\b/)) return gone('extremes')
   if (one && re(t, /\b(how (tall|old|heavy)|height|weight|age|born|birthday|college|position)\b/) && p.age === null) return out('bio')
   if (re(t, /\bcoached\b/) && teams.length && y.from !== null) return out('champion')
-  if (re(t, /\bsalary dump\w*/)) return gone('dumps')
+  if (re(t, /\bsalary dump\w*|\bdump\w* (a |his |their |the )?(salary|salaries|contract)\b/)) return out('dumps')
   if (re(t, /\b(dead (cap|money|salary)|buyouts?|bought out|stretched)\b/)) return gone('buyouts')
   if (re(t, /\brookies?\b/) && !award && !some && !stat && !re(t, /contract|scale|draft/)) return out('leaders', { stat: 'pts', mode: 'pergame' })
   if (teams.length && y.from !== null && !some && re(t, /\b(cost|spend|spent|payroll|expensive)\b/)) return out('payroll')

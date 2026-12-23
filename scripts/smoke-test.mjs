@@ -44,6 +44,7 @@ const PAGES = [
   { path: '/player/201939', text: 'What Makes This Player Different?' },
   { path: '/player/121', text: 'Most similar careers' },
   { path: '/player/406', text: 'Rankings and team highs counted by ABO are listed above.' },
+  { path: '/salary-dumps', text: 'How trades get on this list' },
   { path: '/net-rating', text: 'How to read these numbers' },
   { path: '/net-rating/current-season', text: 'ranked by on-court net rating' },
   { path: '/net-rating/current-season?kind=teams', text: 'San Antonio Spurs' },
@@ -115,7 +116,7 @@ try {
       for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
       }
-      for (const href of ['/player-salary', '/team-salary', '/unfulfilling-salaries']) if (!(await page.locator(`main section[aria-label="Money"] a[href="${href}"]`).isVisible())) fail('Landing page: missing money card ' + href)
+      for (const href of ['/player-salary', '/team-salary', '/unfulfilling-salaries', '/salary-dumps']) if (!(await page.locator(`main section[aria-label="Money"] a[href="${href}"]`).isVisible())) fail('Landing page: missing money card ' + href)
       await page.locator('#categories a[href="/champions"]').click()
       await page.waitForURL(/\/champions/)
       if (!(await page.locator('#season-select').isVisible())) fail('Landing page: Champions link did not open dashboard')
@@ -259,7 +260,8 @@ try {
         await (vp.hasTouch ? box.tap() : box.click())
         await box.fill(c.q)
         const first = page.locator('#site-search-results [role="option"]').first()
-        await first.waitFor({ timeout: 10_000 })
+        // The player list loads after the first key press; until then only the Ask ABO row shows.
+        await page.locator('#site-search-results [role="option"]').filter({ hasNotText: 'Ask ABO' }).first().waitFor({ timeout: 10_000 })
         const at = await first.boundingBox()
         if (!at || at.x < 0 || at.x + at.width > vp.viewport.width) fail(`Search (${vp.name}): results run off the screen`)
         if (c.how === 'enter') await box.press('Enter')
