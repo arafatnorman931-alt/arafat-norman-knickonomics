@@ -77,7 +77,7 @@ export default async function LeadersPage({ searchParams }: { searchParams: Prom
           </ol>
         )}
         <Pager base="/leaders" params={params} page={page} pages={pages} />
-        <p className="mt-6 text-xs text-slate-400">Source: <a href={SOURCE.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{SOURCE.label}</a> to 2009–10 and <a href={MODERN.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{MODERN.label}</a> ({MODERN.license}) after that, ranked by ABO. Playoff rows cover {PO_COVERAGE}. ABA seasons are not counted. This season comes from the same {MODERN.label} box scores.</p>
+        <p className="mt-6 text-xs text-slate-400">Source: <a href={SOURCE.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{SOURCE.label}</a> to 2009–10 and <a href={MODERN.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{MODERN.label}</a> ({MODERN.license}) after that, ranked by ABO. Playoff rows cover {PO_COVERAGE}. ABA seasons are not counted. This season comes from the same box scores.</p>
       </section>
 
       <BigGames />

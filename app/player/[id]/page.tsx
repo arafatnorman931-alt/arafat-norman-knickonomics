@@ -74,7 +74,7 @@ export default async function PlayerPage({ params }: Props) {
 
       <section className={panel} aria-labelledby="career-h">
         <h2 id="career-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Career stats</h2>
-        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} onFile={p.onFile} complete={careerComplete(p.id) || p.onFile.length > 0} />
+        <CareerTable id={p.id} shard={shardOf(p.id)} ready={CAREERS_READY} seasons={rowsOf(p.id)} onFile={p.onFile} complete={careerComplete(p.id) || p.onFile.length > 0} />
       </section>
 
       {gamesOf(p.id) && <section className={panel} aria-labelledby="highs-h">

@@ -305,6 +305,9 @@ try {
       await page.goto(BASE + '/player/121', { waitUntil: 'networkidle' })
       await page.getByRole('button', { name: 'Totals', exact: true }).click()
       if (!(await page.locator('tfoot').first().textContent()).includes('24,815')) fail(`Ewing profile (${vp.name}): career points are not 24,815`)
+      // The career row must be right before any script runs, never this season alone.
+      const early = (await (await fetch(BASE + '/player/2544')).text()).match(/<tfoot.*?<\/tfoot>/s)?.[0].replace(/<[^>]+>/g, ' ') ?? ''
+      if (!(Number(early.match(/Career\s+(\d+)/)?.[1]) >= 1622)) fail(`LeBron profile: the first career row reads "${early.slice(0, 40)}"`)
       await page.goto(BASE + '/player/curryst01', { waitUntil: 'networkidle' })
       if (!page.url().endsWith('/player/201939')) fail('Old player code did not redirect to the profile')
       for (const label of ['Analytic Breakers', '50–40–90 profile', 'Salaries']) if (!(await page.getByRole('link', { name: label, exact: true }).first().count())) fail(`Curry profile: missing ${label} link`)
