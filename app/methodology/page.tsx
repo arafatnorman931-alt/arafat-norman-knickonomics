@@ -304,7 +304,7 @@ export default function MethodologyPage() {
           <li>Rare combinations use round-number bars only, then count every player who cleared all of them in one season.</li>
           <li>Similar careers: distance between players on ten per-36, shooting and playing-time measures, each scaled by how much it varies.</li>
         </ul>
-        <p className="mt-2">Limits: this season joins the lists when it ends. Totals can differ from official ones by a point or two, and minutes are rounded by game. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. {REPORT.invalidRowsSkipped} archive rows whose points do not add up were left out.</p>
+        <p className="mt-2">Regular-season career lists, rankings and milestones include this season and update each morning. Single-season lists, full-season claims, PER rankings and playoff lists use finished seasons only, because a season in progress cannot be compared with a full one. Limits: totals can differ from official ones by a point or two, and minutes are rounded by game. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. {REPORT.invalidRowsSkipped} archive rows whose points do not add up were left out.</p>
       </Section>
 
       <Section id="live-data" title="How current-season data is kept consistent">

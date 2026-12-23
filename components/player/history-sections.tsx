@@ -1,5 +1,5 @@
 import { seasonLabel, sum, tsPct, type Line } from '@/lib/history/engine'
-import { LAST, MODERN, NEIGHBOR_POOL, SOURCE, advancedOf, rowsOf, teamName, type Bio, type Fact } from '@/lib/history/store'
+import { LAST, LIVE_DATE, MODERN, NEIGHBOR_POOL, SOURCE, advancedOf, rowsOf, teamName, type Bio, type Fact } from '@/lib/history/store'
 
 const feet = (h: number) => `${Math.floor(h / 12)}′${h % 12}″`
 const day = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
@@ -41,7 +41,7 @@ export function FactList({ facts }: { facts: Fact[] }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-xs text-slate-400">Counted from every season on file, which ends in {seasonLabel(LAST)}. Later seasons can change a rank or add players to a list.</p>
+      <p className="mt-5 text-xs text-slate-400">{LIVE_DATE ? `Career rankings and milestones include this season through ${LIVE_DATE}. Everything else is counted from finished seasons, to ${seasonLabel(LAST)}.` : `Counted from every season on file, which ends in ${seasonLabel(LAST)}.`} Later games can change a rank or add players to a list.</p>
     </>
   )
 }

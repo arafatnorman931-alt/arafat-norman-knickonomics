@@ -133,6 +133,10 @@ export function buildSeason({ csv, store, league, current, espn, bref, list, bio
   const built = rebuildSeason({ totals, league, current, now, asOf, source: SDV_SOURCE, slack: 1 })
   const nbaById = new Map(totals.map((t) => [t.id, nbaOf(t.playerId)]))
   for (const p of built.current.players) if (nbaById.get(p.playerId)) p.nbaId = nbaById.get(p.playerId)
+  // Marked so an all-time list for one team leaves out a season split between teams.
+  const sides = new Map(); for (const l of regular) sides.set(l.playerId, (sides.get(l.playerId) ?? new Set()).add(l.team))
+  const split = new Set(totals.filter((t) => sides.get(t.playerId).size > 1).map((t) => t.id))
+  for (const p of built.current.players) if (split.has(p.playerId)) p.split = true
   built.current.coverageNote = `Every player with a ${season} regular-season game, added up from open box scores each morning.`
   const born = (id) => bio[String(nbaById.get(id))]?.born, age = (b) => { const d = new Date(now), x = new Date(b + 'T00:00:00Z'); return d.getUTCFullYear() - x.getUTCFullYear() - (d.getUTCMonth() * 31 + d.getUTCDate() < x.getUTCMonth() * 31 + x.getUTCDate() ? 1 : 0) }
   for (const r of built.league.box.rows) { const t = totals.find((x) => x.id === r.id); r.last = t.last; r.age ??= born(r.id) ? age(born(r.id)) : null }

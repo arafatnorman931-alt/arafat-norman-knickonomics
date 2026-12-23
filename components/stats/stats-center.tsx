@@ -203,9 +203,9 @@ export function StatsCenter() {
       </section>
 
       <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 text-sm text-slate-300 md:p-6" aria-labelledby="soon-h">
-        <h2 id="soon-h" className="text-lg font-semibold text-white">Further historical research</h2>
+        <h2 id="soon-h" className="text-lg font-semibold text-white">All-time and historical stats</h2>
         <p className="mt-2">
-          Career milestones, all-time lists and 30- to 70-point game lists need historical game logs that no permitted source here provides. For those, use <a href="https://www.sports-reference.com/stathead/basketball/" target="_blank" rel="noreferrer" className="underline">Stathead Basketball</a> for historical searches and <a href="https://www.basketball-reference.com/" target="_blank" rel="noreferrer" className="underline">Basketball-Reference</a> for player and team records.
+          Career totals, all-time lists and the biggest single games are on <a href="/leaders" className="underline">All-time leaders</a>. For official records and searches this site does not offer, use <a href="https://www.sports-reference.com/stathead/basketball/" target="_blank" rel="noreferrer" className="underline">Stathead Basketball</a> or <a href="https://www.basketball-reference.com/" target="_blank" rel="noreferrer" className="underline">Basketball-Reference</a>.
         </p>
       </section>
     </div>
