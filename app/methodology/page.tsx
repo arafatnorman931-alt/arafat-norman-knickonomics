@@ -201,6 +201,19 @@ export default function MethodologyPage() {
         <p className="mt-2">MVP and All-NBA sort by Most Valuable; Defensive Player and All-Defensive by Defense; Rookie, All-Rookie and Sixth Man by Best Player. The 65-game check assumes a team has played as many games as its most-used player. These are projections, never votes, and no win probability is given because the model has not been tested against past voting.</p>
       </Section>
 
+      <Section id="history" title="All-time leaders, advanced stats and rare feats">
+        <p>These come from the DatabaseBasketball archive, which may be reused with credit. It covers regular seasons from 1946–47 to 2009–10 and playoffs from 1949–50 to 2008–09. ABA seasons are left out. ABO counts everything itself, so no claim is written by hand.</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>True shooting: points ÷ (2 × (FGA + 0.44 × FTA)). Effective FG%: (FG + 0.5 × 3P) ÷ FGA. Turnover rate: turnovers ÷ (FGA + 0.44 × FTA + turnovers).</li>
+          <li>PER: John Hollinger’s published formula, adjusted for team pace and scaled so the league average is 15 each season.</li>
+          <li>Usage, assist and rebound rates and per-100 figures use team totals and pace, with 48 minutes a game because the archive has no overtime minutes.</li>
+          <li>Season averages need 70% of the schedule. Season percentages need 300 field goals, 55 threes or 125 free throws made, prorated. Career averages need 400 games.</li>
+          <li>Rare combinations use round-number bars only, then count every player who cleared all of them in one season.</li>
+          <li>Similar careers: distance between players on ten per-36, shooting and playing-time measures, each scaled by how much it varies.</li>
+        </ul>
+        <p className="mt-2">Limits: seasons after 2009–10 are missing, so a rank or a count can be out of date. Steals and blocks start in 1973–74, turnovers in 1977–78 and threes in 1979–80. Nine archive rows whose points do not add up were left out.</p>
+      </Section>
+
       <Section id="live-data" title="How current-season data is kept consistent">
         <p>Current-season pages read one shared data store. When the live feed is connected, a scheduled job adds up box scores after games finish. It checks that every team&apos;s player points equal its final score, and that its totals match the last verified snapshot before replacing it. A failed check keeps the last verified data and marks it delayed. See <a className="underline" href="/data-status">Data status</a>.</p>
       </Section>
