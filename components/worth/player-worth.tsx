@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { CpiNote, NowLine } from '@/components/salary/salary-now'
 import { useEffect, useMemo, useState } from 'react'
 import { DataBadge } from '@/components/data-badge'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
@@ -31,7 +32,7 @@ export function PlayerWorth({ players, unrated, cap, floor, veteranMinimum, seas
     <section className={panel} aria-labelledby="pw-h">
       <div className="flex items-center gap-4"><PlayerHeadshot id={p.id} nbaId={p.nba ? Number(p.nba) : undefined} name={p.name} team={p.team} size={80} /><div className="min-w-0"><h2 id="pw-h" className="text-balance text-2xl font-bold leading-tight md:text-4xl">{p.name}</h2><p className="flex items-center gap-1.5 text-sm text-slate-300"><TeamLogo team={p.team} size={18} />{p.team} · {p.pos} · age {p.age}</p><p className="text-sm text-slate-400">{p.line} in {p.games} of {p.possible} games</p>{p.injury && <p className="text-sm text-amber-200">{p.injury}</p>}</div></div>
       <dl className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3"><div className="col-span-2 md:col-span-1"><dt className="text-sm text-slate-400">Estimated fair salary</dt><dd className="text-4xl font-bold tabular-nums md:text-5xl">{mil(f.value)}</dd><dd className="text-xs text-slate-400">likely {mil(f.low)} to {mil(f.high)}</dd></div>
-        <div><dt className="text-sm text-slate-400">Paid this season</dt><dd className="text-2xl font-semibold tabular-nums">{mil(p.salary)}</dd><dd className="text-xs text-slate-400">{pct((p.salary / cap) * 100)} of the cap</dd></div>
+        <div><dt className="text-sm text-slate-400">Original Salary, this season</dt><dd className="text-2xl font-semibold tabular-nums">{mil(p.salary)}</dd><dd><NowLine now={p.salary} /></dd><dd className="text-xs text-slate-400">{pct((p.salary / cap) * 100)} of the cap</dd></div>
         <div><dt className="text-sm text-slate-400">{gap >= 0 ? 'Underpaid by about' : 'Overpaid by about'}</dt><dd className={`text-2xl font-semibold tabular-nums ${tone}`}>{mil(gap)}</dd>{inside && <dd className="text-xs text-slate-400">his pay is inside the likely range</dd>}</div></dl>
       <label className="mt-4 flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={every} onChange={(e) => setEvery(e.target.checked)} className="size-5 shrink-0 accent-[var(--team-accent)]" />Judge him as if he played every game{missed > 0 ? ` (he has missed ${missed})` : ''}</label>
     </section>
@@ -46,7 +47,7 @@ export function PlayerWorth({ players, unrated, cap, floor, veteranMinimum, seas
 
     <section className={panel} aria-labelledby="co-h"><h2 id="co-h" className={H} style={{ color: 'var(--team-accent)' }}>Similar players</h2>
       <p className="mt-1 text-sm text-slate-300">Same type of position, closest in age, minutes and numbers this season. The middle salary is used.</p>
-      <ul className="mt-2 divide-y divide-white/10">{p.comps.map((c) => <li key={c.id}><button type="button" onClick={() => { choose(c.id); window.scrollTo({ top: 0 }) }} className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-white/5"><PlayerHeadshot id={c.id} nbaId={c.nba ? Number(c.nba) : undefined} name={c.name} team={c.team} size={40} /><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{c.name} <span className="font-normal text-slate-400">{c.team}, {c.age}</span></span><span className="block text-xs text-slate-400">{c.line}</span></span><span className={`shrink-0 text-sm tabular-nums ${c.salary === p.comp ? 'font-bold' : 'text-slate-300'}`}>{mil(c.salary)}</span></button></li>)}</ul></section>
+      <ul className="mt-2 divide-y divide-white/10">{p.comps.map((c) => <li key={c.id}><button type="button" onClick={() => { choose(c.id); window.scrollTo({ top: 0 }) }} className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-white/5"><PlayerHeadshot id={c.id} nbaId={c.nba ? Number(c.nba) : undefined} name={c.name} team={c.team} size={40} /><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{c.name} <span className="font-normal text-slate-400">{c.team}, {c.age}</span></span><span className="block text-xs text-slate-400">{c.line}</span></span><span className={`shrink-0 text-sm tabular-nums ${c.salary === p.comp ? 'font-bold' : 'text-slate-300'}`}>{mil(c.salary)}<NowLine now={c.salary} /></span></button></li>)}</ul></section>
 
     <section className={panel} aria-labelledby="of-h"><h2 id="of-h" className={H} style={{ color: 'var(--team-accent)' }}>If he signed today</h2>
       <p className="mt-1 text-sm text-slate-300">A fair new contract, allowing for how players usually change with age.</p>
@@ -58,6 +59,7 @@ export function PlayerWorth({ players, unrated, cap, floor, veteranMinimum, seas
       <p className="mt-3 text-xs text-slate-400">In this season’s dollars, with no allowance for a rising cap. Real contracts usually go up each year; this shows what he should be worth in each one.</p></section>
 
     <p className="flex flex-wrap gap-4 text-sm">{p.nba && <Link href={`/player/${p.nba}`} className="underline underline-offset-4">{p.name}’s full profile</Link>}<Link href="/player-salary" className="underline underline-offset-4">All player salaries</Link></p>
+    <CpiNote current className="" />
     <p className="text-xs text-slate-400"><DataBadge label="Estimated" /> A model of basketball value, not a prediction of what a team will offer. {season} statistics through {statsAsOf}. Only this season counts; playoff performance is left out. <a className="underline" href="/methodology#player-worth">How it works</a>.</p>
   </div>
 }

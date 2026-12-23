@@ -10,6 +10,7 @@ import { AWARD_VOTES } from '@/lib/awards/history'
 import { AWARDS } from '@/lib/awards/types'
 import { championSeasons } from '@/lib/champions'
 import { franchiseAbbr } from '@/lib/media'
+import { endYearOf, toNow } from '@/lib/cpi'
 import { usd } from '@/lib/payroll'
 import type { SeasonPoint } from '@/lib/breakers/data'
 import { CURRENT_CAP_SEASON, capShare, toCurrentCapDollars } from '@/lib/salary-cap'
@@ -46,7 +47,8 @@ function EraDetails({ player, era, seasons }: { player: BreakerPlayer; era: Era 
     ['Games', row ? String(row.g) : past ? String(past.g) : 'Not in database'],
     ['Points per game', row && ppg(row) !== null ? ppg(row)!.toFixed(1) : past?.pts != null ? past.pts.toFixed(1) : 'Not in database'],
     ['FG / 3P / FT', row ? `${fmtPct(pctOf(row, 'fg'))} / ${fmtPct(pctOf(row, 'tp'))} / ${fmtPct(pctOf(row, 'ft'))}` : past ? `${share(past.shooting[0], past.shooting[1])} / ${share(past.shooting[2], past.shooting[3])} / ${share(past.shooting[4], past.shooting[5])}` : 'Not in database'],
-    ['Salary', rosterEntry?.salary != null ? usd.format(rosterEntry.salary) : 'Not in database'],
+    ['Original Salary', rosterEntry?.salary != null ? usd.format(rosterEntry.salary) : 'Not in database'],
+    ['Salary Now', rosterEntry?.salary != null && toNow(rosterEntry.salary, endYearOf(era.season)) !== null ? usd.format(toNow(rosterEntry.salary, endYearOf(era.season))!) : 'Not in database'],
     ['Cap share', rosterEntry?.salary != null && capShare(rosterEntry.salary, era.season) !== null ? `${(capShare(rosterEntry.salary, era.season)! * 100).toFixed(1)}% ≈ ${usd.format(toCurrentCapDollars(rosterEntry.salary, era.season)!)} in ${CURRENT_CAP_SEASON} cap $` : 'Not in database'],
     ['Contract', 'Not in database'],
     ['Awards voting', awards.length ? awards.join(' · ') : 'None loaded for this season'],
@@ -72,7 +74,7 @@ function CurrentSeason({ id }: { id: string }) {
   const items: [string, string][] = [
     ['Team', franchiseAbbr(r.team) ?? r.team], ['Games', String(r.g)], ['Points', r.pts.toFixed(1)], ['Rebounds', r.trb.toFixed(1)], ['Assists', r.ast.toFixed(1)],
     ['FG / 3P / FT', `${fmtPct(r.fgT / r.fgaT || null)} / ${fmtPct(r.tpaT ? r.tpT / r.tpaT : null)} / ${fmtPct(r.ftaT ? r.ftT / r.ftaT : null)}`],
-    ['Salary', r.salary === null ? 'Not listed' : usd.format(r.salary)], ['ABO Best Player rank', rank < 0 ? 'Below the games or minutes minimum' : `No. ${rank + 1}`],
+    ['Original Salary', r.salary === null ? 'Not listed' : usd.format(r.salary)], ['Salary Now', r.salary === null ? 'Not listed' : usd.format(r.salary)], ['ABO Best Player rank', rank < 0 ? 'Below the games or minutes minimum' : `No. ${rank + 1}`],
   ]
   return (
     <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4">

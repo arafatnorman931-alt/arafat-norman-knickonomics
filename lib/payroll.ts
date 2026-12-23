@@ -43,7 +43,7 @@ export type PayrollSummary = {
   /** Two-way players listed but excluded from payroll. */
   twoWayCount: number
   factor: number
-  payroll2026: number
+  payrollNow: number
 }
 
 export function summarize(season: ChampionSeason): PayrollSummary {
@@ -52,7 +52,7 @@ export function summarize(season: ChampionSeason): PayrollSummary {
   const verified = standard.filter((p) => p.salary !== null)
   const itemized = verified.reduce((sum, p) => sum + (p.salary ?? 0), 0)
   const missingCount = standard.length - verified.length
-  const factor = inflationFactor(season.endYear)
+  const factor = inflationFactor(season.endYear)!
 
   let payroll = itemized
   let payrollLabel = 'Sum of verified player salaries'
@@ -76,6 +76,6 @@ export function summarize(season: ChampionSeason): PayrollSummary {
     playerCount: season.players.length,
     twoWayCount: season.players.length - standard.length,
     factor,
-    payroll2026: payroll * factor,
+    payrollNow: payroll * factor,
   }
 }

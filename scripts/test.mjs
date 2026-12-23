@@ -1256,6 +1256,50 @@ test('reported business facts, real zero tax, unknown coach earnings',()=>{
   ok(finance.staffPay('2024–25','coach').source?.url,'missing explanation source')
 })
 
+const contractsLib = con, histLib = await import('../lib/history/store.ts')
+const cpiLib = await import('../lib/cpi.ts'), cpiFile = JSON.parse(readFileSync(new URL('../data/cpi.json', import.meta.url), 'utf8')), { mergeCpi } = await import('./update-cpi.mjs')
+const payHist = await import('../lib/salary/history.ts')
+const near = (a, b, t = 1) => ok(Math.abs(a - b) <= t, `${a} is not ${b}`)
+test('Salary Now = original × latest CPI ÷ CPI of the year the season ended', () => {
+  eq(cpiLib.CPI_NOW, cpiFile.latest.value)
+  near(cpiLib.toNow(33140000, 1998), 33140000 * cpiFile.latest.value / 163)
+  eq(cpiLib.toNow(1e6, cpiLib.CURRENT_END), 1e6)
+  eq(cpiLib.toNow(1e6, cpiLib.CURRENT_END + 1), null, 'a future season must not be adjusted')
+  eq(cpiLib.toNow(1e6, 1950), null, 'a year without CPI must not be guessed')
+  for (let y = 1985; y < cpiLib.CURRENT_END; y++) ok(cpiLib.cpiFor(y) > 100, `no CPI for ${y}`)
+  // Each season by its own factor, never one factor for the sum.
+  near(cpiLib.sumNow([{ amount: 1e6, year: 1998 }, { amount: 1e6, year: 2020 }]), cpiLib.toNow(1e6, 1998) + cpiLib.toNow(1e6, 2020))
+  eq(cpiLib.sumNow([{ amount: 1, year: 1998 }, { amount: 1, year: 1950 }]), null)
+})
+test('CPI updater: adds a month, closes a year, refuses bad answers', () => {
+  const old = { series: 'CUUR0000SA0', annual: { 2025: 321.943 }, months: { '2026-10': 337.511, '2026-11': 336.04 }, latest: { month: '2026-11', value: 336.04, updated: '2026-12-10' } }
+  const say = (rows, series = 'CUUR0000SA0') => ({ status: 'REQUEST_SUCCEEDED', Results: { series: [{ seriesID: series, data: rows.map(([year, m, value]) => ({ year, period: m, value })) }] } })
+  const next = mergeCpi(old, say([['2026', 'M12', '336.900'], ['2026', 'M11', '336.040'], ['2024', 'M05', '314.069'], ['2025', 'M10', '-']]), '2027-01-13')
+  eq(next.latest, { month: '2026-12', value: 336.9, updated: '2027-01-13' }); eq(next.months['2024-05'], undefined); eq(next.annual, old.annual)
+  eq(mergeCpi(old, say([['2026', 'M11', '336.040']]), '2027-01-02').latest, old.latest)
+  const year = { ...old, months: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`2026-${String(i + 1).padStart(2, '0')}`, 336.04])) }
+  eq(mergeCpi(year, say([['2026', 'M12', '336.040']]), '2027-01-13').annual['2026'], 336.04)
+  const throws = (f) => { try { f() } catch { return true } return false }
+  ok(throws(() => mergeCpi(old, { status: 'REQUEST_NOT_PROCESSED' }, '2027-01-13'))); ok(throws(() => mergeCpi(old, say([['2026', 'M12', '400']]), '2027-01-13')))
+  ok(throws(() => mergeCpi(old, say([['2026', 'M11', '330']]), '2027-01-13'))); ok(throws(() => mergeCpi(old, say([['2027', 'M05', '337']]), '2027-01-13'))); ok(throws(() => mergeCpi(old, say([['2026', 'M12', '337']], 'OTHER'), '2027-01-13')))
+})
+test('Past salaries: 36 seasons, no duplicates, known players match published figures', () => {
+  const { ALL, careerPay, PAYROLL_HISTORY } = payHist, keys = ALL.map((r) => `${r.nba || r.name}|${r.year}`)
+  eq(new Set(keys).size, keys.length, 'a player season is listed twice')
+  for (let y = 1991; y <= 2026; y++) { const n = ALL.filter((r) => r.year === y).length; ok(n >= 320, `${y}: only ${n} salaries`) }
+  const pay = (id, y) => careerPay(id).rows.find((r) => r.year === y)?.salary
+  eq(pay('893', 1998), 33140000); eq(pay('201939', 2022), 45780966, 'an inflated source was used'); eq(pay('2544', 2004), 4018920)
+  const kobe = careerPay('977'); eq(kobe.missing, []); near(kobe.now, kobe.rows.reduce((t, r) => t + cpiLib.toNow(r.salary, r.year), 0)); ok(Math.abs(kobe.total / 328237062 - 1) < 0.01)
+  // Published career totals agree within 2%.
+  for (const [name, v] of contractsLib.CAREER_EARNINGS) { const p = histLib.INDEX.find((x) => x.name === name); const c = p && careerPay(p.id); if (c?.whole && name !== 'Jimmy Butler') ok(Math.abs(c.total / v - 1) < 0.02, `${name}: ${c.total} vs ${v}`) }
+  ok(contractsLib.CAREER_EARNINGS.filter(([n, v]) => payHist.careerNow(histLib.INDEX.find((x) => x.name === n)?.id ?? '', v)).length >= 8, 'career pay now is missing for too many')
+  eq(new Set(PAYROLL_HISTORY.map((r) => r.abbr)).size, 30)
+  for (let y = 1991; y <= 2026; y++) eq(PAYROLL_HISTORY.filter((r) => r.year === y).length, y < 1996 ? 27 : y < 2005 ? 29 : 30, `teams in ${y}`)
+  ok(PAYROLL_HISTORY.every((r) => r.payroll > 5e6 && r.now >= r.payroll))
+  const t = (a, y) => PAYROLL_HISTORY.find((r) => r.abbr === a && r.year === y)
+  eq(t('OKC', 1996).team, 'Seattle SuperSonics'); eq(t('CHI', 1998).payroll, 61330670); ok(t('GSW', 2022).payroll !== t('GSW', 2023).payroll, 'the repeated season came back')
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)

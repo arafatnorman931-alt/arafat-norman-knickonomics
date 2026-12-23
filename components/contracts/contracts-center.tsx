@@ -8,7 +8,8 @@ import {
   CAP_SEASONS, CAREER_EARNINGS, CONTRACTS_CHECKED, DRAFT_2026_SOURCE, EARNINGS_SOURCE, EXTENSIONS, LINES_NOW_SOURCE, LINES_SOURCE, MAX_RULE_SOURCE, MAX_SOURCE, MAX_TIERS,
   NOW, ROOKIE_SCALE_2025, ROOKIE_SOURCE, TRACKERS, contractYears, maxSalary, seasonEndLabel, sumOf, type Extension,
 } from '@/lib/contracts'
-import { CPI_2026, CPI_2026_LATEST_MONTH, CPI_SOURCE_URL, cpiFor } from '@/lib/cpi'
+import { toNow } from '@/lib/cpi'
+import { CpiNote, NowLine } from '@/components/salary/salary-now'
 import { usd, usdCompact } from '@/lib/payroll'
 import { fold } from '@/lib/players/search.mjs'
 import { CURRENT_CAP, CURRENT_CAP_SEASON, SALARY_CAP } from '@/lib/salary-cap'
@@ -16,7 +17,7 @@ import { CURRENT_CAP, CURRENT_CAP_SEASON, SALARY_CAP } from '@/lib/salary-cap'
 const field = 'mt-1 block h-11 w-full rounded-lg border border-white/20 bg-slate-950 px-2 text-base'
 const mil = (n: number) => `$${(n / 1e6).toFixed(n < 1e8 ? 2 : 1)}M`
 const pill = (on: boolean) => `h-11 rounded-lg border px-3 text-sm ${on ? 'border-[var(--team-accent)] bg-white/10 font-semibold' : 'border-white/20 hover:bg-white/5'}`
-export type ContractsProps = { ids: Record<string, number>; rookies: { pick: number; name: string; team: string; salary: number | null }[]; presets: { label: string; season: string; amount: number }[]; asOf: string }
+export type ContractsProps = { ids: Record<string, number>; rookies: { pick: number; name: string; team: string; salary: number | null }[]; presets: { label: string; season: string; amount: number }[]; asOf: string; earned: Record<string, number | null> }
 
 function Player({ name, ids }: { name: string; ids: Record<string, number> }) {
   return ids[name] ? <Link href={`/player/${ids[name]}`} className="underline decoration-white/30 underline-offset-4 hover:decoration-white">{name}</Link> : <>{name}</>
@@ -101,7 +102,7 @@ function Rookies({ ids, rookies, asOf }: ContractsProps) {
         ) : (
           <table className="w-full text-sm"><caption className="sr-only">2026 first-round picks and their first-year salaries</caption>
             <thead className="text-xs text-slate-400"><tr className="border-b border-white/10"><th scope="col" className="py-2 text-left">Pick</th><th scope="col" className="text-left">Player</th><th scope="col" className="text-left">Team</th><th scope="col" className="text-right">{NOW.season}</th></tr></thead>
-            <tbody>{rookies.slice(0, n).map((r) => <tr key={r.name} className="border-b border-white/5"><td className="py-2 text-slate-400">{r.pick}</td><th scope="row" className="text-left font-medium"><Player name={r.name} ids={ids} /></th><td>{r.team || '–'}</td><td className="text-right tabular-nums">{r.salary === null ? <span className="text-slate-500">Not on file</span> : usd.format(r.salary)}</td></tr>)}</tbody></table>
+            <tbody>{rookies.slice(0, n).map((r) => <tr key={r.name} className="border-b border-white/5"><td className="py-2 text-slate-400">{r.pick}</td><th scope="row" className="text-left font-medium"><Player name={r.name} ids={ids} /></th><td>{r.team || '–'}</td><td className="text-right tabular-nums">{r.salary === null ? <span className="text-slate-500">Not on file</span> : <>{usd.format(r.salary)}<NowLine now={r.salary} /></>}</td></tr>)}</tbody></table>
         )}
       </div>
       <button type="button" onClick={() => setAll((a) => !a)} className={`${pill(false)} mt-3`}>{all ? 'Show top 10' : 'Show all 30 picks'}</button>
@@ -145,17 +146,17 @@ function Extensions({ ids }: { ids: Record<string, number> }) {
       </ul>
       {!rows.length && <p className="mt-2 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">No extension on file matches. This list covers extensions only, not free-agent signings.</p>}
       {rows.length > shown && <button type="button" onClick={() => setShown((n) => n + 24)} className={`${pill(false)} mt-3`}>Show more</button>}
-      <p className="mt-3 text-xs text-slate-400">Bars run from {seasonEndLabel(FROM)} to {seasonEndLabel(TO)}. An outlined block is an option year. Totals are contract value, not money received, and can include incentives or years that are not guaranteed. Free-agent contracts and a few smaller deals are not included. Jakob Poeltl and Jonathan Isaac are left out because the source gives two different lengths for their deals. Sources: {TRACKERS.map((t, i) => <span key={t.url}>{i ? ', ' : ''}<SourceLink {...t} /></span>)}, checked {CONTRACTS_CHECKED}.</p>
+      <p className="mt-3 text-xs text-slate-400">Bars run from {seasonEndLabel(FROM)} to {seasonEndLabel(TO)}. An outlined block is an option year. These are future seasons, so they are scheduled or projected amounts and are not adjusted for inflation. Totals are contract value, not money received, and can include incentives or years that are not guaranteed. Free-agent contracts and a few smaller deals are not included. Jakob Poeltl and Jonathan Isaac are left out because the source gives two different lengths for their deals. Sources: {TRACKERS.map((t, i) => <span key={t.url}>{i ? ', ' : ''}<SourceLink {...t} /></span>)}, checked {CONTRACTS_CHECKED}.</p>
     </Panel>
   )
 }
 
-function Earnings({ ids }: { ids: Record<string, number> }) {
+function Earnings({ ids, earned }: { ids: Record<string, number>; earned: ContractsProps['earned'] }) {
   const top = CAREER_EARNINGS[0][1]
   return (
-    <Panel id="earnings" title="Highest career earnings" subtitle={`Total NBA salary, counting all of ${NOW.season}.`}>
-      <ol className="space-y-2 text-sm">{CAREER_EARNINGS.map(([name, v], i) => <li key={name} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-2"><span className="tabular-nums text-slate-400">{i + 1}</span><span className="font-medium"><Player name={name} ids={ids} /></span><span className="font-semibold tabular-nums">{usdCompact.format(v)}</span><span className="col-start-2 col-end-4 h-1.5 rounded-full bg-white/10" aria-hidden="true"><span className="block h-full rounded-full bg-[#3987e5]" style={{ width: `${(v / top) * 100}%` }} /></span></li>)}</ol>
-      <p className="mt-3 text-xs text-slate-400">Salary only: no endorsements, before tax and league deductions. Trackers disagree by a few million dollars for some players. Source: <SourceLink {...EARNINGS_SOURCE} />, checked {CONTRACTS_CHECKED}. <DataBadge label="Reported" /></p>
+    <Panel id="earnings" title="Highest career earnings" subtitle={`Total NBA salary, counting all of ${NOW.season}. Original on top, today’s dollars under it.`}>
+      <ol className="space-y-2 text-sm">{CAREER_EARNINGS.map(([name, v], i) => <li key={name} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-2"><span className="tabular-nums text-slate-400">{i + 1}</span><span className="font-medium"><Player name={name} ids={ids} /></span><span className="text-right font-semibold tabular-nums">{usdCompact.format(v)}{earned[name] && <NowLine now={earned[name]} />}</span><span className="col-start-2 col-end-4 h-1.5 rounded-full bg-white/10" aria-hidden="true"><span className="block h-full rounded-full bg-[#3987e5]" style={{ width: `${(v / top) * 100}%` }} /></span></li>)}</ol>
+      <p className="mt-3 text-xs text-slate-400">Salary only: no endorsements, before tax and league deductions. Trackers disagree by a few million dollars for some players. The original total is the tracker’s; the amount now adjusts each season on file and adds them, so it is left out when a season is missing. Source: <SourceLink {...EARNINGS_SOURCE} />, checked {CONTRACTS_CHECKED}. <DataBadge label="Reported" /></p>
     </Panel>
   )
 }
@@ -165,7 +166,7 @@ function Converter({ presets }: { presets: ContractsProps['presets'] }) {
   const [text, setText] = useState(String(presets[0]?.amount ?? 33_140_000))
   const amount = Number(text.replace(/[^\d.]/g, ''))
   const ok = Number.isFinite(amount) && amount > 0
-  const cap = SALARY_CAP[season], cpi = cpiFor(Number(season.slice(0, 4)) + 1)
+  const cap = SALARY_CAP[season], now = toNow(amount, Number(season.slice(0, 4)) + 1)
   return (
     <Panel id="then-now" title="Then and now" subtitle="Turn any salary since 1984–85 into today’s money, two different ways.">
       <div className="flex flex-wrap gap-2">{presets.map((p) => <button key={p.label} type="button" aria-pressed={season === p.season && amount === p.amount} onClick={() => { setSeason(p.season); setText(String(p.amount)) }} className={pill(season === p.season && amount === p.amount)}>{p.label}</button>)}</div>
@@ -177,10 +178,11 @@ function Converter({ presets }: { presets: ContractsProps['presets'] }) {
         <dl className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="then-now">
           <div className="rounded-xl border border-white/10 bg-white/5 p-3"><dt className="text-sm text-slate-300">Share of that season’s cap</dt><dd className="mt-1 text-xl font-bold tabular-nums">{((amount / cap) * 100).toFixed(1)}%</dd><dd className="text-xs text-slate-400">The cap was {mil(cap)}</dd></div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3"><dt className="text-sm text-slate-300">Same share of today’s cap</dt><dd className="mt-1 text-xl font-bold tabular-nums">{usd.format((amount / cap) * CURRENT_CAP)}</dd><dd className="text-xs text-slate-400">In {CURRENT_CAP_SEASON}</dd></div>
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3"><dt className="text-sm text-slate-300">Adjusted for consumer prices</dt><dd className="mt-1 text-xl font-bold tabular-nums">{cpi ? usd.format((amount * CPI_2026) / cpi) : season === CURRENT_CAP_SEASON ? 'Already current' : 'Unavailable'}</dd><dd className="text-xs text-slate-400">In 2026 dollars</dd></div>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3"><dt className="text-sm text-slate-300">Salary Now</dt><dd className="mt-1 text-xl font-bold tabular-nums text-sky-300">{now === null ? 'No CPI on file' : usd.format(now)}</dd><dd className="text-xs text-slate-400">Adjusted for consumer prices</dd></div>
         </dl>
       )}
-      <p className="mt-3 text-xs text-slate-400"><DataBadge label="Estimated" /> The cap share shows how big a contract was for its time. The price adjustment shows what the money could buy. The cap grew much faster than prices, so the two differ widely. Prices use <SourceLink label="BLS CPI-U" url={CPI_SOURCE_URL} /> for the year each season ended, through {CPI_2026_LATEST_MONTH}.</p>
+      <p className="mt-3 text-xs text-slate-400"><DataBadge label="Estimated" /> The cap share shows how big a contract was for its time. The price adjustment shows what the money could buy. The cap grew much faster than prices, so the two differ widely.</p>
+      <CpiNote className="mt-1" />
     </Panel>
   )
 }
@@ -193,7 +195,7 @@ export function ContractsCenter(props: ContractsProps) {
       <MaxContracts />
       <Rookies {...props} />
       <Extensions ids={props.ids} />
-      <Earnings ids={props.ids} />
+      <Earnings ids={props.ids} earned={props.earned} />
       <Converter presets={props.presets} />
     </div>
   )

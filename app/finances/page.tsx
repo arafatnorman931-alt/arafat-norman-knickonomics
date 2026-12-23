@@ -1,7 +1,9 @@
 import { DataStamp } from '@/components/data/data-stamp'
+import { FORBES_SEASONS } from '@/lib/franchises'
 import type { Metadata } from 'next'
 import { FinancesDashboard } from '@/components/finances-dashboard'
 import { NOW } from '@/lib/contracts'
+import { PAYROLL_HISTORY } from '@/lib/salary/history'
 import { CORRECTED, PAYROLLS, PAYROLL_META, TAX_TRACKER_SOURCE } from '@/lib/team-payroll'
 
 export const metadata: Metadata = {
@@ -21,7 +23,7 @@ export default function FinancesPage() {
         </p>
       </header>
       <DataStamp ids={['finances', 'contracts']} className="mb-6" />
-      <FinancesDashboard payroll={{ payrolls: PAYROLLS, ...PAYROLL_META, taxSource: TAX_TRACKER_SOURCE, corrected: CORRECTED, lines: { cap: NOW.cap, tax: NOW.tax!, apron1: NOW.apron1!, apron2: NOW.apron2! } }} />
+      <FinancesDashboard history={PAYROLL_HISTORY.filter((r) => FORBES_SEASONS.some((s) => s === r.season))} payroll={{ payrolls: PAYROLLS, ...PAYROLL_META, taxSource: TAX_TRACKER_SOURCE, corrected: CORRECTED, lines: { cap: NOW.cap, tax: NOW.tax!, apron1: NOW.apron1!, apron2: NOW.apron2! } }} />
     </main>
   )
 }

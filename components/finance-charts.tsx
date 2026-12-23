@@ -39,13 +39,13 @@ type ChartProps = {
   ariaLabel: string
 }
 
-/** Horizontal side-by-side bars: original amount vs 2026 dollars. Works well on phones. */
+/** Horizontal side-by-side bars: original amount vs today's dollars. Works well on phones. */
 export function ThenVsNowBars({
   data,
   thenColor,
   nowColor,
   thenLabel = 'Original amount',
-  nowLabel = 'In 2026 dollars',
+  nowLabel = 'Salary Now',
   ariaLabel,
 }: ChartProps) {
   const height = Math.max(220, data.length * 52 + 60)
@@ -100,8 +100,8 @@ export function PayrollTimeline({
   data,
   thenColor,
   nowColor,
-  thenLabel = 'Original payroll',
-  nowLabel = 'Payroll in 2026 dollars',
+  thenLabel = 'Original Team Salary',
+  nowLabel = 'Team Salary Now',
   ariaLabel,
   selectedKey,
   onSelect,

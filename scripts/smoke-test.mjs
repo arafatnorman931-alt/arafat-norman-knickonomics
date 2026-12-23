@@ -358,15 +358,33 @@ try {
       await page.locator('#then-now').getByLabel('Season').selectOption('2026–27')
       if (!(await page.locator('[data-testid="then-now"]').textContent()).includes('10.0%')) fail(`Contracts (${vp.name}): cap share is wrong`)
       if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Contracts (${vp.name}): page is too wide`)
-      for (const [path, views] of [['/player-salary', ['Highest paid', 'Best value for salary', 'Salary vs. production', 'Contract steals', 'Underpaid legends']], ['/unfulfilling-salaries', ['Contract rankings', 'Hall of Fame', 'This season', 'Records']], ['/team-salary', ['Biggest payrolls', 'Best value for payroll', 'Cost of winning', 'Price of a championship', 'Where the money goes']]]) {
+      for (const [path, views] of [['/player-salary', ['Highest paid', 'Best value for salary', 'Salary vs. production', 'Contract steals', 'Underpaid legends']], ['/unfulfilling-salaries', ['Contract rankings', 'Hall of Fame', 'This season', 'Records']], ['/team-salary', ['Biggest payrolls', 'Payrolls since 1990', 'Best value for payroll', 'Cost of winning', 'Price of a championship', 'Where the money goes']]]) {
         await page.goto(BASE + path, { waitUntil: 'networkidle' })
         for (const v of views) {
           await page.getByRole('button', { name: v, exact: true }).first().click()
+          await page.locator('main section li').first().waitFor({ timeout: 10000 }).catch(() => {})
           if (!(await page.locator('main section li').count())) fail(`${path} (${vp.name}): ${v} is empty`)
           const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
           if (wide > 1) fail(`${path} (${vp.name}): ${v} is ${wide}px too wide`)
         }
       }
+      // Every page that shows pay shows today's dollars and the date of the price data.
+      for (const [path, need] of [['/player-salary', 'CPI updated'], ['/team-salary', 'CPI updated'], ['/player/893', 'Salary Now'], ['/players', 'Salary Now'], ['/champions?season=1997–98', 'Team Salary Now'], ['/contracts', 'Salary Now'], ['/finances?team=NYK', 'Team Salary Now'], ['/salary-dumps', 'CPI updated'], ['/unfulfilling-salaries', 'CPI updated'], ['/unfulfilling-salaries/john-wall-2017', 'Pay now'], ['/player-worth', 'CPI updated'], ['/compare', 'Team Salary Now'], ['/analytic-breakers', 'Salary Now']]) {
+        await page.goto(BASE + path, { waitUntil: 'networkidle' })
+        if (!(await page.locator('main').innerText()).toLowerCase().includes(need.toLowerCase())) fail(`${path} (${vp.name}): “${need}” is missing`)
+        if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`${path} (${vp.name}): too wide`)
+      }
+      await page.goto(BASE + '/player-salary', { waitUntil: 'networkidle' })
+      const salaries = page.locator('main section[aria-labelledby="ps-h"]')
+      await salaries.locator('select').first().selectOption('1997–98')
+      await salaries.getByText('Michael Jordan').first().waitFor({ timeout: 15000 }).catch(() => fail(`Player Salary (${vp.name}): 1997–98 did not load`))
+      if (!/\$33\.1M\s*(Salary\s*)?Now\s*\$\d+\.\dM/.test(await salaries.locator('ol > li').first().innerText())) fail(`Player Salary (${vp.name}): Jordan’s original and current amounts are not together`)
+      await page.goto(BASE + '/team-salary?view=history', { waitUntil: 'networkidle' })
+      const old = page.getByTestId('payroll-history')
+      await old.getByLabel('Season').selectOption('1997–98')
+      if (!(await old.locator('li').first().innerText()).includes('Chicago Bulls')) fail(`Payroll history (${vp.name}): the 1997–98 Bulls are not first`)
+      await old.getByLabel('Order').selectOption('l')
+      if ((await old.locator('li').first().innerText()).includes('Chicago Bulls')) fail(`Payroll history (${vp.name}): the order did not change`)
       await page.goto(BASE + '/ask', { waitUntil: 'networkidle' })
       const box = page.getByRole('combobox', { name: 'Ask anything about basketball' })
       const say = async (q, want) => { await box.fill(q); await page.keyboard.press('Enter'); try { await page.locator('main article').getByText(want).first().waitFor({ timeout: 15000 }) } catch { fail(`Ask ABO (${vp.name}): “${q}” did not show ${want}`) } }

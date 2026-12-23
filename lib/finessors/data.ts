@@ -4,7 +4,7 @@ import { bioOf, rowsOf } from '@/lib/history/store'
 import { SALARY_CAP, seasonForEndYear } from '@/lib/salary-cap'
 import { CONTRACTS, type Contract } from '@/lib/finessors/contracts'
 import { FIT_ERROR, finesse, levelOf, parts, perGameShare, rankRange, schedule, seasonShare, type Parts, type SeasonLine } from '@/lib/finessors/model'
-import { to2026 } from '@/lib/cpi'
+import { toNow } from '@/lib/cpi'
 
 const capOf = (end: number) => SALARY_CAP[seasonForEndYear(end)]
 /** Archive totals through 2009–10, researched per-game lines after that. */
@@ -44,7 +44,7 @@ const base = CONTRACTS.map((c) => {
   const { stats: _s, nba, ...rest } = c
   void _s
   return {
-    ...rest, id: nba, cost, value, low: Math.max(0, value - spread), high: value + spread, gap: cost - value, roi: ((value - cost) / cost) * 100, today: ends.reduce((t, e) => t + to2026(share * capOf(e), e), 0), capShare: share, games, possible, minutes, points, rebounds: sum((l) => l.trb), assists: sum((l) => l.ast),
+    ...rest, id: nba, cost, value, low: Math.max(0, value - spread), high: value + spread, gap: cost - value, roi: ((value - cost) / cost) * 100, today: ends.reduce((t, e) => t + (toNow(share * capOf(e), e) ?? 0), 0), capShare: share, games, possible, minutes, points, rebounds: sum((l) => l.trb), assists: sum((l) => l.ast),
     perGame: games ? cost / games : null, perMinute: minutes ? cost / minutes : null, perPoint: points ? cost / points : null, zero: pay(none), idle: pay(idle), before, during, rows,
     parts: parts({ cost: share, value: value / caps, missed: 1 - games / possible, during, before }),
     stars: c.honors ?? [...(starYears.length ? [`${starYears.length} All-Star ${starYears.length === 1 ? 'selection' : 'selections'} before the contract`] : []), ...(teams.length ? [`${teams.length} All-NBA ${teams.length === 1 ? 'team' : 'teams'} before the contract`] : [])],

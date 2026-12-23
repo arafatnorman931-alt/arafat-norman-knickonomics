@@ -4,14 +4,15 @@ import { seasonLabel, sum, tsPct, pg, rankBy, type Line } from '@/lib/history/en
 import { FIRST, LAST, ROWS, advancedOf, careerComplete, factsFor, rowsOf, seasonGames } from '@/lib/history/store'
 import { LEAGUE_BY_ID } from '@/lib/league/store'
 import { nbaPersonId } from '@/lib/media'
-import { records } from '@/lib/salary-records'
+import { toNow } from '@/lib/cpi'
+import { ALL } from '@/lib/salary/history'
 import { historySeasons } from '@/lib/shooting/history'
 import { capShare, toCurrentCapDollars } from '@/lib/salary-cap'
 
 export type SeasonPoint = { end: number; season: string; team: string; g: number; pts: number | null; trb: number | null; ast: number | null; ts: number | null; per: number | null; shooting: [number, number, number, number, number, number]; live?: boolean }
 export type Window = { from: number; to: number; g: number; pts: number; trb: number | null; ast: number | null; ts: number | null; per: number | null; by: 'per' | 'production' | 'points' }
 export type Stretch = { word: string; value: number; rank: number; of: number; from: number; to: number }
-export type PayRow = { year: number; season: string; team: string; salary: number; source: string; cap: number | null; now: number | null }
+export type PayRow = { year: number; season: string; team: string; salary: number; source: string; cap: number | null; now: number | null; capNow: number | null }
 
 const bref = historySeasons()
 /** Finished seasons, then this season. */
@@ -99,7 +100,7 @@ export function playoffsOf(p: Pick<BreakerPlayer, 'id'>): Playoffs | null {
 }
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export function payOf(p: Pick<BreakerPlayer, 'name'>): PayRow[] {
-  return records.filter((r) => plain(r.name) === plain(p.name) && r.verified && r.salary !== null).sort((a, b) => a.year - b.year).map((r) => ({ year: r.year, season: r.season, team: r.team, salary: r.salary!, source: r.source, cap: capShare(r.salary, r.season), now: toCurrentCapDollars(r.salary, r.season) }))
+  return ALL.filter((r) => plain(r.name) === plain(p.name) && r.verified && r.salary !== null).sort((a, b) => a.year - b.year).map((r) => ({ year: r.year, season: r.season, team: r.team, salary: r.salary!, source: r.source, cap: capShare(r.salary, r.season), now: toNow(r.salary!, r.year), capNow: toCurrentCapDollars(r.salary, r.season) }))
 }
 
 export const PROFILES = BREAKERS.map((p) => {

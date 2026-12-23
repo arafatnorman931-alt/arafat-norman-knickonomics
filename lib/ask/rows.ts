@@ -3,7 +3,7 @@ import { CONTRACTS } from '@/lib/finessors/contracts'
 import { LAST, INDEX, ROWS, advancedOf, playerOf, seasonGames } from '@/lib/history/store'
 import { LEAGUE_ROWS, teamGames } from '@/lib/league/store'
 import { franchiseAbbr, nbaPersonId } from '@/lib/media'
-import { records } from '@/lib/salary-records'
+import { ALL } from '@/lib/salary/history'
 import { SALARY_CAP, seasonForEndYear } from '@/lib/salary-cap'
 import { SALARIES, TWO_WAYS } from '@/lib/salary/data'
 import { NOW_END } from '@/lib/ask/understand'
@@ -18,7 +18,7 @@ export function shareOf(l: StatRow[], k: StatKey): number | null {
 }
 export const MADE: Partial<Record<StatKey, [keyof Raw, number]>> = { fgPct: ['fg', 2000], efg: ['fg', 2000], ts: ['fg', 2000], tpPct: ['tp', 250], ftPct: ['ft', 1200] }
 const pay = new Map<string, number>()
-for (const r of records) if (r.verified && r.salary && r.bref) { const id = nbaPersonId(r.bref); if (id) pay.set(`${id}|${r.year}`, Math.max(pay.get(`${id}|${r.year}`) ?? 0, r.salary)) }
+for (const r of ALL) if (r.nba && r.salary) pay.set(`${r.nba}|${r.year}`, r.salary)
 for (const r of [...TWO_WAYS, ...SALARIES]) if (r.id) pay.set(`${r.id}|${NOW_END}`, r.salary)
 export const payOf = (id: string, end: number) => pay.get(`${id}|${end}`) ?? null
 export const capOf = (end: number) => SALARY_CAP[seasonForEndYear(end)] ?? null

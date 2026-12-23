@@ -12,6 +12,10 @@ export type SalaryRecord = {
   name: string
   /** Basketball-Reference id when known (used for headshots). */
   bref?: string
+  /** NBA player ID, when the record comes from the open salary files. */
+  nba?: string
+  /** Franchise code. */
+  abbr?: string
   year: number
   season: string
   team: string

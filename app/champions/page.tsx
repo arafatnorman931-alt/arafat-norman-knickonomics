@@ -16,7 +16,7 @@ export default function ChampionsPage() {
         </h1>
         <p className="max-w-2xl text-pretty text-base text-muted-foreground md:text-lg">
           Pick any of the last 30 championship seasons to see the title team&apos;s roster, every player&apos;s salary
-          and share of payroll, staff pay, records, luxury tax and business results, in original and 2026 dollars.
+          and share of payroll, staff pay, records, luxury tax and business results, in original and today’s dollars.
         </p>
         <a href="/analytics-lab" className="w-fit rounded-xl border border-[var(--team-accent)] bg-slate-950/70 px-4 py-3 text-sm font-semibold hover:bg-white/10">Explore the NBA Analytics Lab</a>
       </header>

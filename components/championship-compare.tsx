@@ -37,7 +37,7 @@ function metricsFor(s: ChampionSeason) {
     res,
     rows: {
       payroll: { value: sum.payroll, label: payrollLabel, text: sum.isFullTotal ? undefined : 'partial' } as Cell,
-      payroll2026: { value: sum.payroll2026, label: 'Estimated', text: sum.isFullTotal ? undefined : 'partial' } as Cell,
+      payrollNow: { value: sum.payrollNow, label: 'Estimated', text: sum.isFullTotal ? undefined : 'partial' } as Cell,
       staff: { value: coach.amount, label: coach.amount === null ? 'Data unavailable' : 'Estimated', text: coach.amount === null ? undefined : 'head coach only' } as Cell,
       revenue: cell(biz.revenue),
       operatingIncome: cell(biz.operatingIncome),
@@ -49,15 +49,15 @@ function metricsFor(s: ChampionSeason) {
       luxuryTax: cell(biz.luxuryTax),
       record: { value: res ? winPct(res) : null, label: res ? 'Reported' : 'Data unavailable', text: res ? `${res.wins}-${res.losses}` : undefined } as Cell,
       playoffs: { value: res ? res.playoffWins / (res.playoffWins + res.playoffLosses) : null, label: res ? 'Reported' : 'Data unavailable', text: res ? `${res.playoffWins}-${res.playoffLosses}, Finals ${res.finalsScore}` : undefined } as Cell,
-      perWin: { value: res ? sum.payroll2026 / res.wins : null, label: res ? 'Estimated' : 'Data unavailable', text: sum.isFullTotal ? undefined : 'partial payroll' } as Cell,
-      perPlayoffWin: { value: res ? sum.payroll2026 / res.playoffWins : null, label: res ? 'Estimated' : 'Data unavailable' } as Cell,
+      perWin: { value: res ? sum.payrollNow / res.wins : null, label: res ? 'Estimated' : 'Data unavailable', text: sum.isFullTotal ? undefined : 'partial payroll' } as Cell,
+      perPlayoffWin: { value: res ? sum.payrollNow / res.playoffWins : null, label: res ? 'Estimated' : 'Data unavailable' } as Cell,
     },
   }
 }
 
 const ROWS: { key: keyof ReturnType<typeof metricsFor>['rows']; name: string; fmt: 'usd' | 'pct' | 'number' }[] = [
-  { key: 'payroll', name: 'Total player payroll (season dollars)', fmt: 'usd' },
-  { key: 'payroll2026', name: 'Payroll in 2026 dollars', fmt: 'usd' },
+  { key: 'payroll', name: 'Original Team Salary', fmt: 'usd' },
+  { key: 'payrollNow', name: 'Team Salary Now', fmt: 'usd' },
   { key: 'staff', name: 'Disclosed staff expense', fmt: 'usd' },
   { key: 'revenue', name: 'Team revenue', fmt: 'usd' },
   { key: 'opex', name: 'Operating expenses (implied)', fmt: 'usd' },
@@ -67,8 +67,8 @@ const ROWS: { key: keyof ReturnType<typeof metricsFor>['rows']; name: string; fm
   { key: 'luxuryTax', name: 'Luxury tax paid', fmt: 'usd' },
   { key: 'record', name: 'Regular-season win %', fmt: 'pct' },
   { key: 'playoffs', name: 'Playoff win %', fmt: 'pct' },
-  { key: 'perWin', name: 'Payroll per regular-season win (2026 $)', fmt: 'usd' },
-  { key: 'perPlayoffWin', name: 'Payroll per playoff win (2026 $)', fmt: 'usd' },
+  { key: 'perWin', name: 'Payroll per regular-season win (today’s $)', fmt: 'usd' },
+  { key: 'perPlayoffWin', name: 'Payroll per playoff win (today’s $)', fmt: 'usd' },
 ]
 
 export function ChampionshipCompare() {
@@ -98,7 +98,7 @@ export function ChampionshipCompare() {
     setSelected((cur) => (cur.includes(season) ? cur.filter((x) => x !== season) : cur.length >= MAX ? cur : [...cur, season]))
 
   const accent = picks[0] ? teamTheme(picks[0].s.abbr).accent : '#f58426'
-  const payrollChart = picks.map((p) => ({ label: `${p.s.season.slice(2)} ${p.s.abbr}`, nominal: p.sum.payroll, adjusted: p.sum.payroll2026 }))
+  const payrollChart = picks.map((p) => ({ label: `${p.s.season.slice(2)} ${p.s.abbr}`, nominal: p.sum.payroll, adjusted: p.sum.payrollNow }))
   const winChart = picks.map((p) => ({
     label: `${p.s.season.slice(2)} ${p.s.abbr}`,
     regular: p.res ? +(winPct(p.res) * 100).toFixed(1) : 0,
@@ -174,7 +174,7 @@ export function ChampionshipCompare() {
               </table>
             </div>
             <p className="mt-3 text-xs text-slate-400">
-              Financial efficiency uses payroll in 2026 dollars divided by wins. Partial payrolls (some salaries unverified)
+              Financial efficiency uses payroll in today’s dollars divided by wins. Partial payrolls (some salaries unverified)
               understate cost. Revenue, operating income and value are season-specific and only shown where published for
               that season; see each season on the <a className="underline" href="/">champions dashboard</a> for sources.
             </p>
@@ -182,8 +182,8 @@ export function ChampionshipCompare() {
 
           <section className="grid gap-7 xl:grid-cols-2">
             <div className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
-              <h2 className="font-semibold">Payroll: season dollars vs 2026 dollars</h2>
-              <div role="img" aria-label="Bar chart comparing payroll in original and 2026 dollars" className="mt-3">
+              <h2 className="font-semibold">Payroll: original vs today’s dollars</h2>
+              <div role="img" aria-label="Bar chart comparing payroll in original and today’s dollars" className="mt-3">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={payrollChart} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
                     <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.08)" />
@@ -192,7 +192,7 @@ export function ChampionshipCompare() {
                     <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [usd.format(Number(v)), String(n)]} />
                     <Legend wrapperStyle={{ fontSize: 12, color: '#e2e8f0' }} />
                     <Bar dataKey="nominal" name="Season dollars" fill="#64748b" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="adjusted" name="2026 dollars" fill={accent} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="adjusted" name="Team Salary Now" fill={accent} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

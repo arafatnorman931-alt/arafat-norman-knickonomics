@@ -4,7 +4,8 @@ import awardContext from '@/data/awards/context.json'
 import REPORT from '@/data/careers/archive-report.json'
 import type { Metadata } from 'next'
 import { DataBadge, SourceLink } from '@/components/data-badge'
-import { CPI_2026, CPI_2026_LATEST_MONTH, CPI_SOURCE_URL } from '@/lib/cpi'
+import { PAYROLL_SOURCES, PLAYER_SOURCES } from '@/lib/salary/history'
+import { CPI_MONTH, CPI_NOW, CPI_SOURCE_URL, CPI_UPDATED } from '@/lib/cpi'
 import { LABEL_DESCRIPTIONS, type DataLabel } from '@/lib/data-labels'
 import { FORBES_LISTS } from '@/lib/franchises'
 import { REPEATER_RATES, STANDARD_RATES, TAX_LEVEL_2025_26 } from '@/lib/luxury-tax'
@@ -81,15 +82,27 @@ export default function MethodologyPage() {
 
       <Section id="inflation" title="Inflation adjustment (CPI-U)">
         <p>
-          Amount in 2026 dollars = original amount × (CPI-U 2026 ÷ CPI-U for the calendar year the season ended).
-          CPI-U is the BLS all-items, U.S. city average, not seasonally adjusted index (1982–84 = 100). 2026 uses the
-          provisional January–{CPI_2026_LATEST_MONTH} average ({CPI_2026}); it will be updated when BLS publishes the
-          full-year average. The 2025 average excludes October 2025, which BLS did not collect.
+          Salary Now = original amount × (latest CPI-U ÷ average CPI-U for the calendar year the season ended).
+          CPI-U is the BLS all-items, U.S. city average, not seasonally adjusted index (1982–84 = 100). The latest
+          index is {CPI_MONTH}, {CPI_NOW.toFixed(3)}, updated {CPI_UPDATED}. The site checks BLS each month and every figure recalculates when a new
+          index arrives. The same rule is used for every player and team.
         </p>
         <p className="mt-2">
-          Percentage difference = (2026 value ÷ original − 1). Inflation-adjusted figures measure purchasing power only.
+          Career earnings adjust each season on its own and then add the results. The season under way is already in today&apos;s
+          dollars, so both amounts match. Future contract years are never adjusted. The 2025 average excludes October 2025,
+          which BLS did not collect, and a season that ended this year uses the months published so far.
+        </p>
+        <p className="mt-2">
+          Inflation-adjusted figures measure purchasing power only.
           They are not what a roster would cost under today&apos;s salary cap, because NBA salaries have grown much faster
-          than consumer prices.
+          than consumer prices. Cap-adjusted figures are always labelled separately.
+        </p>
+        <p className="mt-2">
+          Past salaries start in 1990–91, with some earlier stars. They come from openly licensed copies of
+          Basketball-Reference, ESPN and HoopsHype salary lists: {PLAYER_SOURCES.map((s, i) => <span key={s.url}>{i ? '; ' : ''}<a className="underline" href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}. Salaries ABO checked itself come first.
+          When a second source differs by more than 5%, the season is left out; that check covers 2005–06 on. Payrolls:{' '}
+          {PAYROLL_SOURCES.map((s, i) => <span key={s.url}>{i ? '; ' : ''}<a className="underline" href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}. A total marked “may be low” is well under the sum of the
+          player salaries on file, usually because pay to released players is missing.
         </p>
       </Section>
 

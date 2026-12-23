@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CpiNote, NowLine } from '@/components/salary/salary-now'
 import { DataBadge, SourceLink } from '@/components/data-badge'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { Tabs, field, mil, panel, pct, readView, writeView } from '@/components/salary/parts'
@@ -14,11 +15,13 @@ const VIEWS: [View, string][] = [['rank', 'Contract rankings'], ['hall', 'Hall o
 export type Now = { id: string; bref: string; name: string; team: string; pos: string; salary: number; value: number; high: number; gap: number; games: number; injury: string | null; perGame: number }
 export type Idle = { id: string; bref: string; name: string; team: string; salary: number; injury: string | null }
 type Props = { rows: Finessor[]; now: Now[]; idle: Idle[]; colors: Record<string, string>; meta: { season: string; statsAsOf: string; paySource: Source } }
-type Sort = 'index' | 'gap' | 'perGame' | 'perMinute' | 'decline' | 'roi'
+type Sort = 'index' | 'gap' | 'cost' | 'today' | 'perGame' | 'perMinute' | 'decline' | 'roi'
 const SORTS: Record<Sort, { label: string; get: (f: Finessor) => number; show: (f: Finessor) => string; sub: string }> = {
   index: { label: 'ABO Finesse Index', get: (f) => f.index, show: (f) => f.index.toFixed(1), sub: 'Finesse Index' },
   gap: { label: 'Largest estimated overpayment', get: (f) => f.gap, show: (f) => mil(f.gap), sub: 'above value' },
   roi: { label: 'Lowest return on pay', get: (f) => -f.roi, show: (f) => pct(f.roi, 0), sub: 'ABO ROI' },
+  cost: { label: 'Pay, original dollars', get: (f) => f.cost, show: (f) => mil(f.cost), sub: 'original pay' },
+  today: { label: 'Pay, today’s dollars', get: (f) => f.today, show: (f) => mil(f.today), sub: 'pay now' },
   perGame: { label: 'Most paid per game', get: (f) => f.perGame ?? 0, show: (f) => mil(f.perGame ?? 0), sub: 'per game' },
   perMinute: { label: 'Most paid per minute', get: (f) => f.perMinute ?? 0, show: (f) => usd.format(f.perMinute ?? 0), sub: 'per minute' },
   decline: { label: 'Biggest drop after signing', get: (f) => f.parts.decline, show: (f) => pct(f.parts.decline * 100, 0), sub: 'lower per game' },
@@ -49,7 +52,7 @@ export function Finessors({ rows, now, idle, colors, meta }: Props) {
           <ol className="mt-1 divide-y divide-white/10">{list.map((f, i) => (
             <li key={f.slug}><Link href={`/unfulfilling-salaries/${f.slug}`} className="flex min-h-16 items-center gap-3 border-l-4 py-2 pl-2 hover:bg-white/5" style={{ borderLeftColor: colors[f.team] }}>
               <span className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-400">{i + 1}</span><PlayerHeadshot id={f.id} nbaId={Number(f.id)} name={f.name} team={f.team} size={40} />
-              <span className="min-w-0 flex-1"><span className="block font-medium leading-tight">{f.name}</span><span className="flex items-start gap-1 text-xs text-slate-400"><TeamLogo team={f.team} size={14} />{f.team} · {f.years} years, {mil(f.total)} · {years(f)}</span></span>
+              <span className="min-w-0 flex-1"><span className="block font-medium leading-tight">{f.name}</span><span className="flex items-start gap-1 text-xs text-slate-400"><TeamLogo team={f.team} size={14} />{f.team} · {f.years} years, {mil(f.total)} · {years(f)}</span><NowLine now={f.today} /></span>
               <span className="shrink-0 text-right"><span className="block text-lg font-semibold tabular-nums">{SORTS[sort].show(f)}</span><span className="block text-xs text-slate-400">{sort === 'index' ? f.level : SORTS[sort].sub}</span></span><span aria-hidden="true" className="text-slate-400">›</span>
             </Link></li>
           ))}</ol>
@@ -60,7 +63,7 @@ export function Finessors({ rows, now, idle, colors, meta }: Props) {
           <p className="mt-1 text-sm text-slate-300">The six highest Finesse Index scores among the contracts researched so far.</p>
           <ol className="mt-4 grid gap-4">{rows.slice(0, 6).map((f) => (
             <li key={f.slug}><Link href={`/unfulfilling-salaries/${f.slug}`} className="block overflow-hidden rounded-2xl border border-white/15 p-5 transition-colors hover:border-white/40 md:p-8" style={{ background: `linear-gradient(115deg, ${colors[f.team]}55, rgba(2,6,23,0.92) 55%)` }}>
-              <span className="flex items-center gap-4"><PlayerHeadshot id={f.id} nbaId={Number(f.id)} name={f.name} team={f.team} size={88} /><span className="min-w-0"><span className="block text-xs text-slate-300">No. {f.rank}. {f.team}, signed {f.signed}</span><span className="block text-balance text-2xl font-bold leading-tight tracking-tight md:text-5xl">{f.name}</span><span className="block text-sm text-slate-200">{f.years} years, {mil(f.total)}</span></span></span>
+              <span className="flex items-center gap-4"><PlayerHeadshot id={f.id} nbaId={Number(f.id)} name={f.name} team={f.team} size={88} /><span className="min-w-0"><span className="block text-xs text-slate-300">No. {f.rank}. {f.team}, signed {f.signed}</span><span className="block text-balance text-2xl font-bold leading-tight tracking-tight md:text-5xl">{f.name}</span><span className="block text-sm text-slate-200">{f.years} years, {mil(f.total)}</span><NowLine now={f.today} className="text-sm" /></span></span>
               <span className="mt-5 grid grid-cols-3 gap-3"><Big v={mil(f.gap)} l="above estimated value" /><Big v={`${f.games}`} l={`of ${f.possible} games`} /><Big v={f.index.toFixed(1)} l="Finesse Index" /></span>
               {f.stars.length > 0 && <span className="mt-4 block text-sm text-slate-300">Before it: {f.stars.join('. ')}.</span>}
               <span className="mt-2 block text-sm text-slate-200">{f.after}</span>
@@ -72,15 +75,16 @@ export function Finessors({ rows, now, idle, colors, meta }: Props) {
           <ol className="mt-3 divide-y divide-white/10">{now.slice(0, limit).map((r, i) => (
             <li key={r.bref} className="flex items-center gap-3 py-2"><span className="w-6 shrink-0 text-right text-sm tabular-nums text-slate-400">{i + 1}</span><PlayerHeadshot id={r.bref} nbaId={r.id ? Number(r.id) : undefined} name={r.name} team={r.team} size={40} />
               <span className="min-w-0 flex-1"><Link href={`/player/${r.id}`} className="font-medium leading-tight underline decoration-white/30 underline-offset-4">{r.name}</Link><span className="block text-xs text-slate-400">{r.team} · {r.games} games · {mil(r.perGame)} per game played</span>{r.injury && <span className="block text-xs text-amber-200">{r.injury}</span>}</span>
-              <span className="shrink-0 text-right"><span className="block text-lg font-semibold tabular-nums text-rose-300">−{mil(r.gap)}</span><span className="block text-xs text-slate-400">Paid {mil(r.salary)}</span></span></li>
+              <span className="shrink-0 text-right"><span className="block text-lg font-semibold tabular-nums text-rose-300">−{mil(r.gap)}</span><span className="block text-xs text-slate-400">Paid {mil(r.salary)}</span><NowLine now={r.salary} /></span></li>
           ))}</ol>
           {now.length > limit && <button type="button" onClick={() => setLimit(now.length)} className="mt-3 h-11 rounded-lg border border-white/20 px-4 text-sm hover:bg-white/5">Show all {now.length}</button>}
           <h3 className="mt-6 font-semibold">No games yet this season</h3><p className="mt-1 text-sm text-slate-300">Listed apart because there is no production to judge. Most are hurt or no longer on a team.</p>
-          <ul className="mt-2 divide-y divide-white/10 text-sm">{idle.map((r) => <li key={r.bref} className="flex justify-between gap-3 py-2"><span>{r.name} <span className="text-xs text-slate-400">{r.team}{r.injury ? `, ${r.injury.toLowerCase()}` : ''}</span></span><span className="tabular-nums">{mil(r.salary)}</span></li>)}</ul>
+          <ul className="mt-2 divide-y divide-white/10 text-sm">{idle.map((r) => <li key={r.bref} className="flex justify-between gap-3 py-2"><span>{r.name} <span className="text-xs text-slate-400">{r.team}{r.injury ? `, ${r.injury.toLowerCase()}` : ''}</span></span><span className="text-right tabular-nums">{mil(r.salary)}<NowLine now={r.salary} /></span></li>)}</ul>
         </>}
         {view === 'records' && <Records rows={rows} />}
         {view === 'compare' && <Compare rows={rows} />}
-        <p className="mt-4 text-xs text-slate-400"><DataBadge label="Estimated" /> {view === 'season' ? <>Salaries: <SourceLink {...meta.paySource} />. Statistics through {meta.statsAsOf}. </> : 'Contract totals are reported figures, linked on each story. '}Value is modeled from box-score statistics. <a className="underline" href="/methodology#finesse">How the Finesse Index works</a>.</p>
+        <CpiNote current={view === 'season'} className="mt-4" />
+        <p className="mt-1 text-xs text-slate-400"><DataBadge label="Estimated" /> {view === 'season' ? <>Salaries: <SourceLink {...meta.paySource} />. Statistics through {meta.statsAsOf}. </> : 'Contract totals are reported figures, linked on each story. '}Value is modeled from box-score statistics. <a className="underline" href="/methodology#finesse">How the Finesse Index works</a>.</p>
       </section>
     </div>
   )
@@ -109,7 +113,7 @@ function Compare({ rows }: { rows: Finessor[] }) {
   const [picked, setPicked] = useState([rows[0].slug, rows[1].slug, ''])
   const chosen = picked.map((s) => rows.find((f) => f.slug === s)).filter((f): f is Finessor => Boolean(f))
   const data = Array.from({ length: 10 }, (_, i) => i - 3).map((t) => ({ t: t < 0 ? `${-t} before` : `Year ${t + 1}`, ...Object.fromEntries(chosen.map((f) => { const r = f.rows.find((x) => x.end === f.first + t); return [f.slug, r && r.phase !== 'left' ? Math.round(r.share * 1000) / 10 : r ? 0 : null] })) }))
-  const facts: [string, (f: Finessor) => string][] = [['Contract', (f) => `${f.years} years, ${mil(f.total)}`], ['Share of the cap', (f) => pct(f.capShare * 100, 0)], ['Estimated value', (f) => mil(f.value)], ['Overpayment', (f) => mil(f.gap)], ['Games', (f) => `${f.games} of ${f.possible}`], ['Per game', (f) => (f.perGame ? mil(f.perGame) : 'None played')], ['Finesse Index', (f) => f.index.toFixed(1)]]
+  const facts: [string, (f: Finessor) => string][] = [['Contract', (f) => `${f.years} years, ${mil(f.total)}`], ['Pay counted', (f) => mil(f.cost)], ['Pay now', (f) => mil(f.today)], ['Share of the cap', (f) => pct(f.capShare * 100, 0)], ['Estimated value', (f) => mil(f.value)], ['Overpayment', (f) => mil(f.gap)], ['Games', (f) => `${f.games} of ${f.possible}`], ['Per game', (f) => (f.perGame ? mil(f.perGame) : 'None played')], ['Finesse Index', (f) => f.index.toFixed(1)]]
   return <>
     <p className="mt-1 text-sm text-slate-300">Each line is a player’s estimated production as a share of the salary cap, lined up by when the contract began.</p>
     <div className="mt-4 grid gap-3 md:grid-cols-3">{picked.map((p, i) => <label key={i} className="text-sm">{i < 2 ? `Contract ${i + 1}` : 'Contract 3 (optional)'}<select value={p} onChange={(e) => setPicked((l) => l.map((x, k) => (k === i ? e.target.value : x)))} className={field}>{i === 2 && <option value="">None</option>}{[...rows].sort((a, b) => a.name.localeCompare(b.name)).map((f) => <option key={f.slug} value={f.slug} disabled={picked.includes(f.slug) && f.slug !== p}>{f.name}, {f.team} {years(f)}</option>)}</select></label>)}</div>

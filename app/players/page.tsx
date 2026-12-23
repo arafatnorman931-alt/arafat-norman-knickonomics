@@ -1,12 +1,15 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { PlayerHeadshot } from '@/components/media'
-import { names, records } from '@/lib/salary-records'
+import { names as checkedNames, records as checkedRecords, type SalaryRecord } from '@/lib/salary-records'
 import { DataStamp } from '@/components/data/data-stamp'
 import { championSeasons } from '@/lib/champions'
 import { LEAGUE, LEAGUE_ROWS, LEAGUE_SEASON } from '@/lib/league/store'
 import { franchiseAbbr } from '@/lib/media'
-import { cpiFor, CPI_2026 } from '@/lib/cpi'
+import { sumNow, toNow } from '@/lib/cpi'
+import { CpiNote, SalaryPair } from '@/components/salary/salary-now'
+import { useSalaries } from '@/components/salary/use-salaries'
+import { useDeferredValue } from 'react'
 import { REVIEWED_CURRENT_CONTRACTS } from '@/lib/reviewed-facts'
 import { CURRENT_CAP_SEASON, SALARY_CAP_SOURCE, capShare, seasonForEndYear, toCurrentCapDollars } from '@/lib/salary-cap'
 
@@ -15,11 +18,17 @@ const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 function Player({ name, setName }: { name: string; setName: (v: string) => void }) {
   const [start, setStart] = useState(1985)
   const [end, setEnd] = useState(2027)
+  const allNames = useSalaries<string[]>('/api/salaries/names').data, names = allNames ?? checkedNames
+  const asked = useDeferredValue(name.trim()), known1 = names.find((n) => n.toLowerCase() === asked.toLowerCase())
+  const full = useSalaries<SalaryRecord[]>(allNames && known1 ? `/api/pay?name=${encodeURIComponent(known1)}` : null).data
+  // The checked records show at once; the full list replaces them when it arrives.
+  const have = new Set((full ?? []).map((r) => r.year)), mine = checkedRecords.filter((p) => p.name.toLowerCase() === name.trim().toLowerCase())
+  const records = full?.length && full[0].name.toLowerCase() === name.trim().toLowerCase() ? [...full, ...mine.filter((p) => !have.has(p.year))] : mine
   const matches = records.filter((p) => p.name.toLowerCase() === name.trim().toLowerCase() && p.year >= start && p.year <= end).sort((a, b) => a.year - b.year)
   const known = matches.filter((p) => p.verified && typeof p.salary === 'number')
   const unverified = matches.filter((p) => !p.verified && p.salary !== null)
   const total = known.reduce((sum, p) => sum + (p.salary ?? 0), 0)
-  const adjusted = known.filter((p) => !!cpiFor(p.year)).reduce((sum, p) => sum + ((p.salary ?? 0) * CPI_2026) / (cpiFor(p.year) || 1), 0)
+  const adjusted = sumNow(known.map((p) => ({ amount: p.salary!, year: p.year })))
   const capTotal = known.reduce((sum, p) => sum + (toCurrentCapDollars(p.salary, p.season) ?? 0), 0)
   const allCapKnown = known.every((p) => capShare(p.salary, p.season) !== null)
   const bref = matches.find((m) => m.bref)?.bref
@@ -57,9 +66,9 @@ function Player({ name, setName }: { name: string; setName: (v: string) => void 
         ))}
       </div>
       <div className="mt-4 space-y-1 rounded-lg border border-white/15 p-3 text-sm">
-        <p>Subtotal of sourced season salaries: {known.length ? fmt(total) : 'Unavailable'}</p>
+        <p className="font-medium">Total for these seasons</p>
+        {known.length ? <SalaryPair amount={total} now={adjusted} /> : <p>Unavailable</p>}
         <p>Average verified salary: {known.length ? fmt(total / known.length) : 'Unavailable'}</p>
-        <p>2026 adjusted (CPI-U) subtotal: {known.some(p => !!cpiFor(p.year)) ? fmt(adjusted) : 'Unavailable'} {known.some(p=>!cpiFor(p.year))&&<span className="text-xs text-slate-400"> (excludes seasons without CPI)</span>}</p>
         <p>In {CURRENT_CAP_SEASON} cap dollars: {known.length && allCapKnown ? fmt(capTotal) : 'Unavailable'} <span className="text-xs text-slate-400">(Estimated)</span></p>
         <p className="text-slate-400">
           {new Set(known.map((p) => p.year)).size} of {end - start + 1} selected seasons have verified figures. Missing seasons are not zero.
@@ -71,16 +80,15 @@ function Player({ name, setName }: { name: string; setName: (v: string) => void 
         <p className="mt-2 text-sm text-slate-400">No matching salary records in the current dataset.</p>
       ) : (
         matches.map((p) => {
-          const cpi = cpiFor(p.year)
           const share = capShare(p.salary, p.season)
           return (
             <div key={p.season + ':' + p.name} className="mt-3 border-t border-white/10 pt-3 text-sm">
               <p className="font-semibold">{p.season} · {p.team}</p>
               <p>
-                Original USD: {p.salary === null ? 'Not verified' : fmt(p.salary)}
+                Original Salary: {p.salary === null ? 'Not verified' : fmt(p.salary)}
                 {!p.verified && p.salary !== null && <span className="ml-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-2 py-0.5 text-[11px] text-amber-200">Unverified</span>}
               </p>
-              <p>2026 USD: {p.salary === null || !cpi ? 'Not verified' : fmt((p.salary * CPI_2026) / cpi)}</p>
+              <p className="font-semibold text-sky-300">Salary Now: {p.salary === null ? 'Not verified' : toNow(p.salary, p.year) === null ? 'No CPI on file' : fmt(toNow(p.salary, p.year)!)}</p>
               {share !== null && p.salary !== null && <p className="text-slate-300">{(share * 100).toFixed(1)}% of cap · {fmt(toCurrentCapDollars(p.salary, p.season)!)} in {CURRENT_CAP_SEASON} cap $</p>}
               {p.note && <p className="text-xs text-amber-200/80">{p.note}</p>}
               <a className="text-xs underline" href={p.source} target="_blank" rel="noreferrer">{p.verified ? 'Salary source' : 'Player page'}</a>{p.corroboration&&<> · <a className="text-xs underline" href={p.corroboration} target="_blank" rel="noreferrer">Corroborating reference</a></>}
@@ -107,15 +115,16 @@ export default function PlayersPage() {
       <h1 className="mt-8 text-3xl font-bold md:text-5xl">NBA Player Financial Database</h1>
       <p className="mt-3 text-slate-300">
         Compare any two NBA players by name. Choose independent career periods, including two periods for the same player.
-        Coverage includes available championship-roster salaries, sourced historical star salaries, and listed {LEAGUE_SEASON} salaries across the league. Missing records remain explicitly unavailable; other players can be entered for research.
+        Salaries go back to 1990–91, and further for some stars. Missing seasons are marked, never counted as zero.
       </p>
       <DataStamp ids={['contracts', 'finances']} className="mt-5" />
       <div className="mt-6 grid grid-cols-2 gap-2 md:gap-6">
         <Player name={left} setName={setLeft} />
         <Player name={right} setName={setRight} />
       </div>
-      <p className="mt-5 text-xs text-slate-400">
-        Amounts in USD. 2026 purchasing power uses provisional BLS CPI-U. Cap dollars apply each salary&apos;s share of that
+      <CpiNote current className="mt-5" />
+      <p className="mt-2 text-xs text-slate-400">
+        Amounts in US dollars. Cap dollars apply each salary&apos;s share of that
         season&apos;s cap to the {CURRENT_CAP_SEASON} cap (<a className="underline" href={SALARY_CAP_SOURCE.url} target="_blank" rel="noreferrer">cap history</a>). Available season
         salaries are not complete career earnings. Photos: NBA.com.
       </p>

@@ -7,21 +7,23 @@ import { franchiseAbbr, nbaPersonId } from '@/lib/media'
 import { summarize } from '@/lib/payroll'
 import { fold } from '@/lib/players/search.mjs'
 import { capShare, toCurrentCapDollars } from '@/lib/salary-cap'
-import { records } from '@/lib/salary-records'
+import { CURRENT_END, seasonForEndYear } from '@/lib/cpi'
+import { ALL, careerNow, careerPay } from '@/lib/salary/history'
 import { playerWorth, teamWorth, type Worth } from '@/lib/salary/model'
 import { TWO_WAY, TWO_WAY_PAY } from '@/lib/salary/two-way'
 import { SEASON_RESULTS } from '@/lib/season-results'
 import { PAYROLLS, finalAmount } from '@/lib/team-payroll'
 import { DEFAULT_CURRENT } from '@/lib/value/data'
-import { cpiFor, to2026 } from '@/lib/cpi'
 
 const rank = (values: number[]) => { const s = [...values].sort((a, b) => b - a); return values.map((v) => s.indexOf(v) + 1) }
 export type Contract = { type: string; total: number | null; years: number | null; ends: string | null; note: string; source: string }
 export type SalaryRow = {
-  id: string; bref: string; name: string; team: string; pos: string; age: number | null; salary: number; rank: number; cap: number; contract: Contract | null; next: string | null; career: number | null
+  id: string; bref: string; name: string; team: string; pos: string; age: number | null; salary: number; rank: number; cap: number; contract: Contract | null; next: string | null; career: number | null; careerNow: number | null
   line: string; games: number | null; injury: string | null; worth: Worth | null; paidRank: number | null; madeRank: number | null; valueRank: number | null
 }
 
+/** Career pay is shown only when every season is on file, or a tracker publishes the total. */
+const careerOf = (id: string, published?: number) => { const c = id ? careerPay(id) : null, whole = c?.whole ? c : null; return { career: published ?? whole?.total ?? null, careerNow: published ? careerNow(id, published) : whole?.now ?? null } }
 const earned = new Map(CAREER_EARNINGS.map(([n, v]) => [fold(n) as string, v]))
 const picks26 = new Set(FIRST_ROUND_2026.map((n) => fold(n) as string))
 const scale25 = new Map(ROOKIE_SCALE_2025.map((r) => [fold(r[0]) as string, r[5]]))
@@ -51,7 +53,7 @@ export const SALARIES: SalaryRow[] = listed.map((r, i) => {
   const s = stat.get(r.id), k = slot.get(r.id), c = contractOf(r.name)
   return {
     id: String(nbaPersonId(r.id) ?? ''), bref: r.id, name: r.name, team: franchiseAbbr(s?.team ?? r.team) ?? r.team, pos: s?.pos ?? '', age: s?.age ?? null, salary: r.amount, rank: place[i], cap: r.amount / NOW.cap,
-    contract: c.now, next: c.next, career: earned.get(fold(r.name) as string) ?? null,
+    contract: c.now, next: c.next, ...careerOf(String(nbaPersonId(r.id) ?? ''), earned.get(fold(r.name) as string)),
     line: s ? `${s.pts.toFixed(1)} PTS, ${s.trb.toFixed(1)} REB, ${s.ast.toFixed(1)} AST, ${s.stl.toFixed(1)} STL, ${s.blk.toFixed(1)} BLK` : '', games: s?.g ?? null,
     injury: s?.injury ? `${{ O: 'Out', D: 'Day to day', S: 'Out for the season' }[s.injury.status]}${s.injury.part ? `, ${s.injury.part.toLowerCase()}` : ''}` : null,
     worth: k === undefined ? null : worth[k], paidRank: k === undefined ? null : paidRank[k], madeRank: k === undefined ? null : madeRank[k], valueRank: k === undefined ? null : valueRank[k],
@@ -61,15 +63,12 @@ export const RATED = rated.length
 /** Listed apart from SALARIES: this pay does not count against the cap and is outside the value model. */
 export const TWO_WAYS: SalaryRow[] = TWO_WAY.map((t) => ({
   id: t.nba, bref: t.bref ?? '', name: t.name, team: t.team, pos: t.pos, age: t.age, salary: TWO_WAY_PAY.amount, rank: 1 + listed.filter((r) => r.amount > TWO_WAY_PAY.amount).length, cap: TWO_WAY_PAY.amount / NOW.cap,
-  contract: { type: 'Two-way contract', total: null, years: null, ends: null, note: 'Full-season amount. Not counted against the salary cap', source: TWO_WAY_PAY.source.url }, next: null, career: null,
+  contract: { type: 'Two-way contract', total: null, years: null, ends: null, note: 'Full-season amount. Not counted against the salary cap', source: TWO_WAY_PAY.source.url }, next: null, career: null, careerNow: null,
   line: t.row ? `${t.row.pts.toFixed(1)} PTS, ${t.row.trb.toFixed(1)} REB, ${t.row.ast.toFixed(1)} AST, ${t.row.stl.toFixed(1)} STL, ${t.row.blk.toFixed(1)} BLK` : '', games: t.row?.g ?? null, injury: null, worth: null, paidRank: null, madeRank: null, valueRank: null,
 })).sort((a, b) => a.name.localeCompare(b.name))
 
-// ——— Past seasons: only the salaries already on file ———
-export type PastRow = { name: string; bref: string; team: string; salary: number; cap: number | null; capDollars: number | null; today: number | null; source: string }
-export const PAST: Record<string, PastRow[]> = {}
-for (const r of records) if (r.verified && r.salary && r.season !== LEAGUE_SEASON && r.year >= 1997) (PAST[r.season] ??= []).push({ name: r.name, bref: r.bref ?? '', team: r.team, salary: r.salary, cap: capShare(r.salary, r.season), capDollars: toCurrentCapDollars(r.salary, r.season), today: cpiFor(r.year) ? to2026(r.salary, r.year) : null, source: r.source })
-for (const l of Object.values(PAST)) l.sort((a, b) => b.salary - a.salary)
+/** Past seasons with player salaries on file, newest first. The lists themselves load from /api/salaries. */
+export const PAST_SEASONS = [...new Set(ALL.map((r) => r.year))].filter((y) => y < CURRENT_END).sort((a, b) => b - a).map((y) => ({ year: y, season: seasonForEndYear(y), players: ALL.filter((r) => r.year === y).length }))
 
 // ——— Teams ———
 type Standing = { team: string; w: number; l: number; pct: number; pf: number; pa: number; rank: number; conference: string }
@@ -101,10 +100,10 @@ export const TEAMS: TeamRow[] = PAYROLLS.map((p, i) => {
   }
 }).sort((a, b) => a.rank - b.rank)
 
-export type TitleRow = { season: string; team: string; abbr: string; payroll: number; full: boolean; missing: number; today: number; cap: number; capDollars: number; w: number; l: number; pw: number; pl: number; finals: string; perWin: number; perPlayoffWin: number; top: { name: string; salary: number } | null; note: string }
+export type TitleRow = { season: string; team: string; abbr: string; payroll: number; full: boolean; missing: number; now: number; cap: number; capDollars: number; w: number; l: number; pw: number; pl: number; finals: string; perWin: number; perPlayoffWin: number; top: { name: string; salary: number } | null; note: string }
 export const TITLES: TitleRow[] = championSeasons.map((c) => {
   const p = summarize(c), r = SEASON_RESULTS[c.season], top = [...c.players].filter((x) => x.salary !== null).sort((a, b) => b.salary! - a.salary!)[0]
   const capDollars = toCurrentCapDollars(p.payroll, c.season)!
-  return { season: c.season, team: c.team, abbr: c.abbr, payroll: p.payroll, full: p.isFullTotal, missing: p.missingCount, today: p.payroll2026, cap: capShare(p.payroll, c.season)!, capDollars, w: r.wins, l: r.losses, pw: r.playoffWins, pl: r.playoffLosses, finals: `${r.finalsScore} over the ${r.finalsOpponent}`, perWin: capDollars / r.wins, perPlayoffWin: capDollars / r.playoffWins, top: top ? { name: top.name, salary: top.salary! } : null, note: r.note ?? '' }
+  return { season: c.season, team: c.team, abbr: c.abbr, payroll: p.payroll, full: p.isFullTotal, missing: p.missingCount, now: p.payrollNow, cap: capShare(p.payroll, c.season)!, capDollars, w: r.wins, l: r.losses, pw: r.playoffWins, pl: r.playoffLosses, finals: `${r.finalsScore} over the ${r.finalsOpponent}`, perWin: capDollars / r.wins, perPlayoffWin: capDollars / r.playoffWins, top: top ? { name: top.name, salary: top.salary! } : null, note: r.note ?? '' }
 })
 export const META = { season: LEAGUE_SEASON, payAsOf: LEAGUE.salaries.asOf, paySource: LEAGUE.salaries.source, statsAsOf: LEAGUE.advanced.asOf, cap: NOW.cap }
