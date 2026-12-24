@@ -1,6 +1,6 @@
 name: History media
 
-# Looks for public videos and headlines about records, several times on game nights. Commits only when it finds something.
+# Looks for public videos about records, several times on game nights. Commits only when it finds something.
 on:
   schedule:
     - cron: '23 1,3,5,7,13,19 * * *'
@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 22
       - name: Read the feeds
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           set -o pipefail
           node --import ./scripts/lib/register.mjs scripts/update-media.mjs | tee -a "$GITHUB_STEP_SUMMARY"

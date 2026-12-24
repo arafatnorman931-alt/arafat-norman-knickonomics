@@ -7,7 +7,7 @@ import { SECTIONS, longDay, type Card, type Section } from '@/lib/records/words'
 const EMPTY: Record<Section, string> = { today: 'No history was made in the last games played. Check what is close.', close: 'Nobody is close to a major mark right now.', records: 'No record has fallen in the last 60 days.', games: 'No historic single games in the last two weeks.', milestones: 'No career milestones in the last 30 days.', ranks: 'No all-time ranking has changed in the last three weeks.', franchise: 'No franchise ranking has changed in the last 30 days.', day: 'Nothing on file for this date.' }
 
 export function HistoryHome({ sections, through, day }: { sections: Record<Section, Card[]>; through: string; day: string }) {
-  const [tab, setTab] = useState<Section>((sections.today[0]?.score ?? 0) >= 60 ? 'today' : 'close')
+  const [tab, setTab] = useState<Section>(sections.today.length ? 'today' : 'ranks')
   const live = useLive([...sections.close, ...sections.today].map((c) => c.team))
   const list = sections[tab], [first, ...rest] = list
   return (
