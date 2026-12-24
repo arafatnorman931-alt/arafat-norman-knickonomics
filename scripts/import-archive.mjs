@@ -4,7 +4,8 @@
 //   node --import ./scripts/lib/register.mjs scripts/import-archive.mjs --dir /tmp/archive/data [--check]
 // Writes public/careers-archive/*.json (season rows), data/history/bio.json (height, weight, position,
 // college, birth date, draft, teams, All-Star Games), data/history/teams.json and the import report.
-// Then run scripts/build-modern.py and scripts/fix-career-totals.mjs, which applies the proven corrections.
+// Then run scripts/build-modern.py and scripts/fix-career-totals.mjs and
+// scripts/fix-player-details.mjs, which apply the proven corrections.
 // Same input, same output: safe to run again. --check compares without writing.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -19,11 +20,14 @@ export function parseCsv(text) {
   const cells = (l) => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) ?? []).map((c) => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"').trim())
   const keys = cells(head)
   // "Conley, Jr." was exported with a loose comma, which pushes every later column one place right.
-  return lines.map((l) => { const c = cells(l); if (keys[4] === 'team' && c[4] === 'Jr.') c.splice(4, 1); return Object.fromEntries(keys.map((k, i) => [k, c[i] ?? ''])) })
+  // So was "University of California, Berkeley", which put the city in the birth date.
+  return lines.map((l) => { const c = cells(l); if (keys[4] === 'team' && c[4] === 'Jr.') c.splice(4, 1); if (keys[9] === 'college' && c[10] && c.length > keys.length && /^\d{4}-/.test(c[11])) c.splice(9, 2, `${c[9]}, ${c[10]}`); return Object.fromEntries(keys.map((k, i) => [k, c[i] ?? ''])) })
 }
 /** Codes the archive uses in a few rows → the code it uses for the same team everywhere else. */
 const TEAM_FIXES = { SAN: 'SAS', NEW: 'NJN', NOR: 'NOH', SL1: 'ST1', PHW: 'PH1' }
 const teamCode = (t) => { const c = t.toUpperCase(); return TEAM_FIXES[c] ?? c }
+/** Some heights carry a half inch (rounded up, as published lists do) and one a stray minus sign. */
+export const inches = (v) => Math.round(Math.abs(Number(v)) || 0)
 const num = (v) => (/^-?\d+$/.test(v ?? '') ? Number(v) : 0)
 
 /** One archive line → [end, phase, team, g, min, pts, trb, ast, stl, blk, tov, fg, fga, tp, tpa, ft, fta, oreb, drb, pf] */
@@ -82,7 +86,7 @@ export function buildArchive({ regular, playoffs, players, draft, allstar, ids, 
     bio[id] = {
       ...(archiveName && fold(archiveName) !== fold(names.get(String(id)) ?? '') ? { aka: archiveName } : {}),
       pos: clean(p?.position) ?? old.pos ?? null,
-      h: num(p?.h_feet) ? num(p.h_feet) * 12 + num(p.h_inches) : old.h ?? null,
+      h: num(p?.h_feet) ? num(p.h_feet) * 12 + inches(p.h_inches) : old.h ?? null,
       w: num(p?.weight) || old.w || null,
       college: clean(p?.college) ?? old.college ?? null,
       born: born && !/^(0|1[0-8]|2)/.test(born) ? born : old.born ?? null,
