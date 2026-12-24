@@ -90,6 +90,9 @@ export default function MethodologyPage() {
           <li><strong>What comes first:</strong> a higher place on an all-time list, a smaller club or a rarer game scores higher. The home page shows one entry for each player.</li>
           <li><strong>Final or live:</strong> entries come from final box scores, the morning after. If a live feed with player statistics is connected, the bars also move during games, and ABO confirms the mark the next morning. A corrected box score corrects the entry.</li>
           <li><strong>Witnessing Greatness:</strong> current players scored by their places on all-time lists, playoff lists, major awards, titles and league records. One rule for everybody.</li>
+          <li><strong>History Being Made:</strong> the newest and rarest entries of the last ten days, one for each player. A story also checks whether the player now stands high on two career lists at once, who else does, and who once did. Rookie, youngest, oldest, perfect-shooting and team records are found the same way.</li>
+          <li><strong>League announcements:</strong> a feat announced on nba.com can show before the box score arrives. It is marked, and ABO’s own count replaces it the next morning.</li>
+          <li><strong>Videos and posts:</strong> shown through YouTube’s, Threads’ and Instagram’s own players, with a link to the original. ABO stores only the address. Media never decides what counts as a record.</li>
           <li><strong>Franchise lists:</strong> a team keeps the history of every city and name it has used. Seasons split between teams are divided correctly.</li>
         </ul>
         <p className="mt-2">

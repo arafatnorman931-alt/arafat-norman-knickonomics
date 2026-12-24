@@ -1362,6 +1362,42 @@ test('records: Witnessing Greatness ranks by rule and only current players', () 
   const l = recPort.greatness(); eq(l.length, 12); ok(l.every((g) => histLib.playerOf(g.id).active && g.points.length && !/undefined/.test(JSON.stringify(g)))); ok(l.every((g, i) => !i || l[i - 1].score >= g.score))
 })
 
+// ——— History Being Made ———
+const storyLib = await import('../lib/records/stories.ts'), mediaLib = await import('../lib/media-feeds.mjs'), rareLib = await import('../lib/records/rare.mjs')
+test('stories: every one is complete, true today and appears once', () => {
+  const l = storyLib.featured(); ok(l.length >= 3, `${l.length} stories`); eq(new Set(l.map((s) => s.key)).size, l.length); eq(new Set(l.map((s) => s.id || s.team)).size, l.length)
+  for (const s of l) { ok(s.headline && s.text && s.stats.length && s.sources.length && s.why.length, s.key); if (/undefined|NaN|null|\[object/.test(JSON.stringify({ ...s, table: 0, before: 0, with: 0, video: 0, post: 0 }))) throw new Error(s.headline); for (const x of s.sources) ok(new URL(x.url).protocol === 'https:') }
+})
+test('stories: Harden and LeBron, and who stood in both top tens before them', () => {
+  const past = storyLib.onceInBoth(10, ['pts', 'ast']); for (const n of ['Oscar Robertson', 'Jerry West', 'John Havlicek']) ok(past.has(recId(n)), n); ok(!past.has(recId('John Stockton')))
+  const l = recStore.careerList('ast'), at = l.findIndex((x) => x.id === recId('James Harden')) + 1
+  if (at === 10) { const e = { k: 'rank', c: 'ast', p: 0, id: recId('James Harden'), r: 10, n: 1 }, c = storyLib.comboOf(e); eq([c.level, ...c.members.map((x) => histLib.nameOf(x))], [10, 'LeBron James', 'James Harden']) }
+})
+test('stories: only the league can announce a feat early, and box scores then take over', () => {
+  for (const e of storyLib.EARLY) { ok(e.d > recStore.NOW.through); ok(new URL(e.src).hostname.endsWith('nba.com')) }
+})
+test('media: feeds are read, matched to the right game, and never to another', () => {
+  const xml = '<feed><title>x</title><author><name>NBA</name></author><entry><yt:videoId>a0H09IPIdjo</yt:videoId><title>CAVALIERS at WIZARDS | FULL GAME HIGHLIGHTS | December 23, 2026</title><published>2026-12-24T02:42:57+00:00</published></entry><entry><yt:videoId>bad</yt:videoId><title>x</title><published>2026-12-24T02:42:57+00:00</published></entry></feed>'
+  const items = mediaLib.parseFeed(xml, mediaLib.FEEDS[0]); eq(items.length, 1); eq(mediaLib.gameOf(items[0].title), { away: 'cavaliers', home: 'wizards', date: '2026-12-23' })
+  eq(mediaLib.videoFor(items, { name: 'James Harden', date: '2026-12-23', teams: ['Cavaliers', 'Wizards'] }).v, 'a0H09IPIdjo')
+  eq(mediaLib.videoFor(items, { name: 'James Harden', date: '2026-12-22', teams: ['Cavaliers', 'Wizards'] }), null); eq(mediaLib.videoFor(items, { name: 'X', date: '2026-12-23', teams: ['Cavaliers', 'Heat'] }), null)
+  let threw = false; try { mediaLib.parseFeed(xml.replace('NBA</name>', 'Someone</name>'), mediaLib.FEEDS[0]) } catch { threw = true } ok(threw, 'a feed from another channel is refused')
+})
+test('media: only Threads and Instagram posts can be embedded, at their own address', () => {
+  eq(storyLib.embedOf('https://www.instagram.com/p/ABC_1-x/'), 'https://www.instagram.com/p/ABC_1-x/embed/captioned/'); eq(storyLib.embedOf('https://www.instagram.com/basketballforever/reel/ABC/'), 'https://www.instagram.com/reel/ABC/embed/captioned/')
+  for (const u of ['https://evil.com/p/ABC/', 'https://www.instagram.com.evil.com/p/ABC/', 'javascript:alert(1)', 'https://www.instagram.com/p/ABC/?x=<script>']) eq(storyLib.embedOf(u), null)
+})
+test('rare feats: known marks since 2001–02', () => {
+  const m = JSON.parse(readFileSync(new URL('../data/records/rare.json', import.meta.url), 'utf8')).mem, who = (x) => histLib.nameOf(x[0])
+  eq([who(m.rookie.pts[0]), m.rookie.pts[0][1]], ['Brandon Jennings', 55]); eq([who(m.old.pts60), m.old.pts60[2]], ['Kobe Bryant', '2016-04-13']); eq(who(m.young.pts60), 'Devin Booker')
+  eq(m.team.pts[0].slice(0, 2), ['SAC', 176]); eq(m.team.margin[0].slice(0, 2), ['MEM', 73]); eq(m.team.streak[0].slice(0, 2), ['MIA', 27]); eq(m.perfect[0][1], 14)
+})
+test('rare feats: a rookie high, a youngest mark and a perfect night are found', () => {
+  const m = rareLib.newRare(), line = (id, pts, fg, fga) => ({ id, end: 2027, phase: 0, date: '2026-12-01', game: '1', team: 'NYK', opp: 'BOS', min: 30, pts, trb: 5, ast: 1, stl: 0, blk: 0, tp: 0, fg, fga }), tops = { pts: [], trb: [], ast: [], stl: [], blk: [], tp: [] }
+  m.young.pts40 = ['Z', 21, '2010-01-01']; const e = rareLib.rare(m, [line('A', 42, 14, 14)], { end: 2027, first: () => 2027, born: () => '2007-01-01', rookieTops: tops }).events
+  eq(e.map((x) => x.k).sort(), ['age', 'perf', 'rook'])
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)

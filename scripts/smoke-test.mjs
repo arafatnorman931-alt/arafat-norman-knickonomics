@@ -64,6 +64,9 @@ const PAGES = [
   { path: '/leaders', text: 'Kareem Abdul-Jabbar' },
   { path: '/', text: 'History in the Making' },
   { path: '/', text: 'Witnessing Greatness' },
+  { path: '/', text: 'History Being Made' },
+  { path: '/records?view=teams', text: 'Team records' },
+  { path: '/records?view=all&type=rook&season=2010', text: 'Brandon Jennings' },
   { path: '/records', text: 'Approaching History' },
   { path: '/records?view=all&q=lebron&season=2023', text: 'all-time leader in points' },
   { path: '/records?view=day&date=2026-03-02', text: 'sets the NBA record with 100 points' },
@@ -105,7 +108,10 @@ try {
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => {
-        if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text())
+        // Meta's own embed script logs this one inside its frame. ABO's scripts are not involved.
+        const at = m.location()?.url ?? '', meta = /^https:\/\/([\w-]+\.)*(threads\.(com|net)|cdninstagram\.com|instagram\.com|fbcdn\.net)\//.test(at)
+        if (meta && /unload is not allowed/.test(m.text())) return
+        if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(`${m.text()}${at.startsWith(BASE) ? '' : ` (from ${at || 'unknown'})`}`)
       })
       const res = await page.goto(target, { waitUntil: 'networkidle', timeout: 45_000 })
       if (!res || res.status() >= 400) fail(`${pg.path} (${vp.name}): HTTP ${res?.status()}`)
@@ -123,6 +129,11 @@ try {
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })
       const categories = page.locator('#categories a')
       {
+        const hero = page.locator('main section[aria-labelledby="hbm-h"]'), h1 = await page.locator('main h1').boundingBox(), box = await hero.boundingBox()
+        if (!(box && h1 && box.y < h1.y)) fail('Landing page: History Being Made is not first')
+        const first = await hero.locator('[aria-current="true"]').getAttribute('aria-label'); await hero.getByRole('button', { name: 'Next story' }).click(); await page.waitForTimeout(1200)
+        if ((await hero.locator('[aria-current="true"]').getAttribute('aria-label')) === first) fail('Landing page: the next story did not open')
+        if (!(await hero.getByRole('link', { name: /^Explore (Player Accomplishments|Team Records)/ }).getAttribute('href'))?.startsWith('/')) fail('Landing page: the story has no Explore button')
         const made = page.locator('main').getByRole('button', { name: /^(Approaching History|Career Milestones)$/ })
         for (const b of await made.all()) { await b.click(); if (!(await page.locator('main a:has-text("Learn more about")').first().getAttribute('href'))?.startsWith('/player/')) fail('Landing page: a history card does not open a profile') }
       }

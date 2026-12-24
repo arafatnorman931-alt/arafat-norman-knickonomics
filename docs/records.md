@@ -10,6 +10,14 @@
 | `marks.json` | Published all-time marks from before 2001–02 | By hand, with a source |
 | `boards.json` | Names of the Record Books, for site search | Daily |
 
+| `rare.json` | Rookie, age, perfect-shooting and team records since 2001–02 | Yearly |
+| `confirmed.json` | Feats announced on nba.com before the box score arrives; ignored once it does | By hand, with a source |
+
+**History Being Made.** `lib/records/stories.ts` picks the featured stories. `comboOf` finds players high on two career lists at once.
+`data/media/posts.json` holds Instagram and Threads posts to embed: add the address, source, date, player ID and statistic.
+`media.yml` collects video titles from the YouTube channels of the NBA, ESPN, Bleacher Report and House of Highlights. YouTube often answers GitHub with 503; a free `YOUTUBE_API_KEY` repository secret makes it dependable.
+Instagram has no free, permitted way to search other accounts' posts, so those are added by address.
+
 **Pages.** Home (History in the Making, Witnessing Greatness), `/records`, `/record-books`, and two sections on every player page.
 
 **Safe to repeat.** Events have a key made of date, player, kind and mark. The season is replayed from its first game each time, so nothing is announced twice and a corrected box score corrects the event. If the job fails, yesterday's file stays and the data check reports it.
@@ -18,6 +26,7 @@
 
     python3 scripts/build-game-log.py        # needs the SportsDataverse player box files
     node --max-old-space-size=6000 --import ./scripts/lib/register.mjs scripts/build-records.mjs --past /tmp/log.csv --archive <DatabaseBasketball data folder>
+    node --import ./scripts/lib/register.mjs scripts/build-records.mjs --rare /tmp/log.csv
     pnpm test
 
 **Sources.** SportsDataverse box scores (CC BY 4.0), the DatabaseBasketball archive, Wikipedia record lists, champions and All-Stars (CC BY-SA), ESPN's list of scoring streaks (facts only), NBA.com's list of All-Star MVPs. Cost: $0.

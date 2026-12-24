@@ -1,0 +1,6 @@
+{
+ "note": "Feats the league has announced that ABO's box scores do not hold yet. Each needs an nba.com source. An entry is ignored as soon as the box scores reach its date, and ABO's own count takes over.",
+ "events": [
+  { "k": "rank", "d": "2026-12-23", "id": "201935", "t": "CLE", "o": "WAS", "c": "ast", "p": 0, "v": 9062, "r": 10, "n": 1, "q": [["78318", 9061]], "s": 74, "y": 2027, "src": "https://www.nba.com/news/james-harden-no-10-all-time-assists" }
+ ]
+}

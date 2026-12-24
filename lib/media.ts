@@ -52,6 +52,9 @@ export function headshotUrl(bbrefId: string, nbaId?: number | null): string | nu
   return id && Number.isSafeInteger(id) && id > 0 ? `https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png` : null
 }
 
+/** The same official portrait, large. */
+export const portraitUrl = (nbaId: string) => (/^\d+$/.test(nbaId) ? `https://cdn.nba.com/headshots/nba/latest/1040x760/${nbaId}.png` : null)
+
 export function initials(name: string): string {
   const parts = name.replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '').trim().split(/\s+/)
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()

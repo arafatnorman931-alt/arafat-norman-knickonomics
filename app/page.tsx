@@ -1,8 +1,10 @@
 import { AskBox } from '@/components/ask/ask-box'
 import { Greatness } from '@/components/records/greatness'
+import { HistoryBeingMade } from '@/components/records/history-being-made'
 import { HistoryHome } from '@/components/records/history-home'
 import { easternDate } from '@/lib/live/nba'
 import { greatness } from '@/lib/records/portfolio'
+import { approaching, featured } from '@/lib/records/stories'
 import { home, homeUpdated, onThisDay } from '@/lib/records/store'
 import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem, Milestone, LibraryBig } from 'lucide-react'
 import { redirect } from 'next/navigation'
@@ -54,16 +56,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const { season } = await searchParams
   // Preserve links shared before the championship dashboard moved.
   if (typeof season === 'string' && season) redirect('/champions?season=' + encodeURIComponent(season))
-  const today = easternDate()
+  const today = easternDate(), made = home(), close = approaching(made.close)
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
+      <HistoryBeingMade stories={featured()} close={close.slice(0, 4)} through={homeUpdated.through} />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
         <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Discover the Realm of Basketball Analytics</p>
       </header>
       <AskBox className="mb-10" />
-      <HistoryHome sections={{ ...home(), day: onThisDay(today) }} through={homeUpdated.through} day={today} />
+      <HistoryHome sections={{ ...made, close, day: onThisDay(today) }} through={homeUpdated.through} day={today} />
       <Greatness list={greatness()} />
       <section aria-label="Money" className="mb-12">
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
