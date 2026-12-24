@@ -5,9 +5,11 @@ import { Pager, control, one, pageOf, submit } from '@/components/history/contro
 import { RatingsChart } from '@/components/ratings/chart'
 import { Guide, Sections, day } from '@/components/ratings/frame'
 import { FULL, LineupTable, PlayerTable, RELATIVE, TEAM_KEYS, TeamTable, hrefOf, sortTeams, type LineKey, type Params, type TeamKey } from '@/components/ratings/tables'
+import { TeamBoard } from '@/components/ratings/team-board'
+import { TeamBreakdown } from '@/components/ratings/team-breakdown'
 import { playerOf } from '@/lib/history/store'
 import { franchiseAbbr } from '@/lib/media'
-import { CHAMPIONS, ESTIMATE, FIRST_PBP, FIRST_PLAYERS, FIRST_TEAMS, FRANCHISES, LAST_30, LINEUPS, METRICS, NOW_END, PLAYER_ROWS, RANKINGS, TEAM_ROWS, THROUGH, covered, fold, franchise, label, leagueRating, list, nameOf, nameTeam, needsPbp, rates, ratingsOf, show, teamRates, total, type Metric, type PlayerRow } from '@/lib/ratings/store'
+import { CHAMPIONS, UPDATED, boardTeams, ESTIMATE, FIRST_PBP, FIRST_PLAYERS, FIRST_TEAMS, FRANCHISES, LAST_30, LINEUPS, METRICS, NOW_END, PLAYER_ROWS, RANKINGS, TEAM_ROWS, THROUGH, covered, fold, franchise, label, leagueRating, list, nameOf, nameTeam, needsPbp, rates, ratingsOf, show, teamRates, total, type Metric, type PlayerRow } from '@/lib/ratings/store'
 import { VIEWS } from '@/lib/ratings/views'
 
 type Search = Record<string, string | string[] | undefined>
@@ -67,11 +69,16 @@ function TeamList({ base, sp, rows, keep = {}, caption, size = SIZE, extra, star
   return <><TeamTable rows={all.slice((page - 1) * size, page * size)} start={(page - 1) * size} sort={key.k} up={up} base={base} params={params} caption={caption} extra={extra} /><Pager base={base} params={params} page={page} pages={pages} /></>
 }
 
+const stamp = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
 function Current({ base, sp }: { base: string; sp: Search }) {
   const teams = one(sp.kind) === 'teams', rows = TEAM_ROWS.filter((t) => t.end === NOW_END && t.phase === 0), g = Math.max(...rows.map((t) => t.w + t.l))
   return <>
-    <p className="mt-4 flex gap-2"><a href={base} className={chip(!teams)} aria-current={teams ? undefined : 'true'}>Players</a><a href={`${base}?kind=teams`} className={chip(teams)} aria-current={teams ? 'true' : undefined}>Teams</a></p>
-    {teams ? <TeamList base={base} sp={sp} rows={rows} keep={{ kind: 'teams' }} size={30} caption={`Team ratings, ${label(NOW_END)}`} /> : <Players base={base} sp={sp} phase={0} scope="season" from={NOW_END} to={NOW_END} low={Math.round((g * 12) / 10) * 10} />}
+    <p className="mt-4 flex gap-2"><a href={base} className={chip(!teams)} aria-current={teams ? undefined : 'true'}>Players</a><a href={`${base}?kind=teams`} className={chip(teams)} aria-current={teams ? 'true' : undefined}>Teams</a>{!teams && <a href="#team-net-rating" className="inline-flex min-h-11 items-center px-2 text-sm underline underline-offset-4">Team rankings and chart</a>}</p>
+    {teams ? <TeamList base={base} sp={sp} rows={rows} keep={{ kind: 'teams' }} size={30} caption={`Team ratings, ${label(NOW_END)}`} /> : <>
+      <h2 className={`mt-8 ${h2}`}>Individual Player Net Rating Rankings</h2>
+      <Players base={base} sp={sp} phase={0} scope="season" from={NOW_END} to={NOW_END} low={Math.round((g * 12) / 10) * 10} />
+      <TeamBoard season={label(NOW_END)} regular={boardTeams(0)} playoffs={boardTeams(1)} through={day(THROUGH)} updated={stamp(UPDATED)} />
+    </>}
   </>
 }
 
@@ -138,6 +145,7 @@ function ByTeam({ base, sp }: { base: string; sp: Search }) {
       <h2 className={`mt-8 ${h2}`}>{nameTeam(row.team)}, {label(y)} {phase ? 'playoffs' : ''}</h2>
       <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">{([['Net rating', teamRates(row).net, true], ['Offensive rating', teamRates(row).o], ['Defensive rating', teamRates(row).d], ['League average', leagueRating(y, phase)!]] as [string, number, boolean?][]).map(([t, v, s]) => <div key={t} className="rounded-2xl border border-white/15 bg-slate-950/80 p-4"><dt className="text-sm text-slate-300">{t}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{s && v > 0 ? '+' : ''}{v.toFixed(1).replace('-', '−')}</dd></div>)}</dl>
       <p className="mt-3 text-sm text-slate-300">{row.w}-{row.l}{CHAMPIONS.get(y) === row.team ? ', NBA champion' : ''}.{row.estimated ? ' Estimated: possessions were not recorded in full.' : ''} <a className="underline underline-offset-4" href={hrefOf(base, { team: code, phase: keep.phase })}>All seasons</a></p>
+      {y === NOW_END && <TeamBreakdown code={code} phase={phase} net={teamRates(row).net} />}
       {y >= (phase ? FIRST_PBP : FIRST_PLAYERS) && <><h3 className={`mt-8 ${h2}`}>Players</h3><Roster y={y} phase={phase} code={code} base={base} sp={sp} keep={keep} /></>}
       {units.length > 0 && <><h3 className={`mt-8 ${h2}`}>Most-used lineups</h3><LineupTable rows={units} sort="min" up={false} base="/net-rating/lineup-ratings" params={{ team: code, from: String(y), to: String(y), phase: keep.phase }} caption="Most-used lineups" /></>}
     </> : <>
@@ -220,7 +228,7 @@ export default async function View({ params, searchParams }: Props) {
     <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14">
       <header>
         <p className="text-sm"><a href="/net-rating" className="underline underline-offset-4">Net Rating</a></p>
-        <h1 className="mt-1 text-balance text-3xl font-semibold tracking-tight md:text-5xl">{v.title}</h1>
+        <h1 className="mt-1 text-balance text-3xl font-semibold tracking-tight md:text-5xl">{v.id === 'current-season' ? 'Current Season Net Rating' : v.title}</h1>
         <p className="mt-3 max-w-3xl text-slate-300">{v.detail}.{v.id === 'current-season' && ` Through ${day(THROUGH)}.`}</p>
       </header>
       <Sections current={v.id} />

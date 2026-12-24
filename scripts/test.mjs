@@ -335,6 +335,24 @@ test('net rating covers every player and team of the last 30 seasons, one champi
   for (const r of Rt.RANKINGS) { const l = Rt.list({ scope: r.scope, phase: r.phase, from: r.phase ? Rt.FIRST_PBP : Rt.LAST_30, to: Rt.NOW_END, team: '', pos: '', min: r.min, find: '', metric: r.metric, asc: r.asc, champions: r.champions }); ok(l.length > 100, r.title); ok(l.every((x, i) => !i || (r.asc ? 1 : -1) * (x.rates[r.metric] - l[i - 1].rates[r.metric]) >= 0), r.title) }
   for (const [y, t] of Rt.CHAMPIONS) ok(Rt.TEAM_ROWS.some((r) => r.end === y && r.team === t && !r.phase), `champion ${t} ${y}`)
 })
+const Bd = await import('../lib/ratings/board.ts')
+test('team net rating board: 30 teams, exact arithmetic, records match the separate standings feed, no invented zeros', () => {
+  const teams = Rt.boardTeams(0), all = Bd.board(teams, 'all'), feed = new Map(JSON.parse(readFileSync(resolve(ROOT, 'data/feeds/standings.json'), 'utf8')).rows.map((r) => [r.team, r])); let same = 0
+  eq([teams.length, new Set(all.map((r) => r.code)).size, all.map((r) => r.rank)], [30, 30, Array.from({ length: 30 }, (_, i) => i + 1)])
+  ok(all.every((r, i) => Math.abs(r.o - r.d - r.net) < 1e-9 && (!i || all[i - 1].net >= r.net)), 'ranked by offense minus defense')
+  for (const t of teams) {
+    eq([t.home.w + t.away.w, t.home.l + t.away.l, t.home.pts + t.away.pts, t.home.against + t.away.against], [t.all.w, t.all.l, t.all.pts, t.all.against])
+    ok(Math.abs(t.home.poss + t.away.poss - t.all.poss) < 0.005 * t.all.poss, `${t.code} possessions`); eq(t.last10.w + t.last10.l, Math.min(10, t.all.w + t.all.l))
+    const f = feed.get(t.code); if (!f || f.w !== t.all.w || f.l !== t.all.l) continue // the two feeds update at different hours
+    same++; eq([f.homeW, f.homeL, f.roadW, f.roadL, f.last10, f.pf, f.pa], [t.home.w, t.home.l, t.away.w, t.away.l, `${t.last10.w}-${t.last10.l}`, t.all.pts, t.all.against])
+  }
+  ok(process.env.DAILY || same > 0, 'some records compared')
+  for (const k of ['rank', 'team', 'g', 'wl', 'o', 'd', 'net', 'home', 'away', 'last10']) eq(new Set(Bd.sortBoard(all, k, true).map((r) => r.code)).size, 30)
+  eq([Bd.sortBoard(all, 'net', true)[0].rank, Bd.sortBoard(all, 'd', true)[0].d], [30, Math.min(...all.map((r) => r.d))])
+  const gap = Bd.board([{ ...teams[0], away: null }, teams[1]], 'all'); eq([gap.find((r) => r.code === teams[0].code).away, Bd.signed(null), Bd.sortBoard(gap, 'away', true)[1].away], [null, '—', null]); eq(Bd.board([{ ...teams[0], away: null }], 'away'), [])
+  for (const r of all) { const l = Rt.contributions(r.code, 0), sum = l.reduce((t, p) => t + (p.share ?? 0), 0); ok(l.length >= 8 && Math.abs(sum - r.net) < 1.5, `${r.code} contributions ${sum} vs ${r.net}`) }
+  ok(!Number.isNaN(Date.parse(Rt.UPDATED)))
+})
 test('playoff lines belong to someone who was on that team that season', () => {
   const ids = JSON.parse(readFileSync(resolve(ROOT, 'data/careers/archive-ids.json'), 'utf8')); eq(Object.keys(ids.playoffFixes).length > 50, true)
   const jackson = HS.ROWS.find((r) => r.id === '1536' && r.end === 2003 && r.phase === 1); eq([jackson.g, jackson.pts, jackson.team], [24, 307, 'SAS'])

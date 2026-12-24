@@ -169,6 +169,17 @@ def individual(p, t, o):
     per = o['pts'] / (o['fg'] + (1 - (1 - o['ft'] / o['fta']) ** 2) * o['fta'] * 0.4)
     return (100 * made / used if used > 0 else None, used, team + 0.2 * (100 * per * (1 - stop) - team))
 
+def split(games):
+    """A team's home games, away games and last ten, each rated with the same formula as its season. Nothing is written for a split without games."""
+    games = sorted(games, key=lambda g: g[:2])
+    for name, some in (('home', [g for g in games if g[2] == 'home']), ('away', [g for g in games if g[2] == 'away']), ('last10', games[-10:])):
+        if not some: continue
+        t, o = collections.Counter(), collections.Counter()
+        for *_, v, z in some:
+            for k in STAT: t[k] += v[k]; o[k] += z[k]
+        won = sum(v['pts'] > z['pts'] for *_, v, z in some)
+        yield name, [won, len(some) - won, round(possessions(t, o), 1), int(t['pts']), int(o['pts'])]
+
 def summarize(y, pbp, box, link, extra, reg_min=100, po_min=40):
     """Everything the site stores for one season."""
     box = box[box.season_type.isin([2, 3]) & ~((box.season_type == 2) & box.game_date.astype(str).str[:10].isin(CUP))].copy()
@@ -176,21 +187,23 @@ def summarize(y, pbp, box, link, extra, reg_min=100, po_min=40):
     for k, c in STAT.items(): box[k] = pd.to_numeric(box[c], errors='coerce').fillna(0) if c in box else 0
     box = box[box.team_abbreviation.isin(NBA)]
     o = season(pbp[pbp.game_id.isin(set(box.game_id))], box)
-    out = {'season': y, 'players': [], 'teams': [], 'lineups': [], 'clutch': [], 'coverage': {}}
+    out = {'season': y, 'players': [], 'teams': [], 'splits': [], 'lineups': [], 'clutch': [], 'coverage': {}}
     for phase, kind in ((0, 2), (1, 3)):
         b = box[box.season_type == kind]
         if not len(b): continue
         # ——— teams and individual ratings, from box scores ———
         game = b.groupby(['game_id', 'team_id'])[list(STAT)].sum(); meta = b.drop_duplicates(['game_id', 'team_id']).set_index(['game_id', 'team_id'])
-        T = collections.defaultdict(lambda: collections.Counter()); O = collections.defaultdict(lambda: collections.Counter()); W = collections.Counter(); L = collections.Counter(); names = {}
+        T = collections.defaultdict(lambda: collections.Counter()); O = collections.defaultdict(lambda: collections.Counter()); W = collections.Counter(); L = collections.Counter(); names = {}; log = collections.defaultdict(list)
         for (gid, tid), r in game.iterrows():
             m = meta.loc[(gid, tid)]; opp = (gid, int(m.opponent_team_id)); names[tid] = code(m.team_abbreviation, y)
             if opp not in game.index: continue
             v = r.to_dict(); v['tov'] += extra.get((gid, tid), 0); v['pts'] = float(m.team_score); z = game.loc[opp].to_dict(); z['tov'] += extra.get(opp, 0); z['pts'] = float(m.opponent_team_score)
             for k in STAT: T[tid][k] += v[k]; O[tid][k] += z[k]
             (W if v['pts'] > z['pts'] else L)[tid] += 1
+            log[tid].append((str(m.game_date)[:10], gid, m.home_away, v, z))
         for tid in sorted(T, key=lambda t: names[t]):
             out['teams'].append([names[tid], y, phase, W[tid], L[tid], round(possessions(T[tid], O[tid]), 1), int(T[tid]['pts']), int(O[tid]['pts'])])
+            for name, some in split(log[tid]): out['splits'].append([names[tid], y, phase, name, *some])
         solo = {}
         real = b[b['min'] > 0]
         for (aid, tid), r in real.groupby(['athlete_id', 'team_id'])[list(STAT)].sum().iterrows():
@@ -299,7 +312,7 @@ def daily():
     bad = [t for t in o['teams'] if t[3] + t[4] >= 10 and not 85 < 100 * t[6] / t[5] < 135]
     if bad or (o['coverage']['0'][0] < 0.85 * o['coverage']['0'][1]): raise SystemExit(f'check failed: {bad} {o["coverage"]}')
     if old['season'] < y: roll(old)
-    o = {'through': through, **o}; json.dump(o, open(path, 'w'), separators=(',', ':')); today(o); print('through', through, games, 'games', o['coverage'])
+    o = {'through': through, 'updatedAt': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), **o}; json.dump(o, open(path, 'w'), separators=(',', ':')); today(o); print('through', through, games, 'games', o['coverage'])
 
 def today(o):
     """The few numbers the stats and awards pages need, small enough for the browser: usage, ratings, on/off, possessions, close games."""

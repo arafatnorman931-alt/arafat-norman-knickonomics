@@ -49,6 +49,8 @@ const PAGES = [
   { path: '/net-rating', text: 'How to read these numbers' },
   { path: '/net-rating/current-season', text: 'ranked by on-court net rating' },
   { path: '/net-rating/current-season?kind=teams', text: 'San Antonio Spurs' },
+  { path: '/net-rating/current-season?sort=net&page=2', text: 'Team Net Rating Comparison Chart' },
+  { path: '/net-rating/by-team?team=SAS&season=2027', text: 'Roster and player contributions' },
   { path: '/net-rating/regular-season?scope=season&sort=diff', text: 'Draymond Green' },
   { path: '/net-rating/playoffs', text: 'ranked by on-court net rating' },
   { path: '/net-rating/by-year?season=1996', text: 'Chicago Bulls' },
@@ -146,6 +148,27 @@ try {
       await page.locator('#categories a[href="/champions"]').click()
       await page.waitForURL(/\/champions/)
       if (!(await page.locator('#season-select').isVisible())) fail('Landing page: Champions link did not open dashboard')
+      await page.close()
+    }
+    if (!process.env.HARNESS) {
+      const page = await ctx.newPage(), say = (m) => fail(`Team Net Rating (${vp.name}): ${m}`)
+      await page.goto(BASE + '/net-rating/current-season', { waitUntil: 'networkidle' })
+      const table = page.locator('[data-team-board]'), rows = table.locator('tbody tr'), chart = page.locator('[data-team-chart] li'), press = (name) => page.locator('#team-net-rating [role="group"]').getByRole('button', { name, exact: true }).click()
+      const heads = await page.locator('main h1, main h2').allTextContents(), want = ['Current Season Net Rating', 'Individual Player Net Rating Rankings', 'Team Net Rating Rankings', 'Team Net Rating Comparison Chart'], at = want.map((h) => heads.indexOf(h))
+      if (at.some((n, i) => n < 0 || (i && n < at[i - 1]))) say(`sections are out of order: ${heads.join(' | ')}`)
+      if (await rows.count() !== 30 || await chart.count() !== 30) say('not all 30 teams are listed')
+      const col = async (n) => (await rows.locator(`td:nth-of-type(${n})`).allTextContents()).map((t) => Number(t.replace('−', '-').replace('+', '')))
+      const down = (l) => l.every((v, i) => !i || l[i - 1] >= v), nets = await col(6)
+      if (!down(nets)) say('not ranked by net rating')
+      const colors = await rows.locator('td:nth-of-type(6)').evaluateAll((l) => l.map((e) => [e.textContent, e.className])); if (colors.some(([t, c]) => (t.startsWith('+') && !c.includes('emerald')) || (t.startsWith('−') && !c.includes('rose')))) say('wrong colors')
+      for (const [name, n] of [['GP', 2], ['ORTG', 4], ['NETRTG', 6], ['Home', 7], ['Away', 8], ['Last 10', 9]]) { await table.getByRole('button', { name: new RegExp(`^${name}`) }).click(); if (!down(await col(n)) && !down((await col(n)).reverse())) say(`${name} does not sort`) }
+      await table.getByRole('button', { name: /^DRTG/ }).click(); if (!down((await col(5)).reverse())) say('DRTG does not start with the best defense')
+      for (const name of [/^#/, /^Team/, /^W-L/]) { await table.getByRole('button', { name }).click(); if (!(await table.locator('th[aria-sort]').count())) say(`${name} does not sort`) }
+      for (const name of ['Home', 'Away', 'Last 10']) { await press(name); if (await rows.count() !== 30 || await chart.count() !== 30) say(`${name} filter lost teams`) }
+      if ((await col(2)).some((g) => g !== 10)) say('Last 10 is not ten games')
+      await press('Playoffs'); if (!(await rows.count()) && !(await page.getByText('playoff games have been played yet').isVisible())) say('playoffs without games are not explained')
+      await press('Regular season'); await press('All games'); await rows.first().locator('a').click(); await page.waitForURL(/by-team/)
+      if (await page.locator('[data-contributions] tbody tr').count() < 8 || !(await page.getByText('Net rating breakdown').isVisible())) say('the team page has no breakdown')
       await page.close()
     }
     const lab = url('/analytics-lab')
