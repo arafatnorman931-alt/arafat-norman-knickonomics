@@ -7,6 +7,7 @@ import metaJson from '@/data/ratings/meta.json'
 import nowJson from '@/data/ratings/now.json'
 import { championSeasons } from '@/lib/champions'
 import { bioOf, playerOf, teamName } from '@/lib/history/store'
+import type { BoardTeam, Games, Split } from '@/lib/ratings/board'
 
 export const NOW_END = nowJson.season
 export const THROUGH = nowJson.through
@@ -117,6 +118,25 @@ const NOW_CODE: Record<string, string> = { NJN: 'BKN', NYN: 'BKN', SEA: 'OKC', V
 export const franchise = (code: string) => NOW_CODE[code] ?? code
 export const FRANCHISES = [...new Set(live.length ? live.map((t) => franchise(t[0])) : TEAM_ROWS.filter((t) => t.end === metaJson.last).map((t) => franchise(t.team)))].map((c) => ({ code: c, name: teamName(c === 'PHX' ? 'PHO' : c) })).sort((a, b) => a.name.localeCompare(b.name))
 export const nameTeam = (code: string) => teamName(code === 'PHX' ? 'PHO' : code)
+// ——— This season's teams: whole season, home, away and last ten games ———
+export const UPDATED = nowJson.updatedAt
+type RawSplit = [string, number, 0 | 1, Games, number, number, number, number, number]
+const splits = new Map(((live.length ? nowJson.splits : []) as unknown as RawSplit[]).map(([t, , phase, games, w, l, poss, pts, against]) => [`${franchise(t)}|${phase}|${games}`, { w, l, poss, pts, against } as Split]))
+export const boardTeams = (phase: 0 | 1): BoardTeam[] => TEAM_ROWS.filter((t) => t.end === NOW_END && t.phase === phase).map((t) => {
+  const code = franchise(t.team), part = (g: Games) => splits.get(`${code}|${phase}|${g}`) ?? null
+  return { code, name: nameTeam(code), all: { w: t.w, l: t.l, poss: t.poss, pts: t.pts, against: t.against }, home: part('home'), away: part('away'), last10: part('last10') }
+})
+/** One player's time with one team this season. Five players share every point scored and allowed, so `share` adds up to the team's net rating. */
+export type Contribution = { id: string; g: number; min: number; rates: Rates; share: number | null }
+export function contributions(code: string, phase: 0 | 1): Contribution[] {
+  const t = TEAM_ROWS.find((x) => x.end === NOW_END && x.phase === phase && franchise(x.team) === code), f = scale[String(NOW_END)]?.[String(phase)] ?? 1, lg = leagueRating(NOW_END, phase) ?? 0
+  if (!t || !live.length) return []
+  return (nowJson.players as unknown as Raw[]).filter((r) => r[2] === phase && franchise(r[3]) === code && r[4] > 0).map(([id, , , , g, min, ortg, used, drtg, onMin = 0, oP = 0, oPts = 0, dP = 0, dPts = 0, xoP = 0, xoPts = 0, xdP = 0, xdPts = 0]) => ({
+    id: String(id), g, min, share: onMin ? (100 * (oPts - dPts)) / 5 / t.poss : null,
+    rates: rates({ g, min, made: ortg === null ? 0 : (ortg * used) / 100, used: ortg === null ? 0 : used, defMin: drtg === null ? 0 : min, defSum: drtg === null ? 0 : drtg * min, onMin, oP: oP * f, oPts, dP: dP * f, dPts, xoP: xoP * f, xoPts, xdP: xdP * f, xdPts, lgO: lg * oP * f, lgD: lg * dP * f }),
+  }))
+}
+
 type RawLine = [string, number, 0 | 1, number[], number, number, number, number, number, number]
 export type Lineup = { team: string; end: number; phase: 0 | 1; ids: string[]; g: number; min: number; o: number; d: number; net: number; poss: number }
 export const LINEUPS: Lineup[] = [...(lineupsJson.rows as unknown as RawLine[]), ...(NOW_END > metaJson.last ? (nowJson.lineups as unknown as RawLine[]) : [])].map(([t, end, phase, ids, g, min, oP, oPts, dP, dPts]) => { const f = scale[String(end)]?.[String(phase)] ?? 1, o = (100 * oPts) / (oP * f), d = (100 * dPts) / (dP * f); return { team: t, end, phase, ids: ids.map(String), g, min, o, d, net: o - d, poss: Math.round(((oP + dP) * f) / 2) } })
