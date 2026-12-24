@@ -152,7 +152,7 @@ async function daily(file) {
   if (wrong.length > C.H.LIVE_ROWS.length * 0.02) throw new Error(`${wrong.length} players do not match their season totals`)
   const out = buildNow(C, list, new Date().toISOString()), old = existsSync(path('data/records/now.json')) ? read('data/records/now.json') : null
   if (old && old.season === out.season && out.lines < old.lines * 0.99) throw new Error(`only ${out.lines} box score lines, had ${old.lines}`)
-  if (old && JSON.stringify({ ...old, updatedAt: 0 }) === JSON.stringify({ ...out, updatedAt: 0 })) { console.log('Nothing new.'); return }
+  if (old && Object.keys(out).every((k) => k === 'updatedAt' || JSON.stringify(old[k]) === JSON.stringify(out[k]))) { console.log('Nothing new.'); return }
   const { events, upcoming: near, games, counts, ...rest } = out
   const s = JSON.stringify(rest); write('data/records/now.json', `${s.slice(0, -1)},"events":${lines(events)},"upcoming":${lines(near)},"games":${lines(games)},"counts":${lines(counts)}}\n`)
   write('data/records/summary.json', JSON.stringify({ season: out.season, through: out.through, events: events.length, near: near.length, players: new Set(C.H.ROWS.map((r) => r.id)).size }) + '\n')
