@@ -22,7 +22,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,11 +49,19 @@ jobs:
           pip install --quiet pandas==2.2.3 pyarrow==18.1.0
           python scripts/build-ratings.py --daily | tee -a "$GITHUB_STEP_SUMMARY" || { git checkout -- data/ratings; exit 1; }
 
+      # Replays the season to find records and milestones. A failure keeps yesterday's file; the data check reports it.
+      - name: Find records and milestones
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node --max-old-space-size=4096 --import ./scripts/lib/register.mjs scripts/build-records.mjs | tee -a "$GITHUB_STEP_SUMMARY" || { git checkout -- data/records; exit 1; }
+
       - name: Rebuild the pages that use the numbers, then test
         run: |
           if git diff --quiet; then echo "Nothing new."; exit 0; fi
           node scripts/sync-model-data.mjs
           node --import ./scripts/lib/register.mjs scripts/build-player-index.mjs
+          node --import ./scripts/lib/register.mjs scripts/build-boards.mjs
           DAILY=1 node --import ./scripts/lib/register.mjs scripts/test.mjs
 
       - name: Commit

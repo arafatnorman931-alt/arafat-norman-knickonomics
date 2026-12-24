@@ -62,6 +62,16 @@ const PAGES = [
   { path: '/net-rating/league-relative', text: 'ranked by on-court net against the league' },
   { path: '/net-rating/regular-season?sort=bogus&page=-9&team=%3Cx%3E&from=abc&min=-1', text: 'ranked by' },
   { path: '/leaders', text: 'Kareem Abdul-Jabbar' },
+  { path: '/', text: 'History in the Making' },
+  { path: '/', text: 'Witnessing Greatness' },
+  { path: '/records', text: 'Approaching History' },
+  { path: '/records?view=all&q=lebron&season=2023', text: 'all-time leader in points' },
+  { path: '/records?view=day&date=2026-03-02', text: 'sets the NBA record with 100 points' },
+  { path: '/record-books', text: 'Kareem Abdul-Jabbar' },
+  { path: '/record-books?board=high-tp', text: 'Klay Thompson' },
+  { path: '/record-books?board=pts&team=BOS', text: 'John Havlicek' },
+  { path: '/record-books?board=nonsense&games=x&decade=y&page=999', text: 'Kept since' },
+  { path: '/player/893', text: 'Place in NBA history' },
   { path: '/leaders?scope=season&stat=pts&mode=pergame', text: '50.4' },
   { path: '/leaders?stat=stl&era=1950s', text: 'No player on file' },
   { path: '/leaders?stat=bogus&page=-9&team=%3Cx%3E&season=abc', text: 'Kareem Abdul-Jabbar' },
@@ -112,7 +122,11 @@ try {
       const page = await ctx.newPage()
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })
       const categories = page.locator('#categories a')
-      if (await categories.count() !== 22) fail('Landing page: expected all 22 categories')
+      {
+        const made = page.locator('main').getByRole('button', { name: /^(Approaching History|Career Milestones)$/ })
+        for (const b of await made.all()) { await b.click(); if (!(await page.locator('main a:has-text("Learn more about")').first().getAttribute('href'))?.startsWith('/player/')) fail('Landing page: a history card does not open a profile') }
+      }
+      if (await categories.count() !== 24) fail('Landing page: expected all 24 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
       for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
@@ -369,7 +383,7 @@ try {
         }
       }
       // Every page that shows pay shows today's dollars and the date of the price data.
-      for (const [path, need] of [['/player-salary', 'CPI updated'], ['/team-salary', 'CPI updated'], ['/player/893', 'Salary Now'], ['/players', 'Salary Now'], ['/champions?season=1997–98', 'Team Salary Now'], ['/contracts', 'Salary Now'], ['/finances?team=NYK', 'Team Salary Now'], ['/salary-dumps', 'CPI updated'], ['/unfulfilling-salaries', 'CPI updated'], ['/unfulfilling-salaries/john-wall-2017', 'Pay now'], ['/player-worth', 'CPI updated'], ['/compare', 'Team Salary Now'], ['/analytic-breakers', 'Salary Now']]) {
+      for (const [path, need] of [['/', 'History in the Making'], ['/records', 'Approaching History'], ['/record-books?board=td', 'Russell Westbrook'], ['/player/201935', 'Career, year by year'], ['/player-salary', 'CPI updated'], ['/team-salary', 'CPI updated'], ['/player/893', 'Salary Now'], ['/players', 'Salary Now'], ['/champions?season=1997–98', 'Team Salary Now'], ['/contracts', 'Salary Now'], ['/finances?team=NYK', 'Team Salary Now'], ['/salary-dumps', 'CPI updated'], ['/unfulfilling-salaries', 'CPI updated'], ['/unfulfilling-salaries/john-wall-2017', 'Pay now'], ['/player-worth', 'CPI updated'], ['/compare', 'Team Salary Now'], ['/analytic-breakers', 'Salary Now']]) {
         await page.goto(BASE + path, { waitUntil: 'networkidle' })
         if (!(await page.locator('main').innerText()).toLowerCase().includes(need.toLowerCase())) fail(`${path} (${vp.name}): “${need}” is missing`)
         if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`${path} (${vp.name}): too wide`)

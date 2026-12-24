@@ -1,0 +1,32 @@
+# Records, milestones and the Record Books
+
+**What it does.** Every morning `scripts/build-records.mjs` replays this season's box scores through `lib/records/engine.mjs` and writes `data/records/now.json`: everything that happened, and everything that is close. No player is named in the engine. The same rules ran once over 2001–02 to 2025–26 to make the archive.
+
+| File in `data/records` | What it holds | Changes |
+| --- | --- | --- |
+| `now.json`, `summary.json` | This season: events, what is close, runs, counts | Daily |
+| `archive.json` | Events since 2001–02 (score 50 and up) | Yearly |
+| `memory.json`, `counts.json`, `teams.json`, `games.json` | Where the replay starts: runs, game counts, franchise totals, big games | Yearly |
+| `marks.json` | Published all-time marks from before 2001–02 | By hand, with a source |
+| `boards.json` | Names of the Record Books, for site search | Daily |
+
+**Pages.** Home (History in the Making, Witnessing Greatness), `/records`, `/record-books`, and two sections on every player page.
+
+**Safe to repeat.** Events have a key made of date, player, kind and mark. The season is replayed from its first game each time, so nothing is announced twice and a corrected box score corrects the event. If the job fails, yesterday's file stays and the data check reports it.
+
+**Once a year**, after a season is added to the archive:
+
+    python3 scripts/build-game-log.py        # needs the SportsDataverse player box files
+    node --max-old-space-size=6000 --import ./scripts/lib/register.mjs scripts/build-records.mjs --past /tmp/log.csv --archive <DatabaseBasketball data folder>
+    pnpm test
+
+**Sources.** SportsDataverse box scores (CC BY 4.0), the DatabaseBasketball archive, Wikipedia record lists, champions and All-Stars (CC BY-SA), ESPN's list of scoring streaks (facts only), NBA.com's list of All-Star MVPs. Cost: $0.
+
+**Known limits**
+
+- Counts of games, streaks, single-game lists, games won and Finals totals begin in 2001–02. Published records fill in the top of some lists.
+- Updated each morning, not during games. The cards move live only if a feed with player statistics is connected.
+- No points by quarter or half, and no Olympic medals.
+- Ages and games to a milestone are estimated inside a season for older careers.
+- Two player seasons are missing from the older archive: Darius Miles and Scott Williams, 2003–04.
+- 480 of about 12,000 season lines differ slightly between the box scores and the season files. Career totals restart from the season files each year, so the gap cannot grow.

@@ -724,8 +724,9 @@ test('archive: players who share a name were matched to the right person', () =>
 test('archive: All-Star selections survive misspelled source codes', () => {
   const n = (name) => hist.bioOf(idFor(name)).stars.length
   eq([n("Shaquille O'Neal"), n('Michael Jordan'), n('Kareem Abdul-Jabbar'), n('Magic Johnson')], [15, 14, 19, 12])
-  // The source leaves out some players who were picked but did not play, so counts are published as minimums.
-  ok(n('Karl Malone') === 13 && hist.factsFor(idFor('Karl Malone')).every((f) => f.kind !== 'All-Star' || f.title.startsWith('At least 13')), 'minimum wording')
+  // The source leaves out some players who were picked but did not play, so the published list fills them in.
+  eq([n('Karl Malone'), n('Kobe Bryant'), n('Kevin Durant'), n('Jerry West')], [14, 18, 16, 14])
+  ok(hist.factsFor(idFor('Karl Malone')).every((f) => f.kind !== 'All-Star' || f.title.startsWith('14 All-Star')), 'wording')
   for (const [id] of hist.INDEX.map((p) => [p.id])) { const b = hist.bioOf(id), r = hist.rowsOf(id); if (b?.stars.length && b.stars[0] < r[0].end) throw new Error('All-Star before his debut: ' + hist.nameOf(id)) }
 })
 test('archive: every team code has a name, and a name with a loose comma keeps its seasons', () => {
@@ -1298,6 +1299,67 @@ test('Past salaries: 36 seasons, no duplicates, known players match published fi
   ok(PAYROLL_HISTORY.every((r) => r.payroll > 5e6 && r.now >= r.payroll))
   const t = (a, y) => PAYROLL_HISTORY.find((r) => r.abbr === a && r.year === y)
   eq(t('OKC', 1996).team, 'Seattle SuperSonics'); eq(t('CHI', 1998).payroll, 61330670); ok(t('GSW', 2022).payroll !== t('GSW', 2023).payroll, 'the repeated season came back')
+})
+
+// ——— Records, milestones and the Record Books ———
+const recStore = await import('../lib/records/store.ts'), recBooks = await import('../lib/records/books.ts'), recPort = await import('../lib/records/portfolio.ts'), recEngine = await import('../lib/records/engine.mjs')
+const boardsFile = JSON.parse(readFileSync(new URL('../data/records/boards.json', import.meta.url), 'utf8'))
+const recTable = (id, o = {}) => recBooks.table(recBooks.boardOf(id), { phase: 0, from: 1947, to: 9999, team: '', ...o }, { pos: '', status: '', age: '', ...o })
+const recTop = (id, n, o) => recTable(id, o).slice(0, n).map((r) => histLib.nameOf(r.id))
+const recId = (name) => histLib.INDEX.find((p) => p.name === name).id
+test('records: famous passes in history land on the right day', () => {
+  const on = (name, c, r, p = 0) => recStore.ARCHIVE.events.find((e) => e.id === recId(name) && e.k === 'rank' && e.c === c && e.r === r && e.p === p)
+  const a = on('LeBron James', 'pts', 1), b = on('Stephen Curry', 'tp', 1), c = on('Ray Allen', 'tp', 1), d = on('Russell Westbrook', 'td', 1), e = on('LeBron James', 'pts', 1, 1)
+  eq([a.d, a.v, b.d, b.v, c.d, d.d, e.d], ['2023-02-07', 38390, '2021-12-14', 2977, '2011-02-10', '2021-05-10', '2017-05-25'])
+})
+test('records: nothing is announced twice', () => {
+  const keys = recStore.EVENTS.map((x) => recStore.eventCard(x).key); eq(keys.length - new Set(keys).size, 0)
+  const near = recStore.NEAR.map((u) => recStore.nearCard(u).key); eq(near.length - new Set(near).size, 0)
+})
+test('records: every card says something, with no holes in the sentence', () => {
+  const bad = [...recStore.NEAR.map(recStore.nearCard), ...recStore.EVENTS.map(recStore.eventCard)].filter((c) => !c.name || !c.title || !c.text || /undefined|NaN|null|\[object|1th |2th |3th /.test([c.title, c.text, c.why, ...c.facts.flat(), ...c.peers.flatMap((p) => [p.name, p.note])].join(' ').replace(/1[123]th /g, '')))
+  eq(bad.slice(0, 5).map((c) => c.title + ' | ' + c.text + ' | ' + c.why), [])
+})
+test('records: what is close adds up', () => {
+  if (recStore.NOW.through !== histLib.LIVE_ISO) return // yesterday's file was kept; the data check reports it
+  for (const u of recStore.NEAR) {
+    ok(u.need > 0 && u.have + u.need === u.target && u.games > 0, `${u.id} ${u.c}`)
+    if (u.kind === 'rank' && u.p === 0 && u.c !== 'td') { const l = recStore.careerList(u.c, 0), ahead = l.filter((x) => x.id !== u.id && x.value >= u.target).length; eq(ahead, u.r - 1, `${histLib.nameOf(u.id)} ${u.c}`) }
+    if (u.kind === 'mile' && u.p === 0) eq(recStore.careerList(u.c, 0).find((x) => x.id === u.id).value, u.have)
+  }
+})
+test('record books: the lists match the published leaders', () => {
+  eq(recTop('pts', 3), ['LeBron James', 'Kareem Abdul-Jabbar', 'Karl Malone']); eq(recTop('trb', 2), ['Wilt Chamberlain', 'Bill Russell']); eq(recTop('orb', 1), ['Moses Malone'])
+  eq(recTop('rings', 2), ['Bill Russell', 'Sam Jones']); eq(recTable('rings')[0].value, 11); eq(recTop('mvp', 1), ['Kareem Abdul-Jabbar']); eq(recTop('fmvp', 2), ['Michael Jordan', 'LeBron James'])
+  eq(recTop('stars', 3), ['LeBron James', 'Kareem Abdul-Jabbar', 'Kobe Bryant']); eq(recTable('stars')[2].value, 18)
+  eq(recTable('season-pts')[0].value, 4029); eq(recTable('season-tp')[0].value, 402); eq(recTable('season-ast')[0].value, 1164); eq(recTable('high-pts')[0].value, 100); eq(recTable('high-tp')[0].value, 14)
+  eq(recTop('run-x20', 2), ['Shai Gilgeous-Alexander', 'Wilt Chamberlain']); eq(recTable('run-x10')[0].value, 1297); eq(recTable('run-xdd')[0].value, 227); eq(recTable('run-x3')[0].value, 268)
+  eq(recTop('young-pts-30000', 1), ['LeBron James']); eq(recTop('fast-pts-20000', 1), ['Wilt Chamberlain']); eq(recTable('fast-pts-20000')[0].value, 499)
+  eq(recTop('pts', 4, { team: 'BOS' }), ['John Havlicek', 'Paul Pierce', 'Larry Bird', 'Robert Parish']); eq(recTop('pts', 1, { from: 1991, to: 2000 }), ['Karl Malone'])
+})
+test('record books: every list is in order, has no repeats, and opens for every kind of game', () => {
+  for (const b of recBooks.allBoards()) for (const phase of b.phases) {
+    const l = recTable(b.id, { phase }), way = b.low ? 1 : -1
+    for (let i = 1; i < l.length; i++) if ((l[i].value - l[i - 1].value) * way < -1e-9 || l[i].rank < l[i - 1].rank) throw new Error(`${b.id} ${phase} row ${i}`)
+    if (!b.season && new Set(l.map((r) => r.id)).size !== l.length) throw new Error(`${b.id} repeats a player`)
+    if (!phase && !l.length) throw new Error(`${b.id} is empty`)
+  }
+  eq(boardsFile.map((b) => b[0]), recBooks.allBoards().map((b) => b.id), 'run scripts/build-boards.mjs')
+})
+test('records: triple-doubles counted by ABO agree with the season files', () => {
+  const at = (name) => recStore.count(recId(name), 'td', 0); ok(at('Russell Westbrook') >= 209 && at('Rajon Rondo') === 32, `${at('Russell Westbrook')} ${at('Rajon Rondo')}`)
+  for (const [id, r] of recStore.COUNTS) if (r[1]) { const g = histLib.rowsOf(id, 0).filter((x) => x.end >= 2002).reduce((t, x) => t + x.g, 0) + (histLib.LIVE_ROWS.find((x) => x.id === id)?.g ?? 0); if (g >= 700 && Math.abs(g - r[1][0]) > g * 0.03) throw new Error(`${histLib.nameOf(id)}: ${r[1][0]} counted, ${g} on file`) }
+})
+test('records: every player has a place in history and a year-by-year story', () => {
+  for (const p of histLib.INDEX) { const t = recPort.timeline(p.id), f = recPort.portfolio(p.id); if (histLib.rowsOf(p.id, 0).length && (!t.length || !f)) throw new Error(p.name); for (const y of t) for (const i of y.items) if (/undefined|NaN/.test(i.text)) throw new Error(`${p.name} ${y.season}: ${i.text}`) }
+})
+test('records: the engine is steady, and finds a pass, a round number, a tie and a run', () => {
+  const run = () => { const m = recEngine.newMemory(); m.career.set('A', { pts: 9990, g: 500 }); m.career.set('B', { pts: 10000, g: 500 }); m.known.add('A'); return recEngine.replay(m, [{ id: 'A', end: 2027, phase: 0, date: '2026-12-01', game: '1', team: 'NYK', opp: 'BOS', min: 30, pts: 25, trb: 1, ast: 1, stl: 0, blk: 0, tp: 0, fg: 9, fga: 15, ft: 7, fta: 7, w: 1 }], { end: 2027, posOf: () => 'G', bornOf: () => null, finals: new Set(), marks: [], minScore: 0, tdList: [] }) }
+  const a = run(), l = a.events ?? a; eq(JSON.stringify(l), JSON.stringify(run().events ?? run()))
+  ok(l.some((e) => e.k === 'rank' && e.c === 'pts' && e.r === 1 && e.v === 10015), 'pass'); ok(l.some((e) => e.k === 'mile' && e.m === 10000), 'round number')
+})
+test('records: Witnessing Greatness ranks by rule and only current players', () => {
+  const l = recPort.greatness(); eq(l.length, 12); ok(l.every((g) => histLib.playerOf(g.id).active && g.points.length && !/undefined/.test(JSON.stringify(g)))); ok(l.every((g, i) => !i || l[i - 1].score >= g.score))
 })
 
 console.log(`${passed} passed, ${failed.length} failed`)

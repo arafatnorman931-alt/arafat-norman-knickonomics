@@ -1,13 +1,13 @@
 {
- "at": "2026-12-23T21:12:16.061Z",
- "total": 623336,
- "verified": 616108,
+ "at": "2026-12-24T01:12:13.259Z",
+ "total": 657908,
+ "verified": 648385,
  "calculated": 7094,
  "estimated": 16,
- "missing": 134,
+ "missing": 2429,
  "notDisclosed": 674,
  "notApplicable": 44836,
- "completeness": 99.979,
+ "completeness": 99.631,
  "lastSuccess": "2026-12-23T15:07:16.325Z",
  "failedImports": 0,
  "sources": [
@@ -247,6 +247,45 @@
    "examples": []
   },
   {
+   "id": "records",
+   "label": "Records and milestones",
+   "page": "/records",
+   "kind": "verified",
+   "total": 16548,
+   "have": 16548,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  },
+  {
+   "id": "salary-history",
+   "label": "Player salaries since 1990–91",
+   "page": "/player-salary",
+   "kind": "verified",
+   "total": 16968,
+   "have": 14673,
+   "missing": 2295,
+   "na": 0,
+   "hidden": 0,
+   "cause": "Not in an open file, or two sources disagree",
+   "examples": []
+  },
+  {
+   "id": "payroll-history",
+   "label": "Team payrolls since 1990–91",
+   "page": "/team-salary?view=history",
+   "kind": "verified",
+   "total": 1056,
+   "have": 1056,
+   "missing": 0,
+   "na": 0,
+   "hidden": 0,
+   "cause": "",
+   "examples": []
+  },
+  {
    "id": "ratings",
    "label": "Net ratings for players of the last 30 seasons",
    "page": "/net-rating",
@@ -350,6 +389,66 @@
    "of": 1258,
    "examples": [],
    "note": ""
+  },
+  {
+   "id": "records-dupes",
+   "label": "No record announced twice",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 16548,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "records-totals",
+   "label": "Milestones agree with career totals",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 120,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "fresh-records",
+   "label": "Records are as new as the statistics",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": 1,
+   "examples": [],
+   "note": "Through 2026-12-22"
+  },
+  {
+   "id": "salary-history-dupes",
+   "label": "One past salary per player and season",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 15964,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "salary-now",
+   "label": "Every salary and payroll has an amount in today’s dollars",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 17075,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "id": "fresh-cpi",
+   "label": "Inflation data is current",
+   "ok": true,
+   "level": "warning",
+   "problems": 0,
+   "of": 1,
+   "examples": [],
+   "note": "CPI-U for November 2026"
   },
   {
    "id": "salary-range",
@@ -515,6 +614,12 @@
    "2026-12-23",
    99.979,
    134,
+   0
+  ],
+  [
+   "2026-12-24",
+   99.631,
+   2429,
    0
   ]
  ]
