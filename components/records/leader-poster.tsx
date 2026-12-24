@@ -1,44 +1,52 @@
 import Link from 'next/link'
-import { TeamLogo } from '@/components/media'
 import { Portrait } from '@/components/records/portrait'
-import type { Poster } from '@/lib/records/posters'
+import type { Poster, PosterRow } from '@/lib/records/posters'
+import { TEAM_NOW } from '@/lib/salary/team-names'
 import { teamTheme } from '@/lib/teams'
 
-/** An all-time top 10 as a poster: one player’s portrait beside the ranked list, with his row lit up. */
-export function LeaderPoster({ p }: { p: Poster }) {
-  const s = p.star, t = teamTheme(s.team || 'NBA')
+const GOLD = 'text-[#d9bd7f]'
+
+function Row({ r, lit }: { r: PosterRow; lit: boolean }) {
   return (
-    <article data-poster={p.id} className="flex w-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-slate-950">
-      <div className="grid flex-1 grid-cols-[34%_1fr]">
-        <div className="relative flex min-w-0 flex-col justify-between overflow-hidden border-r-2 border-[var(--team-accent)]" style={{ backgroundImage: `linear-gradient(180deg, #020617 0%, ${t.primary} 78%)` }}>
-          <div className="relative z-10 p-3">
-            {s.team && <TeamLogo team={s.team} size={30} />}
-            <p className="mt-3 text-5xl font-black leading-none tabular-nums"><span className="sr-only">Number </span>{s.rank}</p>
-            <p className="mt-2 break-words text-sm font-bold leading-tight">{s.name}</p>
-            {s.note && <p className="mt-1 text-xs leading-snug text-slate-200">{s.note}</p>}
+    <li className="border-t border-white/[0.09]"><Link prefetch={false} href={`/player/${r.id}`} className={`relative flex min-h-11 items-center gap-2 py-1 pl-2 pr-2.5 text-base sm:gap-2.5 sm:px-3 sm:text-[17px] leading-[1.1] ${lit ? 'bg-[linear-gradient(90deg,#d9bd7f3d,#d9bd7f0f)] text-white' : 'text-slate-200 hover:bg-white/[0.06]'}`}>
+      {lit && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-[#d9bd7f]" />}
+      <span className={`w-5 shrink-0 text-right tabular-nums ${lit ? GOLD : 'text-slate-400'}`}>{r.rank}</span>
+      <span className={`min-w-0 flex-1 ${lit ? 'font-bold' : 'font-medium'}`}>{r.name}{r.active && <span className="sr-only"> (active)</span>}{r.sub && <span className="block text-sm font-medium text-slate-400">{r.sub}</span>}</span>
+      <span className={`shrink-0 text-lg font-semibold tabular-nums ${lit ? GOLD : 'text-white'}`}>{r.value}</span>
+    </Link></li>
+  )
+}
+
+/** An all-time list: a large portrait beside the first ten, with the rest of the top 50 one tap away. */
+export function LeaderPoster({ p }: { p: Poster }) {
+  const s = p.star, t = teamTheme(s.team || 'NBA'), lit = (r: PosterRow) => r.id === s.id && r.end === s.end
+  const small = (l: string[]) => l.length > 0 && <p className="px-3 pt-2.5 font-sans text-xs leading-relaxed text-slate-400">{l.join(' ')}</p>
+  return (
+    <article data-poster={p.id} className="w-full overflow-hidden rounded-md border border-white/[0.12] bg-[#07090d] [font-family:var(--font-condensed),var(--font-condensed-ext),var(--font-geist-sans),sans-serif]">
+      <div className="grid grid-cols-[37%_1fr]">
+        <div className="min-w-0 overflow-hidden pt-10" style={{ backgroundImage: `radial-gradient(130% 60% at 50% 30%, ${t.primary}66 0%, transparent 75%), linear-gradient(180deg, #171b22 0%, #07090d 75%)` }}>
+          <Portrait id={s.id} name={s.name} lazy fit="object-cover object-bottom" className="h-72 [mask-image:linear-gradient(180deg,transparent,#000_5%,#000_58%,transparent_90%)]" />
+          <div className="relative -mt-8 px-3 pb-4">
+            <p className="text-[1.6rem] font-bold uppercase leading-[0.95] tracking-tight">{s.name}</p>
+            <p className="mt-1.5 text-base font-medium leading-tight text-slate-300">{TEAM_NOW[s.team] ?? ''}</p>
+            {s.note && <p className={`mt-1 text-base font-semibold leading-tight ${GOLD}`}>{s.note}</p>}
           </div>
-          <Portrait id={s.id} name={s.name} lazy fit="object-cover object-bottom" className="h-52" />
         </div>
-        <div className="min-w-0">
-          <header className="bg-[var(--team-accent)] px-3 py-2 text-center text-slate-950"><p className="text-[11px] font-bold uppercase leading-tight tracking-wide">{p.band}</p></header>
-          <h3 className="text-balance px-3 pb-2 pt-3 text-center text-xl font-black uppercase leading-none tracking-tight">{p.title}</h3>
-          <ol className="space-y-1 px-1.5 pb-2">
-            {p.rows.map((r) => {
-              const lit = r.id === s.id && r.end === s.end
-              return (
-                <li key={r.id + (r.end ?? '')}><Link href={`/player/${r.id}`} className={`flex min-h-10 items-center gap-2 rounded px-2 py-1 text-[13px] leading-tight ${lit ? 'bg-[var(--team-accent)] font-bold text-slate-950' : 'bg-white/[0.06] hover:bg-white/15'}`}>
-                  <span className="w-4 shrink-0 text-center font-semibold tabular-nums">{r.rank}</span>
-                  <span className="min-w-0 flex-1">{r.name}{r.active && <><span aria-hidden="true" className={`ml-1.5 inline-block size-1.5 rounded-full align-middle ${lit ? 'bg-slate-950' : 'bg-emerald-400'}`} /><span className="sr-only"> (still playing)</span></>}{r.sub && <span className={`block text-[11px] ${lit ? 'font-medium' : 'text-slate-400'}`}>{r.sub}</span>}</span>
-                  <span className="shrink-0 font-semibold tabular-nums">{r.value}</span>
-                </Link></li>
-              )
-            })}
-          </ol>
+        <div className="min-w-0 border-l border-white/[0.12]">
+          <header className="px-3 pb-3 pt-3.5"><p className={`text-sm font-semibold ${GOLD}`}>{p.band}</p><h3 className="mt-0.5 text-balance text-[1.7rem] font-bold uppercase leading-[0.95] tracking-tight">{p.title}</h3></header>
+          <ol>{p.rows.map((r) => <Row key={r.id + (r.end ?? '')} r={r} lit={lit(r)} />)}</ol>
         </div>
       </div>
-      <footer className="border-t border-white/15 px-3 py-1 text-xs text-slate-300">
-        {(p.rule || p.notes.length > 0) && <p className="pt-1.5">{[p.rule && `Minimum: ${p.rule}.`, ...p.notes].filter(Boolean).join(' ')}</p>}
-        <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5">{p.rows.some((r) => r.active) && <><span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-emerald-400" />Still playing</>}</span><Link href={p.href} className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">Full list</Link></div>
+      {p.more.length > 0 && (
+        <details className="group border-t border-white/[0.12]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-lg font-semibold hover:bg-white/[0.06] [&::-webkit-details-marker]:hidden"><span className="group-open:hidden">Show the top {10 + p.more.length}</span><span className="hidden group-open:inline">Show only the top 10</span><span aria-hidden="true" className={`transition-transform group-open:rotate-180 motion-reduce:transition-none ${GOLD}`}><svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1l6 6 6-6" /></svg></span></summary>
+          <ol start={11}>{p.more.map((r) => <Row key={r.id + (r.end ?? '')} r={r} lit={false} />)}</ol>
+          {small(p.moreNotes)}
+        </details>
+      )}
+      <footer className="border-t border-white/[0.12]">
+        {small([p.rule && `Minimum: ${p.rule}.`, ...p.notes].filter(Boolean))}
+        <Link href={p.href} className="flex min-h-11 items-center px-3 text-base font-medium text-slate-300 underline-offset-4 hover:underline">Open the full Record Book</Link>
       </footer>
     </article>
   )

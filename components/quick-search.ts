@@ -16,7 +16,7 @@ const PAGES: Result[] = [
   { title: 'Net Rating', subtitle: 'Offensive, defensive, net and on/off ratings for players, teams and lineups', href: '/net-rating', kind: 'Page' },
   ...VIEWS.map((v): Result => ({ title: `Net Rating: ${v.title}`, subtitle: v.detail, href: `/net-rating/${v.id}`, kind: 'Page' })),
   { title: 'Records and milestones', subtitle: 'History in the Making: records broken, milestones, what is close', href: '/records', kind: 'Page' },
-  { title: 'All-time top 10 lists', subtitle: 'Points, assists, rebounds, steals, blocks, threes and more, with playoffs', href: '/records?view=leaders', kind: 'Page' },
+  { title: 'All-time top 50 lists', subtitle: 'Points, assists, rebounds, steals, blocks, threes and more, with playoffs', href: '/records?view=leaders', kind: 'Page' },
   { title: 'On this day in NBA history', subtitle: 'Records, big games and birthdays on this date', href: '/records?view=day', kind: 'Page' },
   ...BOOKS.map(([id, title, group]): Result => ({ title, subtitle: `Record Books: ${group}`, href: `/record-books?board=${id}`, kind: 'Page' })),
   { title: 'NBA Record Books', subtitle: 'All-time lists for careers, seasons, games, playoffs and awards', href: '/record-books', kind: 'Page' },

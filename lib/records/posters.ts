@@ -1,4 +1,4 @@
-// Server-only: the all-time top 10 posters on the Records page. Every list is a Record Books board, so a poster and its full list always agree.
+// Server-only: the all-time top 50 posters (ten show first) on the Records page. Every list is a Record Books board, so a poster and its full list always agree.
 import correctionsJson from '@/data/careers/corrections.json'
 import publishedJson from '@/data/careers/playoff-published.json'
 import { THROUGH, bioOf, nameOf, playerOf, rowsOf } from '@/lib/history/store'
@@ -6,7 +6,7 @@ import { franchiseAbbr } from '@/lib/media'
 import { boardOf, gapNote, table, type BoardRow } from '@/lib/records/books'
 
 export type PosterRow = { id: string; end: number | null; rank: number; name: string; value: string; sub: string; active: boolean }
-export type Poster = { id: string; label: string; title: string; band: string; rows: PosterRow[]; star: PosterRow & { team: string; note: string }; rule: string; notes: string[]; href: string }
+export type Poster = { id: string; label: string; title: string; band: string; rows: PosterRow[]; more: PosterRow[]; star: PosterRow & { team: string; note: string }; rule: string; notes: string[]; moreNotes: string[]; href: string }
 export type PosterView = 'career' | 'averages' | 'season' | 'playoffs'
 type Def = [board: string, label: string, title: string]
 
@@ -32,17 +32,22 @@ function homeTeam(id: string) {
   return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? bioOf(id)?.teams.at(-1) ?? ''
 }
 
+const DEEP = 50
+/** Playoff steals and blocks are checked against a published top 25, and players below it may be missing. */
+const depth = (id: string, phase: number) => (phase === 1 && (id === 'stl' || id === 'blk') ? 25 : DEEP)
+
 export function posters(view: PosterView, only?: string[]): Poster[] {
   const v = POSTER_VIEWS.find((x) => x.id === view)!, used = new Set<string>()
   return v.lists.filter(([id]) => !only || only.includes(id)).map(([id, label, title]) => {
-    const b = boardOf(id), all = table(b, { phase: v.phase, from: 1947, to: THROUGH, team: '' }, { pos: '', status: '', age: '' }), top = all.slice(0, 10)
+    const b = boardOf(id), all = table(b, { phase: v.phase, from: 1947, to: THROUGH, team: '' }, { pos: '', status: '', age: '' }), top = all.slice(0, 10), rest = all.slice(10, depth(id, v.phase))
     const active = (r: BoardRow) => playerOf(r.id)!.active, climb = top.filter((r) => (r.move ?? 0) > 0).sort((x, y) => y.move! - x.move! || x.rank - y.rank)
     // The face of a poster: whoever climbed most this season, then the highest active player, then number one. No face twice while there is another.
     const live = [...climb, ...top.filter(active)], pick = live.find((r) => !used.has(r.id)) ?? (used.has(top[0].id) ? undefined : top[0]) ?? live[0] ?? top[0]
     used.add(pick.id)
     const row = (r: BoardRow): PosterRow => ({ id: r.id, end: r.end ?? null, rank: r.rank, name: nameOf(r.id), value: r.show, sub: b.season ? r.sub : '', active: active(r) })
     const team = pick.team && pick.team !== 'TOT' ? pick.team : (active(pick) && playerOf(pick.id)!.team) || homeTeam(pick.id)
-    const open = OPEN.filter((o) => o.phase === v.phase && o.word === WORD[id] && top.some((r) => nameOf(r.id) === o.name)).map((o) => `The published total for ${o.name} is ${o.published}.`)
-    return { id, label, title, band: v.band, rows: top.map(row), star: { ...row(pick), team: franchiseAbbr(team) ?? '', note: (pick.move ?? 0) > 0 ? `Up ${pick.move} ${pick.move === 1 ? 'place' : 'places'} this season` : active(pick) ? 'Still playing' : '' }, rule: b.rule && !b.season ? (v.phase ? '25 playoff games' : id.startsWith('avg') ? '400 games' : b.rule.split(' in a career')[0]) : '', notes: [id === 'td' ? '' : b.season ? '' : b.note ?? '', gapNote(id, v.phase), ...open].filter(Boolean), href: `/record-books?board=${id}${v.phase ? '&games=playoffs' : ''}` }
+    const open = (l: BoardRow[]) => OPEN.filter((o) => o.phase === v.phase && o.word === WORD[id] && l.some((r) => nameOf(r.id) === o.name)).map((o) => `The published total for ${o.name} is ${o.published}.`)
+    const end = 10 + rest.length, stop = end >= DEEP ? '' : id === 'td' ? `The list stops at ${end} because published counts for older players stop there.` : depth(id, v.phase) < DEEP ? `The list stops at ${end}, the part that could be checked against published totals.` : ''
+    return { id, label, title, band: v.band, rows: top.map(row), more: rest.map(row), star: { ...row(pick), team: franchiseAbbr(team) ?? '', note: (pick.move ?? 0) > 0 ? `Up ${pick.move} ${pick.move === 1 ? 'place' : 'places'} this season` : active(pick) ? 'Active' : '' }, rule: b.rule && !b.season ? (v.phase ? '25 playoff games' : id.startsWith('avg') ? '400 games' : b.rule.split(' in a career')[0]) : '', notes: [id === 'td' ? '' : b.season ? '' : b.note ?? '', gapNote(id, v.phase), ...open(top)].filter(Boolean), moreNotes: [stop, ...open(rest)].filter(Boolean), href: `/record-books?board=${id}${v.phase ? '&games=playoffs' : ''}` }
   })
 }

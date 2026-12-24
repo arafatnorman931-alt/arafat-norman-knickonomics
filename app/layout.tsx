@@ -1,10 +1,15 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { SiteNav } from '@/components/site-nav'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
+// SIL Open Font License, kept in app/fonts so no outside request is needed. Used on the all-time lists.
+const condensed = localFont({ src: [{ path: './fonts/barlow-condensed-latin-500-normal.woff2', weight: '500' }, { path: './fonts/barlow-condensed-latin-600-normal.woff2', weight: '600' }, { path: './fonts/barlow-condensed-latin-700-normal.woff2', weight: '700' }], preload: false, variable: '--font-condensed' })
+// The accented letters (Dončić, Jokić), as a second family that fills in what the first lacks.
+const condensedExt = localFont({ src: [{ path: './fonts/barlow-condensed-latin-ext-500-normal.woff2', weight: '500' }, { path: './fonts/barlow-condensed-latin-ext-600-normal.woff2', weight: '600' }, { path: './fonts/barlow-condensed-latin-ext-700-normal.woff2', weight: '700' }], preload: false, variable: '--font-condensed-ext' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
@@ -27,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${condensed.variable} ${condensedExt.variable}`}>
       <body className="antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-950">
           Skip to content

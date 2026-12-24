@@ -72,7 +72,7 @@ function LeaderStrip() {
   return (
     <section aria-labelledby="atl-h" className="mt-8">
       <div className="flex items-end justify-between gap-3"><h2 id="atl-h" className="text-xl font-semibold md:text-2xl">All-time leaders</h2><Link href="/records?view=leaders" className="inline-flex min-h-11 shrink-0 items-center text-sm underline underline-offset-4">See every list</Link></div>
-      <ul tabIndex={0} aria-label="All-time leaders, scroll sideways" className="relative -mx-4 mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 md:mx-0 md:px-0">{posters('career', MAIN).map((p) => <li key={p.id} className="flex w-[21.5rem] max-w-[88vw] shrink-0 snap-center"><LeaderPoster p={p} /></li>)}</ul>
+      <ul tabIndex={0} aria-label="All-time leaders, scroll sideways" className="relative -mx-4 mt-2 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-3 md:mx-0 md:px-0">{posters('career', MAIN).map((p) => <li key={p.id} className="flex w-[21.5rem] max-w-[88vw] shrink-0 snap-center"><LeaderPoster p={p} /></li>)}</ul>
     </section>
   )
 }
@@ -82,7 +82,7 @@ function AllTimeLeaders({ list }: { list: string }) {
   return (
     <section aria-labelledby="atl-h" className="mt-6">
       <h2 id="atl-h" className="text-2xl font-semibold md:text-3xl">All-time leaders</h2>
-      <p className="mt-1 max-w-3xl text-sm text-slate-300">The top 10 in NBA history, from ABO’s own totals. The highlighted player is the one who climbed most this season, or the highest one still playing. Tap a name for his profile.</p>
+      <p className="mt-1 max-w-3xl text-sm text-slate-300">The top 50 in NBA history. Ten show first; open a list to see the rest. The highlighted player climbed most this season, or is the highest one still active.</p>
       <nav aria-label="Kind of list" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">{POSTER_VIEWS.map((x) => <Link key={x.id} href={`/records?view=leaders${x.id === 'career' ? '' : `&list=${x.id}`}`} aria-current={x.id === v.id ? 'page' : undefined} className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm ${x.id === v.id ? 'border-[var(--team-accent)] bg-[var(--team-accent)] font-semibold text-slate-950' : 'border-white/25 hover:border-white/60'}`}>{x.label}</Link>)}</nav>
       <nav aria-label="Jump to a list" className="mt-3 flex flex-wrap gap-x-4 text-sm">{all.map((p) => <a key={p.id} href={`#top-${p.id}`} className="inline-flex min-h-11 items-center text-slate-200 underline underline-offset-4">{p.label}</a>)}</nav>
       <ul className="mt-3 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">{all.map((p) => <li key={p.id} id={`top-${p.id}`} className="flex scroll-mt-24"><LeaderPoster p={p} /></li>)}</ul>

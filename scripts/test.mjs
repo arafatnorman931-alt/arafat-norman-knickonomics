@@ -1451,10 +1451,10 @@ test('rare feats: a rookie high, a youngest mark and a perfect night are found',
 })
 
 const posterLib = await import('../lib/records/posters.ts')
-test('posters: every all-time top 10 is ranked, complete and agrees with its Record Book', () => {
+test('posters: every all-time top 50 is ranked, complete and agrees with its Record Book', () => {
   for (const v of posterLib.POSTER_VIEWS) for (const p of posterLib.posters(v.id)) {
     const full = recBooks.table(recBooks.boardOf(p.id), { phase: v.phase, from: 1947, to: histLib.THROUGH, team: '' }, { pos: '', status: '', age: '' })
-    eq(p.rows.length, 10, p.id); eq(p.rows.map((r) => [r.id, r.value]), full.slice(0, 10).map((r) => [r.id, r.show])); ok(p.rows.every((r, i) => !i || r.rank >= p.rows[i - 1].rank)); ok(p.rows.some((r) => r.id === p.star.id && r.end === p.star.end), 'the face is on the list')
+    const all = [...p.rows, ...p.more], deep = p.id === 'td' ? full.length : v.phase && ['stl', 'blk'].includes(p.id) ? 25 : 50; eq([p.rows.length, all.length], [10, deep], p.id); eq(all.map((r) => [r.id, r.value]), full.slice(0, deep).map((r) => [r.id, r.show])); eq(p.rows.map((r) => [r.id, r.value]), full.slice(0, 10).map((r) => [r.id, r.show])); ok(p.rows.every((r, i) => !i || r.rank >= p.rows[i - 1].rank)); ok(p.rows.some((r) => r.id === p.star.id && r.end === p.star.end), 'the face is on the list')
     ok(!['dd', 'w'].includes(p.id) && !(v.phase && p.id === 'td'), 'no list that starts in 2001–02 is called all-time')
   }
   eq(posterLib.posters('career', ['pts'])[0].rows[1], { id: '76003', end: null, rank: 2, name: 'Kareem Abdul-Jabbar', value: '38,387', sub: '', active: false })

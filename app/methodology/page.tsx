@@ -86,7 +86,7 @@ export default function MethodologyPage() {
           picked by hand. The same rules ran over all seasons since 2001–02, which is how past records got their dates.
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li><strong>All-time leaders:</strong> each top 10 is the start of the matching Record Book, so the two always agree. The highlighted player climbed most this season, or is the highest one still playing. Where a published total is one or two away from ABO’s, the list says so.</li>
+          <li><strong>All-time leaders:</strong> each top 50 is the start of the matching Record Book, so the two always agree. The highlighted player climbed most this season, or is the highest one still playing. Where a published total is one or two away from ABO’s, the list says so.</li>
           <li><strong>Missing playoff figures:</strong> the season files have no playoff steals or blocks for 1973–74 to 1976–77, and no split of playoff rebounds before 1979–80. They count as missing, not as zero. Published career totals are used for five leaders from those years.</li>
           <li><strong>What counts as close:</strong> what he still needs, divided by his recent rate (half this season, half his last ten games). First place all-time can show from 40 games away, a top-10 place from 25, smaller marks only from the last few games.</li>
           <li><strong>What comes first:</strong> a higher place on an all-time list, a smaller club or a rarer game scores higher. The home page shows one entry for each player.</li>
