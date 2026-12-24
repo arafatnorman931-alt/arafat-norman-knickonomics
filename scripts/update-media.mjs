@@ -8,8 +8,8 @@ const file = fileURLToPath(new URL('../data/media/feed.json', import.meta.url)),
 const { LIVE_ROWS, nameOf } = await import('../lib/history/store.ts')
 const names = LIVE_ROWS.map((r) => nameOf(r.id)), by = new Map(old.map((i) => [i.v ?? i.url, i])), before = by.size; let ok = 0
 for (const f of FEEDS) try {
-  const r = await fetch(f.url, { signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'ABO basketball site (github.com/arafatnorman931-alt)' } }); if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  const items = parseFeed(await r.text(), f), keep = items.filter((i) => useful(i, names)); ok++
+  const r = await fetch(f.url, { signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  const body = await r.text(); if (process.env.DEBUG_FEEDS) console.log(f.id, r.status, r.url, body.slice(0, 160).replace(/\s+/g, ' ')); const items = parseFeed(body, f), keep = items.filter((i) => useful(i, names)); ok++
   for (const i of keep) { const k = i.v ?? i.url; if (!by.has(k)) by.set(k, i) }
   console.log(`${f.id}: ${items.length} read, ${keep.length} about games or history`)
 } catch (e) { console.log(`::warning::${f.id}: ${e.message}`) }
