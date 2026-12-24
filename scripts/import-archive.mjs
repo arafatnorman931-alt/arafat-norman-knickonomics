@@ -4,6 +4,7 @@
 //   node --import ./scripts/lib/register.mjs scripts/import-archive.mjs --dir /tmp/archive/data [--check]
 // Writes public/careers-archive/*.json (season rows), data/history/bio.json (height, weight, position,
 // college, birth date, draft, teams, All-Star Games), data/history/teams.json and the import report.
+// Then run scripts/build-modern.py and scripts/fix-career-totals.mjs, which applies the proven corrections.
 // Same input, same output: safe to run again. --check compares without writing.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

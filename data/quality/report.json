@@ -1,25 +1,25 @@
 {
- "at": "2026-12-24T03:33:23.019Z",
- "total": 658124,
- "verified": 648601,
+ "at": "2026-12-24T05:04:06.655Z",
+ "total": 658314,
+ "verified": 648789,
  "calculated": 7094,
  "estimated": 16,
- "missing": 2429,
+ "missing": 2431,
  "notDisclosed": 674,
- "notApplicable": 44836,
+ "notApplicable": 44902,
  "completeness": 99.631,
- "lastSuccess": "2026-12-23T15:07:16.325Z",
+ "lastSuccess": "2026-12-24T03:14:24.165Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "player-stats",
+   "feed": "results",
    "runs": 2,
    "ok": 2
   },
   {
-   "feed": "results",
-   "runs": 1,
-   "ok": 1
+   "feed": "player-stats",
+   "runs": 2,
+   "ok": 2
   },
   {
    "feed": "season-totals",
@@ -33,16 +33,18 @@
    "label": "Season statistics since 1946–47",
    "page": "/directory",
    "kind": "verified",
-   "total": 406425,
-   "have": 406421,
-   "missing": 4,
-   "na": 30951,
+   "total": 406580,
+   "have": 406574,
+   "missing": 6,
+   "na": 31017,
    "hidden": 0,
    "cause": "The older archive has no figure for some players in the first years a statistic was kept",
    "examples": [
     "2008–09 min: 1 players",
     "1951–52 min: 1 players",
     "2009–10 min: 1 players",
+    "1999–00 orb: 1 players",
+    "1999–00 drb: 1 players",
     "2005–06 min: 1 players"
    ]
   },
@@ -51,8 +53,8 @@
    "label": "Playoff statistics since 1949–50",
    "page": "/directory",
    "kind": "verified",
-   "total": 179439,
-   "have": 179439,
+   "total": 179456,
+   "have": 179456,
    "missing": 0,
    "na": 13885,
    "hidden": 0,
@@ -97,8 +99,8 @@
    "label": "Player details",
    "page": "/directory",
    "kind": "verified",
-   "total": 20660,
-   "have": 20654,
+   "total": 20676,
+   "have": 20670,
    "missing": 6,
    "na": 0,
    "hidden": 0,
@@ -251,8 +253,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 16764,
-   "have": 16764,
+   "total": 16763,
+   "have": 16763,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -264,8 +266,8 @@
    "label": "Player salaries since 1990–91",
    "page": "/player-salary",
    "kind": "verified",
-   "total": 16968,
-   "have": 14673,
+   "total": 16971,
+   "have": 14676,
    "missing": 2295,
    "na": 0,
    "hidden": 0,
@@ -316,7 +318,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37100,
+   "of": 37114,
    "examples": [],
    "note": ""
   },
@@ -326,9 +328,19 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37601,
+   "of": 37615,
    "examples": [],
    "note": ""
+  },
+  {
+   "id": "career-totals",
+   "label": "Career totals match the published lists",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 372,
+   "examples": [],
+   "note": "13 known gaps of one or two are listed in the corrections file"
   },
   {
    "id": "makes",
@@ -336,7 +348,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37601,
+   "of": 37615,
    "examples": [],
    "note": ""
   },
@@ -358,7 +370,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 0 of 98,456 points"
+   "note": "Off by 1610 of 100,066 points"
   },
   {
    "id": "standings",
@@ -396,7 +408,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 16764,
+   "of": 16763,
    "examples": [],
    "note": ""
   },
@@ -619,7 +631,7 @@
   [
    "2026-12-24",
    99.631,
-   2429,
+   2431,
    0
   ]
  ]

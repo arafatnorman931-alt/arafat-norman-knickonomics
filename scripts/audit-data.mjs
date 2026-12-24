@@ -13,6 +13,7 @@ const [H, L, S, C, F, B, TW, Fin, P25, Tax] = await Promise.all(['history/store.
 const E = await lib('history/engine.ts')
 const R = await lib('ratings/store.ts')
 const status = json('data/feeds/status.json'), standings = json('data/feeds/standings.json').rows, scores = json('data/feeds/games.json').games, winners = json('data/awards/winners.json').awards, votes = (await lib('awards/history.ts')).AWARD_VOTES, attendance = json('data/history/attendance.json')
+const { fold } = await lib('players/search.mjs')
 const now = new Date(), today = now.toISOString().slice(0, 10), days = (d) => Math.floor((Date.parse(today) - Date.parse(String(d).slice(0, 10))) / 86_400_000)
 
 // ——— How complete is each part? ———
@@ -55,6 +56,9 @@ check('dup-players', 'No player is listed twice', [...dup(H.INDEX.map((p) => p.i
 check('dup-seasons', 'No season is counted twice', dup([...H.ROWS, ...(H.LIVE_ROWS ?? [])].map((r) => `${r.id}|${r.end}|${r.phase}`)), { of: H.ROWS.length })
 const every = [...H.ROWS, ...(H.LIVE_ROWS ?? [])]
 check('points', 'Points equal the shots made', every.filter((r) => 2 * r.fg + (r.tp ?? 0) + r.ft !== r.pts).map((r) => `${H.nameOf(r.id)}, ${E.seasonLabel(r.end)}`), { of: every.length })
+{ const doc = json('data/careers/corrections.json'), pub = json('data/careers/published-totals.json').totals, open = new Set(doc.open.map((t) => t.replace(/ [\d,]+ \(.*$/, ''))), word = { pts: 'points', fg: 'field goals', trb: 'rebounds', ast: 'assists', stl: 'steals', blk: 'blocks', tp: 'threes', ft: 'free throws', g: 'games' }, bad = []; let of = 0
+  for (const [k, l] of Object.entries(pub)) for (const [name, want] of Object.entries(l)) { of++; const got = H.INDEX.filter((p) => p.name === name || fold(p.name) === fold(name)).map((p) => H.rowsOf(p.id, 0).filter((r) => r.end <= 2026).reduce((a, r) => a + (r[k] ?? 0), 0)); if (!got.includes(want) && !open.has(`${name}, ${word[k]}`)) bad.push(`${name}, ${word[k]}: ${got[0]} instead of ${want}`) }
+  check('career-totals', 'Career totals match the published lists', bad, { of, note: `${open.size} known gaps of one or two are listed in the corrections file` }) }
 check('makes', 'No one made more shots than he took', every.filter((r) => r.fg > r.fga || r.ft > r.fta || (r.tp !== null && r.tp > r.tpa)).map((r) => `${H.nameOf(r.id)}, ${E.seasonLabel(r.end)}`), { of: every.length })
 check('finite', 'No broken numbers in this season’s data', [...holes(box.filter((r) => r.g), ['pts', 'mp']), ...adv.filter((r) => advKeys.some((k) => typeof r[k] === 'number' && !Number.isFinite(r[k]))).map((r) => r.name)], { of: box.length })
 { const team = standings.reduce((t, s) => t + s.pf, 0), mine = (json('data/current-season.json').players).reduce((t, p) => t + p.pts, 0), gap = Math.abs(team - mine); const behind = L.LEAGUE.box.asOf < standingsThrough(); check('team-points', 'Player points add up to team points', gap / team > 0.003 && !behind ? [`players ${mine.toLocaleString('en-US')}, teams ${team.toLocaleString('en-US')}`] : [], { of: standings.length, note: `Off by ${gap} of ${team.toLocaleString('en-US')} points` }) }

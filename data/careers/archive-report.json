@@ -16,12 +16,12 @@
     ]
   },
   "indexed": 5201,
-  "playersWithArchive": 5101,
-  "regularRows": 25728,
-  "playoffRows": 11372,
-  "withPosition": 5165,
-  "withHeight": 5165,
-  "withDraft": 3511,
+  "playersWithArchive": 5105,
+  "regularRows": 25741,
+  "playoffRows": 11373,
+  "withPosition": 5180,
+  "withHeight": 5180,
+  "withDraft": 3515,
   "allStars": 462,
   "unmatched": [
     "BEARDAL01",
@@ -48,5 +48,10 @@
     "regularRows": 8340,
     "playoffRows": 3614,
     "completedFromSeasonTotals": 1250
+  },
+  "corrections": {
+    "seasons": 502,
+    "added": 14,
+    "file": "data/careers/corrections.json"
   }
 }
