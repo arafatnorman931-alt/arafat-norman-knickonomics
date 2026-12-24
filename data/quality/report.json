@@ -1,25 +1,25 @@
 {
- "at": "2026-12-24T09:04:29.202Z",
- "total": 658314,
- "verified": 648789,
- "calculated": 7094,
+ "at": "2026-12-24T19:40:55.271Z",
+ "total": 658413,
+ "verified": 648859,
+ "calculated": 7117,
  "estimated": 16,
- "missing": 2431,
+ "missing": 2437,
  "notDisclosed": 674,
  "notApplicable": 44902,
- "completeness": 99.631,
- "lastSuccess": "2026-12-24T03:14:24.165Z",
+ "completeness": 99.63,
+ "lastSuccess": "2026-12-24T19:34:07.075Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "results",
-   "runs": 2,
-   "ok": 2
+   "feed": "player-stats",
+   "runs": 3,
+   "ok": 3
   },
   {
-   "feed": "player-stats",
-   "runs": 2,
-   "ok": 2
+   "feed": "results",
+   "runs": 3,
+   "ok": 3
   },
   {
    "feed": "season-totals",
@@ -66,21 +66,23 @@
    "label": "This season’s player statistics",
    "page": "/stats",
    "kind": "verified",
-   "total": 7014,
-   "have": 7014,
-   "missing": 0,
+   "total": 7056,
+   "have": 7055,
+   "missing": 1,
    "na": 0,
    "hidden": 0,
-   "cause": "",
-   "examples": []
+   "cause": "Not in the box score file",
+   "examples": [
+    "Tyreke Key: age"
+   ]
   },
   {
    "id": "advanced",
    "label": "This season’s advanced statistics",
    "page": "/analytics-lab",
    "kind": "calculated",
-   "total": 3507,
-   "have": 3498,
+   "total": 3528,
+   "have": 3519,
    "missing": 9,
    "na": 0,
    "hidden": 0,
@@ -99,9 +101,9 @@
    "label": "Player details",
    "page": "/directory",
    "kind": "verified",
-   "total": 20676,
-   "have": 20670,
-   "missing": 6,
+   "total": 20684,
+   "have": 20674,
+   "missing": 10,
    "na": 0,
    "hidden": 0,
    "cause": "Not in either open archive",
@@ -119,13 +121,14 @@
    "label": "Details for players on this season’s rosters",
    "page": "/directory",
    "kind": "verified",
-   "total": 536,
+   "total": 537,
    "have": 535,
-   "missing": 1,
+   "missing": 2,
    "na": 0,
    "hidden": 0,
    "cause": "Signed after the last import",
    "examples": [
+    "Tyreke Key",
     "Otega Oweh"
    ]
   },
@@ -134,8 +137,8 @@
    "label": "This season’s salaries",
    "page": "/player-salary",
    "kind": "verified",
-   "total": 501,
-   "have": 494,
+   "total": 504,
+   "have": 497,
    "missing": 7,
    "na": 0,
    "hidden": 0,
@@ -143,8 +146,8 @@
    "examples": [
     "Quenton Jackson (IND)",
     "Dylan Cardwell (SAC)",
-    "Blake Wesley (IND)",
     "Riley Minix (CLE)",
+    "Blake Wesley (IND)",
     "Tristan Enaruna (CLE)",
     "Dalen Terry (OKC)"
    ]
@@ -253,8 +256,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 16763,
-   "have": 16763,
+   "total": 16785,
+   "have": 16785,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -292,8 +295,8 @@
    "label": "Net ratings for players of the last 30 seasons",
    "page": "/net-rating",
    "kind": "calculated",
-   "total": 2849,
-   "have": 2849,
+   "total": 2851,
+   "have": 2851,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -308,7 +311,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 5201,
+   "of": 5202,
    "examples": [],
    "note": ""
   },
@@ -328,7 +331,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37615,
+   "of": 37618,
    "examples": [],
    "note": ""
   },
@@ -358,7 +361,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37615,
+   "of": 37618,
    "examples": [],
    "note": ""
   },
@@ -368,7 +371,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 501,
+   "of": 504,
    "examples": [],
    "note": ""
   },
@@ -380,7 +383,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 1610 of 100,066 points"
+   "note": "Off by 0 of 101,814 points"
   },
   {
    "id": "standings",
@@ -418,7 +421,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 16763,
+   "of": 16785,
    "examples": [],
    "note": ""
   },
@@ -428,7 +431,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 121,
+   "of": 120,
    "examples": [],
    "note": ""
   },
@@ -440,7 +443,7 @@
    "problems": 0,
    "of": 1,
    "examples": [],
-   "note": "Through 2026-12-22"
+   "note": "Through 2026-12-23"
   },
   {
    "id": "salary-history-dupes",
@@ -490,7 +493,7 @@
    "problems": 0,
    "of": null,
    "examples": [],
-   "note": "Through 2026-12-22"
+   "note": "Through 2026-12-23"
   },
   {
    "id": "fresh-salaries",
@@ -640,8 +643,8 @@
   ],
   [
    "2026-12-24",
-   99.631,
-   2431,
+   99.63,
+   2437,
    0
   ]
  ]
