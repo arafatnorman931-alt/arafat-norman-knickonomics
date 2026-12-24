@@ -1,7 +1,7 @@
 {
- "at": "2026-12-24T05:04:06.655Z",
- "total": 658314,
- "verified": 648789,
+ "at": "2026-12-24T07:27:35.888Z",
+ "total": 658318,
+ "verified": 648793,
  "calculated": 7094,
  "estimated": 16,
  "missing": 2431,
@@ -253,8 +253,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 16763,
-   "have": 16763,
+   "total": 16767,
+   "have": 16767,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -343,6 +343,16 @@
    "note": "13 known gaps of one or two are listed in the corrections file"
   },
   {
+   "id": "details",
+   "label": "Heights, weights and birth dates are possible",
+   "ok": true,
+   "level": "error",
+   "problems": 0,
+   "of": 5180,
+   "examples": [],
+   "note": ""
+  },
+  {
    "id": "makes",
    "label": "No one made more shots than he took",
    "ok": true,
@@ -408,7 +418,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 16763,
+   "of": 16767,
    "examples": [],
    "note": ""
   },

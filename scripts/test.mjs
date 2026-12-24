@@ -602,6 +602,8 @@ test('this season: files agree on the date, and game highs match the season tota
   ok(n > 300 || g.season !== 2027, `${n} players`)
 })
 // ——— Player search, careers and profiles ———
+const { applyDetails } = await import('./fix-player-details.mjs')
+const { inches: archiveInches, parseCsv: archiveCsv } = await import('./import-archive.mjs')
 const { applyCorrections } = await import('./fix-career-totals.mjs')
 const psearch = await import('@/lib/players/search.mjs')
 const careers = await import('@/lib/careers/careers.mjs')
@@ -892,6 +894,16 @@ test('career totals: corrections are applied, evidenced and match the published 
   ok(of > 340 && of - right <= doc.open.length, `${right} of ${of} published career totals match`)
   let stopped = false; try { applyCorrections({ ...doc, box: { '959|2008': { name: 'Steve Nash', ast: [1, 2] } }, set: [], add: [] }, shards, bio) } catch { stopped = true }
   ok(stopped, 'a changed source stops the run')
+})
+
+test('player details: corrections are applied, and heights, weights and birth dates are possible', () => {
+  const read = (f) => JSON.parse(readFileSync(resolve(ROOT, f), 'utf8')), doc = read('data/players/detail-corrections.json'), bio = read('data/history/bio.json')
+  eq(applyDetails(doc, bio), 0)
+  for (const { name, ...f } of Object.values(doc.players)) for (const [, , why] of Object.values(f)) ok(why in doc.reasons, `reason for ${name}`)
+  eq([bio[77150].h, bio[467].born, bio[467].college], [78, '1973-03-23', 'University of California, Berkeley'])
+  for (const [id, b] of Object.entries(bio)) ok((b.born === null || /^\d{4}-\d\d-\d\d$/.test(b.born)) && (b.h === null || (b.h >= 63 && b.h <= 91)) && (b.w === null || (b.w >= 120 && b.w <= 370)), `details of ${id}`)
+  eq([archiveInches('5.5'), archiveInches('-6'), archiveInches('NULL'), archiveInches('11')], [6, 6, 0, 11])
+  eq(archiveCsv('ilkid,firstname,lastname,position,firstseason,lastseason,h_feet,h_inches,weight,college,birthdate\nX,A,B,G,1,2,6,4,205,University of California, Berkeley,1973-03-23 00:00:00')[0].birthdate, '1973-03-23 00:00:00')
 })
 
 // Audit the attributed archive before making its rows public.
