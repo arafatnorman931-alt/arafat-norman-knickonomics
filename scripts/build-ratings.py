@@ -261,6 +261,15 @@ def ids():
     a = json.load(open('data/history/espn-ids.json')); m = json.load(open('data/history/modern-ids.json'))
     return {**a, **{k: v for k, v in m.items() if str(k).isdigit()}, **EXTRA_IDS}
 
+def with_debuts(known, box):
+    """Players new to the league are not in the id files yet: match them to the NBA's list by name, when only one player has it."""
+    import re, unicodedata
+    plain = lambda s: re.sub(r'\s+(jr|sr|ii|iii|iv|v)$', '', re.sub('[^a-z ]', '', unicodedata.normalize('NFD', s).lower())).strip()
+    names = collections.defaultdict(list)
+    for i, n, *_ in json.load(open('data/players/nba-list.json'))['players']: names[plain(n)].append(str(i))
+    new = box[box.athlete_id.notna()].drop_duplicates('athlete_id')
+    return {**{str(int(e)): names[plain(n)][0] for e, n in zip(new.athlete_id, new.athlete_display_name) if n and len(names[plain(n)]) == 1}, **known}
+
 if __name__ == '__main__' and '--season' in sys.argv:
     A = argparse.ArgumentParser(); A.add_argument('--dir'); A.add_argument('--season', type=int, nargs='+'); A.add_argument('--out'); a = A.parse_args()
     for y in a.season:
@@ -281,7 +290,7 @@ def daily():
         raise SystemExit(f'could not download {name}')
     box, pbp, tb = get(f'espn_nba_player_boxscores/player_box_{y}.parquet'), get(f'espn_nba_pbp/play_by_play_{y}.parquet'), get(f'espn_nba_team_boxscores/team_box_{y}.parquet')
     if box is None or pbp is None or tb is None: print('no files for', y, 'yet'); return
-    o = summarize(y, pbp, box, ids(), team_turnovers(tb)); games = sum(t[3] for t in o['teams'] if t[2] == 0)
+    o = summarize(y, pbp, box, with_debuts(ids(), box), team_turnovers(tb)); games = sum(t[3] for t in o['teams'] if t[2] == 0)
     if not games: print('no games yet'); return
     done = box[box.season_type.isin([2, 3])]; through = str(done.game_date.astype(str).str[:10].max())
     if old['season'] == y:
