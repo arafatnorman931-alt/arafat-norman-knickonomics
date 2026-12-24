@@ -1,4 +1,5 @@
 // Server-only: loads the archive once and answers leaderboard and profile questions from it.
+import publishedJson from '@/data/careers/playoff-published.json'
 import s0 from '@/public/careers-archive/0.json'
 import s1 from '@/public/careers-archive/1.json'
 import s2 from '@/public/careers-archive/2.json'
@@ -23,8 +24,8 @@ import indexJson from '@/public/search/players.json'
 import seasonJson from '@/data/current-season.json'
 import seasonGamesJson from '@/data/league/games.json'
 import {
-  CAREER_GAMES, FIELDS, PLAYOFF_GAMES, STATS, advanced, comboSince, comboText, combosFor, leagueContext, meets, per36, pg, qualifies, rankBy,
-  rule, seasonLabel, statOf, sum, unadjustedPer, unpackAll, valueOf, type Advanced, type Combo, type Line, type Mode, type Packed, type SeasonRow, type Stat, type TeamSeason,
+  CAREER_GAMES, FIELDS, PLAYOFF_GAMES, STATS, advanced, comboSince, comboText, combosFor, leagueContext, meets, per36, pg, playoffGap, qualifies, rankBy,
+  rule, seasonLabel, statOf, sum, unadjustedPer, unpackAll, valueOf, type Advanced, type Combo, type Field, type Line, type Mode, type Packed, type SeasonRow, type Stat, type TeamSeason,
 } from '@/lib/history/engine'
 
 export type Bio = { aka?: string; pos: string | null; h: number | null; w: number | null; college: string | null; born: string | null; draft: [number, number, number, string] | null; teams: string[]; stars: number[] }
@@ -57,6 +58,14 @@ const mine = new Map<string, SeasonRow[]>()
 for (const r of ROWS) mine.set(r.id, [...(mine.get(r.id) ?? []), r])
 for (const l of mine.values()) l.sort((a, b) => a.end - b.end)
 export const rowsOf = (id: string, phase?: 0 | 1) => (mine.get(id) ?? []).filter((r) => phase === undefined || r.phase === phase)
+
+// ——— Published playoff totals, for careers the season files cannot add up ———
+const byName = (o: Record<string, number>) => new Map(Object.entries(o).map(([n, v]) => { const p = INDEX.filter((x) => x.name === n && mine.has(x.id)); if (p.length !== 1) throw new Error(`${n}: ${p.length} players`); return [p[0].id, v] as const }))
+const PUBLISHED: Partial<Record<string, Map<string, number>>> = { blk: byName(publishedJson.blk), stl: byName(publishedJson.stl) }
+export const publishedPlayoff = (id: string, k: string) => PUBLISHED[k]?.get(id) ?? null
+/** True when a playoff season inside the window is missing this figure, so a sum would come out too low. */
+const gapCache = new Map<string, boolean>()
+export function shortInPlayoffs(id: string, k: Field, from = FIRST, to = LAST) { const c = [id, k, from, to].join(); let v = gapCache.get(c); if (v === undefined) { v = rowsOf(id, 1).some((r) => r.end >= from && r.end <= to && r[k] === null && playoffGap(k, r.end)); gapCache.set(c, v) } return v }
 
 // ——— This season so far ———
 // Career totals and career averages include it, and move every morning. Single-season lists, PER and every
@@ -123,7 +132,9 @@ export function leaders(q: Query): LeaderRow[] {
     for (const r of pool) by.set(r.id, [...(by.get(r.id) ?? []), r])
     list = [...by].map(([id, rows]) => {
       const ends = rows.map((r) => r.end)
-      return { id, end: null, team: q.team || BIO[id]?.teams.at(-1) || rows.at(-1)!.team, line: sum(rows), span: `${seasonLabel(Math.min(...ends))} to ${seasonLabel(Math.max(...ends))}` }
+      const line = sum(rows), told = q.phase === 1 && !windowed && s.field ? publishedPlayoff(id, s.field) : null
+      if (told !== null) line[s.field as 'pts'] = told
+      return { id, end: null, team: q.team || BIO[id]?.teams.at(-1) || rows.at(-1)!.team, line, span: `${seasonLabel(Math.min(...ends))} to ${seasonLabel(Math.max(...ends))}` }
     }).filter((x) => qualifies(s, x.line, 'career', q.phase, q.mode, 82, windowed))
   }
   const out = rankBy(list, (x) => valueOf(s, x.line, q.mode)).map(({ row, value, rank }) => ({ ...row, value, rank }))

@@ -4,23 +4,11 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { RecordCard, Status, useLive } from '@/components/records/record-card'
-import { franchiseAbbr, initials, portraitUrl } from '@/lib/media'
+import { Portrait } from '@/components/records/portrait'
+import { franchiseAbbr } from '@/lib/media'
 import type { Story } from '@/lib/records/stories'
 import { longDay, type Card } from '@/lib/records/words'
 import { teamTheme } from '@/lib/teams'
-
-/** Large official portrait. Initials stay if it does not load. */
-function Portrait({ id, name, className = '' }: { id: string; name: string; className?: string }) {
-  const [ok, setOk] = useState(false), ref = useRef<HTMLImageElement>(null), url = portraitUrl(id)
-  useEffect(() => { if (ref.current?.complete && ref.current.naturalWidth) setOk(true) }, [])
-  return (
-    <div className={`relative ${className}`}>
-      {!ok && <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-7xl font-black text-white/15 md:text-9xl">{initials(name)}</span>}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url && <img ref={ref} src={url} alt={ok ? name : ''} width={1040} height={760} decoding="async" referrerPolicy="no-referrer" onLoad={() => setOk(true)} className="absolute inset-x-0 bottom-0 h-full w-full object-contain object-bottom drop-shadow-2xl transition-opacity duration-500 motion-reduce:transition-none" style={{ opacity: ok ? 1 : 0 }} />}
-    </div>
-  )
-}
 
 function Slide({ s, n, of }: { s: Story; n: number; of: number }) {
   const abbr = franchiseAbbr(s.team) ?? s.team, t = teamTheme(abbr), u = s.with ? teamTheme(franchiseAbbr(s.with.team) ?? s.with.team) : null

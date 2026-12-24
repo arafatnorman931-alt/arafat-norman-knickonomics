@@ -18,6 +18,9 @@
 `media.yml` collects video titles from the YouTube channels of the NBA, ESPN, Bleacher Report and House of Highlights. YouTube often answers GitHub with 503; a free `YOUTUBE_API_KEY` repository secret makes it dependable.
 Instagram has no free, permitted way to search other accounts' posts, so those are added by address.
 
+**All-time top 10 posters.** `lib/records/posters.ts` lists them and `components/records/leader-poster.tsx` draws them, from the Record Books tables. To add one, add a board ID. Do not add boards that start in 2001–02: they are not all-time.
+`data/careers/playoff-published.json` holds published playoff totals for careers the files cannot add up.
+
 **Pages.** Home (History in the Making, Witnessing Greatness), `/records`, `/record-books`, and two sections on every player page.
 
 **Safe to repeat.** Events have a key made of date, player, kind and mark. The season is replayed from its first game each time, so nothing is announced twice and a corrected box score corrects the event. If the job fails, yesterday's file stays and the data check reports it.

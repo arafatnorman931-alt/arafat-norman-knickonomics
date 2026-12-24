@@ -15,11 +15,14 @@ export function sum(rows: Line[]): Line {
   for (const r of rows) for (const k of FIELDS) (out as Record<Field, number | null>)[k] = add(out[k], r[k])
   return out
 }
+/** Playoff figures the league kept but the archive does not have. It stores them as 0, which would read as a real zero. */
+const PLAYOFF_GAPS: [Field, number, number][] = [['stl', 1974, 1977], ['blk', 1974, 1977], ['orb', 1974, 1979], ['drb', 1974, 1979], ['tov', 1978, 1979]]
+export const playoffGap = (k: Field, end: number) => PLAYOFF_GAPS.some(([f, a, b]) => f === k && end >= a && end <= b)
 /** One row per player, season and phase. Split rows without a combined line are added together. */
 export function unpackAll(shards: Record<string, Packed[]>[]): SeasonRow[] {
   const by = new Map<string, SeasonRow>()
   for (const shard of shards) for (const [id, rows] of Object.entries(shard)) for (const r of rows) {
-    const line = Object.fromEntries(FIELDS.map((k, i) => [k, r[i + 3] as number | null])) as unknown as Line
+    const line = Object.fromEntries(FIELDS.map((k, i) => [k, r[1] === 1 && r[i + 3] === 0 && playoffGap(k, r[0]) ? null : (r[i + 3] as number | null)])) as unknown as Line
     const key = `${id}|${r[0]}|${r[1]}`
     const had = by.get(key)
     by.set(key, had ? { ...sum([had, line]), id, end: r[0], phase: r[1] as 0 | 1, team: 'TOT' } : { ...line, id, end: r[0], phase: r[1] as 0 | 1, team: r[2] })

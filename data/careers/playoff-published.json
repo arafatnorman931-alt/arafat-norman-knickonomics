@@ -1,0 +1,7 @@
+{
+ "about": "Published playoff career totals for players whose 1973–74 to 1976–77 playoff steals and blocks are missing from the season files. Copied by hand. Used only when a list covers a whole career.",
+ "source": { "label": "Wikipedia: lists of NBA career playoff leaders", "url": "https://en.wikipedia.org/wiki/List_of_NBA_career_playoff_blocks_leaders", "read": "2026-12-24", "through": 2026 },
+ "blk": { "Kareem Abdul-Jabbar": 476, "Robert Parish": 309, "Julius Erving": 239, "Caldwell Jones": 223, "Elvin Hayes": 222 },
+ "stl": { "Julius Erving": 235 },
+ "open": ["LeBron James, playoff steals 505 (published 506)", "Elgin Baylor, playoff rebounds 1,725 (published 1,724)", "Danny Green, playoff three-pointers 314 (published 315)"]
+}

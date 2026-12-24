@@ -1450,6 +1450,21 @@ test('rare feats: a rookie high, a youngest mark and a perfect night are found',
   eq(e.map((x) => x.k).sort(), ['age', 'perf', 'rook'])
 })
 
+const posterLib = await import('../lib/records/posters.ts')
+test('posters: every all-time top 10 is ranked, complete and agrees with its Record Book', () => {
+  for (const v of posterLib.POSTER_VIEWS) for (const p of posterLib.posters(v.id)) {
+    const full = recBooks.table(recBooks.boardOf(p.id), { phase: v.phase, from: 1947, to: histLib.THROUGH, team: '' }, { pos: '', status: '', age: '' })
+    eq(p.rows.length, 10, p.id); eq(p.rows.map((r) => [r.id, r.value]), full.slice(0, 10).map((r) => [r.id, r.show])); ok(p.rows.every((r, i) => !i || r.rank >= p.rows[i - 1].rank)); ok(p.rows.some((r) => r.id === p.star.id && r.end === p.star.end), 'the face is on the list')
+    ok(!['dd', 'w'].includes(p.id) && !(v.phase && p.id === 'td'), 'no list that starts in 2001–02 is called all-time')
+  }
+  eq(posterLib.posters('career', ['pts'])[0].rows[1], { id: '76003', end: null, rank: 2, name: 'Kareem Abdul-Jabbar', value: '38,387', sub: '', active: false })
+})
+test('playoff steals and blocks missing from 1973–74 to 1976–77 are never zeros', () => {
+  const kareem = histLib.rowsOf('76003', 1); eq(kareem.find((r) => r.end === 1974).blk, null); eq(kareem.find((r) => r.end === 1978).stl, 2)
+  const l = histLib.leaders({ ...histLib.defaults, phase: 1, stat: 'blk', to: histLib.LAST }).slice(0, 3); eq(l.map((r) => [histLib.nameOf(r.id), r.value]), [['Tim Duncan', 568], ['Kareem Abdul-Jabbar', 476], ['Hakeem Olajuwon', 472]])
+  const both = recBooks.table(recBooks.boardOf('blk'), { phase: 3, from: 1947, to: histLib.THROUGH, team: '' }, { pos: '', status: '', age: '' }); eq(both.find((r) => r.id === '76003').value, 3189 + 476)
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)

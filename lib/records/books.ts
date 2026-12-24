@@ -4,7 +4,7 @@ import idsJson from '@/data/nba-player-ids.json'
 import { AWARD_WINNERS } from '@/lib/awards/winners'
 import type { AwardId } from '@/lib/awards/types'
 import { seasonLabel, statOf, valueOf, type Field, type Line, type SeasonRow } from '@/lib/history/engine'
-import { INDEX, LAST, LIVE_ROWS, ROWS, THROUGH, bioOf, defaults, leaders, playerOf, rowsOf, seasonGames, seasonTops } from '@/lib/history/store'
+import { FIRST, INDEX, LAST, LIVE_ROWS, ROWS, THROUGH, bioOf, defaults, leaders, playerOf, publishedPlayoff, rowsOf, seasonGames, seasonTops, shortInPlayoffs } from '@/lib/history/store'
 import { CODES } from '@/lib/players/search.mjs'
 import { BEST_RUNS, COUNTS, COUNT_KEYS, FINALS_KEYS, GAMES, KNOWN, MARKS, TEAM_KEYS, TEAM_TOTALS, count, lineObj, n0 } from '@/lib/records/store'
 import { TD_FLOOR } from '@/lib/records/engine.mjs'
@@ -37,6 +37,18 @@ function totals(o: Opts): Map<string, Line> {
   if (sums.size > 60) sums.clear()
   sums.set(key, out); return out
 }
+/** The same totals without playoff careers that cannot be added up. A published total stands in where there is one. */
+function whole(o: Opts, k: Field): [string, Line][] {
+  const l = [...totals(o)]
+  if (o.phase !== 1 && o.phase !== 3) return l
+  const full = o.from <= FIRST && o.to >= LAST
+  return l.flatMap(([id, x]): [string, Line][] => {
+    if (!shortInPlayoffs(id, k, o.from, o.to)) return [[id, x]]
+    const told = full ? publishedPlayoff(id, k) : null
+    if (told === null) return []
+    return [[id, { ...x, [k]: told + (o.phase === 3 ? rowsOf(id, 0).reduce((a, r) => a + (r[k] ?? 0), 0) : 0) }]]
+  })
+}
 const MIN_G = { 0: 400, 1: 25, 2: 5, 3: 400 }
 const dec = (n: number) => n.toFixed(1)
 const base = (id: string, value: number, show: string, g: number | null = null, avg = '', sub = ''): Raw => ({ id, value, show, sub, g, avg })
@@ -44,7 +56,7 @@ const career = (id: string, field: Field, title: string, group = 'Career totals'
   id, group, title, unit: CAT[field] ?? title.toLowerCase(), phases: [0, 1, 2, 3], since: seasonLabel(since), decades: true, teams: field in { pts: 1, ast: 1, trb: 1, stl: 1, blk: 1, tp: 1, g: 1 },
   rows: (o) => o.team && TEAM_TOTALS[o.team] && o.phase === 0
     ? TEAM_TOTALS[o.team].map((r) => { const v = Number(r[TEAM_KEYS.indexOf(field)]), g = Number(r[TEAM_KEYS.indexOf('g')]); return base(String(r[0]), v, n0(v), g, field === 'g' ? '' : dec(v / g)) })
-    : [...totals(o)].map(([i, l]) => base(i, l[field] ?? 0, n0(l[field] ?? 0), l.g, field === 'g' ? '' : dec((l[field] ?? 0) / l.g))),
+    : [...whole(o, field)].map(([i, l]) => base(i, l[field] ?? 0, n0(l[field] ?? 0), l.g, field === 'g' ? '' : dec((l[field] ?? 0) / l.g))),
 })
 const average = (id: string, field: Field, title: string, group: string): Board => ({ id, group, title, unit: 'a game', phases: [0, 1, 2, 3], since: seasonLabel(statOf(field).since), decades: true, rule: 'At least 400 regular-season games, 25 in the playoffs or 5 in the Finals (100 inside one decade)', rows: (o) => { const need = o.from > 1947 || o.to < THROUGH ? Math.min(100, MIN_G[o.phase]) : MIN_G[o.phase]; return [...totals(o)].filter(([, l]) => l.g >= need).map(([i, l]) => base(i, (l[field] ?? 0) / l.g, dec((l[field] ?? 0) / l.g), l.g, '', `${n0(l[field] ?? 0)} in all`)) } })
 const percent = (id: string, stat: string, title: string, group = 'Shooting'): Board => ({ id, group, title, unit: '', phases: [0, 1], since: seasonLabel(statOf(stat).since), decades: true, rule: `${n0(statOf(stat).careerMin!)} makes in a career, ${statOf(stat).playoffMin} in the playoffs (a quarter of that inside one decade)`, rows: (o) => leaders({ ...defaults, stat, phase: o.phase as 0 | 1, from: o.from, to: o.to }).map((r) => base(r.id, r.value, `${(r.value * 100).toFixed(1)}%`, r.line.g, '', `${n0(r.line[statOf(stat).made!]!)} makes`)) })
@@ -170,6 +182,8 @@ export const BOARDS: Board[] = [
 export const allBoards = () => [...BOARDS, ...discovered().map(clubBoard)]
 export const boardOf = (id: string) => allBoards().find((b) => b.id === id) ?? BOARDS[0]
 /** Records the brief asks for that no open source supports. Shown on the page, so a gap is never a silent one. */
+/** What a playoff list of this board leaves out. */
+export const gapNote = (id: string, phase: Phase) => (phase !== 1 && phase !== 3 ? '' : id === 'stl' || id === 'blk' ? 'The season files have no playoff steals or blocks for 1973–74 to 1976–77. Published totals are used for the leaders from those years, and anyone else who played in them is left out.' : id === 'orb' || id === 'drb' ? 'The season files do not split playoff rebounds before 1979–80, so players from 1973–74 to 1978–79 are left out.' : '')
 export const NOT_ON_FILE: [string, string][] = [['Most points in a quarter or a half', 'Box scores do not split a player’s points by quarter.'], ['Olympic medals', 'No checked list is on file yet.'], ['Single-game counts before 2001–02', 'No open source has every box score.'], ['NBA Finals totals before 2001–02', 'Older files do not separate the Finals from the rest of the playoffs.'], ['Combined records for coaches and teams', 'This book covers players.']]
 
 export type Filters = { pos: string; status: string; age: string }
