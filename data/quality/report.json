@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T19:40:55.271Z",
+ "at": "2026-12-24T22:02:08.202Z",
  "total": 658413,
  "verified": 648859,
  "calculated": 7117,
@@ -571,7 +571,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 200,
+   "of": 201,
    "examples": [],
    "note": ""
   },
@@ -581,7 +581,7 @@
    "ok": true,
    "level": "warning",
    "problems": 0,
-   "of": 501,
+   "of": 504,
    "examples": [],
    "note": "A player without one is shown with his initials"
   },
@@ -591,16 +591,16 @@
    "ok": true,
    "level": "warning",
    "problems": 0,
-   "of": 134,
+   "of": 186,
    "examples": [],
    "note": ""
   }
  ],
  "web": {
-  "at": "2026-12-23T20:46:25.109Z",
-  "pages": 200,
-  "photos": 501,
-  "links": 134,
+  "at": "2026-12-24T22:02:08.202Z",
+  "pages": 201,
+  "photos": 504,
+  "links": 186,
   "checks": [
    {
     "id": "pages",
@@ -608,7 +608,7 @@
     "ok": true,
     "level": "error",
     "problems": 0,
-    "of": 200,
+    "of": 201,
     "examples": [],
     "note": ""
    },
@@ -618,7 +618,7 @@
     "ok": true,
     "level": "warning",
     "problems": 0,
-    "of": 501,
+    "of": 504,
     "examples": [],
     "note": "A player without one is shown with his initials"
    },
@@ -628,7 +628,7 @@
     "ok": true,
     "level": "warning",
     "problems": 0,
-    "of": 134,
+    "of": 186,
     "examples": [],
     "note": ""
    }
