@@ -1,5 +1,10 @@
 import { AskBox } from '@/components/ask/ask-box'
-import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem } from 'lucide-react'
+import { Greatness } from '@/components/records/greatness'
+import { HistoryHome } from '@/components/records/history-home'
+import { easternDate } from '@/lib/live/nba'
+import { greatness } from '@/lib/records/portfolio'
+import { home, homeUpdated, onThisDay } from '@/lib/records/store'
+import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem, Milestone, LibraryBig } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
@@ -10,6 +15,8 @@ const groups = [
       { title: 'NBA Stats Center', href: '/stats', detail: 'Scores, schedules, leaders and box scores', icon: Activity },
       { title: 'NBA News', href: '/news', detail: 'Official updates, reports and rumors', icon: Newspaper },
       { title: 'Net Rating', href: '/net-rating', detail: 'On and off the court: every player, team and lineup', icon: ArrowUpDown },
+      { title: 'Records & Milestones', href: '/records', detail: 'History made last night, and what is about to be made', icon: Milestone },
+      { title: 'NBA Record Books', href: '/record-books', detail: 'Over 100 all-time lists, every player ranked', icon: LibraryBig },
       { title: 'All-Time Leaders', href: '/leaders', detail: 'Career and season leaders by era, team and position', icon: ListOrdered },
       { title: 'Player Directory', href: '/directory', detail: 'Every NBA player, active and retired, with a profile', icon: BookUser },
       { title: 'Player Database', href: '/players', detail: 'Find players, salaries and career profiles', icon: Users },
@@ -47,6 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const { season } = await searchParams
   // Preserve links shared before the championship dashboard moved.
   if (typeof season === 'string' && season) redirect('/champions?season=' + encodeURIComponent(season))
+  const today = easternDate()
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
@@ -54,7 +62,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
         <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Discover the Realm of Basketball Analytics</p>
       </header>
-      <AskBox className="mb-6" />
+      <AskBox className="mb-10" />
+      <HistoryHome sections={{ ...home(), day: onThisDay(today) }} through={homeUpdated.through} day={today} />
+      <Greatness list={greatness()} />
       <section aria-label="Money" className="mb-12">
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[

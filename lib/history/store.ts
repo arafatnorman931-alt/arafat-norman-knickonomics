@@ -16,6 +16,7 @@ import s13 from '@/public/careers-archive/13.json'
 import s14 from '@/public/careers-archive/14.json'
 import s15 from '@/public/careers-archive/15.json'
 import bioJson from '@/data/history/bio.json'
+import picksJson from '@/data/history/all-star-picks.json'
 import teamsJson from '@/data/history/teams.json'
 import reportJson from '@/data/careers/archive-report.json'
 import indexJson from '@/public/search/players.json'
@@ -37,7 +38,12 @@ export const COVERAGE = `${seasonLabel(FIRST)} through ${seasonLabel(LAST)}`
 export const PO_COVERAGE = `${seasonLabel(PO_FIRST)} through ${seasonLabel(PO_LAST)} playoffs`
 export const TEAM_NAMES = teamsJson.names as Record<string, string>
 const BIO = bioJson as unknown as Record<string, Bio>
+// All-Stars who were picked but did not play are missing from box scores, so the published list fills them in.
+for (const [id, , years] of picksJson.rows as unknown as [string, string, number[]][]) if (BIO[id]) BIO[id] = { ...BIO[id], stars: [...new Set([...BIO[id].stars, ...years])].sort((a, b) => a - b) }
+for (const [id, , years] of picksJson.remove as unknown as [string, string, number[]][]) if (BIO[id]) BIO[id] = { ...BIO[id], stars: BIO[id].stars.filter((y) => !years.includes(y)) }
 export const bioOf = (id: string): Bio | null => BIO[id] ?? null
+/** Totals of three or more were checked against the published list; smaller ones can be one short. */
+export const starCount = (n: number) => (n >= 3 ? `${n}` : `At least ${n}`)
 export const teamName = (code: string) => TEAM_NAMES[code] ?? code
 
 type IndexRow = [number | string, string, 0 | 1, string, string, string[], number, string, string]
@@ -69,6 +75,7 @@ export const LIVE_AS_OF = LIVE_ROWS.length ? seasonGamesJson.through : null
 const CAREER_ROWS = [...ROWS, ...LIVE_ROWS]
 const liveOf = new Map(LIVE_ROWS.map((r) => [r.id, r]))
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+export const LIVE_ISO = LIVE_AS_OF || null
 export const LIVE_DATE = LIVE_AS_OF && longDate(LIVE_AS_OF)
 
 // ——— Season context ———
@@ -153,7 +160,7 @@ function comboHolders(c: Combo) {
 const seasonList = (ends: number[]) => (ends.length <= 3 ? ends.map(seasonLabel).join(', ') : `${ends.length} seasons, first in ${seasonLabel(ends[0])}`)
 const allSeasons = 'At least 70% of the season’s games (58 of 82)'
 /** Season-leading averages. Uses one rule for every year, so it can differ from an official title. */
-const seasonTops = new Map<string, Map<string, number[]>>()
+export const seasonTops = new Map<string, Map<string, number[]>>()
 for (const k of ['pts', 'trb', 'ast', 'stl', 'blk'] as const) {
   const best = new Map<number, SeasonRow[]>()
   for (const r of qualified) { const v = pg(r, k); if (!v) continue; const b = best.get(r.end); const bv = b ? pg(b[0], k)! : -1; if (v > bv) best.set(r.end, [r]); else if (v === bv) b!.push(r) }
@@ -219,7 +226,7 @@ export function factsFor(id: string): Fact[] {
   if (miles.length) { const m = miles[0]; out.push({ kind: 'Milestone', title: `${m.step.toLocaleString('en-US')} career ${m.word}`, text: `One of ${m.n} players past the mark ${today}.`, season: `${seasonLabel(reg[0].end)} to ${seasonLabel((live ?? reg[reg.length - 1]).end)}`, criteria: 'Regular-season career totals', coverage: `${seasonLabel(FIRST)} ${today}`, count: `${m.n} players`, peers: peers(m.ids), score: 80 - m.n * 0.3 }) }
   // 9. All-Star selections.
   const stars = BIO[id]?.stars ?? []
-  if (stars.length) out.push({ kind: 'All-Star', title: `At least ${stars.length} All-Star ${stars.length === 1 ? 'selection' : 'selections'}`, text: 'The list on file can miss years when he was picked but did not play.', season: stars.length <= 3 ? stars.join(', ') : `${stars[0]} to ${stars[stars.length - 1]}`, criteria: 'Listed for an NBA All-Star Game', coverage: '1951 through 2010 All-Star Games, not complete', count: `${stars.length} on file`, peers: [], score: 60 + Math.min(30, stars.length * 2.5) })
+  if (stars.length) out.push({ kind: 'All-Star', title: `${starCount(stars.length)} All-Star ${stars.length === 1 ? 'selection' : 'selections'}`, text: 'Seasons he was picked, whether or not he played.', season: stars.length <= 3 ? stars.join(', ') : `${stars[0]} to ${stars[stars.length - 1]}`, criteria: 'Listed for an NBA All-Star Game', coverage: '1951 through 2010 All-Star Games, not complete', count: `${stars.length} on file`, peers: [], score: 60 + Math.min(30, stars.length * 2.5) })
   // 10. Everyone with a real season gets an honest description of his best one.
   if (seasons.length) {
     const best = (['pts', 'trb', 'ast', 'stl', 'blk'] as const).flatMap((k) => seasons.filter((r) => r[k] !== null).map((r) => { const l = leaders({ ...ALL, scope: 'season', stat: k, mode: 'pergame', from: r.end, to: r.end }); const x = l.find((y) => y.id === id)!; return { s: statOf(k), r, x, of: l.length } })).filter((b) => b.x && b.x.value > 0).sort((a, b) => a.x.rank / a.of - b.x.rank / b.of)[0]

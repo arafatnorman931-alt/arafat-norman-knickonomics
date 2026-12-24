@@ -3,16 +3,22 @@
 import { useCallback, useMemo, useState } from 'react'
 import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
+import booksJson from '@/data/records/boards.json'
 import { VIEWS } from '@/lib/ratings/views'
 import { positionLabel, prepare, searchPlayers } from '@/lib/players/search.mjs'
 
 export type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page' | 'Ask'; playerId?:string; team?:string }
 
+const BOOKS = booksJson as [string, string, string][]
 const PAGES: Result[] = [
   { title: 'Ask ABO', subtitle: 'Ask a basketball question and get a calculated answer', href: '/ask', kind: 'Page' },
   { title: 'ABO Value Index', subtitle: 'Performance against pay, contract value, tiers and your own weights', href: '/value-index', kind: 'Page' },
   { title: 'Net Rating', subtitle: 'Offensive, defensive, net and on/off ratings for players, teams and lineups', href: '/net-rating', kind: 'Page' },
   ...VIEWS.map((v): Result => ({ title: `Net Rating: ${v.title}`, subtitle: v.detail, href: `/net-rating/${v.id}`, kind: 'Page' })),
+  { title: 'Records and milestones', subtitle: 'History in the Making: records broken, milestones, what is close', href: '/records', kind: 'Page' },
+  { title: 'On this day in NBA history', subtitle: 'Records, big games and birthdays on this date', href: '/records?view=day', kind: 'Page' },
+  ...BOOKS.map(([id, title, group]): Result => ({ title, subtitle: `Record Books: ${group}`, href: `/record-books?board=${id}`, kind: 'Page' })),
+  { title: 'NBA Record Books', subtitle: 'All-time lists for careers, seasons, games, playoffs and awards', href: '/record-books', kind: 'Page' },
   { title: 'All-time leaders', subtitle: 'Career and season leaderboards by era, team and position', href: '/leaders', kind: 'Page' },
   { title: 'Player directory', subtitle: 'Browse every NBA player', href: '/directory', kind: 'Page' },
   { title: 'Staff earnings', subtitle: 'Coach and executive compensation', href: '/champions#staff-earnings', kind: 'Page' },

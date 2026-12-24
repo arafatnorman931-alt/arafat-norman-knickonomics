@@ -15,6 +15,7 @@
     "update:live": "node --import ./scripts/lib/register.mjs scripts/update-live-data.mjs",
     "sync:model": "node scripts/sync-model-data.mjs",
     "build:players": "node --import ./scripts/lib/register.mjs scripts/build-player-index.mjs",
+    "build:records": "node --import ./scripts/lib/register.mjs scripts/build-records.mjs",
     "import:careers": "node --import ./scripts/lib/register.mjs scripts/import-careers.mjs"
   },
   "dependencies": {

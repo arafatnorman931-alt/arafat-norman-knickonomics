@@ -80,6 +80,25 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
+      <Section id="records" title="Records, milestones and the Record Books">
+        <p>
+          Every morning ABO replays this season’s box scores from the first game and compares every player with everyone on file since 1946–47. No player is
+          picked by hand. The same rules ran over all seasons since 2001–02, which is how past records got their dates.
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li><strong>What counts as close:</strong> what he still needs, divided by his recent rate (half this season, half his last ten games). First place all-time can show from 40 games away, a top-10 place from 25, smaller marks only from the last few games.</li>
+          <li><strong>What comes first:</strong> a higher place on an all-time list, a smaller club or a rarer game scores higher. The home page shows one entry for each player.</li>
+          <li><strong>Final or live:</strong> entries come from final box scores, the morning after. If a live feed with player statistics is connected, the bars also move during games, and ABO confirms the mark the next morning. A corrected box score corrects the entry.</li>
+          <li><strong>Witnessing Greatness:</strong> current players scored by their places on all-time lists, playoff lists, major awards, titles and league records. One rule for everybody.</li>
+          <li><strong>Franchise lists:</strong> a team keeps the history of every city and name it has used. Seasons split between teams are divided correctly.</li>
+        </ul>
+        <p className="mt-2">
+          <strong>What is missing.</strong> Open box scores begin in 2001–02. Counts of games (such as 30-point games), streaks, single-game lists, games won and NBA Finals totals start there, and each list says so.
+          The NBA’s all-time single-game records and career triple-double totals for earlier stars come from <a className="underline" href="https://en.wikipedia.org/wiki/List_of_NBA_regular_season_records" target="_blank" rel="noreferrer">Wikipedia’s record lists</a> (CC BY-SA), and champions from its <a className="underline" href="https://en.wikipedia.org/wiki/List_of_NBA_champions" target="_blank" rel="noreferrer">list of champions</a>, checked against playoff records.
+          ABA statistics are not counted. Points by quarter and Olympic medals are not on file.
+        </p>
+      </Section>
+
       <Section id="inflation" title="Inflation adjustment (CPI-U)">
         <p>
           Salary Now = original amount × (latest CPI-U ÷ average CPI-U for the calendar year the season ended).

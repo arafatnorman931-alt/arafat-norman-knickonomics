@@ -62,6 +62,11 @@ function standingsThrough() { return scores.filter((g) => g.state === 'final').r
 check('standings', 'League wins equal league losses', standings.reduce((t, s) => t + s.w - s.l, 0) ? ['wins and losses differ'] : [], { of: 30 })
 { const bad = []; for (const stat of ['pts', 'trb', 'ast', 'stl', 'blk', 'tp']) { const l = H.leaders({ ...H.defaults, stat }); for (let i = 1; i < l.length; i++) if (l[i].value > l[i - 1].value || l[i].rank < l[i - 1].rank) { bad.push(stat); break } } check('ranks', 'All-time ranks are in order', bad, { of: 6 }) }
 check('salary-dupes', 'One salary per player and season', dup(S.records.map((r) => `${r.name}, ${r.season}`)), { of: S.records.length })
+{ const R = await lib('records/store.ts'), keys = R.EVENTS.map((e) => R.eventCard(e).key), H = await lib('history/store.ts')
+  set('records', 'Records and milestones', '/records', 'verified', R.EVENTS.length, 0, { cause: 'Box scores begin in 2001–02' })
+  check('records-dupes', 'No record announced twice', dup(keys), { of: keys.length })
+  check('records-totals', 'Milestones agree with career totals', R.NEAR.filter((u) => R.NOW.through === H.LIVE_ISO && u.kind === 'mile' && !u.p && R.careerList(u.c, 0).find((x) => x.id === u.id)?.value !== u.have).map((u) => H.nameOf(u.id)), { of: R.NEAR.length })
+  check('fresh-records', 'Records are as new as the statistics', H.LIVE_ISO && R.NOW.through < H.LIVE_ISO ? [`through ${R.NOW.through}`] : [], { level: 'warning', of: 1, note: `Through ${R.NOW.through}` }) }
 { const P = await lib('salary/history.ts'), I = await lib('cpi.ts')
   const first = P.ALL.filter((r) => r.nba), known = H.ROWS.filter((r) => !r.phase && r.end >= 1991 && r.end <= H.LAST), have = new Set(first.map((r) => `${r.nba}|${r.year}`)), seasons = [...new Set(known.map((r) => `${r.id}|${r.end}`))]
   set('salary-history', 'Player salaries since 1990–91', '/player-salary', 'verified', seasons.length, seasons.filter((k) => !have.has(k)).length, { cause: 'Not in an open file, or two sources disagree' })
