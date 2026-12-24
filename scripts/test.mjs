@@ -602,6 +602,7 @@ test('this season: files agree on the date, and game highs match the season tota
   ok(n > 300 || g.season !== 2027, `${n} players`)
 })
 // ——— Player search, careers and profiles ———
+const { applyCorrections } = await import('./fix-career-totals.mjs')
 const psearch = await import('@/lib/players/search.mjs')
 const careers = await import('@/lib/careers/careers.mjs')
 const pindex = await import('./build-player-index.mjs')
@@ -875,6 +876,22 @@ test('search: typing errors, teams, positions and combinations', () => {
   eq(find('houston')[0].name.includes('Houston'), true)
   eq(find('qqqqqqqq'), [])
   eq([psearch.distance('ab', 'ba', 1), psearch.distance('abc', 'xyz', 1)], [1, Infinity])
+})
+
+test('career totals: corrections are applied, evidenced and match the published lists', () => {
+  const read = (f) => JSON.parse(readFileSync(resolve(ROOT, f), 'utf8')), doc = read('data/careers/corrections.json'), bio = read('data/history/bio.json')
+  const shards = Array.from({ length: 16 }, (_, i) => read(`public/careers-archive/${i}.json`))
+  eq(applyCorrections(doc, shards, bio), { figures: 0, added: 0 })
+  for (const c of [...doc.set, ...doc.add]) for (const k of [c.source].flat()) ok(k in doc.sources, `source for ${c.name}`)
+  const sum = (id, i) => shards[id % 16][id].filter((r) => r[1] === 0).reduce((a, r) => a + r[i], 0)
+  eq([sum(959, 7), sum(349, 7), sum(157, 7), sum(1112, 6), sum(706, 5)], [10335, 10334, 6577, 10482, 336])
+  const totals = read('data/careers/published-totals.json').totals, col = { g: 3, pts: 5, trb: 6, ast: 7, stl: 8, blk: 9, fg: 11, tp: 13, ft: 15 }
+  const ids = new Map(); for (const [id, n] of nbaList) { const k = psearch.fold(n); ids.set(k, [...(ids.get(k) ?? []), id]) }
+  let right = 0, of = 0
+  for (const [k, l] of Object.entries(totals)) for (const [n, want] of Object.entries(l)) { const c = (ids.get(psearch.fold(n)) ?? []).filter((id) => shards[id % 16][id]); if (!c.length) continue; of++; if (c.some((id) => shards[id % 16][id].filter((r) => r[1] === 0 && r[0] <= 2026).reduce((a, r) => a + (r[col[k]] ?? 0), 0) === want)) right++ }
+  ok(of > 340 && of - right <= doc.open.length, `${right} of ${of} published career totals match`)
+  let stopped = false; try { applyCorrections({ ...doc, box: { '959|2008': { name: 'Steve Nash', ast: [1, 2] } }, set: [], add: [] }, shards, bio) } catch { stopped = true }
+  ok(stopped, 'a changed source stops the run')
 })
 
 // Audit the attributed archive before making its rows public.

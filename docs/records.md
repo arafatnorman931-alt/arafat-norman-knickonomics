@@ -37,5 +37,5 @@ Instagram has no free, permitted way to search other accounts' posts, so those a
 - Updated each morning, not during games. The cards move live only if a feed with player statistics is connected.
 - No points by quarter or half, and no Olympic medals.
 - Ages and games to a milestone are estimated inside a season for older careers.
-- Two player seasons are missing from the older archive: Darius Miles and Scott Williams, 2003–04.
-- 480 of about 12,000 season lines differ slightly between the box scores and the season files. Career totals restart from the season files each year, so the gap cannot grow.
+- Seasons before 2010–11 are corrected from `data/careers/corrections.json` (run `node scripts/fix-career-totals.mjs` after an import). A few career totals are still one or two off; the file lists them under `open`.
+- 403 of about 12,000 season lines differ slightly between the box scores and the season files. Career totals restart from the season files each year, so the gap cannot grow.
