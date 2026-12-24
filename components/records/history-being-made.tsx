@@ -58,7 +58,7 @@ function Video({ v }: { v: NonNullable<Story['video']> }) {
 }
 
 function Details({ s }: { s: Story }) {
-  const side = !!(s.video || s.post)
+  const side = !!s.video
   return (
     <div className={`mt-4 grid gap-8 rounded-3xl border border-white/15 bg-slate-950/85 p-5 md:p-8 ${side ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : ''}`}>
       <div className="min-w-0">
@@ -73,7 +73,9 @@ function Details({ s }: { s: Story }) {
         <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2"><Link href={s.href} className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--team-accent)] px-5 text-sm font-semibold sm:px-6 sm:text-base text-slate-950">{s.id ? 'Explore Player Accomplishments' : 'Explore Team Records'}<ArrowRight aria-hidden="true" className="size-4" /></Link>{s.id && <Link href={s.board} className="inline-flex min-h-11 items-center underline underline-offset-4">Full leaderboard</Link>}</p>
         <div className="mt-5 text-xs text-slate-400"><h4 className="font-semibold text-slate-300">Sources</h4><ul className="mt-1 space-y-1">{s.sources.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">{x.label}</a></li>)}</ul></div>
       </div>
-      {side && <div className="min-w-0 space-y-5">{s.video && <Video key={s.video.id} v={s.video} />}{s.post && <figure><iframe src={s.post.embed} title={`Post by ${s.post.source}`} loading="lazy" className="h-[36rem] w-full md:h-[42rem] rounded-xl bg-white" /><figcaption className="mt-2 text-xs text-slate-400">{s.post.fix && <span className="mb-1 block text-sm text-amber-200">ABO checked this post. {s.post.fix}</span>}Original post by {s.post.source}. <a className="underline" href={s.post.url} target="_blank" rel="noreferrer">Open it</a></figcaption></figure>}</div>}
+      {side && <div className="min-w-0 space-y-5">{s.video && <Video key={s.video.id} v={s.video} />}</div>}
+      {s.posts.length > 0 && <div className="min-w-0 lg:col-span-full"><h4 className="text-lg font-bold">{s.posts.length === 1 ? 'The original post' : 'Original posts'}</h4>
+        <ul tabIndex={0} aria-label="Original posts" className="-mx-5 mt-3 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:px-0">{s.posts.map((p) => <li key={p.url} className="w-[88%] max-w-[24rem] shrink-0 snap-center md:w-[24rem] md:snap-start"><iframe src={p.embed} title={`Post by ${p.source}`} loading="lazy" className="h-[41rem] w-full rounded-xl bg-white" /><p className="mt-2 text-xs text-slate-400">{p.fix && <span className="mb-1 block text-sm text-amber-200">ABO checked this post. {p.fix}</span>}{p.info && <span className="mb-1 block text-sm text-slate-200">{p.info}</span>}Original post by {p.source}. <a className="underline" href={p.url} target="_blank" rel="noreferrer">Open it</a></p></li>)}</ul></div>}
     </div>
   )
 }

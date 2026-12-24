@@ -13,7 +13,7 @@ export type Story = {
   key: string; id: string; name: string; team: string; date: string; kicker: string; headline: string; text: string; why: string[]
   stats: { label: string; value: string; note: string }[]; table: { title: string; cols: string[]; rows: { id: string; name: string; team: string; cells: [string, string][]; me: boolean }[] } | null
   before: { title: string; people: { id: string; name: string; note: string }[] } | null; with: { id: string; name: string; team: string } | null
-  sources: { label: string; url: string }[]; video: { id: string; title: string; source: string } | null; post: { embed: string; url: string; source: string; fix: string } | null
+  sources: { label: string; url: string }[]; video: { id: string; title: string; source: string } | null; posts: { embed: string; url: string; source: string; fix: string; info: string }[]
   href: string; board: string; provisional: boolean; score: number
 }
 type Confirmed = Ev & { src: string }
@@ -67,20 +67,20 @@ function careerStats(id: string, first?: string, second?: string) {
 const ranksTable = (cats: string[], ids: string[], me: string, title: string): Story['table'] => ({ title, cols: cats.map((c) => upper(CAT[c])), rows: ids.map((id) => ({ id, name: nameOf(id), team: teamOf(id), me: id === me, cells: cats.map((c) => [ord(rankNow(id, c)), n0(total(id, c))]) })) })
 
 const FEED = feedJson.items as MediaItem[]
-type Post = { url: string; source: string; date: string; player: string; cat: string; title?: string; fix?: string }
+type Post = { url: string; source: string; date: string; player: string; cat: string; title?: string; fix?: string; info?: string }
 const near2 = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) <= 86_400_000
 /** Only these platforms, and only their own embed address. */
 export function embedOf(url: string): string | null {
   const t = url.match(/^https:\/\/www\.threads\.(?:com|net)\/@([\w.]+)\/post\/([\w-]+)\/?$/); if (t) return `https://www.threads.com/@${t[1]}/post/${t[2]}/embed`
   const i = url.match(/^https:\/\/www\.instagram\.com\/(?:[\w.]+\/)?(p|reel)\/([\w-]+)\/?$/); return i ? `https://www.instagram.com/${i[1]}/${i[2]}/embed/captioned/` : null
 }
-function media(e: Ev, name: string): Pick<Story, 'sources' | 'video' | 'post'> {
+function media(e: Ev, name: string): Pick<Story, 'sources' | 'video' | 'posts'> {
   const mine = (p: Post) => p.player === e.id && p.cat === (e.c ?? '') && near2(p.date, e.d)
-  const post = (postsJson.posts as Post[]).find(mine), embed = post ? embedOf(post.url) : null, v = videoFor(FEED, { name, date: e.d, teams: [nick(e.t), nick(e.o)] })
+  const posts = (postsJson.posts as Post[]).filter(mine).flatMap((p) => { const embed = embedOf(p.url); return embed ? [{ embed, url: p.url, source: p.source, fix: p.fix ?? '', info: p.info ?? '' }] : [] }), v = videoFor(FEED, { name, date: e.d, teams: [nick(e.t), nick(e.o)] })
   const src = (e as Confirmed).src, articles = (postsJson.articles as Post[]).filter(mine)
   return {
-    video: v ? { id: v.v, title: v.title, source: v.source } : null, post: post && embed ? { embed, url: post.url, source: post.source, fix: post.fix ?? '' } : null,
-    sources: [...articles.map((a) => ({ label: `${a.source}: ${a.title}`, url: a.url })), ...(src && !articles.some((a) => a.url === src) ? [{ label: 'NBA.com', url: src }] : []), ...(post ? [{ label: `${post.source} on ${post.url.includes('instagram') ? 'Instagram' : 'Threads'}`, url: post.url }] : []), ...(v ? [{ label: `${v.source} on YouTube: ${v.title}`, url: `https://www.youtube.com/watch?v=${v.v}` }] : []), ...(src ? [] : [{ label: 'Box score data: SportsDataverse (CC BY 4.0)', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }])],
+    video: v ? { id: v.v, title: v.title, source: v.source } : null, posts,
+    sources: [...articles.map((a) => ({ label: `${a.source}: ${a.title}`, url: a.url })), ...(src && !articles.some((a) => a.url === src) ? [{ label: 'NBA.com', url: src }] : []), ...posts.map((p) => ({ label: `${p.source} on ${p.url.includes('instagram') ? 'Instagram' : 'Threads'}${p.info ? ' (' + p.info.replace(/\.$/, '') + ')' : ''}`, url: p.url })), ...(v ? [{ label: `${v.source} on YouTube: ${v.title}`, url: `https://www.youtube.com/watch?v=${v.v}` }] : []), ...(src ? [] : [{ label: 'Box score data: SportsDataverse (CC BY 4.0)', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }])],
   }
 }
 
