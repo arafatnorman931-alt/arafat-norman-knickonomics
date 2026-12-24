@@ -10,7 +10,7 @@ export const SECTIONS = [
 ] as const
 export type Section = (typeof SECTIONS)[number][0]
 export const CAT_FILTERS: [string, string][] = [['pts', 'Points'], ['ast', 'Assists'], ['trb', 'Rebounds'], ['stl', 'Steals'], ['blk', 'Blocks'], ['tp', 'Three-pointers'], ['fg', 'Field goals'], ['ft', 'Free throws'], ['g', 'Games'], ['min', 'Minutes'], ['td', 'Triple-doubles'], ['dd', 'Double-doubles']]
-export const TYPES: [string, string][] = [['record', 'League record'], ['rank', 'All-time ranking'], ['mile', 'Career milestone'], ['club', 'Exclusive club'], ['game', 'Single game'], ['streak', 'Streak'], ['season', 'Season total'], ['fran', 'Franchise ranking'], ['fgame', 'Franchise game high'], ['pos', 'Ranking by position'], ['first', 'Career first'], ['high', 'Career high']]
+export const TYPES: [string, string][] = [['record', 'League record'], ['rank', 'All-time ranking'], ['mile', 'Career milestone'], ['club', 'Exclusive club'], ['game', 'Single game'], ['streak', 'Streak'], ['season', 'Season total'], ['fran', 'Franchise ranking'], ['fgame', 'Franchise game high'], ['rook', 'Rookie game'], ['rseason', 'Rookie season'], ['age', 'Youngest or oldest'], ['perf', 'Perfect shooting'], ['pos', 'Ranking by position'], ['first', 'Career first'], ['high', 'Career high']]
 export const FINALS_NOTE = 'Finals games are counted from 2001–02 on.'
 
 /** What a card needs. Everything is already worded on the server. */

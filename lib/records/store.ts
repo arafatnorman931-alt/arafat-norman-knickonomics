@@ -4,19 +4,20 @@ import countsJson from '@/data/records/counts.json'
 import gamesJson from '@/data/records/games.json'
 import marksJson from '@/data/records/marks.json'
 import memoryJson from '@/data/records/memory.json'
+import rareJson from '@/data/records/rare.json'
 import nowJson from '@/data/records/now.json'
 import teamsJson from '@/data/records/teams.json'
 import { seasonLabel } from '@/lib/history/engine'
-import { INDEX, LAST, LIVE_ROWS, bioOf, leaders, defaults, nameOf, playerOf } from '@/lib/history/store'
+import { INDEX, LAST, LIVE_ROWS, bioOf, leaders, defaults, nameOf, playerOf, rowsOf } from '@/lib/history/store'
 import { LEAGUE_ROWS } from '@/lib/league/store'
 import { STORED } from '@/lib/live/feed'
 import { TEAM_NOW } from '@/lib/salary/team-names'
 import { gameScore, isNotable } from '@/lib/records/engine.mjs'
 import { CAT, RUN, longDay, type Card, type Section } from '@/lib/records/words'
 
-export type Ev = { k: string; d: string; id: string; t: string; o: string; c?: string; p: number; v?: number; r?: number; n?: number; u?: number; m?: number; s: number; y: number; q?: [string, number, (string | number)?][]; b?: number[]; f?: Record<string, number>; from?: string; age?: number; young?: number; pos?: string; mine?: number }
+export type Ev = { k: string; d: string; id: string; t: string; o: string; c?: string; p: number; v?: number; r?: number; n?: number; u?: number; m?: number; s: number; y: number; q?: [string, number, (string | number)?][]; b?: number[]; f?: Record<string, number>; from?: string; age?: number; young?: number; pos?: string; mine?: number; g?: string; fr?: number; score?: [number, number] }
 export type Near = { id: string; team: string; kind: string; c: string; p: number; have: number; target: number; need: number; now?: number; r?: number; n?: number; q?: [string, number]; s: number; pos?: string; fran?: string; rate: number; games: number; last: string }
-type Now = { season: number; through: string; updatedAt: string; events: Ev[]; upcoming: Near[]; streaks: { id: string; team: string; c: string; n: number; from: string; to: string; r: number }[]; counts: CountRow[]; teams: Record<string, number[][]>; best: Record<string, [string, [number, string, string]][]>; games: GameRow[] }
+type Now = { season: number; through: string; updatedAt: string; events: Ev[]; upcoming: Near[]; streaks: { id: string; team: string; c: string; n: number; from: string; to: string; r: number }[]; counts: CountRow[]; teams: Record<string, number[][]>; best: Record<string, [string, [number, string, string]][]>; games: GameRow[]; teamEvents?: Ev[] }
 export type CountRow = [string, number[] | 0, number[] | 0, number[] | 0, number[] | 0]
 export type GameRow = [string, number, number, string, string, string, number, number, number, number, number, number, number, number, number, number, number]
 export const NOW = nowJson as unknown as Now
@@ -27,7 +28,9 @@ export const GAMES = [...(gamesJson.rows as unknown as GameRow[]), ...NOW.games]
 const fresh = NOW.season > LAST
 /** One big night can open several clubs at once. The smallest one is the news. */
 const oneClub = (l: Ev[]) => { const best = new Map<string, Ev>(); for (const e of l) if (e.k === 'club') { const k = e.d + e.id, b = best.get(k); if (!b || e.n! < b.n!) best.set(k, e) } return l.filter((e) => e.k !== 'club' || best.get(e.d + e.id) === e) }
-export const EVENTS: Ev[] = oneClub([...(fresh ? NOW.events : []), ...ARCHIVE.events.slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.s - a.s))])
+export const EVENTS: Ev[] = oneClub([...(fresh ? NOW.events : []), ...ARCHIVE.events.concat(rareJson.events as unknown as Ev[]).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.s - a.s))])
+/** Team feats, newest first. They have no player, so they are kept apart from EVENTS. */
+export const TEAM_EVENTS: Ev[] = [...(fresh ? NOW.teamEvents ?? [] : []), ...(rareJson.teams as unknown as Ev[]).slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.s - a.s))]
 export const COUNT_KEYS = countsJson.keys, FINALS_KEYS = countsJson.finals
 export const COUNTS = new Map((countsJson.rows as unknown as CountRow[]).map((r) => [r[0], r]))
 if (fresh) for (const r of NOW.counts) COUNTS.set(r[0], r)
@@ -48,6 +51,7 @@ const PHASE = ['', 'playoff ', 'Finals ']
 const WHERE = ['', ' in the playoffs', ' in the NBA Finals']
 const one = (c: string, n: number) => (n === 1 ? CAT[c].replace(/^games/, 'game').replace(/(?<!^game.*)s$/, '') : CAT[c])
 export const lineOf = (b: number[]) => [[b[0], 'points'], [b[1], 'rebounds'], [b[2], 'assists'], [b[3], 'steals'], [b[4], 'blocks'], [b[5], 'threes']].filter(([v, w]) => (w === 'steals' || w === 'blocks' ? (v as number) >= 4 : w === 'threes' ? (v as number) >= 6 : w === 'points' ? true : (v as number) >= 5)).map(([v, w]) => `${v} ${w}`)
+const AGE_WORDS: Record<string, string> = { pts30: 'a 30-point game', pts40: 'a 40-point game', pts50: 'a 50-point game', pts60: 'a 60-point game', td: 'a triple-double', td30: 'a 30-point triple-double', td40: 'a 40-point triple-double', trb20: 'a 20-rebound game', ast15: 'a 15-assist game', ast20: 'a 20-assist game', tp8: 'eight threes in a game', tp10: 'ten threes in a game', blk8: 'eight blocks in a game' }
 const POSITION: Record<string, string> = { G: 'guards', F: 'forwards', C: 'centers' }
 const linkBoard = (c: string, p = 0) => `/record-books?board=${{ td: 'td', dd: 'dd' }[c] ?? (c in CAT ? c : 'pts')}${p ? `&games=${['', 'playoffs', 'finals'][p]}` : ''}`
 
@@ -121,9 +125,13 @@ export function eventCard(e: Ev): Card {
     }
     case 'streak': card.title = `${name}: ${e.v} straight games with ${RUN[c]}`; card.text = `The run began on ${longDay(e.from!)}. Regular season, games he played.`; card.why = `${e.r === 1 ? 'The longest' : `The ${ord(e.r!)}-longest`} run since box scores begin in 2001–02.${MARKS.streaks.find((x) => x[0] === c) ? ` The NBA record is ${MARKS.streaks.find((x) => x[0] === c)![1]}, by ${nameOf(MARKS.streaks.find((x) => x[0] === c)![2])}.` : ''}`; card.board = `/record-books?board=run-${c}`; break
     case 'season': card.title = `${name} has ${e.r === 1 ? 'the most' : `the ${ord(e.r!)}-most`} ${w} in a season, ever`; card.text = `${n0(e.v!)} and counting in ${seasonLabel(e.y)}.`; card.why = `He passed ${and((e.q ?? []).map(([id, v, y]) => `${nameOf(id)} (${n0(v)} in ${seasonLabel(Number(y))})`))}.`; card.board = `/record-books?board=season-${c}`; break
-    case 'fran': card.title = e.r === 1 ? `${name} is the ${nick(e.t)}’ all-time leader in ${w}` : `${name} moves to ${place(e.r!)} in ${nick(e.t)} history in ${w}`; card.text = `He passed ${passed} ${vs} and has ${n0(e.v!)} for the franchise.`; card.why = `Franchise history includes every city and name the ${nick(e.t)} have used.`; card.facts = [['Franchise rank', place(e.r!)], ['Total with the team', n0(e.v!)]]; card.board = `/record-books?board=${c}&team=${e.t}`; break
+    case 'fran': card.title = e.r === 1 ? `${name} is the ${nick(e.t)}${nick(e.t).endsWith('s') ? '’' : '’s'} all-time leader in ${w}` : `${name} moves to ${place(e.r!)} in ${nick(e.t)} history in ${w}`; card.text = `He passed ${passed} ${vs} and has ${n0(e.v!)} for the franchise.`; { const last = e.r === 1 && e.q ? rowsOf(e.q[0][0], 0).at(-1)?.end : 0; card.why = last && e.y - last >= 2 ? `${nameOf(e.q![0][0])} had held it since at least ${seasonLabel(last)}, his last season: ${e.y - last} years ago.` : `Franchise history includes every city and name the ${nick(e.t)} have used.` } card.facts = [['Franchise rank', place(e.r!)], ['Total with the team', n0(e.v!)]]; card.board = `/record-books?board=${c}&team=${e.t}`; break
     case 'fgame': { const old = e.q![0]; card.board = `/record-books?board=high-${c}&team=${e.t}`; card.title = `${name}: most ${w} in a ${nick(e.t)} game since 2001–02`; card.text = `${e.v} ${w} ${vs}.`; card.why = `The best had been ${old[1]}, by ${nameOf(old[0])} on ${longDay(String(old[2]))}.`; card.peers = [{ id: old[0], name: nameOf(old[0]), note: String(old[1]) }]; break }
     case 'pos': card.title = `${name} moves to ${place(e.r!)} all-time among ${POSITION[e.pos!]} in ${w}`; card.text = `He passed ${passed} and has ${n0(e.v!)}.`; card.why = 'Players are grouped by their listed position.'; card.facts = [[`Rank among ${POSITION[e.pos!]}`, place(e.r!)]]; card.board += `&pos=${e.pos}`; break
+    case 'rook': card.title = `${name} ${e.r === 1 && !e.n ? 'sets' : e.r === 1 ? 'ties' : 'joins'} ${e.r === 1 ? `the rookie game high since 2001–02: ${e.v} ${c === 'tp' ? 'threes' : w}` : `the best rookie games since 2001–02: ${e.v} ${c === 'tp' ? 'threes' : w}`}`; card.status = e.r === 1 ? (e.n ? 'Record Tied' : 'Record Surpassed') : 'History Made'; card.text = `${and(lineOf(e.b!))} ${vs}${where}.`; card.why = e.q?.length ? `${e.r === 1 ? 'Level with' : 'At or above him'}: ${and(e.q.map(([id, v, d]) => `${nameOf(id)} (${v}, ${longDay(String(d), { month: 'short', year: 'numeric' })})`))}.` : `No rookie had done it since box scores begin in 2001–02.`; card.peers = peers; card.board = `/record-books?board=high-${c}`; break
+    case 'rseason': card.title = `${name} has ${e.r === 1 ? 'the most' : `the ${ord(e.r!)}-most`} ${w} by a rookie, ever`; card.status = e.r === 1 ? 'Record Surpassed' : 'History Made'; card.text = `${n0(e.v!)} in ${seasonLabel(e.y)}, after playing ${vs}.`; card.why = e.q?.length ? `He passed ${and(e.q.map(([id, v, y]) => `${nameOf(id)} (${n0(v)} in ${seasonLabel(Number(y))})`))}.` : ''; card.peers = peers; card.board = `/record-books?board=season-${c}`; break
+    case 'age': { const old = e.q![0], yrs = (a: number) => `${Math.floor(a)} years, ${Math.floor((a % 1) * 365)} days`; card.title = `${name} is the ${e.m ? 'oldest' : 'youngest'} player with ${AGE_WORDS[e.g!]} since 2001–02`; card.status = 'Record Surpassed'; card.text = `${and(lineOf(e.b!))} ${vs}${where}, at ${yrs(e.v!)}.`; card.why = old[0] === e.id ? `He already held the mark, from ${longDay(String(old[2]))}.` : `${nameOf(old[0])} had held it since ${longDay(String(old[2]))}, at ${yrs(old[1])}.`; card.peers = [{ id: old[0], name: nameOf(old[0]), note: yrs(old[1]) }]; card.board = `/records?view=all&type=age`; break }
+    case 'perf': card.title = `${name} makes all ${e.v} of his shots`; card.text = `${and(lineOf(e.b!))} ${vs}${where}, without a miss.`; card.why = `${n0(e.n!)} games with ten or more shots and no miss since 2001–02. ${e.r === 1 ? 'Nobody made more.' : `This one ranks ${ord(e.r!)} by shots made.`}`; card.peers = peers; card.board = `/records?view=all&type=perf`; break
     case 'first': card.title = `${name}’s first career ${one(c, 1)}`; card.text = `${and(lineOf(e.b!))} ${vs}${where}.`; card.why = ''; break
     case 'high': card.title = `${name} sets a career high with ${e.v} points`; card.text = `It came ${vs}${where}. His best had been ${e.q![0][1]}.`; card.why = ''; card.peers = []; break
   }
@@ -158,7 +166,7 @@ export const NEAR: Near[] = fresh ? NOW.upcoming : []
 const within = (d: string, days: number) => Date.parse(NOW.through) - Date.parse(d) <= days * 86_400_000
 const RECORDS = (e: Ev) => ['record', 'tierecord', 'lead', 'season'].includes(e.k) || (['rank', 'fran'].includes(e.k) && e.r === 1)
 export const inSection = (e: Ev, s: Section): boolean => ({
-  today: e.d === NOW.through, close: false, records: RECORDS(e), games: ['game', 'high', 'streak', 'first'].includes(e.k), milestones: ['mile', 'club', 'count'].includes(e.k), ranks: ['rank', 'tie', 'pos', 'lead'].includes(e.k), franchise: ['fran', 'fgame'].includes(e.k), day: false,
+  today: e.d === NOW.through, close: false, records: RECORDS(e), games: ['game', 'high', 'streak', 'first', 'rook', 'age', 'perf'].includes(e.k), milestones: ['mile', 'club', 'count', 'rseason'].includes(e.k), ranks: ['rank', 'tie', 'pos', 'lead'].includes(e.k), franchise: ['fran', 'fgame'].includes(e.k), day: false,
 })[s]
 /** At most `each` cards for one player, so one big night cannot fill the page. */
 export function varied<T extends { id: string }>(l: T[], n: number, each = 1): T[] {
