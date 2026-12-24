@@ -26,8 +26,6 @@ jobs:
         with:
           node-version: 22
       - name: Read the feeds
-        env:
-          DEBUG_FEEDS: '1'
         run: |
           set -o pipefail
           node --import ./scripts/lib/register.mjs scripts/update-media.mjs | tee -a "$GITHUB_STEP_SUMMARY"
