@@ -1,7 +1,7 @@
 {
  "note": "Original posts shown inside ABO through the platform's own embed. Add one line: the post's address, who posted it, the date and the player's NBA ID. ABO shows it only on a story its own statistics support.",
  "posts": [
-  { "url": "https://www.threads.com/@basketballforever/post/DhT__ruAAnI", "source": "Basketball Forever", "date": "2026-12-23", "player": "201935", "cat": "ast" }
+  { "url": "https://www.threads.com/@basketballforever/post/DhT__ruAAnI", "source": "Basketball Forever", "date": "2026-12-23", "player": "201935", "cat": "ast", "fix": "The graphic lists Harden 10th in points. He is 9th." }
  ],
  "articles": [
   { "url": "https://www.nba.com/news/james-harden-no-10-all-time-assists", "source": "NBA.com", "title": "James Harden moves to No. 10 on all-time assists list", "date": "2026-12-23", "player": "201935", "cat": "ast" },

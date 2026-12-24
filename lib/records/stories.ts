@@ -13,7 +13,7 @@ export type Story = {
   key: string; id: string; name: string; team: string; date: string; kicker: string; headline: string; text: string; why: string[]
   stats: { label: string; value: string; note: string }[]; table: { title: string; cols: string[]; rows: { id: string; name: string; team: string; cells: [string, string][]; me: boolean }[] } | null
   before: { title: string; people: { id: string; name: string; note: string }[] } | null; with: { id: string; name: string; team: string } | null
-  sources: { label: string; url: string }[]; video: { id: string; title: string; source: string } | null; post: { embed: string; url: string; source: string } | null
+  sources: { label: string; url: string }[]; video: { id: string; title: string; source: string } | null; post: { embed: string; url: string; source: string; fix: string } | null
   href: string; board: string; provisional: boolean; score: number
 }
 type Confirmed = Ev & { src: string }
@@ -67,7 +67,7 @@ function careerStats(id: string, first?: string, second?: string) {
 const ranksTable = (cats: string[], ids: string[], me: string, title: string): Story['table'] => ({ title, cols: cats.map((c) => upper(CAT[c])), rows: ids.map((id) => ({ id, name: nameOf(id), team: teamOf(id), me: id === me, cells: cats.map((c) => [ord(rankNow(id, c)), n0(total(id, c))]) })) })
 
 const FEED = feedJson.items as MediaItem[]
-type Post = { url: string; source: string; date: string; player: string; cat: string; title?: string }
+type Post = { url: string; source: string; date: string; player: string; cat: string; title?: string; fix?: string }
 const near2 = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) <= 86_400_000
 /** Only these platforms, and only their own embed address. */
 export function embedOf(url: string): string | null {
@@ -79,7 +79,7 @@ function media(e: Ev, name: string): Pick<Story, 'sources' | 'video' | 'post'> {
   const post = (postsJson.posts as Post[]).find(mine), embed = post ? embedOf(post.url) : null, v = videoFor(FEED, { name, date: e.d, teams: [nick(e.t), nick(e.o)] })
   const src = (e as Confirmed).src, articles = (postsJson.articles as Post[]).filter(mine)
   return {
-    video: v ? { id: v.v, title: v.title, source: v.source } : null, post: post && embed ? { embed, url: post.url, source: post.source } : null,
+    video: v ? { id: v.v, title: v.title, source: v.source } : null, post: post && embed ? { embed, url: post.url, source: post.source, fix: post.fix ?? '' } : null,
     sources: [...articles.map((a) => ({ label: `${a.source}: ${a.title}`, url: a.url })), ...(src && !articles.some((a) => a.url === src) ? [{ label: 'NBA.com', url: src }] : []), ...(post ? [{ label: `${post.source} on ${post.url.includes('instagram') ? 'Instagram' : 'Threads'}`, url: post.url }] : []), ...(v ? [{ label: `${v.source} on YouTube: ${v.title}`, url: `https://www.youtube.com/watch?v=${v.v}` }] : []), ...(src ? [] : [{ label: 'Box score data: SportsDataverse (CC BY 4.0)', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }])],
   }
 }
