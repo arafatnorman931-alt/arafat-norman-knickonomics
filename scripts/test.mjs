@@ -1366,7 +1366,7 @@ test('records: Witnessing Greatness ranks by rule and only current players', () 
 const storyLib = await import('../lib/records/stories.ts'), mediaLib = await import('../lib/media-feeds.mjs'), rareLib = await import('../lib/records/rare.mjs')
 test('stories: every one is complete, true today and appears once', () => {
   const l = storyLib.featured(); ok(l.length >= 3, `${l.length} stories`); eq(new Set(l.map((s) => s.key)).size, l.length); eq(new Set(l.map((s) => s.id || s.team)).size, l.length)
-  for (const s of l) { ok(s.headline && s.text && s.stats.length && s.sources.length && s.why.length, s.key); if (/undefined|NaN|null|\[object/.test(JSON.stringify({ ...s, table: 0, before: 0, with: 0, video: 0, post: 0 }))) throw new Error(s.headline); for (const x of s.sources) ok(new URL(x.url).protocol === 'https:') }
+  for (const s of l) { ok(s.headline && s.text && s.stats.length && s.sources.length && s.why.length, s.key); if (/undefined|NaN|null|\[object/.test(JSON.stringify({ ...s, table: 0, before: 0, with: 0, video: 0, posts: 0 }))) throw new Error(s.headline); for (const x of s.sources) ok(new URL(x.url).protocol === 'https:') }
 })
 test('stories: Harden and LeBron, and who stood in both top tens before them', () => {
   const past = storyLib.onceInBoth(10, ['pts', 'ast']); for (const n of ['Oscar Robertson', 'Jerry West', 'John Havlicek']) ok(past.has(recId(n)), n); ok(!past.has(recId('John Stockton')))
