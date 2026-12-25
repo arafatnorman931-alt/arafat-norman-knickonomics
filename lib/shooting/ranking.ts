@@ -21,7 +21,7 @@
 import { KINDS, isQualified, marginPoints, meetsAll, pastShotsNeeded, ppg, shortfallPoints, type PlayerSeason, type ShootingLine } from '@/lib/shooting/core'
 
 export const RANKING_FORMULA = {
-  id: 'champonomics-temp-v0',
+  id: 'abo-temp-v0',
   name: 'Temporary ABO formula (v0)',
   isTemporary: true,
   fromReferenceVideo: false,
