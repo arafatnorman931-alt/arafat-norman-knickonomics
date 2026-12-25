@@ -1,29 +1,40 @@
 // Server-only: everything a situation page shows that is worked out rather than reported.
 import feedJson from '@/data/trades/feed.json'
+import { etDay } from '@/lib/trades/day'
 import { clutchText, fitText, improveText, lately, lostText, payRank, teamText } from '@/lib/trades/text'
 import { rowsOf, teamName } from '@/lib/history/store'
 import { franchiseAbbr } from '@/lib/media'
 import { LEAGUE_BY_ID } from '@/lib/league/store'
 import { NOW_END, TEAM_ROWS } from '@/lib/ratings/store'
 import { minutes, project } from '@/lib/roster/model'
-import { CASES, SITUATIONS, type Case, type Moment, type Situation, type Status } from '@/lib/trades/situations'
+import { CASES, SITUATIONS, STATUSES, type Case, type Moment, type Situation, type Status } from '@/lib/trades/situations'
 import { LINES, clubs, destinations, get, rankOfNet, type Destination } from '@/lib/trades/data'
 import { WEIGHTS, ordinal, total, type Asset, type Key, type Part, type Score } from '@/lib/trades/engine'
 
 export type Head = { id: string; title: string; url: string; source: string; at: string; players: string[]; tag: Status | null }
 export const FEED = feedJson as { checked: string | null; items: Head[] }
 const M = (n: number) => `$${(n / 1e6).toFixed(1)} million`
-export const headsFor = (s: Situation) => FEED.items.filter((h) => h.players.some((p) => s.players.includes(p)) && h.at.slice(0, 10) >= s.timeline[0].date).slice(0, 6)
+export const headsFor = (s: Situation) => FEED.items.filter((h) => h.players.some((p) => s.players.includes(p)) && etDay(h.at) >= s.timeline[0].date).slice(0, 6)
+/** The team that has him in the salary file, or null once he has been released. */
+export const teamOf = (s: Situation) => (get(s.ids[0]) as Asset | undefined)?.team ?? null
+/** A player who could be released may have joined his new team as a free agent, so ABO does not call it a trade by itself. */
+export const movedNote = (s: Situation): string | null => {
+  const t = teamOf(s), last = s.timeline.filter((m) => m.status).at(-1)!.status!
+  if (['Officially traded', 'Contract buyout'].includes(last) || t === s.team) return null
+  return t && clubs.has(t) ? `Rosters now list him with the ${teamText(t)}. ABO has not written up the move yet.` : 'He is no longer on a team in ABO’s salary file. ABO has not written up the move yet.'
+}
+/** Still a question for his team: nothing below is worked out once he is gone. */
+export const live = (s: Situation) => teamOf(s) === s.team && !['Officially traded', 'Contract buyout', 'Reconciled', 'Rumor denied'].includes(statusNow(s).status)
 /** Official moves are read from the rosters, so a finished trade shows even before anyone edits the story. */
 export function statusNow(s: Situation): { status: Status; date: string; auto: boolean } {
   const steps = s.timeline.filter((m): m is Moment & { status: Status } => !!m.status), last = steps.at(-1)!
   const at = s.ids.map((id) => LEAGUE_BY_ID.get(id)).find((r) => r && (franchiseAbbr(r.team) ?? r.team) !== s.team)
-  if (at && last.status !== 'Officially traded' && last.status !== 'Contract buyout') return { status: 'Officially traded', date: at.last ?? last.date, auto: true }
+  if (at && !s.minimum && !s.buyout && clubs.has(teamOf(s)!) && last.status !== 'Officially traded' && last.status !== 'Contract buyout') return { status: 'Officially traded', date: at.last ?? last.date, auto: true }
   return { status: last.status, date: last.date, auto: false }
 }
-export const updated = (s: Situation) => [s.timeline.at(-1)!.date, ...headsFor(s).map((h) => h.at.slice(0, 10))].sort().at(-1)!
-export const OPEN = () => SITUATIONS.filter((s) => !['Officially traded', 'Contract buyout', 'Reconciled', 'Rumor denied'].includes(statusNow(s).status))
-export const ordered = () => { const open = new Set(OPEN()); return [...SITUATIONS].sort((a, b) => Number(open.has(b)) - Number(open.has(a)) || (a.timeline.at(-1)!.date < b.timeline.at(-1)!.date ? 1 : -1)) }
+export const updated = (s: Situation) => [s.timeline.at(-1)!.date, ...headsFor(s).map((h) => etDay(h.at))].sort().at(-1)!
+export const OPEN = () => SITUATIONS.filter(live)
+export const ordered = () => { const open = new Set(OPEN()); return [...SITUATIONS].sort((a, b) => Number(open.has(b)) - Number(open.has(a)) || statusNow(b).date.localeCompare(statusNow(a).date) || STATUSES.indexOf(statusNow(b).status) - STATUSES.indexOf(statusNow(a).status)) }
 
 // ——— What he gives them now ———
 export type Impact = { asset: Asset; season: [string, string, string][]; court: [string, string, string][]; money: string; lost: string[]; trend: { end: string; g: number; mpg: number; ppg: number; ts: number }[] }
@@ -58,13 +69,17 @@ function rolled(id: string, change: number) {
   return { d: now - was, mpg: a.mpg + change }
 }
 export type Plan = { team: Option[]; player: Option[]; best: Destination[] }
-export function planFor(s: Situation): Plan {
+/** ABO's own picks. When no team would get enough from him, the closest ones are shown and named as that. */
+export function ownPicks(s: Situation, n: number): { list: Destination[]; none: boolean } { const l = planFor(s).best.filter((d) => d.idea && !d.reported), good = l.filter((d) => d.chase !== 'Should pass'); return { list: (good.length ? good : l).slice(0, n), none: !good.length } }
+const plans = new Map<string, Plan>()
+export const planFor = (s: Situation): Plan => { const had = plans.get(s.slug) ?? makePlan(s); plans.set(s.slug, had); return had }
+function makePlan(s: Situation): Plan {
   const id = s.ids[0], a = get(id), c = clubs.get(a.team)!, name = a.name.split(' ').slice(1).join(' ') || a.name, up = rolled(id, 6), down = rolled(id, -6), all = destinations(id, Object.fromEntries(Object.entries(s.interest).map(([t, x]) => [t, x.text])), !!s.minimum)
   const best = all.filter((d) => d.idea), top = best[0], rank = rankOfNet((c.diff + project(c.ids.map(get)).net) / 2), contend = rank <= 12, gone = project(c.ids.filter((x) => x !== id).map(get)).net - project(c.ids.map(get)).net, expiring = a.later !== null && a.later.length === 0, unhappy = ['Reported dissatisfaction', 'Trade requested', 'Trade discussions reported'].includes(statusNow(s).status), over = Math.max(0, c.payroll - LINES.tax)
   const judge = 'ABO’s judgment: ', net = (d: number): [number, string] => [50 + d * 9, `ABO’s model: ${say(d)} points per 100 possessions.`]
   const team: Option[] = [
     { id: 'role-up', who: 'team', title: 'Give him a bigger role', what: `About ${Math.round(up.mpg)} minutes a game, with plays run for him.`, pros: ['Tells him the team listened.', up.d > 0.05 ? 'The model likes more of him.' : 'Raises his trade value if he plays well.'], cons: [up.d < -0.05 ? 'The model says the team gets worse.' : 'Someone else loses minutes.', 'Rewards the way it was raised.'].slice(0, unhappy ? 2 : 1), money: 'No change in payroll.', risk: 'Another player could become unhappy.', impact: `${say(up.d)} points per 100 possessions.`, score: parts({ money: [50, 'Payroll does not move.'], roster: net(up.d), chemistry: [unhappy ? 48 : 58, `${judge}it answers his complaint and takes minutes from others.`], future: [contend ? 50 : 42, contend ? 'Keeps a veteran in a winning rotation.' : 'Takes minutes from younger players on a team that is not contending.'], feasible: [74, 'The coach can do it tomorrow.'], risk: [54, `${judge}moderate.`] }) },
-    { id: 'role-down', who: 'team', title: 'Agree on a smaller role', what: `About ${Math.max(6, Math.round(down.mpg))} minutes a game, set in writing or in a clear talk.`, pros: [down.d > 0.05 ? 'The model says the team gets better.' : 'Opens minutes for others.', 'Everybody knows the plan.'], cons: ['He may not accept it.', 'Lowers his trade value.'], money: 'No change in payroll.', risk: unhappy ? 'High. His role is already the problem.' : 'Moderate.', impact: `${say(down.d)} points per 100 possessions.`, score: parts({ money: [50, 'Payroll does not move.'], roster: net(down.d), chemistry: [unhappy ? 24 : 46, `${judge}${unhappy ? 'a smaller role is what he is unhappy about.' : 'it can work if it is explained.'}`], future: [contend ? 50 : 58, 'Minutes go to other players.'], feasible: [unhappy ? 34 : 60, `${judge}depends on him agreeing.`], risk: [unhappy ? 34 : 52, `${judge}could make things worse.`] }) },
+    { id: 'role-down', who: 'team', title: 'Agree on a smaller role', what: `About ${Math.max(6, Math.round(down.mpg))} minutes a game, agreed in a clear talk.`, pros: [down.d > 0.05 ? 'The model says the team gets better.' : 'Opens minutes for others.', 'Everybody knows the plan.'], cons: ['He may not accept it.', 'Lowers his trade value.'], money: 'No change in payroll.', risk: unhappy ? 'High. His role is already the problem.' : 'Moderate.', impact: `${say(down.d)} points per 100 possessions.`, score: parts({ money: [50, 'Payroll does not move.'], roster: net(down.d), chemistry: [unhappy ? 24 : 46, `${judge}${unhappy ? 'a smaller role is what he is unhappy about.' : 'it can work if it is explained.'}`], future: [contend ? 50 : 58, 'Minutes go to other players.'], feasible: [unhappy ? 34 : 60, `${judge}depends on him agreeing.`], risk: [unhappy ? 34 : 52, `${judge}could make things worse.`] }) },
     { id: 'talk', who: 'team', title: 'Talk it out and keep him', what: 'A direct meeting between him, the coach and the front office, with a role both sides can live with.', pros: ['Costs nothing.', 'Keeps every other option open.'], cons: ['Works only if something really changes.', `The deadline is February 11, so there are about ${Math.max(0, Math.round((Date.parse('2027-02-11') - Date.now()) / 6048e5))} weeks.`], money: 'No change in payroll.', risk: unhappy ? 'The same problem can come back.' : 'Low.', impact: 'None by itself.', score: parts({ money: [50, 'Payroll does not move.'], roster: [50, 'The roster stays the same.'], chemistry: [unhappy ? 46 : 62, `${judge}talking helps, but the cause has to change.`], future: [50, 'No change.'], feasible: [unhappy ? 52 : 82, `${judge}${unhappy ? 'the sides are already apart.' : 'nothing stands in the way.'}`], risk: [unhappy ? 44 : 62, `${judge}time runs out at the deadline.`] }) },
     { id: 'scheme', who: 'team', title: 'Change the lineup or add a player who fits him', what: fitText(a), pros: ['Fixes the cause, not the symptom.', 'Helps judge him fairly before the deadline.'], cons: ['Takes games to show results.', over ? `A new player costs more. The team is ${M(over)} over the tax line.` : 'Uses up trade pieces.'], money: over ? 'Each added dollar is taxed.' : 'Depends on who is added.', risk: 'Moderate.', impact: 'ABO cannot measure a new scheme before it is played.', score: parts({ money: [over ? 38 : 48, over ? 'Over the tax line, additions cost extra.' : 'A small cost.'], chemistry: [60, `${judge}players who fit each other solve most role problems.`], future: [50, 'Depends on the player added.'], feasible: [over ? 40 : 54, 'Needs a trade partner or a new game plan.'], risk: [50, `${judge}moderate.`] }) },
     { id: 'hold', who: 'team', title: 'Keep him and wait for a better offer', what: expiring ? 'His deal ends this summer, so waiting past the deadline means he can leave for nothing.' : 'He is under contract after this season, so there is no rush.', pros: ['No deal made in a panic.', expiring ? 'His salary comes off the books this summer.' : 'Offers can improve in the summer.'], cons: [expiring ? 'The team may get nothing.' : 'He gets older and one year closer to free agency.', unhappy ? 'The story does not go away.' : 'He could get hurt.'], money: expiring ? `Clears ${M(a.salary)} this summer.` : `Still owes ${a.later ? M(a.later.reduce((x, y) => x + y, 0)) : 'later years'}.`, risk: a.avail < 0.7 ? 'High. He has missed a lot of games.' : 'Moderate.', impact: 'None this season.', score: parts({ money: [expiring ? 60 : 44, expiring ? 'The money is gone after this season.' : 'The commitment stays.'], roster: [50, 'The roster stays the same.'], chemistry: [unhappy ? 28 : 54, `${judge}waiting does not fix the problem.`], future: [expiring ? 34 : 54, expiring ? 'He can leave for nothing.' : 'He can still be traded this summer.'], feasible: [unhappy ? 48 : 84, 'Nothing has to happen.'], risk: [Math.round(30 + a.avail * 30), `He has played ${Math.round(a.avail * 100)}% of his team’s games over three seasons.`] }) },

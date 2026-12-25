@@ -66,6 +66,7 @@ export const grade = (n: number) => (n >= 70 ? 'Strong' : n >= 58 ? 'Good' : n >
 const say = (n: number, unit = '') => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}${unit}`
 const spot = (pos: string) => (/^(PG|SG|G)/.test(pos) ? 'guard' : /^(C)/.test(pos) ? 'center' : 'forward')
 const TARGET = { guard: 96, forward: 96, center: 48 }
+const move = (n: number) => (Math.abs(n) < 5e4 ? 'stays the same' : `${n > 0 ? 'rises' : 'falls'} ${M(n)}`)
 export function total(parts: Part[]): number { const w = parts.reduce((t, p) => t + WEIGHTS[p.key], 0); return Math.round(parts.reduce((t, p) => t + p.score * WEIGHTS[p.key], 0) / w) }
 
 export function scoreTeam(club: Club, leg: Leg, before: Side, after: Side, check: Check, get: (id: string) => Asset, L: Lines, rank: (net: number) => number, legs: number): Score {
@@ -80,7 +81,7 @@ export function scoreTeam(club: Club, leg: Leg, before: Side, after: Side, check
   const miss = inn.length ? inn.reduce((t, p) => t + (1 - p.avail) * p.salary, 0) / inn.reduce((t, p) => t + p.salary, 0) : 0, longOld = inn.filter((p) => (p.age ?? 0) >= 32 && (p.later?.length ?? 0) > 0), unknown = worst.filter((p) => p.later === null && p.salary > 5e6)
   const r = rank(after.net), was = rank(before.net)
   const parts: Part[] = [
-    { key: 'money', score: clamp(50 - (dPay / 1e6) * 1.6 + lines * 12 - (dOwed / 1e6) * 0.12), why: `Payroll ${dPay >= 0 ? 'rises' : 'falls'} ${M(dPay)} this season. Money owed after it ${dOwed >= 0 ? 'rises' : 'falls'} ${M(dOwed)}.${lines ? ` Moves ${lines > 0 ? 'under' : 'over'} ${Math.abs(lines) === 1 ? 'a payroll line' : `${Math.abs(lines)} payroll lines`}.` : ''}` },
+    { key: 'money', score: clamp(50 - (dPay / 1e6) * 1.6 + lines * 12 - (dOwed / 1e6) * 0.12), why: `Payroll ${move(dPay)} this season. Money owed after it ${move(dOwed)}.${lines ? ` Moves ${lines > 0 ? 'under' : 'over'} ${Math.abs(lines) === 1 ? 'a payroll line' : `${Math.abs(lines)} payroll lines`}.` : ''}` },
     { key: 'fit', score: inn.length ? clamp(78 - Math.max(0, over) * 1.6) : 50, why: !inn.length ? 'No player comes in.' : over > 8 ? `Crowds the ${inn.length === 1 ? spot(inn[0].pos) : 'same'} minutes: about ${Math.round(over)} more a game than there are.` : 'There are minutes at the positions coming in.' },
     { key: 'roster', score: clamp(50 + dNet * 9), why: `ABO’s model moves the team ${say(dNet)} points per 100 possessions.` },
     { key: 'offense', score: clamp(50 + dO * 10), why: `Offense ${say(dO)} points per 100 possessions.` },
@@ -89,7 +90,7 @@ export function scoreTeam(club: Club, leg: Leg, before: Side, after: Side, check
     { key: 'future', score: clamp(52 + (ageOut - ageIn) * (contender ? 1.6 : 3.4)), why: `Average age in ${ageIn.toFixed(0)}, out ${ageOut.toFixed(0)}. ${contender ? 'Counts less for a team trying to win now.' : 'Counts more for a team that is not contending.'}` },
     { key: 'title', score: clamp(100 - (r - 1) * 4.2 + (was - r) * 2), why: `Would rank ${ordinal(r)} of 30 by expected point difference, from ${ordinal(was)}.` },
     { key: 'feasible', score: check.ok ? clamp(92 - (leg.in.length + leg.out.length) * 5 - (legs - 2) * 12 - check.notes.length * 6) : 0, why: check.ok ? `Passes the salary rules ABO can check.${check.notes.length ? ` ${check.notes.length} ${check.notes.length === 1 ? 'warning' : 'warnings'}.` : ''}` : 'Breaks at least one rule.' },
-    { key: 'risk', score: clamp(86 - miss * 110 - longOld.length * 12 - unknown.length * 4), why: `Players coming in have missed ${Math.round(miss * 100)}% of games over three seasons, weighted by pay.${longOld.length ? ` ${longOld.map((p) => p.name).join(' and ')} would be paid past age 32.` : ''}` },
+    { key: 'risk', score: clamp(86 - miss * 110 - longOld.length * 12 - unknown.length * 4), why: !leg.in.length ? 'Nobody comes in, so nobody can get hurt.' : `Players coming in have missed ${Math.round(miss * 100)}% of games over three seasons, weighted by pay.${longOld.length ? ` ${longOld.map((p) => p.name).join(' and ')} would be paid past age 32.` : ''}` },
   ]
   return { total: total(parts), parts }
 }

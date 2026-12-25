@@ -1483,6 +1483,40 @@ test('one of a kind: known seasons are found, and each has one player', () => {
   eq(who('p40'), ['Wilt Chamberlain', '1961–62']); eq(who('stl35'), ['Alvin Robertson', '1985–86']); eq(who('blk5'), ['Mark Eaton', '1984–85']); eq(who('small10')?.[0], 'Muggsy Bogues'); ok(!/undefined|NaN/.test(JSON.stringify(l)))
 })
 
+const T = await import('../lib/trades/data.ts'), TV = await import('../lib/trades/view.ts'), TS = await import('../lib/trades/situations.ts'), TF = await import('../lib/trades/feed.mjs'), TE = await import('../lib/trades/engine.ts'), TD = await import('../lib/trades/day.ts')
+test('usage rate is on file for nearly every player this season', () => { const l = noteLib.LEAGUE_ROWS.filter((r) => r.g >= 5 && r.poss); ok(l.length > 300); ok(l.filter((r) => typeof r.usg === 'number' && r.usg > 2 && r.usg < 50).length / l.length > 0.95) })
+test('trades: situations have dated, linked sources and real players', () => {
+  eq(new Set(TS.SITUATIONS.map((s) => s.slug)).size, TS.SITUATIONS.length)
+  for (const s of TS.SITUATIONS) {
+    eq(s.players.length, s.ids.length); ok(s.timeline.length >= 1 && s.history.length >= 1, s.slug)
+    s.timeline.forEach((m, i) => { ok(/^https:\/\//.test(m.source.url) && m.source.label && ['Official', 'Reported'].includes(m.kind), s.slug); ok(!i || m.date >= s.timeline[i - 1].date, s.slug + ' order'); ok(m.date <= s.reviewed, s.slug); ok(!m.status || TS.STATUSES.includes(m.status)) })
+    for (const [t, x] of Object.entries({ ...s.interest, ...s.denied })) ok(T.clubs.has(t) && t !== s.team && /^https:/.test(x.source.url), s.slug + t)
+    for (const h of s.history) ok(TV.caseView(h).player.length, h)
+  }
+})
+test('trades: every published idea passes the rules, and every score is 0 to 100 with a reason', () => {
+  for (const s of TV.OPEN()) {
+    const p = TV.planFor(s)
+    for (const o of [...p.team, ...p.player]) { ok(o.score.total >= 0 && o.score.total <= 100 && o.score.parts.every((x) => x.score >= 0 && x.score <= 100 && x.why), s.slug + o.id); ok(o.pros.length && o.cons.length, o.id) }
+    for (const d of p.best) if (d.idea) { ok(d.idea.result.ok && T.run(d.idea.legs).ok, s.slug + d.team); ok(!d.idea.legs.some((l) => l.out.some((id) => T.get(id).blocked)), 'blocked player offered'); eq(!!d.reported, !!s.interest[d.team]) }
+    ok(!/undefined|NaN|Infinity/.test(JSON.stringify([p, TV.impactOf(s.ids[0])])), s.slug)
+  }
+})
+test('trade rules: aprons, minimum deals, combining, roster size, blocked players and the deadline', () => {
+  const P = (id, team, salary, o = {}) => ({ ...T.ASSETS[0], id, name: id, team, salary, later: [], blocked: null, alone: null, ...o }), L = T.LINES
+  const all = [P('big', 'A', 40e6), P('two', 'A', 20e6), P('new', 'A', 20e6, { alone: 'February 10' }), P('ext', 'A', 20e6, { blocked: 'He signed an extension.' }), P('b41', 'B', 41e6), P('b39', 'B', 39e6), P('min', 'B', 2.4e6)], g = (id) => all.find((x) => x.id === id)
+  const club = (team, payroll, n = 14) => ({ ...T.CLUBS[0], team, payroll, hardCap: null, ids: [...all.filter((x) => x.team === team).map((x) => x.id), ...Array.from({ length: n - all.filter((x) => x.team === team).length }, (_, i) => T.ASSETS[i + 5].id)] }), look = (id) => g(id) ?? T.get(id), leg = (pay, out, inn, day = '2026-12-24', n = 14) => TE.checkLeg({ team: 'A', out, in: inn }, club('A', pay, n), look, L, day, T.DEADLINE).ok
+  ok(!leg(L.apron1 + 5e6, ['big'], ['b41'])); ok(leg(L.apron1 + 5e6, ['big'], ['b39'])); ok(leg(L.tax - 20e6, ['big'], ['b41']))
+  ok(leg(L.apron2 - 6e6, ['two', 'big'], ['b41'])); ok(!leg(L.apron2 + 30e6, ['two', 'big'], ['b41'])); ok(!leg(L.tax + 1e6, ['two', 'new'], ['b39']))
+  ok(!leg(L.tax, ['ext'], ['min'])); ok(!leg(L.tax, ['big'], ['b39'], '2027-02-12')); ok(!leg(L.tax, [], ['min'], '2026-12-24', 15))
+})
+test('trade news: only trade headlines, only the feed\'s own links, full names or rare last names', () => {
+  const f = { name: 'X', host: /(^|\.)x\.com$/ }, item = (t, u) => `<item><title>${t}</title><link>${u}</link><pubDate>Thu, 24 Dec 2026 23:30:00 GMT</pubDate></item>`
+  const l = TF.parse(item('Kings shopping Zach LaVine', 'https://x.com/a?utm=1') + item('Zach LaVine trade', 'https://evil.com/a') + item('Zach LaVine trade', 'javascript:alert(1)'), f); eq(l.length, 1); eq(l[0].url, 'https://x.com/a')
+  const m = TF.match([...l, { ...l[0], title: 'Zach LaVine scores 30' }, { ...l[0], title: 'Jimmy Smith wants a trade' }], [['1', 'Zach LaVine'], ['2', 'Adam Smith'], ['3', 'Bo Smith']]); eq(m.length, 1); eq(m[0].players, ['1'])
+  eq(TF.tagOf('Five trade ideas for LaVine'), null); eq(TF.tagOf('LaVine requests trade'), 'Trade requested'); eq(TD.etDay('2026-12-25T02:00:00Z'), '2026-12-24')
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)

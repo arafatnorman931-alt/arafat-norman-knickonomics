@@ -1,14 +1,11 @@
 import Link from 'next/link'
+import { FADE, PANEL, glow } from '@/components/records/panel'
 import { Portrait } from '@/components/records/portrait'
 import { LADDER, ODDS, awardRaces, recordRaces, sayChance, verdict, type AwardRace, type Contender, type RecordRace } from '@/lib/records/races'
 import { longDay } from '@/lib/records/words'
 import { TEAM_NOW } from '@/lib/salary/team-names'
-import { teamTheme } from '@/lib/teams'
 
-export const PANEL = 'overflow-hidden rounded-md border border-white/[0.12] bg-[#07090d] [font-family:var(--font-condensed),var(--font-condensed-ext),var(--font-geist-sans),sans-serif]'
 const ACCENT = 'text-[var(--team-accent)]', RULE = 'border-white/[0.12]', n0 = (n: number) => n.toLocaleString('en-US')
-export const glow = (team: string) => ({ backgroundImage: `radial-gradient(120% 80% at 50% 30%, ${teamTheme(team || 'NBA').primary}66 0%, transparent 75%), linear-gradient(180deg, #171b22 0%, #07090d 78%)` })
-export const FADE = '[mask-image:linear-gradient(180deg,transparent,#000_5%,#000_62%,transparent_94%)]'
 
 /** Now, the goal, and where players in his place usually end up. */
 function Track({ r }: { r: RecordRace }) {

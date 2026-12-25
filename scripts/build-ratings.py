@@ -214,7 +214,7 @@ def summarize(y, pbp, box, link, extra, reg_min=100, po_min=40):
             mine = real.groupby(['athlete_id', 'team_id'])[list(STAT)].sum(); use = collections.defaultdict(lambda: [0, 0])
             for (aid, tid), r in mine.iterrows():
                 t = T[tid]; u = use[int(aid)]; u[0] += r['fga'] + 0.44 * r['fta'] + r['tov']; u[1] += r['min'] * (t['fga'] + 0.44 * t['fta'] + t['tov']) / ((W[tid] + L[tid]) * 48)
-            out['usage'] = {link[str(a)]: round(100 * u[0] / u[1], 1) for a, u in use.items() if u[1] and str(a) in link}
+            out['usage'] = {str(link[str(a)]): round(100 * u[0] / u[1], 1) for a, u in use.items() if u[1] and str(a) in link}
         played = real.groupby(['athlete_id', 'team_id']).game_id.nunique().to_dict()
         # ——— on and off the court, from play-by-play ———
         on = collections.defaultdict(lambda: [0] * 5); whole = collections.defaultdict(lambda: [0] * 4); lines = collections.defaultdict(lambda: [0] * 6); cl = collections.defaultdict(lambda: [0] * 8); seen = 0

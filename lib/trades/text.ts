@@ -18,7 +18,7 @@ export function lately(r: LeagueRow): [Stretch, Stretch] | null {
 }
 const order = [...ASSETS].sort((a, b) => b.salary - a.salary).map((a) => a.id)
 export const teamText = (t: string) => TEAM_NOW[t] ?? t
-export const clutchText = (nba: string) => { const c = CLUTCH.find((x) => x.id === nba); return c ? `${c.pts} points in ${c.g} games` : null }
+export const clutchText = (nba: string) => { const c = CLUTCH.find((x) => x.id === nba); return c ? `${c.pts} points in ${c.g} ${c.g === 1 ? 'game' : 'games'}` : null }
 export const payRank = (id: string) => `${order.indexOf(id) + 1} of ${order.length}`
 const mate = (a: Asset) => ASSETS.filter((x) => x.team === a.team && x.id !== a.id && x.mpg >= 24)
 export function fitText(a: Asset): string {

@@ -13,6 +13,8 @@ const BOOKS = booksJson as [string, string, string][]
 const PAGES: Result[] = [
   { title: 'Ask ABO', subtitle: 'Ask a basketball question and get a calculated answer', href: '/ask', kind: 'Page' },
   { title: 'ABO Value Index', subtitle: 'Performance against pay, contract value, tiers and your own weights', href: '/value-index', kind: 'Page' },
+  { title: 'Trade Watch', subtitle: 'Player situations, destinations, trade ideas and the tracker', href: '/trades', kind: 'Page' },
+  { title: 'Trade Simulator', subtitle: 'Build a trade with two to four teams and check the rules', href: '/trades/simulator', kind: 'Page' },
   { title: 'Net Rating', subtitle: 'Offensive, defensive, net and on/off ratings for players, teams and lineups', href: '/net-rating', kind: 'Page' },
   ...VIEWS.map((v): Result => ({ title: `Net Rating: ${v.title}`, subtitle: v.detail, href: `/net-rating/${v.id}`, kind: 'Page' })),
   { title: 'Records and milestones', subtitle: 'History in the Making: records broken, milestones, what is close', href: '/records', kind: 'Page' },

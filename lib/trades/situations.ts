@@ -102,14 +102,6 @@ export const SITUATIONS: Situation[] = [
     interest: {}, history: ['irving-nets', 'butler-wolves'],
   },
   {
-    slug: 'kristaps-porzingis-warriors', players: ['204001'], ids: ['porzikr01'], team: 'GSW', reviewed: '2026-12-24',
-    headline: 'Golden State is shopping Porziņģis', short: 'He is open to a buyout if no trade comes, ESPN reports.',
-    why: ['Golden State is over the first apron, so matching salary is the only way it can add a big name.', 'He makes $19.5 million this season and is owed $20.5 million next season.'],
-    role: 'A part-time big man this season.', player: { text: 'Nothing on the record. ESPN reports that he is open to a buyout.', source: BUZZ }, org: null,
-    timeline: [{ date: '2026-12-16', kind: 'Reported', text: 'Anthony Slater reports that the Warriors are shopping his contract, that no trade is close, and that he is open to a buyout.', source: BUZZ, status: 'Trade discussions reported' }],
-    interest: {}, buyout: 'He is owed money for next season too, so a buyout would need a bigger discount. He earned over $15 million, so teams over the first apron could not sign him.', history: ['griffin-pistons', 'beal-suns'],
-  },
-  {
     slug: 'dejounte-murray-pelicans', players: ['1627749'], ids: ['murrade01'], team: 'NOP', to: 'PHX', reviewed: '2026-12-24',
     headline: 'Solved in three weeks: Murray went from New Orleans to Phoenix', short: 'He asked for a trade on November 13. The Suns sent Jalen Green for him on December 3.',
     why: ['New Orleans lost games by 51 and 34 points in the week he asked out.', 'He had been hurt for much of his time there.'],
