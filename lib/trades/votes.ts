@@ -2,7 +2,8 @@
 import { SITUATIONS, live } from '@/lib/trades/view'
 import { clubs } from '@/lib/trades/data'
 
-const conf = () => { const url = (process.env.SUPABASE_URL ?? '').trim().replace(/\/(rest\/v1\/?)?$/, ''), key = (process.env.SUPABASE_PUBLISHABLE_KEY ?? '').trim(); return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && key ? { url, key } : null }
+// Supabase's Connect screen copies the NEXT_PUBLIC_ names, so both spellings work.
+const conf = () => { const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/(rest\/v1\/?)?$/, ''), key = (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim(); return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && key ? { url, key } : null }
 export const votesReady = () => conf() !== null
 const SOLUTIONS = new Set(['role-up', 'role-down', 'talk', 'scheme', 'hold', 'trade', 'buyout', 'extend'])
 /** Only questions the site is asking right now, and only answers it could offer. */

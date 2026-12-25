@@ -12,4 +12,4 @@ Limits: draft pick ownership, trade exceptions, no-trade clauses and trade bonus
 
 ## Votes
 
-Run `supabase/migrations/0002_trade_votes.sql` once in Supabase, then set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel. The browser talks only to `/api/votes`. The key can call two functions and cannot read or change the table. One vote per device, so it can be gamed by a determined visitor. The two-hour news job reads a total, which keeps a free database awake.
+Run `supabase/migrations/0002_trade_votes.sql` once in Supabase, then set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel (the `NEXT_PUBLIC_` names from Supabase's Connect screen work too). The browser talks only to `/api/votes`. The key can call two functions and cannot read or change the table. One vote per device, so it can be gamed by a determined visitor. The two-hour news job reads a total, which keeps a free database awake.
