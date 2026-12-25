@@ -10,7 +10,7 @@ import { finishedGames, STORED } from '@/lib/live/feed'
 import { countsForSeason } from '@/lib/feeds/balldontlie.mjs'
 import { franchiseAbbr } from '@/lib/media'
 import { NOW, and, careerList, n0, ord } from '@/lib/records/store'
-import { CAT } from '@/lib/records/words'
+import { CAT, longDay } from '@/lib/records/words'
 import { TEAM_NOW } from '@/lib/salary/team-names'
 
 const STATS = ['pts', 'ast', 'trb', 'tp', 'stl', 'blk'] as const
@@ -45,11 +45,13 @@ function above(s: number[], need: number): number {
   return 1 - (i - 1 + (b > a ? (need - a) / (b - a) : 1)) / (s.length - 1)
 }
 type Pace = { rate: number; left: number; s: number[] }
-const live = new Map(LIVE_ROWS.map((r) => [r.id, r])), out = new Map(LEAGUE_ROWS.filter((r) => r.nbaId).map((r) => [String(r.nbaId), r.injury?.status ?? null]))
+const live = new Map(LIVE_ROWS.map((r) => [r.id, r])), out = new Map(LEAGUE_ROWS.filter((r) => r.nbaId).map((r) => [String(r.nbaId), r.injury]))
+/** The past cases are players who were in the lineup, so they say nothing about someone who has been gone for weeks. */
+const away = new Set(LEAGUE_ROWS.filter((r) => r.nbaId && r.last && Date.parse(NOW.through) - Date.parse(r.last) > 21 * 864e5).map((r) => String(r.nbaId)))
 function paceOf(id: string, c: StatKey): Pace | null {
   const r = live.get(id), team = playerOf(id)?.team; if (!r || !team || r.g < 5 || r.min! / r.g < 15) return null
   const left = gamesLeft(franchiseAbbr(team) ?? team); if (!left) return null
-  return { rate: r[c]! / r.g, left, s: out.get(id) === 'S' ? Array(51).fill(0) : spread(c, left, availability(id, r.g, left)) }
+  return { rate: r[c]! / r.g, left, s: out.get(id)?.status === 'S' ? Array(51).fill(0) : spread(c, left, availability(id, r.g, left)) }
 }
 /** Chance to finish past a mark. A rival who is still playing keeps adding too. */
 function chance(me: Pace, have: number, mark: number, rival: Pace | null): number {
@@ -70,8 +72,9 @@ const HYPE: Record<StatKey, number> = { pts: 1, ast: 0.9, trb: 0.85, tp: 0.95, s
 const rankHype = (k: number) => ({ 1: 110, 2: 88, 3: 86, 5: 84, 10: 145, 15: 52, 20: 56, 25: 44, 30: 26, 40: 18, 50: 24 })[k] ?? 10
 const roundHype = (c: StatKey, v: number) => ({ pts: { 45000: 100, 40000: 100, 35000: 95, 30000: 92, 25000: 72, 20000: 62, 15000: 34, 10000: 22 }, ast: { 12500: 85, 10000: 84, 7500: 48, 5000: 28 }, trb: { 12500: 75, 10000: 66, 7500: 30 }, tp: { 5000: 100, 4500: 96, 4000: 88, 3500: 76, 3000: 72, 2500: 50, 2000: 34, 1500: 20 }, stl: { 2500: 74, 2000: 64, 1500: 34 }, blk: { 2500: 74, 2000: 64, 1500: 34 } } as Record<StatKey, Record<number, number>>)[c][v] ?? 0
 
+const hurt = (i: LeagueRow['injury']) => (i ? `${{ O: 'Out', D: 'Day to day', S: 'Out for the season' }[i.status]}${i.part ? ` (${i.part.toLowerCase()})` : ''} as of ${longDay(i.updated, { month: 'long', day: 'numeric' })}` : '')
 function build(id: string, c: StatKey): RecordRace[] {
-  const me = paceOf(id, c), l = careerList(c), at = l.findIndex((x) => x.id === id); if (!me || at < 0 || me.rate <= 0 || out.get(id) === 'S') return []
+  const me = paceOf(id, c), l = careerList(c), at = l.findIndex((x) => x.id === id); if (!me || at < 0 || me.rate <= 0 || out.get(id)?.status === 'S' || away.has(id)) return []
   const have = l[at].value, rank = l[at].rank, reach = have + me.rate * me.left * 1.2, name = nameOf(id), team = franchiseAbbr(playerOf(id)!.team) ?? '', r = live.get(id)!
   const goals: { kind: 'rank' | 'round'; k: number; mark: number; rival: string | null; hype: number }[] = []
   for (const k of MARKS) if (k < rank) { const x = l[k - 1]; if (x && x.value < reach) goals.push({ kind: 'rank', k, mark: x.value + 1, rival: x.id, hype: rankHype(k) }) }
@@ -85,7 +88,7 @@ function build(id: string, c: StatKey): RecordRace[] {
     const rival = g.rival ? paceOf(g.rival, c) : null
     const everyText = rival ? `${nameOf(g.rival!)} is still playing and adds ${d(rival.rate)} a game himself. ${last} is at ${d(me.rate)}.` : every >= g.mark ? `At his average he gets there in ${n0(Math.ceil(need / me.rate))} games. The ${franchise(team)} have ${me.left} left.` : `Even with no missed games, his average leaves him ${n0(g.mark - every)} short. He would need ${d(per)} a game in all ${me.left} games left; he is at ${d(me.rate)}.`
     const by = ladder.length > 1 && g.kind === 'rank' ? ` ${ladder.length} players are in the way.` : ''
-    return { key: `${id}-${c}-${g.kind}${g.k}`, id, name, team, stat: CAT[c], question: g.kind === 'rank' ? `Will ${name} finish the season ${g.k === 1 ? '' : 'in '}${goal}?` : `Will ${name} reach ${goal} this season?`, answer: `${verdict(p)}. ${last} is ${ord(rank)} with ${n0(have)} and needs ${n0(need)} more.${by}`, chance: p, have, mark: g.mark, need, rank, rate: d(me.rate), left: me.left, low: Math.round(have + full * me.s[5]), likely: Math.round(have + full * me.s[25]), high: Math.round(have + full * me.s[45]), every, needRate: d(per), everyText, ladder, status: { O: 'Out injured', D: 'Day to day', S: '' }[out.get(id) as 'O'] ?? '', score: g.hype * HYPE[c] * (p > 0.97 ? 0.25 : p < 0.01 ? 0.3 : 0.55 + 0.45 * (1 - Math.abs(p - 0.5) * 2)) * (r.g < 10 ? 0.6 : 1) }
+    return { key: `${id}-${c}-${g.kind}${g.k}`, id, name, team, stat: CAT[c], question: g.kind === 'rank' ? `Will ${name} finish the season ${g.k === 1 ? '' : 'in '}${goal}?` : `Will ${name} reach ${goal} this season?`, answer: `${verdict(p)}. ${last} is ${ord(rank)} with ${n0(have)} and needs ${n0(need)} more.${by}`, chance: p, have, mark: g.mark, need, rank, rate: d(me.rate), left: me.left, low: Math.round(have + full * me.s[5]), likely: Math.round(have + full * me.s[25]), high: Math.round(have + full * me.s[45]), every, needRate: d(per), everyText, ladder, status: hurt(out.get(id) ?? null), score: g.hype * HYPE[c] * (p > 0.97 ? 0.25 : p < 0.01 ? 0.3 : 0.55 + 0.45 * (1 - Math.abs(p - 0.5) * 2)) * (r.g < 10 ? 0.6 : 1) }
   })
 }
 const franchise = (t: string) => TEAM_NOW[t] ?? t
@@ -126,7 +129,7 @@ function contender(a: AwardId, r: LeagueRow, share: number): Contender & { hook:
   const line: [string, string][] = [[f(r.pts), 'points'], [f(r.trb), 'rebounds'], ...(a === 'dpoy' ? [] : [[f(r.ast), 'assists'] as [string, string]])]
   if (a === 'dpoy' || r.blk >= 2) line.push([f(r.blk), 'blocks']); if (a === 'dpoy' || r.stl >= 2) line.push([f(r.stl), 'steals'])
   const at = a === 'mvp' && LADDER ? LADDER.order.indexOf(name) : -1
-  return { id, name, team: franchiseAbbr(r.team) ?? r.team, line, ladder: at < 0 ? null : at + 1, model: share < 100 ? 'under 1%' : `${Math.round(share / 100)}%`, case: facts, games: r.injury ? `${games} Injury report: ${{ O: 'out', D: 'day to day', S: 'out for the season' }[r.injury.status!]}${r.injury.part ? `, ${r.injury.part.toLowerCase()}` : ''}.` : games, hook }
+  return { id, name, team: franchiseAbbr(r.team) ?? r.team, line, ladder: at < 0 ? null : at + 1, model: share < 100 ? 'under 1%' : `${Math.round(share / 100)}%`, case: facts, games: r.injury ? `${games} ${hurt(r.injury)}.` : games, hook }
 }
 let awards: AwardRace[] | null = null
 export function awardRaces(): AwardRace[] {

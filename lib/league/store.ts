@@ -23,7 +23,7 @@ export type LeagueRow = {
   per?: number | null; ts?: number | null; dws?: number | null; obpm?: number | null; dbpm?: number | null; bpm?: number | null; vorp?: number | null
   /** From play-by-play and box scores: share of plays used, points per 100 possessions, possessions played. */
   usg?: number | null; ortg?: number | null; drtg?: number | null; net?: number | null; onNet?: number | null; onOff?: number | null; poss?: number | null
-  rookie: boolean; salary: number | null; injury: Injury | null
+  last?: string; rookie: boolean; salary: number | null; injury: Injury | null
 }
 export type Scored = LeagueRow & { q: boolean; off: number; def: number; two: number; best: number; mv: number }
 export type RaceRow = { rank: number; id: string; score: number; player: Scored; team?: string }
@@ -38,7 +38,9 @@ const RATED = new Map((inYear ? (ratingsJson.rows as unknown as (number | null)[
 export const RATINGS_THROUGH = ratingsJson.through
 /** Scoring in the last five minutes with the score within five: [NBA id, points, FG, FGA, FT, FTA, assists, turnovers, games]. */
 export const CLUTCH_ROWS = inYear ? (ratingsJson.clutch as unknown as number[][]) : []
-export const LEAGUE_ROWS = (applyMoves(mergeLeague(leagueJson, totalsJson), mergePosts(postsJson), leagueJson.salaries.asOf) as LeagueRow[]).map((r) => ({ ...r, ...RATED.get(Number(r.nbaId ?? nbaPersonId(r.id))) }))
+/** An injury note is dropped once the player has been in a game after it was written. */
+const current = (r: LeagueRow) => (r.injury && r.last && r.last > r.injury.updated ? null : r.injury)
+export const LEAGUE_ROWS = (applyMoves(mergeLeague(leagueJson, totalsJson), mergePosts(postsJson), leagueJson.salaries.asOf) as LeagueRow[]).map((r) => ({ ...r, ...RATED.get(Number(r.nbaId ?? nbaPersonId(r.id))), injury: current(r) }))
 export const LEAGUE_BY_ID = new Map(LEAGUE_ROWS.map((r) => [r.id, r]))
 export const LEAGUE_GAMES = Math.max(1, ...LEAGUE_ROWS.map((r) => r.g))
 

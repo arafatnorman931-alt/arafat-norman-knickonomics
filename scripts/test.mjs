@@ -1465,6 +1465,7 @@ test('playoff steals and blocks missing from 1973–74 to 1976–77 are never ze
   const both = recBooks.table(recBooks.boardOf('blk'), { phase: 3, from: 1947, to: histLib.THROUGH, team: '' }, { pos: '', status: '', age: '' }); eq(both.find((r) => r.id === '76003').value, 3189 + 476)
 })
 
+const noteLib = await import('../lib/league/store.ts')
 const raceLib = await import('../lib/records/races.ts'), uniqueLib = await import('../lib/records/unique.ts')
 test('races: chances are sensible, goals are ahead of him and the numbers add up', () => {
   for (const r of raceLib.recordRaces()) {
@@ -1475,6 +1476,7 @@ test('races: chances are sensible, goals are ahead of him and the numbers add up
   const n = new Map(); for (const r of raceLib.recordRaces()) n.set(r.id, (n.get(r.id) ?? 0) + 1); ok([...n.values()].every((x) => x <= 2))
   eq([0, 0.07, 0.58, 0.99].map(raceLib.sayChance), ['Under 3%', 'About 5%', 'About 60%', 'Over 97%'])
 })
+test('an injury note goes away once the player has played again', () => { ok(noteLib.LEAGUE_ROWS.every((r) => !r.injury || !r.last || r.last <= r.injury.updated)) })
 test('award races: real players, and nothing missing in the words', () => { for (const a of raceLib.awardRaces()) { ok(a.contenders.length >= 2 && a.question.endsWith('?')); ok(!/undefined|NaN/.test(JSON.stringify(a)), a.id); eq(new Set(a.contenders.map((c) => c.id)).size, a.contenders.length) } })
 test('one of a kind: known seasons are found, and each has one player', () => {
   const l = uniqueLib.uniques(), who = (id) => { const u = l.find((x) => x.id === id); return u && [u.name, u.season] }

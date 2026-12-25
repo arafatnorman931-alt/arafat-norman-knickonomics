@@ -49,7 +49,7 @@ function Lead({ r }: { r: RecordRace }) {
     <article data-race={r.key} className={`${PANEL} mt-4 md:grid md:grid-cols-[19rem_1fr]`}>
       <div className="relative" style={glow(r.team)}><Portrait id={r.id} name={r.name} fit="object-contain object-bottom md:object-cover" className={`h-52 md:h-[30rem] ${FADE}`} /></div>
       <div className={`md:border-l ${RULE}`}>
-        <div className="px-3 pt-3 sm:px-4 sm:pt-4"><p className={`text-base font-semibold ${ACCENT}`}>{TEAM_NOW[r.team]}{r.status && `, ${r.status.toLowerCase()}`}</p>
+        <div className="px-3 pt-3 sm:px-4 sm:pt-4"><p className={`text-base font-semibold ${ACCENT}`}>{TEAM_NOW[r.team]}{r.status && `. ${r.status}`}</p>
           <h3 className="mt-1 text-balance text-[2rem] font-bold uppercase leading-[0.98] tracking-tight sm:text-4xl">{r.question}</h3>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-3"><span className={`text-4xl font-bold tabular-nums ${ACCENT}`}>{sayChance(r.chance)}</span><span className="text-xl font-semibold">{verdict(r.chance)}</span></p>
           <p className="mt-2 text-lg leading-snug text-slate-200">{r.everyText}</p></div>
@@ -75,7 +75,7 @@ function Card({ r }: { r: RecordRace }) {
   )
 }
 
-const Method = () => <p className="mt-4 max-w-3xl text-sm text-slate-400">The chances are ABO estimates, not facts. They take each player’s average this season and how often he plays, and count how things went for about {ODDS.cases} players at the same point of the {ODDS.from - 1}–{String(ODDS.from).slice(-2)} to {ODDS.to - 1}–{String(ODDS.to).slice(-2)} seasons. Tested on past seasons, the method was about five points off on average, so chances are rounded. The orange band is where eight in ten finish. They change every morning. <Link href="/methodology#records" className="underline">How it works</Link>.</p>
+const Method = () => <p className="mt-4 max-w-3xl text-sm text-slate-400">The chances are ABO estimates, not facts. They take each player’s average this season and how often he plays, and count how things went for about {ODDS.cases} players at the same point of the {ODDS.from - 1}–{String(ODDS.from).slice(-2)} to {ODDS.to - 1}–{String(ODDS.to).slice(-2)} seasons. Tested on past seasons, the method was about five points off on average, so chances are rounded. They do not know about injuries. Players who have not played for three weeks are left out. The orange band is where eight in ten finish. They change every morning. <Link href="/methodology#records" className="underline">How it works</Link>.</p>
 
 export function RecordRaces() {
   const l = recordRaces()
