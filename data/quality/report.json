@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T23:19:00.960Z",
+ "at": "2026-12-25T21:59:06.216Z",
  "total": 658413,
  "verified": 646348,
  "calculated": 7117,
@@ -8,16 +8,16 @@
  "notDisclosed": 674,
  "notApplicable": 44902,
  "completeness": 99.248,
- "lastSuccess": "2026-12-24T19:34:07.075Z",
+ "lastSuccess": "2026-12-25T10:28:08.125Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "player-stats",
-   "runs": 3,
-   "ok": 3
+   "feed": "results",
+   "runs": 4,
+   "ok": 4
   },
   {
-   "feed": "results",
+   "feed": "player-stats",
    "runs": 3,
    "ok": 3
   },
@@ -515,11 +515,13 @@
   {
    "id": "fresh-injuries",
    "label": "Injury report is recent",
-   "ok": true,
+   "ok": false,
    "level": "warning",
-   "problems": 0,
+   "problems": 1,
    "of": null,
-   "examples": [],
+   "examples": [
+    "5 days old"
+   ],
    "note": "Read by hand 2026-12-20"
   },
   {
@@ -578,7 +580,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 201,
+   "of": 203,
    "examples": [],
    "note": ""
   },
@@ -595,19 +597,21 @@
   {
    "id": "links",
    "label": "Source links still work",
-   "ok": true,
+   "ok": false,
    "level": "warning",
-   "problems": 0,
-   "of": 186,
-   "examples": [],
+   "problems": 1,
+   "of": 184,
+   "examples": [
+    "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
+   ],
    "note": ""
   }
  ],
  "web": {
-  "at": "2026-12-24T22:02:08.202Z",
-  "pages": 201,
+  "at": "2026-12-25T21:59:06.216Z",
+  "pages": 203,
   "photos": 504,
-  "links": 186,
+  "links": 184,
   "checks": [
    {
     "id": "pages",
@@ -615,7 +619,7 @@
     "ok": true,
     "level": "error",
     "problems": 0,
-    "of": 201,
+    "of": 203,
     "examples": [],
     "note": ""
    },
@@ -632,11 +636,13 @@
    {
     "id": "links",
     "label": "Source links still work",
-    "ok": true,
+    "ok": false,
     "level": "warning",
-    "problems": 0,
-    "of": 186,
-    "examples": [],
+    "problems": 1,
+    "of": 184,
+    "examples": [
+     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
+    ],
     "note": ""
    }
   ]
@@ -653,6 +659,12 @@
    99.248,
    4948,
    0
+  ],
+  [
+   "2026-12-25",
+   99.248,
+   4948,
+   2
   ]
  ]
 }
