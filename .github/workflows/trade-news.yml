@@ -1,6 +1,6 @@
 name: Trade news
 
-# Reads public headlines about trades and disputes every two hours. Commits only when it finds something.
+# Reads public headlines about trades and disputes several times a day. The schedule asks for every two hours, but GitHub starts free jobs late. Commits only when it finds something.
 on:
   schedule:
     - cron: '41 */2 * * *'
