@@ -29,6 +29,9 @@ jobs:
         run: |
           set -o pipefail
           node --import ./scripts/lib/register.mjs scripts/update-trade-news.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      # A free database sleeps after a quiet week. Reading the totals keeps it awake.
+      - name: Read the vote totals
+        run: curl -fsS --max-time 20 'https://arafat-norman-knickonomics.vercel.app/api/votes?poll=solution-anthony-davis-wizards' || echo 'Votes not reached.'
       - name: Commit
         run: |
           if git diff --quiet -- data/trades/feed.json; then echo "Nothing new."; exit 0; fi
