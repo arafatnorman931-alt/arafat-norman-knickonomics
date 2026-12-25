@@ -70,6 +70,10 @@ const PAGES = [
   { path: '/records?view=teams', text: 'Team records' },
   { path: '/records?view=all&type=rook&season=2010', text: 'Brandon Jennings' },
   { path: '/records', text: 'Approaching History' },
+  { path: '/records?view=leaders', text: 'Scoring leaders' },
+  { path: '/records?view=leaders&list=playoffs', text: 'Steals leaders' },
+  { path: '/records?view=leaders&list=averages', text: 'Points per game' },
+  { path: '/records?view=leaders&list=season', text: 'Wilt Chamberlain' },
   { path: '/records?view=all&q=lebron&season=2023', text: 'all-time leader in points' },
   { path: '/records?view=day&date=2026-03-02', text: 'sets the NBA record with 100 points' },
   { path: '/record-books', text: 'Kareem Abdul-Jabbar' },
@@ -110,9 +114,9 @@ try {
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => {
-        // Meta's own embed script logs this one inside its frame. ABO's scripts are not involved.
+        // Meta's own embed page logs these two inside its frame. ABO's scripts are not involved.
         const at = m.location()?.url ?? '', meta = /^https:\/\/([\w-]+\.)*(threads\.(com|net)|cdninstagram\.com|instagram\.com|fbcdn\.net)\//.test(at)
-        if (meta && /unload is not allowed/.test(m.text())) return
+        if (meta && /unload is not allowed|is ignored when delivered in a report-only policy/.test(m.text())) return
         if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(`${m.text()}${at.startsWith(BASE) ? '' : ` (from ${at || 'unknown'})`}`)
       })
       const res = await page.goto(target, { waitUntil: 'networkidle', timeout: 45_000 })

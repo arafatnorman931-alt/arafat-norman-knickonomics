@@ -8,7 +8,7 @@ import { seasonLabel } from '@/lib/history/engine'
 import { LIVE_DATE, THROUGH, bioOf, nameOf, playerOf } from '@/lib/history/store'
 import { franchiseAbbr } from '@/lib/media'
 import { positionLabel } from '@/lib/players/search.mjs'
-import { NOT_ON_FILE, allBoards, boardOf, careerYears, table, type Phase } from '@/lib/records/books'
+import { NOT_ON_FILE, allBoards, gapNote, boardOf, careerYears, table, type Phase } from '@/lib/records/books'
 import { honorsLine } from '@/lib/records/honors'
 import { FINALS_NOTE } from '@/lib/records/words'
 import { TEAM_NOW } from '@/lib/salary/team-names'
@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <section aria-labelledby="rb-h" className="mt-8">
         <h2 id="rb-h" className="text-balance text-2xl font-semibold md:text-3xl">{b.title}</h2>
         <p className="mt-1 text-sm text-slate-300">{[PHASES[phase][1], single ? seasonLabel(single) : dec?.[1], team && (b.teams && phase === 0 ? `with the ${TEAM_NOW[team]}` : b.season ? `for the ${TEAM_NOW[team]}` : `players who have been with the ${TEAM_NOW[team]}`), pos && `${positionLabel(pos).toLowerCase()}s`, status, age && AGES.find((a) => a[0] === age)![1].toLowerCase()].filter(Boolean).join(', ')}. {all.length.toLocaleString('en-US')} {all.length === 1 ? 'entry' : 'entries'}. Kept since {b.since}.{b.rule ? ` Minimum: ${b.rule}.` : ''} {b.tag && <DataBadge label={b.tag} />}</p>
-        {(b.note || phase === 2) && <p className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">{[b.note, phase === 2 && !b.note?.includes('2001–02') ? FINALS_NOTE : ''].filter(Boolean).join(' ')}</p>}
+        {(b.note || phase === 2 || gapNote(b.id, phase)) && <p className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">{[b.note, gapNote(b.id, phase), phase === 2 && !b.note?.includes('2001–02') ? FINALS_NOTE : ''].filter(Boolean).join(' ')}</p>}
         {!rows.length ? <p className="mt-4 rounded-2xl border border-white/15 p-6 text-slate-300">No player on file meets these filters. Clear one and try again.</p> : (
           <ol className="mt-4 divide-y divide-white/10 rounded-2xl border border-white/15 bg-slate-950/80">{rows.map((r, i) => {
             const p = playerOf(r.id)!, code = franchiseAbbr(p.team || r.team || bioOf(r.id)?.teams.at(-1) || '') ?? undefined, honors = honorsLine(r.id)

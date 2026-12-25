@@ -24,7 +24,7 @@ const since = { trb: 1951, min: 1952, stl: 1974, blk: 1974, orb: 1974, drb: 1974
 for (const [phase, id, label] of [[0, 'careers', 'Season statistics since 1946–47'], [1, 'playoffs', 'Playoff statistics since 1949–50']]) {
   let total = 0, missing = 0, na = 0; const where = new Map()
   for (const r of H.ROWS) if (r.phase === phase) for (const f of E.FIELDS) { if (r.end < (since[f] ?? 0)) { na++; continue } total++; if (r[f] === null || r[f] === undefined) { missing++; where.set(`${E.seasonLabel(r.end)} ${f}`, (where.get(`${E.seasonLabel(r.end)} ${f}`) ?? 0) + 1) } }
-  set(id, label, '/directory', 'verified', total, missing, { na, cause: 'The older archive has no figure for some players in the first years a statistic was kept', examples: [...where].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n} players`) })
+  set(id, label, '/directory', 'verified', total, missing, { na, cause: phase ? 'The archive has no playoff steals or blocks for 1973–74 to 1976–77, no split of playoff rebounds before 1979–80 and no playoff turnovers for 1977–78 and 1978–79' : 'The older archive has no figure for some players in the first years a statistic was kept', examples: [...where].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n} players`) })
 }
 const box = L.LEAGUE.box.rows, boxKeys = ['age', 'pos', 'g', 'gs', 'mp', 'pts', 'trb', 'ast', 'stl', 'blk', 'tov', 'fga', 'fta', 'drb']
 const holes = (rows, keys) => rows.flatMap((r) => keys.filter((k) => r[k] === null || r[k] === undefined || r[k] === '' || Number.isNaN(r[k])).map((k) => `${r.name ?? r.id}: ${k}`))

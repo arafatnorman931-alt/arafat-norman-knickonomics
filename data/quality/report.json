@@ -1,13 +1,13 @@
 {
- "at": "2026-12-24T22:02:08.202Z",
+ "at": "2026-12-24T23:19:00.960Z",
  "total": 658413,
- "verified": 648859,
+ "verified": 646348,
  "calculated": 7117,
  "estimated": 16,
- "missing": 2437,
+ "missing": 4948,
  "notDisclosed": 674,
  "notApplicable": 44902,
- "completeness": 99.63,
+ "completeness": 99.248,
  "lastSuccess": "2026-12-24T19:34:07.075Z",
  "failedImports": 0,
  "sources": [
@@ -54,12 +54,19 @@
    "page": "/directory",
    "kind": "verified",
    "total": 179456,
-   "have": 179456,
-   "missing": 0,
+   "have": 176945,
+   "missing": 2511,
    "na": 13885,
    "hidden": 0,
-   "cause": "",
-   "examples": []
+   "cause": "The archive has no playoff steals or blocks for 1973–74 to 1976–77, no split of playoff rebounds before 1979–80 and no playoff turnovers for 1977–78 and 1978–79",
+   "examples": [
+    "1976–77 stl: 132 players",
+    "1976–77 blk: 132 players",
+    "1976–77 orb: 132 players",
+    "1976–77 drb: 132 players",
+    "1977–78 tov: 127 players",
+    "1977–78 orb: 126 players"
+   ]
   },
   {
    "id": "season",
@@ -643,8 +650,8 @@
   ],
   [
    "2026-12-24",
-   99.63,
-   2437,
+   99.248,
+   4948,
    0
   ]
  ]
