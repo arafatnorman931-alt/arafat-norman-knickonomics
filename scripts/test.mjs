@@ -1510,6 +1510,7 @@ test('trade rules: aprons, minimum deals, combining, roster size, blocked player
   ok(leg(L.apron2 - 6e6, ['two', 'big'], ['b41'])); ok(!leg(L.apron2 + 30e6, ['two', 'big'], ['b41'])); ok(!leg(L.tax + 1e6, ['two', 'new'], ['b39']))
   ok(!leg(L.tax, ['ext'], ['min'])); ok(!leg(L.tax, ['big'], ['b39'], '2027-02-12')); ok(!leg(L.tax, [], ['min'], '2026-12-24', 15))
 })
+test('trades: a rank never goes past the last team', () => { eq(T.rankOfNet(-99), T.NETS.length); eq(T.rankOfNet(99), 1) })
 test('trade news: only trade headlines, only the feed\'s own links, full names or rare last names', () => {
   const f = { name: 'X', host: /(^|\.)x\.com$/ }, item = (t, u) => `<item><title>${t}</title><link>${u}</link><pubDate>Thu, 24 Dec 2026 23:30:00 GMT</pubDate></item>`
   const l = TF.parse(item('Kings shopping Zach LaVine', 'https://x.com/a?utm=1') + item('Zach LaVine trade', 'https://evil.com/a') + item('Zach LaVine trade', 'javascript:alert(1)'), f); eq(l.length, 1); eq(l[0].url, 'https://x.com/a')

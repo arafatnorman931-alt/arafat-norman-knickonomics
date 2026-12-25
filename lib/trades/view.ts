@@ -50,7 +50,7 @@ export function impactOf(id: string): Impact {
       ['Usage', r.usg ? `${r.usg.toFixed(1)}%` : 'Not on file', 'Share of the team’s plays he finishes'],
       ['Offensive rating', f(r.ortg), 'Points he makes per 100 plays he uses'], ['Defensive rating', f(r.drtg), 'Points allowed per 100. Lower is better'], ['Net rating', sg(r.net), 'The gap between the two'],
       ['With him on the court', sg(r.onNet), 'Team points per 100, plus or minus'], ['On minus off', sg(r.onOff), 'How much better the team is with him on the court'],
-      ['Games', `${r.g} of ${c ? c.w + c.l : '?'}`, `${r.gs ?? 0} starts`], ['Clutch', clutch ?? 'Not on file', 'Last five minutes, within five points'], ['Last playoffs', po ? `${(po.pts / po.g).toFixed(1)} points in ${po.g} games` : 'None on file', po ? `${po.end - 1}–${String(po.end).slice(-2)}` : ''],
+      ['Games', `${r.g} of ${c ? c.w + c.l : '?'}`, `${r.gs ?? 0} ${r.gs === 1 ? 'start' : 'starts'}`], ['Clutch', clutch ?? 'Not on file', 'Last five minutes, within five points'], ['Last playoffs', po ? `${(po.pts / po.g).toFixed(1)} points in ${po.g} games` : 'None on file', po ? `${po.end - 1}–${String(po.end).slice(-2)}` : ''],
       ['Rank on pay', payRank(id), 'Among all players on file this season'],
     ],
     lost: c ? lostText(a, r, loss) : [], trend: rowsOf(a.nba, 0).slice(-5).map((x) => ({ end: `${x.end - 1}–${String(x.end).slice(-2)}`, g: x.g, mpg: (x.min ?? 0) / x.g, ppg: x.pts / x.g, ts: x.pts / (2 * (x.fga + 0.44 * x.fta)) })).concat([{ end: `${NOW_END - 1}–${String(NOW_END).slice(-2)}`, g: r.g, mpg: r.mp, ppg: r.pts, ts: r.ts ?? NaN }]),

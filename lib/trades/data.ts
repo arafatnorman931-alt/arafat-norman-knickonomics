@@ -30,7 +30,7 @@ export const CLUBS: Club[] = REAL.map((t) => ({ team: t.team, payroll: t.payroll
 export const clubs = new Map(CLUBS.map((c) => [c.team, c]))
 /** Every team's expected point difference now: half results, half roster model. */
 export const NETS = CLUBS.map((c) => (c.diff + REAL.find((r) => r.team === c.team)!.net) / 2).sort((a, b) => b - a)
-export const rankOfNet = (net: number) => 1 + NETS.filter((n) => n > net + 1e-9).length
+export const rankOfNet = (net: number) => Math.min(NETS.length, 1 + NETS.filter((n) => n > net + 1e-9).length)
 export const run = (legs: Leg[]): Result => evaluate(legs, clubs, get, LINES, TODAY, DEADLINE, rankOfNet)
 
 // ——— ABO's own search ———
