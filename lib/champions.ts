@@ -1,4 +1,4 @@
-// Champonomics data: the last 30 completed NBA championship seasons (1996–97 to 2025–26).
+// ABO data: the last 30 completed NBA championship seasons (1996–97 to 2025–26).
 // Generated from verified sources. Do not hand-edit amounts without a source.
 //
 // Rosters, coach, executive, arena & attendance: Basketball-Reference team pages.

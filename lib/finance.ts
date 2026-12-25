@@ -1,4 +1,4 @@
-// Staff compensation and team revenue for Champonomics.
+// Staff compensation and team revenue for ABO.
 //
 // NBA teams do not publish coach or executive pay. The only figures shown here are
 // contract totals reported by major news outlets, converted to a per-season average.
