@@ -9,3 +9,7 @@
 - Rosters settle a story: once the salary file shows a player on another team, the page stops giving advice. For a player who could be released, the page says he moved and waits for a person to write how.
 
 Limits: draft pick ownership, trade exceptions, no-trade clauses and trade bonuses are not checked. Votes stay on the visitor's device until Supabase is set up.
+
+## Votes
+
+Run `supabase/migrations/0002_trade_votes.sql` once in Supabase, then set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel. The browser talks only to `/api/votes`. The key can call two functions and cannot read or change the table. One vote per device, so it can be gamed by a determined visitor. The two-hour news job reads a total, which keeps a free database awake.

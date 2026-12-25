@@ -1517,6 +1517,12 @@ test('trade news: only trade headlines, only the feed\'s own links, full names o
   eq(TF.tagOf('Five trade ideas for LaVine'), null); eq(TF.tagOf('LaVine requests trade'), 'Trade requested'); eq(TD.etDay('2026-12-25T02:00:00Z'), '2026-12-24')
 })
 
+const TVotes = await import('../lib/trades/votes.ts')
+test('votes: only open questions, real answers and random voter numbers are accepted', () => {
+  const s = TV.OPEN()[0]; if (s) { const v = TVotes.validVote; for (const o of TV.planFor(s).team) ok(v(`solution-${s.slug}`, o.id), o.id); ok(v(`trade-${s.slug}`, 'none') && v(`trade-${s.slug}`, 'BOS') && !v(`trade-${s.slug}`, s.team) && !v(`trade-${s.slug}`, 'XXX') && !v(`solution-${s.slug}`, 'BOS')) }
+  ok(!TVotes.validVote('solution-nobody') && !TVotes.validVote("solution-x'; drop table") && !TVotes.validVote(null)); ok(!TVotes.validVoter('1') && TVotes.validVoter('3b241101-e2bb-4255-8caf-4136c566a962')); eq(TVotes.votesReady(), false)
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)
