@@ -6,7 +6,7 @@ export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''
 export const communityConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
-const SESSION_KEY = 'champonomics.supabase.session'
+const SESSION_KEY = 'abo.supabase.session'
 
 export type Session = { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string } }
 export type Poll = { id: string; title: string; award: string; season: string; status: 'open' | 'closed'; closed_at: string | null }

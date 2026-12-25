@@ -1,6 +1,6 @@
 // ⚠️ TEMPORARY RANKING FORMULA — placeholder until the reference video's methodology is supplied.
 //
-// This formula was written by Champonomics as a stand-in. It is NOT taken from the reference
+// This formula was written by ABO as a stand-in. It is NOT taken from the reference
 // video (https://youtu.be/bp5jSCNBMJw), which could not be accessed when this was built.
 // To replace it, edit RANKING_FORMULA and the two functions below; every leaderboard on the
 // 50–40–90 page reads from here, and the page shows RANKING_FORMULA.name and .summary.
@@ -21,8 +21,8 @@
 import { KINDS, isQualified, marginPoints, meetsAll, pastShotsNeeded, ppg, shortfallPoints, type PlayerSeason, type ShootingLine } from '@/lib/shooting/core'
 
 export const RANKING_FORMULA = {
-  id: 'champonomics-temp-v0',
-  name: 'Temporary Champonomics formula (v0)',
+  id: 'abo-temp-v0',
+  name: 'Temporary ABO formula (v0)',
   isTemporary: true,
   fromReferenceVideo: false,
   referenceVideo: 'https://youtu.be/bp5jSCNBMJw',
@@ -33,7 +33,7 @@ export const RANKING_FORMULA = {
     volume: 0.25,
   },
   summary:
-    'Placeholder written by Champonomics, not taken from the reference video. Proximity = 100 − 10 × (total percentage points short of 50/40/90). Composite = sum of margins over 50/40/90 (percentage points) + 0.25 × points per game.',
+    'Placeholder written by ABO, not taken from the reference video. Proximity = 100 − 10 × (total percentage points short of 50/40/90). Composite = sum of margins over 50/40/90 (percentage points) + 0.25 × points per game.',
 } as const
 
 export function totalShortfall(line: ShootingLine): number | null {

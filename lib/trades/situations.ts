@@ -97,7 +97,7 @@ export const SITUATIONS: Situation[] = [
     timeline: [
       { date: '2026-12-19', kind: 'Reported', text: 'Chris Haynes reports that New York would discuss anyone except Brunson and Towns.', source: KNICKS, status: 'Monitoring' },
       { date: '2026-12-22', kind: 'Reported', text: 'James Edwards of The Athletic reports that the Knicks are open to moving Anunoby, Bridges or Hart. Windhorst says they are searching but not offering players around.', source: KNICKS, status: 'Trade interest reported' },
-      { date: '2026-12-24', kind: 'Reported', text: 'Towns agrees to a four-year, $220 million extension, Charania reports.', source: { label: 'Hoops Rumors', url: 'https://www.hoopsrumors.com/' } },
+      { date: '2026-12-24', kind: 'Reported', text: 'Towns agrees to a four-year, $220 million extension, Charania reports.', source: HR('karl-anthony-towns-knicks-agree-to-four-year-extension') },
     ],
     interest: {}, history: ['irving-nets', 'butler-wolves'],
   },

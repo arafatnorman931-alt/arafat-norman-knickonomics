@@ -9,7 +9,7 @@
 // Every parser returns rows in one shape and never invents values: a row with any missing
 // shooting number is dropped, not filled in.
 
-const UA = 'Mozilla/5.0 (compatible; ChamponomicsStatsBot/1.0; +https://github.com/arafatnorman931-alt/arafat-norman-knickonomics)'
+const UA = 'Mozilla/5.0 (compatible; ABOStatsBot/1.0; +https://github.com/arafatnorman931-alt/arafat-norman-knickonomics)'
 
 export function seasonEndYear(date = new Date()) {
   // NBA regular season starts in October. From August on, "current season" = the one ending next year.

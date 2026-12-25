@@ -66,7 +66,7 @@ def found(expected: str, text: str) -> bool:
 
 
 def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "ChamponomicsArtwork/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ABOArtwork/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 

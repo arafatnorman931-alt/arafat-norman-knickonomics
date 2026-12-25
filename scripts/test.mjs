@@ -1489,7 +1489,7 @@ test('trades: situations have dated, linked sources and real players', () => {
   eq(new Set(TS.SITUATIONS.map((s) => s.slug)).size, TS.SITUATIONS.length)
   for (const s of TS.SITUATIONS) {
     eq(s.players.length, s.ids.length); ok(s.timeline.length >= 1 && s.history.length >= 1, s.slug)
-    s.timeline.forEach((m, i) => { ok(/^https:\/\//.test(m.source.url) && m.source.label && ['Official', 'Reported'].includes(m.kind), s.slug); ok(!i || m.date >= s.timeline[i - 1].date, s.slug + ' order'); ok(m.date <= s.reviewed, s.slug); ok(!m.status || TS.STATUSES.includes(m.status)) })
+    s.timeline.forEach((m, i) => { ok(/^https:\/\//.test(m.source.url) && m.source.label && ['Official', 'Reported'].includes(m.kind), s.slug); ok(!i || m.date >= s.timeline[i - 1].date, s.slug + ' order'); ok(m.date <= s.reviewed, s.slug); ok(new URL(m.source.url).pathname.length > 1, s.slug + ' links to a front page'); ok(!m.status || TS.STATUSES.includes(m.status)) })
     for (const [t, x] of Object.entries({ ...s.interest, ...s.denied })) ok(T.clubs.has(t) && t !== s.team && /^https:/.test(x.source.url), s.slug + t)
     for (const h of s.history) ok(TV.caseView(h).player.length, h)
   }
@@ -1522,6 +1522,13 @@ const TVotes = await import('../lib/trades/votes.ts')
 test('votes: only open questions, real answers and random voter numbers are accepted', () => {
   const s = TV.OPEN()[0]; if (s) { const v = TVotes.validVote; for (const o of TV.planFor(s).team) ok(v(`solution-${s.slug}`, o.id), o.id); ok(v(`trade-${s.slug}`, 'none') && v(`trade-${s.slug}`, 'BOS') && !v(`trade-${s.slug}`, s.team) && !v(`trade-${s.slug}`, 'XXX') && !v(`solution-${s.slug}`, 'BOS')) }
   ok(!TVotes.validVote('solution-nobody') && !TVotes.validVote("solution-x'; drop table") && !TVotes.validVote(null)); ok(!TVotes.validVoter('1') && TVotes.validVoter('3b241101-e2bb-4255-8caf-4136c566a962')); eq(TVotes.votesReady(), false)
+})
+
+const { execSync: shell } = await import('node:child_process')
+test('the old site name is gone from pages, data and scripts', () => {
+  const old = ['champo', 'nomics'].join('')
+  let hits = ''; try { hits = shell(`git grep -li ${old}`, { encoding: 'utf8' }) } catch { /* grep exits 1 when it finds nothing */ }
+  eq(hits.trim(), '')
 })
 
 console.log(`${passed} passed, ${failed.length} failed`)

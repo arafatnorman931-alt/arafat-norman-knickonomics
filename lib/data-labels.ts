@@ -1,8 +1,8 @@
-// Data-quality labels used on every financial figure in Champonomics.
+// Data-quality labels used on every financial figure in ABO.
 //
 //   Reported          Supported by a credible published source (linked).
 //   Calculated        Added up by ABO from published records, with nothing assumed.
-//   Estimated         Calculated by Champonomics from reported inputs using a documented method.
+//   Estimated         Calculated by ABO from reported inputs using a documented method.
 //   Benchmark         League-wide or industry figure used for context, not the team's own number.
 //   Assumption        A user-adjustable value for hypothetical modelling only.
 //   Not disclosed     Private: teams do not publish it, so no search can find it.
@@ -27,7 +27,7 @@ export type Figure = {
 export const LABEL_DESCRIPTIONS: Record<DataLabel, string> = {
   Reported: 'Supported by a credible published source, linked beside the figure.',
   Calculated: 'Added up by ABO from published records, with nothing assumed.',
-  Estimated: 'Calculated by Champonomics from reported inputs using the documented method.',
+  Estimated: 'Calculated by ABO from reported inputs using the documented method.',
   Benchmark: 'League-wide or industry figure shown for context; not this team’s own number.',
   Assumption: 'Hypothetical value for modelling. Change it in the simulator.',
   'Not disclosed': 'Private information that teams do not publish. It is not zero.',
