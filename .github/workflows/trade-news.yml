@@ -1,0 +1,40 @@
+name: Trade news
+
+# Reads public headlines about trades and disputes every two hours. Commits only when it finds something.
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['scripts/update-trade-news.mjs', 'lib/trades/feed.mjs', '.github/workflows/trade-news.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the feeds
+        run: |
+          set -o pipefail
+          node --import ./scripts/lib/register.mjs scripts/update-trade-news.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          if git diff --quiet -- data/trades/feed.json; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/trades/feed.json
+          git commit -m "data: trade news $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --autostash
+          git push

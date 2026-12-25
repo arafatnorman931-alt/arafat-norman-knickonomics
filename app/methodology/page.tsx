@@ -368,6 +368,11 @@ export default function MethodologyPage() {
           <li><strong>Lineups.</strong> Five-man units with at least 100 minutes together in a season, or 40 in one postseason.</li>
         </ul>
       </Section>
+      <Section id="trades" title="Trade Watch and the trade simulator">
+        <p>A situation page keeps three things apart. <strong>Official</strong> means the player, the team or the league said it on the record. <strong>Reported</strong> means a named reporter said it, often from unnamed sources. <strong>ABO analysis</strong> is worked out from this site’s own data. Stories and their status are written by hand from linked reports. Headlines under them are collected every two hours and are not checked.</p>
+        <p className="mt-3">The trade score has ten weighted parts, listed with every other rule on the <a className="underline" href="/trades#method">Trade Watch page</a>. Parts that rest on judgment, such as whether a smaller role would upset a player, say “ABO’s judgment” in the reason. Projections use the roster builder’s model and are usually within about 3 points per 100 possessions, so small gaps mean little.</p>
+        <p className="mt-3">Not covered: who owns which draft picks, trade exceptions, no-trade clauses, trade bonuses, player and team options, and anything private between people.</p>
+      </Section>
       <Section id="live-data" title="How current-season data is kept consistent">
         <p>Current-season pages read one shared data store. When the live feed is connected, a scheduled job adds up box scores after games finish. It checks that every team&apos;s player points equal its final score, and that its totals match the last verified snapshot before replacing it. A failed check keeps the last verified data and marks it delayed. See <a className="underline" href="/data-status">Data status</a>.</p>
       </Section>

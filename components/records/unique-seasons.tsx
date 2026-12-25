@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Portrait } from '@/components/records/portrait'
-import { FADE, PANEL, glow } from '@/components/records/races'
+import { FADE, PANEL, glow } from '@/components/records/panel'
 import { SEARCHED, uniques, type Unique } from '@/lib/records/unique'
 
 function Item({ u }: { u: Unique }) {

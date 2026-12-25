@@ -7,6 +7,7 @@ import { greatness } from '@/lib/records/portfolio'
 import { approaching, featured } from '@/lib/records/stories'
 import { home, homeUpdated, onThisDay } from '@/lib/records/store'
 import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem, Milestone, LibraryBig } from 'lucide-react'
+import { TradeSpotlight } from '@/components/trades/spotlight'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
 
@@ -16,6 +17,7 @@ const groups = [
     items: [
       { title: 'NBA Stats Center', href: '/stats', detail: 'Scores, schedules, leaders and box scores', icon: Activity },
       { title: 'NBA News', href: '/news', detail: 'Official updates, reports and rumors', icon: Newspaper },
+      { title: 'Trade Watch', href: '/trades', detail: 'Player situations, legal trade ideas and a trade simulator', icon: ArrowUpDown },
       { title: 'Net Rating', href: '/net-rating', detail: 'On and off the court: every player, team and lineup', icon: ArrowUpDown },
       { title: 'Records & Milestones', href: '/records', detail: 'History made last night, and what is about to be made', icon: Milestone },
       { title: 'NBA Record Books', href: '/record-books', detail: 'Over 100 all-time lists, every player ranked', icon: LibraryBig },
@@ -60,6 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
+      <TradeSpotlight />
       <HistoryBeingMade stories={featured()} close={close.slice(0, 4)} through={homeUpdated.through} />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>

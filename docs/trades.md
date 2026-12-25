@@ -1,0 +1,11 @@
+# Trade Watch
+
+- `lib/trades/situations.ts`: stories written by hand. Every line has a date, a kind (Official or Reported) and a link. Add a moment to `timeline`; give it a `status` when the status changes. Never copy a headline from the feed without opening the report.
+- `data/trades/feed.json`: headlines from `scripts/update-trade-news.mjs`, every two hours. Feeds: Hoops Rumors, CBS Sports, Yahoo Sports. X and Instagram have no free, permitted reader.
+- `data/trades/contracts.json`: pay after this season for 194 players, read from Basketball-Reference on 2026-12-24. Options are not marked. Refresh by hand.
+- `data/trades/limits.json`: deadline, players who cannot be traded, players traded this month, hard caps.
+- `lib/trades/engine.ts`: salary rules, before and after, and the 0 to 100 score. No data and no server code, so the simulator runs it in the browser.
+- `lib/trades/data.ts`: finds the fairest legal package for each team.
+- Rosters settle a story: once the salary file shows a player on another team, the page stops giving advice. For a player who could be released, the page says he moved and waits for a person to write how.
+
+Limits: draft pick ownership, trade exceptions, no-trade clauses and trade bonuses are not checked. Votes stay on the visitor's device until Supabase is set up.

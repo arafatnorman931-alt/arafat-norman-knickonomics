@@ -1,0 +1,15 @@
+{
+ "about": "What the salary file cannot know: players who cannot be traded or combined yet, and teams with a reported hard cap. By hand, each with a source.",
+ "read": "2026-12-24",
+ "deadline": "2027-02-11",
+ "waiveBy": "2027-03-01",
+ "blocked": {
+  "townska01": { "until": "2027-06-24", "why": "He agreed to a four-year, $220 million extension on December 24. An extension that large bars a trade for six months.", "source": "https://www.hoopsrumors.com/" }
+ },
+ "alone": {
+  "about": "Traded in December. For two months a team over the cap can trade him again only by himself, not combined with other salaries.",
+  "until": { "gordoaa01": "2027-02-16", "nnajize01": "2027-02-16", "hachiru01": "2027-02-16", "jonesde02": "2027-02-16", "dunnkr01": "2027-02-16", "murrade01": "2027-02-03", "greenja05": "2027-02-03", "portemi01": "2027-02-10", "mannte01": "2027-02-10", "murphtr02": "2027-02-10", "poolejo01": "2027-02-10" },
+  "source": "https://www.espn.com/nba/story/_/id/50028196/2026-27-nba-buzz-latest-live-updates-news-intel-trades-deals"
+ },
+ "hardCap": { "MIA": { "line": "apron1", "source": "https://www.hoopsrumors.com/2026/12/heat-are-reportedly-zach-lavines-top-choice-if-hes-bought-out.html" } }
+}
