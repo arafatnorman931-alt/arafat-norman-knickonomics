@@ -1524,6 +1524,13 @@ test('votes: only open questions, real answers and random voter numbers are acce
   ok(!TVotes.validVote('solution-nobody') && !TVotes.validVote("solution-x'; drop table") && !TVotes.validVote(null)); ok(!TVotes.validVoter('1') && TVotes.validVoter('3b241101-e2bb-4255-8caf-4136c566a962')); eq(TVotes.votesReady(), false)
 })
 
+const { execSync: shell } = await import('node:child_process')
+test('the old site name is gone from pages, data and scripts', () => {
+  const old = ['champo', 'nomics'].join('')
+  let hits = ''; try { hits = shell(`git grep -li ${old}`, { encoding: 'utf8' }) } catch { /* grep exits 1 when it finds nothing */ }
+  eq(hits.trim(), '')
+})
+
 console.log(`${passed} passed, ${failed.length} failed`)
 if (failed.length) {
   for (const f of failed) console.log(`✗ ${f}`)

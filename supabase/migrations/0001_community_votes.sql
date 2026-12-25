@@ -1,4 +1,4 @@
--- Champonomics community award voting.
+-- ABO community award voting.
 -- Run once in the Supabase SQL editor (or `supabase db push`). Then, in Authentication →
 -- Providers, enable Email (magic link) and add your site URL to the redirect allow-list.
 -- One vote per signed-in user per poll (primary key); users can change their vote while the
