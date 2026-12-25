@@ -369,7 +369,7 @@ export default function MethodologyPage() {
         </ul>
       </Section>
       <Section id="trades" title="Trade Watch and the trade simulator">
-        <p>A situation page keeps three things apart. <strong>Official</strong> means the player, the team or the league said it on the record. <strong>Reported</strong> means a named reporter said it, often from unnamed sources. <strong>ABO analysis</strong> is worked out from this site’s own data. Stories and their status are written by hand from linked reports. Headlines under them are collected every two hours and are not checked.</p>
+        <p>A situation page keeps three things apart. <strong>Official</strong> means the player, the team or the league said it on the record. <strong>Reported</strong> means a named reporter said it, often from unnamed sources. <strong>ABO analysis</strong> is worked out from this site’s own data. Stories and their status are written by hand from linked reports. Headlines under them are collected several times a day and are not checked.</p>
         <p className="mt-3">The trade score has ten weighted parts, listed with every other rule on the <a className="underline" href="/trades#method">Trade Watch page</a>. Parts that rest on judgment, such as whether a smaller role would upset a player, say “ABO’s judgment” in the reason. Projections use the roster builder’s model and are usually within about 3 points per 100 possessions, so small gaps mean little.</p>
         <p className="mt-3">Not covered: who owns which draft picks, trade exceptions, no-trade clauses, trade bonuses, player and team options, and anything private between people.</p>
       </Section>
