@@ -148,7 +148,8 @@ try {
         const made = page.locator('main').getByRole('button', { name: /^(Approaching History|Career Milestones)$/ })
         for (const b of await made.all()) { await b.click(); if (!(await page.locator('main a:has-text("Learn more about")').first().getAttribute('href'))?.startsWith('/player/')) fail('Landing page: a history card does not open a profile') }
       }
-      if (await categories.count() !== 24) fail('Landing page: expected all 24 categories')
+      if (await page.locator('main article[data-situation] a:has-text("Explore the Situation")').count() !== 1) fail('Landing page: the lead trade story is missing')
+      if (await categories.count() !== 25) fail('Landing page: expected all 25 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
       for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
