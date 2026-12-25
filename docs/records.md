@@ -21,6 +21,10 @@ Instagram has no free, permitted way to search other accounts' posts, so those a
 **All-time top 50 posters.** `lib/records/posters.ts` lists them and `components/records/leader-poster.tsx` draws them, from the Record Books tables. To add one, add a board ID. Do not add boards that start in 2001–02: they are not all-time.
 `data/careers/playoff-published.json` holds published playoff totals for careers the files cannot add up.
 
+**Races.** `lib/records/races.ts` asks the questions and works out the chances from `data/records/race-odds.json`. Once a year, after a season ends: `python3 scripts/build-race-odds.py /tmp/log.csv`, and add `--test --saved` to check it on seasons it has not seen. `data/awards/mvp-ladder.json` is typed in by hand and hides itself after 21 days.
+
+**One of a kind.** `lib/records/unique.ts` holds the rules. An entry shows only while exactly one player meets it.
+
 **Pages.** Home (History in the Making, Witnessing Greatness), `/records`, `/record-books`, and two sections on every player page.
 
 **Safe to repeat.** Events have a key made of date, player, kind and mark. The season is replayed from its first game each time, so nothing is announced twice and a corrected box score corrects the event. If the job fails, yesterday's file stays and the data check reports it.

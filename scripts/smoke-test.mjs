@@ -70,6 +70,8 @@ const PAGES = [
   { path: '/records?view=teams', text: 'Team records' },
   { path: '/records?view=all&type=rook&season=2010', text: 'Brandon Jennings' },
   { path: '/records', text: 'Approaching History' },
+  { path: '/records?view=races', text: 'Record races' },
+  { path: '/records?view=unique', text: 'Wilt Chamberlain' },
   { path: '/records?view=leaders', text: 'Scoring leaders' },
   { path: '/records?view=leaders&list=playoffs', text: 'Steals leaders' },
   { path: '/records?view=leaders&list=averages', text: 'Points per game' },
