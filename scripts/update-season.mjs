@@ -26,10 +26,10 @@ export async function withRetries(run, tries = 3, wait = 5000) {
   return last
 }
 const FILE = (end) => `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_${end}.csv`
-const TEAM = { GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS' }
+const TEAM = { NJ: 'BKN', SEA: 'OKC', GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS' }
 const NBA = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS DAL DEN GSW HOU LAC LAL MEM MIN NOP OKC PHX POR SAC SAS UTA'.split(' '))
 const COLS = { min: 'minutes', pts: 'points', trb: 'rebounds', orb: 'offensive_rebounds', drb: 'defensive_rebounds', ast: 'assists', stl: 'steals', blk: 'blocks', tov: 'turnovers', pf: 'fouls', fg: 'field_goals_made', fga: 'field_goals_attempted', tp: 'three_point_field_goals_made', tpa: 'three_point_field_goals_attempted', ft: 'free_throws_made', fta: 'free_throws_attempted' }
-const NEED = [...Object.values(COLS), 'game_id', 'season_type', 'game_date', 'athlete_id', 'athlete_display_name', 'athlete_position_abbreviation', 'team_abbreviation', 'opponent_team_abbreviation', 'home_away', 'team_score', 'did_not_play', 'starter']
+const NEED = [...Object.values(COLS), 'game_id', 'season_type', 'game_date', 'athlete_id', 'athlete_display_name', 'athlete_position_abbreviation', 'team_abbreviation', 'opponent_team_abbreviation', 'home_away', 'team_score', 'plus_minus', 'did_not_play', 'starter']
 
 export function parseCsv(text) {
   const rows = []; let row = [], cell = '', quoted = false
@@ -43,7 +43,7 @@ export function parseCsv(text) {
   }
   if (cell || row.length) { row.push(cell); rows.push(row) }
   const [head, ...body] = rows
-  const missing = NEED.filter((k) => !head.includes(k)); if (missing.length) throw new Error(`the source changed: no column ${missing.join(', ')}`)
+  const missing = NEED.filter((k) => !head.includes(k) && k !== 'plus_minus'); if (missing.length) throw new Error(`the source changed: no column ${missing.join(', ')}`)
   const at = NEED.map((k) => [k, head.indexOf(k)])
   return body.filter((r) => r.length === head.length).map((r) => Object.fromEntries(at.map(([k, i]) => [k, r[i]])))
 }
@@ -54,7 +54,7 @@ export function toLines(rows, through = '9999') {
     const t = team(r.team_abbreviation), phase = r.season_type === '2' ? 0 : r.season_type === '3' ? 1 : null
     if (phase === null || !NBA.has(t) || !NBA.has(team(r.opponent_team_abbreviation)) || r.game_date > through || !r.athlete_id || r.did_not_play === 'true' || r.minutes === '') return []
     const n = Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, Number(r[c] || 0)]))
-    return [{ playerId: String(Number(r.athlete_id)), name: r.athlete_display_name, pos: r.athlete_position_abbreviation, team: t, opp: team(r.opponent_team_abbreviation), home: r.home_away === 'home', game: r.game_id, date: r.game_date, phase, score: Number(r.team_score), gs: r.starter === 'true' ? 1 : 0, ...n }]
+    return [{ playerId: String(Number(r.athlete_id)), name: r.athlete_display_name, pos: r.athlete_position_abbreviation, team: t, opp: team(r.opponent_team_abbreviation), home: r.home_away === 'home', game: r.game_id, date: r.game_date, phase, score: Number(r.team_score), gs: r.starter === 'true' ? 1 : 0, pm: /^[+-]?\d+$/.test(r.plus_minus) ? Number(r.plus_minus) : NaN, ...n }]
   })
 }
 /** Keeps the games the score feed says count, and checks every total against the final score. */

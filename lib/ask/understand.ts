@@ -16,7 +16,7 @@ const STATS: [StatKey, string[]][] = [
 ]
 const STAT_WORDS = STATS.flatMap(([k, l]) => l.map((w) => [fold(w), k] as [string, StatKey])).sort((a, b) => b[0].length - a[0].length)
 export const AWARD_WORDS: [string, string[]][] = [
-  ['fmvp', ['finals mvp', 'finals most valuable player', 'fmvp']], ['mvp', ['most valuable player', 'mvps', 'mvp']], ['dpoy', ['defensive player of the year', 'dpoy']], ['roy', ['rookie of the year', 'roy']], ['smoy', ['sixth man of the year', 'sixth man', '6th man', 'smoy']],
+  ['apoy', ['abo player of the year', 'apoy']], ['fmvp', ['finals mvp', 'finals most valuable player', 'fmvp']], ['mvp', ['most valuable player', 'mvps', 'mvp']], ['dpoy', ['defensive player of the year', 'dpoy']], ['roy', ['rookie of the year', 'roy']], ['smoy', ['sixth man of the year', 'sixth man', '6th man', 'smoy']],
   ['mip', ['most improved player', 'most improved', 'mip']], ['coy', ['coach of the year', 'coy']], ['clutch', ['clutch player of the year', 'clutch player']], ['all-nba', ['all nba']], ['all-defensive', ['all defensive', 'all defense']], ['all-rookie', ['all rookie']], ['all-star', ['all stars', 'all star']],
 ]
 const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, first: 1, second: 2, third: 3, fourth: 4, fifth: 5 }
@@ -266,7 +266,7 @@ function read(q: string, find: Find, ctx: Context | null): Read {
   if (re(t, /\b(injur\w*|hurt|out tonight|injury report)\b/)) return out('injuries')
   if (re(t, /\b(standings?|best record|worst record|conference|seed\w*|first place)\b/) && !some) return out('standings')
   if (re(t, /\b(scores|scoreboard|tonight|yesterday|last night|who (is )?play\w* today|games? today|schedule|next game)\b/) && !some) return out('scores')
-  if (award && (re(t, /\b(race|odds|favou?rite|front runner|will win|going to win|leading|should win|candidates?|this season|ladder)\b/) || p.from === NOW_END)) return out('race', { award })
+  if (award && (re(t, /\b(race|odds|favou?rite|front runner|will win|going to win|leading|should win|candidates?|this season|ladder)\b/) || p.from === NOW_END || award === 'apoy')) return out('race', { award })
   if (re(t, /\b(news|latest|announce\w*|rumou?rs?|trades?|traded|signings?)\b/)) return out('news')
 
   // ——— History ———

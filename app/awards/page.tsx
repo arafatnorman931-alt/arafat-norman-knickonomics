@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { RaceHub } from '@/components/awards/race/hub'
 import { AwardsCenter } from '@/components/awards/awards-center'
 
 export const metadata: Metadata = {
@@ -11,12 +12,13 @@ export default function AwardsPage() {
     <main className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14">
       <header className="mb-6">
         <p className="text-sm font-medium text-[var(--team-accent)]">A Basketball Omnia · Awards</p>
-        <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">NBA award voting</h1>
+        <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">Awards</h1>
         <p className="mt-3 max-w-3xl text-slate-300">
-          Every winner since each award began, exact vote shares for recent ballots, and ABO’s estimate of who wins next.
-          Official results, ABO’s estimates and fan votes are kept strictly apart.
+          ABO’s own Player of the Year, predictions for every NBA award, and the NBA award voting of the past.
+          Official results, ABO’s predictions and fan votes are kept strictly apart.
         </p>
       </header>
+      <RaceHub />
       <AwardsCenter />
     </main>
   )

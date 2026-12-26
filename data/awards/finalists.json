@@ -1,0 +1,167 @@
+{
+ "about": "Top three in each vote, from the NBA's own results pages. 2025-26 lists the winner first, then the two finalists in no order.",
+ "sources": {
+  "2021": "https://pr.nba.com/voting-results-2020-21-nba-regular-season-awards",
+  "2022": "https://pr.nba.com/voting-results-2021-22-nba-regular-season-awards/",
+  "2023": "https://pr.nba.com/voting-results-2022-23-nba-regular-season-awards",
+  "2024": "https://pr.nba.com/voting-results-2023-24-nba-regular-season-awards",
+  "2025": "https://pr.nba.com/voting-results-2024-25-nba-regular-season-awards",
+  "2026": "https://www.nba.com/news/2025-2026-regular-season-awards"
+ },
+ "cleared2026": [
+  "1629029",
+  "1630595"
+ ],
+ "awards": {
+  "dpoy": {
+   "2021": [
+    "Rudy Gobert",
+    "Ben Simmons",
+    "Draymond Green"
+   ],
+   "2022": [
+    "Marcus Smart",
+    "Mikal Bridges",
+    "Rudy Gobert"
+   ],
+   "2023": [
+    "Jaren Jackson Jr.",
+    "Brook Lopez",
+    "Evan Mobley"
+   ],
+   "2024": [
+    "Rudy Gobert",
+    "Victor Wembanyama",
+    "Bam Adebayo"
+   ],
+   "2025": [
+    "Evan Mobley",
+    "Dyson Daniels",
+    "Draymond Green"
+   ],
+   "2026": [
+    "Victor Wembanyama",
+    "Chet Holmgren",
+    "Ausar Thompson"
+   ]
+  },
+  "mip": {
+   "2021": [
+    "Julius Randle",
+    "Jerami Grant",
+    "Michael Porter Jr."
+   ],
+   "2022": [
+    "Ja Morant",
+    "Dejounte Murray",
+    "Darius Garland"
+   ],
+   "2023": [
+    "Lauri Markkanen",
+    "Shai Gilgeous-Alexander",
+    "Jalen Brunson"
+   ],
+   "2024": [
+    "Tyrese Maxey",
+    "Coby White",
+    "Alperen Sengun"
+   ],
+   "2025": [
+    "Dyson Daniels",
+    "Ivica Zubac",
+    "Cade Cunningham"
+   ],
+   "2026": [
+    "Nickeil Alexander-Walker",
+    "Deni Avdija",
+    "Jalen Duren"
+   ]
+  },
+  "smoy": {
+   "2021": [
+    "Jordan Clarkson",
+    "Joe Ingles",
+    "Derrick Rose"
+   ],
+   "2022": [
+    "Tyler Herro",
+    "Kevin Love",
+    "Cam Johnson"
+   ],
+   "2023": [
+    "Malcolm Brogdon",
+    "Immanuel Quickley",
+    "Bobby Portis"
+   ],
+   "2024": [
+    "Naz Reid",
+    "Malik Monk",
+    "Bobby Portis"
+   ],
+   "2025": [
+    "Payton Pritchard",
+    "Malik Beasley",
+    "Ty Jerome"
+   ],
+   "2026": [
+    "Keldon Johnson",
+    "Tim Hardaway Jr.",
+    "Jaime Jaquez Jr."
+   ]
+  },
+  "coy": {
+   "2021": [
+    "NYK",
+    "PHX",
+    "UTA"
+   ],
+   "2022": [
+    "PHX",
+    "MEM",
+    "MIA"
+   ],
+   "2023": [
+    "SAC",
+    "OKC",
+    "BOS"
+   ],
+   "2024": [
+    "OKC",
+    "ORL",
+    "MIN"
+   ],
+   "2025": [
+    "CLE",
+    "DET",
+    "HOU"
+   ],
+   "2026": [
+    "BOS",
+    "DET",
+    "SAS"
+   ]
+  },
+  "clutch": {
+   "2023": [
+    "De'Aaron Fox",
+    "Jimmy Butler",
+    "DeMar DeRozan"
+   ],
+   "2024": [
+    "Stephen Curry",
+    "DeMar DeRozan",
+    "Shai Gilgeous-Alexander"
+   ],
+   "2025": [
+    "Jalen Brunson",
+    "Nikola Jokić",
+    "Anthony Edwards"
+   ],
+   "2026": [
+    "Shai Gilgeous-Alexander",
+    "Anthony Edwards",
+    "Jamal Murray"
+   ]
+  }
+ }
+}

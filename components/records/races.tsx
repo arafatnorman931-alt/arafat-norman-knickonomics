@@ -119,7 +119,7 @@ export function AwardRaces() {
   return (
     <section id="award-races" aria-labelledby="award-h" className="mt-12 scroll-mt-24">
       <h2 id="award-h" className="text-2xl font-semibold md:text-3xl">Award races</h2>
-      <p className="mt-1 max-w-3xl text-sm text-slate-300">Two views that can disagree. {LADDER && <><a href={LADDER.source.url} target="_blank" rel="noreferrer" className="underline">NBA.com’s MVP ladder</a> is one columnist’s ranking, from {longDay(LADDER.date)}. </>}ABO’s model reads only the statistics. It counts defense and efficiency along with scoring, and leaves out team record and what voters think. Neither is a vote.</p>
+      <p className="mt-1 max-w-3xl text-sm text-slate-300">Two views that can disagree. {LADDER && <><a href={LADDER.source.url} target="_blank" rel="noreferrer" className="underline">NBA.com’s MVP ladder</a> is one columnist’s ranking, from {longDay(LADDER.date)}. </>}ABO’s model is the one on the <Link href="/awards" className="underline">Awards page</Link>. It uses statistics and team record, and was tested on past seasons. The ladder counts for 5% of its MVP score. Neither is a vote.</p>
       {l.map((a) => <Award key={a.id} a={a} />)}
       <p className="mt-3 text-sm"><Link href="/awards" className="inline-flex min-h-11 items-center underline underline-offset-4">Every award race and past votes</Link></p>
     </section>
