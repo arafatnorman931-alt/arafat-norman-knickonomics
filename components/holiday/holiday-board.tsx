@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { TeamLogo } from '@/components/media'
 import { PANEL } from '@/components/records/panel'
 import { Portrait } from '@/components/records/portrait'
-import { leadOf, nick, overlay, pair, recap, tip } from '@/lib/holiday/games'
+import { answered, leadOf, nick, overlay, pair, recap, tip } from '@/lib/holiday/games'
 import type { Holiday, Note } from '@/lib/holiday/holidays'
 import type { LiveGame, LiveTeam } from '@/lib/live/nba'
 import { teamTheme } from '@/lib/teams'
@@ -86,7 +86,7 @@ export function HolidayBoard({ h, today, games, stars, others, storedAt }: { h: 
         const r = await (await fetch('/api/nba/scoreboard')).json()
         if (!on) return
         if (r.data?.games) {
-          const l = r.data.games as LiveGame[]
+          const l = answered(r.data)
           // Games stay after they drop off the feed's list for the day.
           setFresh((old) => [...overlay(old, l), ...l.filter((g) => !old.some((o) => o.gameId === g.gameId))])
           if (r.fetchedAt) setAt(r.fetchedAt)

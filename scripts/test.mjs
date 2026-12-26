@@ -1545,6 +1545,9 @@ test('holiday home page: each one starts and ends by itself, and lead, recap and
   eq(HG.recap(g('1', 'final', 93, 91, [[21, 33, 14, 25], [18, 24, 19, 30]])), 'The Spurs won by 2. Their best quarter was the second, 33–24.')
   eq(HG.recap(g('1', 'live', 93, 91)), null); eq(HG.leadOf([g('1', 'final'), g('2', 'scheduled'), g('3', 'live')]).gameId, '3'); eq(HG.leadOf([g('1', 'final'), g('2', 'scheduled')]).gameId, '2')
   eq(HG.overlay([g('1', 'final', 9), g('2', 'scheduled')], [g('1', 'live', 5), g('2', 'live', 3)]).map((x) => x.away.score), [9, 3])
+  // After midnight: the day's list no longer has last night's game, but its final score must still replace a copy saved mid-game.
+  eq(HG.overlay([g('1', 'live', 80, 80)], HG.answered({ games: [g('2', 'scheduled')], recent: [g('1', 'final', 114, 107), g('2', 'scheduled')] })).map((x) => [x.status, x.away.score, x.home.score]), [['final', 114, 107]])
+  eq(HG.answered(null), []); eq(HG.answered({ games: [g('1', 'live')] }).length, 1)
 })
 
 const HT = await import('../lib/highlights/types.ts')

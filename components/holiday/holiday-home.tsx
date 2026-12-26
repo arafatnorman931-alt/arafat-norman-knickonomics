@@ -3,11 +3,13 @@ import { Sky, SnowBank } from '@/components/holiday/decor'
 import { PANEL } from '@/components/records/panel'
 import { etDay } from '@/lib/trades/day'
 import { nameOf } from '@/lib/history/store'
+import { overlay } from '@/lib/holiday/games'
 import type { Holiday } from '@/lib/holiday/holidays'
 import { LEAGUE_BY_ID } from '@/lib/league/store'
 import { STORED, toLiveGame } from '@/lib/live/feed'
 import { franchiseAbbr } from '@/lib/media'
 import { SITUATIONS } from '@/lib/trades/situations'
+import type { LiveGame } from '@/lib/live/nba'
 import { FEED } from '@/lib/trades/view'
 
 /** Leading scorer among players who have played at least a third of the leader's games and are not listed out. */
@@ -23,14 +25,14 @@ function headlines(from: string, n = 5) {
 }
 const before = (day: string, n: number) => new Date(Date.parse(day) - n * 86_400_000).toISOString().slice(0, 10)
 
-export function HolidayHome({ h, today, children }: { h: Holiday; today: string; /** Shown between the title and the games. */ children?: React.ReactNode }) {
-  const games = STORED.games.filter((g) => g.date === h.day && g.state !== 'postponed').map(toLiveGame).sort((a, b) => (a.startUtc ?? '').localeCompare(b.startUtc ?? ''))
+export function HolidayHome({ h, today, fresh = [], freshAt, children }: { h: Holiday; today: string; /** Newest answer from the live feed, so the first paint is already right. */ fresh?: LiveGame[]; freshAt?: string | null; /** Shown between the title and the games. */ children?: React.ReactNode }) {
+  const games = overlay(STORED.games.filter((g) => g.date === h.day && g.state !== 'postponed').map(toLiveGame), fresh).sort((a, b) => (a.startUtc ?? '').localeCompare(b.startUtc ?? ''))
   if (!games.length) return null
   const stars = Object.fromEntries(games.map((g) => {
     const k = `${g.away.tricode}-${g.home.tricode}`, s = h.games[k]?.star
     return [k, s ? s.map((id) => ({ id, name: nameOf(id) })) : [scorer(g.away.tricode), scorer(g.home.tricode)]]
   }))
-  const others = STORED.games.filter((g) => g.date >= h.from && g.date <= h.to && g.date !== h.day).map((g) => ({ date: g.date, game: toLiveGame(g) }))
+  const others = STORED.games.filter((g) => g.date >= h.from && g.date <= h.to && g.date !== h.day).map((g) => ({ date: g.date, game: overlay([toLiveGame(g)], fresh)[0] }))
   const news = headlines(before(today, 2))
   return (
     <section aria-labelledby="holiday-h" data-holiday={h.key} className="relative mb-14">
@@ -44,7 +46,7 @@ export function HolidayHome({ h, today, children }: { h: Holiday; today: string;
         </header>
         {h.key === 'christmas' && <SnowBank />}
         {children}
-        <HolidayBoard h={h} today={today} games={games} stars={stars} others={others} storedAt={STORED.updatedAt} />
+        <HolidayBoard h={h} today={today} games={games} stars={stars} others={others} storedAt={freshAt ?? STORED.updatedAt} />
         {news.length > 0 && (
           <div className="mt-8">
             <h3 className="mb-3 text-2xl font-semibold tracking-tight">Latest headlines</h3>

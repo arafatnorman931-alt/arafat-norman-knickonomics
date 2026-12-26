@@ -11,7 +11,7 @@ import { greatness } from '@/lib/records/portfolio'
 import { daily } from '@/lib/records/daily'
 import { approaching } from '@/lib/records/stories'
 import { readChannel, videos } from '@/lib/highlights/store'
-import { overlay } from '@/lib/holiday/games'
+import { answered, overlay } from '@/lib/holiday/games'
 import { STORED, scoreboard, toLiveGame } from '@/lib/live/feed'
 import { fetchFeed } from '@/lib/live/fetch'
 import { home, homeUpdated, onThisDay } from '@/lib/records/store'
@@ -72,12 +72,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   // Newest videos and scores, from the shared caches. A slow answer never holds the page: the stored copy is used instead.
   const wait = <T,>(p: Promise<T>) => Promise.race([p.catch(() => null), new Promise<null>((go) => setTimeout(() => go(null), 1500))])
   const [scores] = await Promise.all([wait(fetchFeed('games', { 'dates[]': [easternDate(new Date(Date.now() - 86_400_000)), today], per_page: 100 }, scoreboard(today), 30)), wait(readChannel())])
-  const history = daily(today, videos(), overlay(STORED.games.map(toLiveGame), scores?.body.data?.recent ?? []))
+  const fresh = answered(scores?.body.data)
+  const history = daily(today, videos(), overlay(STORED.games.map(toLiveGame), fresh))
   return (
     <HatProvider on={holiday?.key === 'christmas'}>
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
-      {holiday ? <HolidayHome h={holiday} today={today}><HighlightsSection /></HolidayHome> : <HighlightsSection />}
+      {holiday ? <HolidayHome h={holiday} today={today} fresh={fresh} freshAt={scores?.body.fetchedAt}><HighlightsSection /></HolidayHome> : <HighlightsSection />}
       <TradeSpotlight />
       <HistoryBeingMade stories={history.stories} day={history.date} close={close.slice(0, 4)} through={homeUpdated.through} />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
