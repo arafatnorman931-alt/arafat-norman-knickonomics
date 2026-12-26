@@ -1510,6 +1510,7 @@ test('trade rules: aprons, minimum deals, combining, roster size, blocked player
   ok(leg(L.apron2 - 6e6, ['two', 'big'], ['b41'])); ok(!leg(L.apron2 + 30e6, ['two', 'big'], ['b41'])); ok(!leg(L.tax + 1e6, ['two', 'new'], ['b39']))
   ok(!leg(L.tax, ['ext'], ['min'])); ok(!leg(L.tax, ['big'], ['b39'], '2027-02-12')); ok(!leg(L.tax, [], ['min'], '2026-12-24', 15))
 })
+test('trades: a story marked minor is listed last', () => { const l = TV.ordered(), i = l.findIndex((s) => s.minor); ok(i < 0 || l.slice(i).every((s) => s.minor)) })
 test('trades: a rank never goes past the last team', () => { eq(T.rankOfNet(-99), T.NETS.length); eq(T.rankOfNet(99), 1) })
 test('trade news: only trade headlines, only the feed\'s own links, full names or rare last names', () => {
   const f = { name: 'X', host: /(^|\.)x\.com$/ }, item = (t, u) => `<item><title>${t}</title><link>${u}</link><pubDate>Thu, 24 Dec 2026 23:30:00 GMT</pubDate></item>`

@@ -7,6 +7,7 @@ import type { Holiday } from '@/lib/holiday/holidays'
 import { LEAGUE_BY_ID } from '@/lib/league/store'
 import { STORED, toLiveGame } from '@/lib/live/feed'
 import { franchiseAbbr } from '@/lib/media'
+import { SITUATIONS } from '@/lib/trades/situations'
 import { FEED } from '@/lib/trades/view'
 
 /** Leading scorer among players who have played at least a third of the leader's games and are not listed out. */
@@ -17,8 +18,8 @@ function scorer(team: string): { id: string; name: string; ppg?: number } | null
 }
 /** One headline per player, so one big story does not fill the list. Round-up posts are left out. */
 function headlines(from: string, n = 5) {
-  const seen = new Set<string>()
-  return FEED.items.filter((h) => etDay(h.at) >= from && !/^[^:]*\b(notes|rumors):/i.test(h.title) && !h.players.some((p) => seen.has(p)) && (h.players.forEach((p) => seen.add(p)), true)).slice(0, n)
+  const seen = new Set<string>(), minor = new Set(SITUATIONS.filter((s) => s.minor).flatMap((s) => s.players)), low = (h: { players: string[] }) => Number(h.players.some((p) => minor.has(p)))
+  return FEED.items.filter((h) => etDay(h.at) >= from && !/^[^:]*\b(notes|rumors):/i.test(h.title) && !h.players.some((p) => seen.has(p)) && (h.players.forEach((p) => seen.add(p)), true)).sort((a, b) => low(a) - low(b)).slice(0, n)
 }
 const before = (day: string, n: number) => new Date(Date.parse(day) - n * 86_400_000).toISOString().slice(0, 10)
 

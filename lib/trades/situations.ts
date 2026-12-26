@@ -11,7 +11,7 @@ export type Said = { text: string; quote?: string; source: Src } | null
 export type Situation = {
   slug: string; /** NBA IDs, the main player first. */ players: string[]; /** Basketball-Reference IDs, same order. */ ids: string[]; team: string; /** Where he went, once it is official. */ to?: string
   headline: string; short: string; why: string[]; role: string; player: Said; org: Said; timeline: Moment[]; /** Team code → what was reported, and by whom. */ interest: Record<string, { text: string; source: Src }>
-  denied?: Record<string, { text: string; source: Src }>; /** Free to sign anywhere if released. */ minimum?: boolean; buyout?: string; history: string[]; reviewed: string
+  denied?: Record<string, { text: string; source: Src }>; /** Free to sign anywhere if released. */ minimum?: boolean; buyout?: string; history: string[]; reviewed: string; /** Listed last everywhere: the site owner no longer counts it as a main story. */ minor?: true
 }
 const ESPN = (id: string, slug: string): Src => ({ label: 'ESPN', url: `https://www.espn.com/nba/story/_/id/${id}/${slug}` })
 const HR = (slug: string): Src => ({ label: 'Hoops Rumors', url: `https://www.hoopsrumors.com/2026/12/${slug}.html` })
@@ -20,7 +20,7 @@ const BR_AD: Src = { label: 'Bleacher Report, on Jake Fischer’s report', url: 
 
 export const SITUATIONS: Situation[] = [
   {
-    slug: 'demar-derozan-nuggets', players: ['201942'], ids: ['derozde01'], team: 'DEN', minimum: true, reviewed: '2026-12-24',
+    slug: 'demar-derozan-nuggets', players: ['201942'], ids: ['derozde01'], team: 'DEN', minimum: true, minor: true, reviewed: '2026-12-24',
     headline: 'DeRozan and the Nuggets are working toward a split', short: 'He took himself out of Wednesday’s game and left the arena. Denver is looking at a trade or a release.',
     why: ['He signed for the veteran minimum in September, expecting to come off the bench for the first time since he was a rookie.', 'He told the team more than once that he was unhappy with his role and the style of play, according to ESPN.', 'Denver traded Aaron Gordon for Rui Hachimura, Kris Dunn and Derrick Jones Jr. on December 16. All three moved ahead of him in the rotation.'],
     role: 'He started every game he played for 16 straight seasons. In Denver he has been a reserve in all 26 of his games.',
