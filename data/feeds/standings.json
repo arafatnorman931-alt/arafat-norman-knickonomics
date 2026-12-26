@@ -1,7 +1,7 @@
-{"season":"2026–27","updatedAt":"2026-12-25T22:51:53.806Z","source":{"label":"BALLDONTLIE NBA API","url":"https://nba.balldontlie.io/"},"rows":[
+{"season":"2026–27","updatedAt":"2026-12-26T02:58:26.176Z","source":{"label":"BALLDONTLIE NBA API","url":"https://nba.balldontlie.io/"},"rows":[
 {"team":"BOS","conference":"East","w":23,"l":8,"homeW":13,"homeL":2,"roadW":10,"roadL":6,"pf":3539,"pa":3220,"pct":0.7419354838709677,"diff":10.290322580645162,"last10":"10-0","streak":"W11","rank":1},
 {"team":"MIA","conference":"East","w":20,"l":11,"homeW":13,"homeL":4,"roadW":7,"roadL":7,"pf":3640,"pa":3634,"pct":0.6451612903225806,"diff":0.1935483870967742,"last10":"6-4","streak":"L2","rank":2},
-{"team":"PHI","conference":"East","w":19,"l":11,"homeW":11,"homeL":6,"roadW":8,"roadL":5,"pf":3308,"pa":3371,"pct":0.6333333333333333,"diff":-2.1,"last10":"3-7","streak":"L2","rank":3},
+{"team":"PHI","conference":"East","w":20,"l":11,"homeW":11,"homeL":6,"roadW":9,"roadL":5,"pf":3434,"pa":3475,"pct":0.6451612903225806,"diff":-1.3225806451612903,"last10":"4-6","streak":"W1","rank":3},
 {"team":"ATL","conference":"East","w":18,"l":11,"homeW":8,"homeL":6,"roadW":10,"roadL":5,"pf":3313,"pa":3232,"pct":0.6206896551724138,"diff":2.793103448275862,"last10":"5-5","streak":"W1","rank":4},
 {"team":"DET","conference":"East","w":17,"l":13,"homeW":7,"homeL":7,"roadW":10,"roadL":6,"pf":3338,"pa":3250,"pct":0.5666666666666667,"diff":2.933333333333333,"last10":"4-6","streak":"L1","rank":5},
 {"team":"ORL","conference":"East","w":15,"l":14,"homeW":3,"homeL":9,"roadW":12,"roadL":5,"pf":3178,"pa":3168,"pct":0.5172413793103449,"diff":0.3448275862068966,"last10":"6-4","streak":"L1","rank":6},
@@ -15,7 +15,7 @@
 {"team":"WAS","conference":"East","w":11,"l":20,"homeW":6,"homeL":9,"roadW":5,"roadL":11,"pf":3376,"pa":3567,"pct":0.3548387096774194,"diff":-6.161290322580645,"last10":"4-6","streak":"L1","rank":14},
 {"team":"MIL","conference":"East","w":5,"l":27,"homeW":4,"homeL":13,"roadW":1,"roadL":14,"pf":3494,"pa":3836,"pct":0.15625,"diff":-10.6875,"last10":"1-9","streak":"L9","rank":15},
 {"team":"SAS","conference":"West","w":27,"l":6,"homeW":12,"homeL":4,"roadW":15,"roadL":2,"pf":3791,"pa":3472,"pct":0.8181818181818182,"diff":9.666666666666666,"last10":"9-1","streak":"W4","rank":1},
-{"team":"LAL","conference":"West","w":23,"l":7,"homeW":10,"homeL":4,"roadW":13,"roadL":3,"pf":3514,"pa":3372,"pct":0.7666666666666667,"diff":4.733333333333333,"last10":"7-3","streak":"L1","rank":2},
+{"team":"LAL","conference":"West","w":23,"l":8,"homeW":10,"homeL":5,"roadW":13,"roadL":3,"pf":3618,"pa":3498,"pct":0.7419354838709677,"diff":3.870967741935484,"last10":"7-3","streak":"L2","rank":2},
 {"team":"HOU","conference":"West","w":22,"l":8,"homeW":14,"homeL":2,"roadW":8,"roadL":6,"pf":3547,"pa":3271,"pct":0.7333333333333333,"diff":9.2,"last10":"7-3","streak":"W1","rank":3},
 {"team":"MIN","conference":"West","w":21,"l":10,"homeW":10,"homeL":7,"roadW":11,"roadL":3,"pf":3582,"pa":3362,"pct":0.6774193548387096,"diff":7.096774193548387,"last10":"6-4","streak":"W1","rank":4},
 {"team":"MEM","conference":"West","w":21,"l":11,"homeW":9,"homeL":8,"roadW":12,"roadL":3,"pf":3696,"pa":3480,"pct":0.65625,"diff":6.75,"last10":"6-4","streak":"W2","rank":5},
