@@ -50,7 +50,7 @@ function Details({ s }: { s: Story }) {
   return (
     <div className={`mt-4 grid gap-8 rounded-3xl border border-white/15 bg-slate-950/85 p-5 md:p-8 ${side ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : ''}`}>
       <div className="min-w-0">
-        <h4 className="text-lg font-bold">Why it matters</h4>
+        <h4 className="text-lg font-bold">{s.key.startsWith('nba_') || !s.id ? 'What happened' : 'Why it matters'}</h4>
         <p className="mt-2 text-slate-100">{s.text}</p>
         {s.why.map((w) => <p key={w} className="mt-2 text-slate-300">{w}</p>)}
         {s.provisional && <p className="mt-3 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">Announced by the NBA. ABO adds the full box score in the morning, so his total can be higher.</p>}
@@ -62,13 +62,14 @@ function Details({ s }: { s: Story }) {
         <div className="mt-5 text-xs text-slate-400"><h4 className="font-semibold text-slate-300">Sources</h4><ul className="mt-1 space-y-1">{s.sources.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-white">{x.label}</a></li>)}</ul></div>
       </div>
       {side && <div className="min-w-0 space-y-5">{s.video && <Video key={s.video.id} v={s.video} />}</div>}
+      {!!s.clips?.length && <div className="min-w-0 lg:col-span-full"><h4 className="text-lg font-bold">More from that day</h4><ul tabIndex={0} aria-label="More videos from that day" className="-mx-5 mt-3 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:px-0">{s.clips.map((v) => <li key={v.id} className="w-[88%] max-w-[24rem] shrink-0 snap-center md:snap-start"><Video v={v} /></li>)}</ul></div>}
       {s.posts.length > 0 && <div className="min-w-0 lg:col-span-full"><h4 className="text-lg font-bold">{s.posts.length === 1 ? 'The original post' : 'Original posts'}</h4>
         <ul tabIndex={0} aria-label="Original posts" className="-mx-5 mt-3 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:px-0">{s.posts.map((p) => <li key={p.url} className="w-[88%] max-w-[24rem] shrink-0 snap-center md:w-[24rem] md:snap-start"><iframe src={p.embed} title={`Post by ${p.source}`} loading="lazy" className="h-[41rem] w-full rounded-xl bg-white" /><p className="mt-2 text-xs text-slate-400">{p.fix && <span className="mb-1 block text-sm text-amber-200">ABO checked this post. {p.fix}</span>}{p.info && <span className="mb-1 block text-sm text-slate-200">{p.info}</span>}Original post by {p.source}. <a className="underline" href={p.url} target="_blank" rel="noreferrer">Open it</a></p></li>)}</ul></div>}
     </div>
   )
 }
 
-export function HistoryBeingMade({ stories, close, through }: { stories: Story[]; close: Card[]; through: string }) {
+export function HistoryBeingMade({ stories, day, close, through }: { stories: Story[]; /** The day the stories are from. */ day: string; close: Card[]; through: string }) {
   const [at, setAt] = useState(0), [auto, setAuto] = useState(false), track = useRef<HTMLUListElement>(null), box = useRef<HTMLDivElement>(null), hold = useRef(false)
   const live = useLive(close.map((c) => c.team)), n = stories.length
   const go = useCallback((i: number) => { const el = track.current; if (!el) return; const k = (i + n) % n; el.scrollTo({ left: k * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [n])
@@ -84,7 +85,7 @@ export function HistoryBeingMade({ stories, close, through }: { stories: Story[]
   const use = (i: number) => { setAuto(false); go(i) }, round = 'grid size-11 place-items-center rounded-full border border-white/30 hover:border-white'
   return (
     <section aria-labelledby="hbm-h" className="mb-14">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1"><h2 id="hbm-h" className="text-3xl font-black tracking-tight md:text-5xl">History Being Made</h2><Link href="/records?view=all&order=new" className="inline-flex min-h-11 items-center underline underline-offset-4">Every story since 2001–02</Link></div>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1"><div><h2 id="hbm-h" className="text-3xl font-black tracking-tight md:text-5xl">History Being Made</h2><p className="mt-1 text-lg text-slate-200"><time dateTime={day}>{longDay(day, { weekday: 'long', month: 'long', day: 'numeric' })}</time></p></div><Link href="/records?view=all&order=new" className="inline-flex min-h-11 items-center underline underline-offset-4">Every story since 2001–02</Link></div>
       <div onMouseEnter={() => { hold.current = true }} onMouseLeave={() => { hold.current = false }} onFocus={() => { hold.current = true }} onBlur={() => { hold.current = false }}>
       <div ref={box} role="group" aria-roledescription="carousel" aria-label="Historic accomplishments">
         <ul ref={track} onScroll={(e) => { const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth); if (i !== at && i >= 0 && i < n) setAt(i) }} onTouchStart={() => setAuto(false)} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{stories.map((s, i) => <li key={s.key} inert={i !== at} className="w-full shrink-0 snap-center"><Slide s={s} n={i + 1} of={n} /></li>)}</ul>
@@ -96,7 +97,7 @@ export function HistoryBeingMade({ stories, close, through }: { stories: Story[]
       <div onClick={() => setAuto(false)}><Details key={stories[at].key} s={stories[at]} /></div>
       </div>
       {close.length > 0 && <div className="mt-10"><div className="flex flex-wrap items-end justify-between gap-x-6"><h3 className="text-2xl font-bold tracking-tight md:text-3xl">Approaching History</h3><Link href="/records?view=close" className="inline-flex min-h-11 items-center underline underline-offset-4">Everyone who is close</Link></div><div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">{close.map((c) => <RecordCard key={c.key} c={c} live={live} />)}</div></div>}
-      <p className="mt-4 text-xs text-slate-400">ABO finds these itself, by comparing every box score with everyone who has played since 1946–47. Box scores through {longDay(through)}. <Link href="/methodology#records" className="underline">How it works</Link></p>
+      <p className="mt-4 text-xs text-slate-400">Changes every game day. Same-day feats come from the NBA’s own channel. The next morning ABO adds what it finds itself, by comparing every box score with everyone who has played since 1946–47. Box scores through {longDay(through)}. <Link href="/methodology#records" className="underline">How it works</Link></p>
     </section>
   )
 }
