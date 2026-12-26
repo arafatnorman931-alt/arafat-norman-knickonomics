@@ -5,7 +5,8 @@ import { AWARD_VOTES } from '@/lib/awards/history'
 import { AWARD_WINNERS } from '@/lib/awards/winners'
 import type { AwardId } from '@/lib/awards/types'
 import { LIVE_ROWS, bioOf, nameOf, playerOf, rowsOf } from '@/lib/history/store'
-import { LEAGUE_ROWS, raceChances, type LeagueRow } from '@/lib/league/store'
+import { sayChance as sayAward } from '@/lib/awards/live'
+import { LEAGUE_ROWS, race as awardRace, type LeagueRow } from '@/lib/league/store'
 import { finishedGames, STORED } from '@/lib/live/feed'
 import { countsForSeason } from '@/lib/feeds/balldontlie.mjs'
 import { franchiseAbbr } from '@/lib/media'
@@ -109,7 +110,7 @@ const RACES: [AwardId, string][] = [['mvp', 'MVP'], ['dpoy', 'Defensive Player o
 export const LADDER = (() => { const days = (Date.parse(NOW.through) - Date.parse(ladderJson.date)) / 864e5; return days <= 21 ? ladderJson : null })()
 const endOf = NOW.season, seasonsEnd = (y: number) => Date.parse(`${y}-04-15`), ageAt = (id: string, y: number) => { const b = bioOf(id)?.born; return b ? (seasonsEnd(y) - Date.parse(b)) / 31_557_600_000 : null }
 
-function contender(a: AwardId, r: LeagueRow, share: number): Contender & { hook: string } {
+function contender(a: AwardId, r: LeagueRow, said: string): Contender & { hook: string } {
   const id = String(r.nbaId), name = r.name, wins = (AWARD_WINNERS[a] ?? []).filter((w) => w.id === id), label = RACES.find((x) => x[0] === a)![1], facts: string[] = []
   const votes = AWARD_VOTES.filter((v) => v.award === a).flatMap((v) => { const c = v.candidates.find((x) => x.id === r.id); return c ? [{ season: v.season, rank: Number.parseInt(String(c.rank).replace(/\D/g, '')) }] : [] }).filter((v) => Number.isFinite(v.rank)).sort((x, y) => (x.season < y.season ? -1 : 1))
   let hook = `win ${label}`
@@ -125,22 +126,22 @@ function contender(a: AwardId, r: LeagueRow, share: number): Contender & { hook:
     else if (oldest < 5) facts.push(`He would be ${Math.floor(age)} when the season ends, one of the five oldest first-time winners.`)
   }
   const left = gamesLeft(franchiseAbbr(r.team) ?? r.team), spare = left - (65 - r.g), f = (n: number) => n.toFixed(1)
-  const games = a === 'roy' ? `${r.g} games so far. Rookies have no 65-game minimum.` : r.g >= 65 ? 'Has reached 65 games.' : spare < 0 ? `Cannot reach 65 games any more (${r.g} played, ${left} left).` : `${r.g} games so far. He can miss ${spare} more and still reach 65.`
+  const games = a === 'roy' || a === 'smoy' ? `${r.g} games so far. This award has no 65-game minimum.` : r.g >= 65 ? 'Has reached 65 games.' : spare < 0 ? `Cannot reach 65 games any more (${r.g} played, ${left} left).` : `${r.g} games so far. He can miss ${spare} more and still reach 65.`
   const line: [string, string][] = [[f(r.pts), 'points'], [f(r.trb), 'rebounds'], ...(a === 'dpoy' ? [] : [[f(r.ast), 'assists'] as [string, string]])]
   if (a === 'dpoy' || r.blk >= 2) line.push([f(r.blk), 'blocks']); if (a === 'dpoy' || r.stl >= 2) line.push([f(r.stl), 'steals'])
   const at = a === 'mvp' && LADDER ? LADDER.order.indexOf(name) : -1
-  return { id, name, team: franchiseAbbr(r.team) ?? r.team, line, ladder: at < 0 ? null : at + 1, model: share < 100 ? 'under 1%' : `${Math.round(share / 100)}%`, case: facts, games: r.injury ? `${games} ${hurt(r.injury)}.` : games, hook }
+  return { id, name, team: franchiseAbbr(r.team) ?? r.team, line, ladder: at < 0 ? null : at + 1, model: said, case: facts, games: r.injury ? `${games} ${hurt(r.injury)}.` : games, hook }
 }
 let awards: AwardRace[] | null = null
 export function awardRaces(): AwardRace[] {
   if (awards) return awards
   const rows = new Map(LEAGUE_ROWS.map((r) => [r.id, r]))
   awards = RACES.flatMap(([a, name]) => {
-    const c = raceChances(a); if (!c || finishedGames < 100) return []
-    const model = [...c.shares].filter(([i]) => rows.get(i)?.nbaId).sort((x, y) => y[1] - x[1])
+    const c = awardRace(a, 40).filter((x) => x.player.nbaId); if (!c.length || finishedGames < 100) return []
+    const told = new Map(c.map((x) => [x.id, x.chance === null ? `No. ${x.rank}` : sayAward(x).toLowerCase()]))
     const said = a === 'mvp' && LADDER ? LADDER.order.slice(0, 4).flatMap((n) => { const r = LEAGUE_ROWS.find((x) => x.name === n && x.nbaId); return r ? [r.id] : [] }) : []
-    const ids = [...said, ...model.map((x) => x[0]).filter((i) => !said.includes(i))].slice(0, a === 'mvp' ? 5 : 4)
-    const l = ids.map((i) => contender(a, rows.get(i)!, c.shares.get(i) ?? 0)); if (l.length < 2) return []
+    const ids = [...said, ...c.map((x) => x.id).filter((i) => !said.includes(i))].slice(0, a === 'mvp' ? 5 : 4)
+    const l = ids.map((i) => contender(a, rows.get(i)!, told.get(i) ?? 'under 1%')); if (l.length < 2) return []
     // The one who would make a story first, then the favourite.
     const [x, y] = l[1].hook.startsWith('finally') ? [l[1], l[0]] : [l[0], l[1]]
     const question = x.hook === y.hook ? `Who will ${x.hook}: ${x.name} or ${y.name}?` : `Will ${x.name} ${x.hook}, or will ${y.name} ${x.hook.endsWith(name) && y.hook.startsWith('win') ? y.hook.replace(` ${name}`, '') : y.hook}?`

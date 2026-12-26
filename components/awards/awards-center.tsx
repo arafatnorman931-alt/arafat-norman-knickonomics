@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { DataStamp } from '@/components/data/data-stamp'
-import { AwardRaces } from '@/components/league/award-races'
 import { CommunityPolls } from '@/components/awards/community-poll'
 import { AwardWinners } from '@/components/awards/winners'
 import { RankingBadge } from '@/components/awards/ranking-badge'
@@ -44,7 +43,7 @@ export function AwardsCenter() {
         <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           {(['official', 'expert', 'analytical', 'community'] as const).map((k) => (
             <li key={k} className="flex items-start gap-2"><RankingBadge kind={k} /><span className="text-slate-300">{
-              { official: 'What the NBA’s voting panel actually decided.', expert: 'Named outlets’ predictions (not yet connected).', analytical: 'The ABO player model, calculated from statistics.', community: 'Visitors’ votes, one per signed-in person.' }[k]
+              { official: 'What the NBA’s voting panel actually decided.', expert: 'A named outlet’s ranking, such as NBA.com’s MVP ladder.', analytical: 'ABO’s award races, calculated from statistics.', community: 'Visitors’ votes, one per signed-in person.' }[k]
             }</span></li>
           ))}
         </ul>
@@ -52,20 +51,12 @@ export function AwardsCenter() {
 
       <DataStamp ids={['awards', 'award-winners', 'award-votes', 'community']} />
 
-      <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6" aria-labelledby="race-h">
-        <h2 id="race-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>2026–27 races</h2>
-        <div className="mt-3"><AwardRaces /></div>
-        <h3 className="mt-6 font-semibold">Other rankings, kept separate</h3>
-        <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
-          <div className="rounded-xl border border-white/10 p-3"><RankingBadge kind="official" /><p className="mt-2 text-slate-300">Official voting happens after the regular season; results appear here when published.</p></div>
-          <div className="rounded-xl border border-white/10 p-3"><RankingBadge kind="expert" /><p className="mt-2 text-slate-300">Not connected yet: needs a permitted expert-ladder source with weekly snapshots.</p></div>
-        </div>
-        <div className="mt-5">
-          <h3 className="mb-2 font-semibold">Fan vote</h3>
-          <CommunityPolls />
-        </div>
+      <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6" aria-labelledby="fan-h">
+        <h2 id="fan-h" className="mb-3 text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>Fan vote</h2>
+        <CommunityPolls />
       </section>
 
+      <div id="winners" className="scroll-mt-24" />
       <AwardWinners votesFor={(a, s) => (seasonsLoaded(a).includes(s) ? () => { setAward(a); setSeason(s); document.getElementById('votes')?.scrollIntoView({ behavior: 'smooth' }) } : null)} />
 
       <section id="votes" className="scroll-mt-24 rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6" aria-labelledby="hist-h">

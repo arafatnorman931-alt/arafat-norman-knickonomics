@@ -56,6 +56,13 @@ jobs:
           set -o pipefail
           node --max-old-space-size=4096 --import ./scripts/lib/register.mjs scripts/build-records.mjs | tee -a "$GITHUB_STEP_SUMMARY" || { git checkout -- data/records; exit 1; }
 
+      # Every award race again, from the same box scores. A failure keeps yesterday's races.
+      - name: Recalculate the award races
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node --import ./scripts/lib/register.mjs scripts/build-awards.mjs | tee -a "$GITHUB_STEP_SUMMARY" || { git checkout -- data/awards; exit 1; }
+
       - name: Rebuild the pages that use the numbers, then test
         run: |
           if git diff --quiet; then echo "Nothing new."; exit 0; fi

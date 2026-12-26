@@ -1,6 +1,5 @@
 import { ESTIMATE } from '@/lib/ratings/store'
-import calibration from '@/data/awards/calibration.json'
-import awardContext from '@/data/awards/context.json'
+import awardModel from '@/data/awards/model.json'
 import REPORT from '@/data/careers/archive-report.json'
 import type { Metadata } from 'next'
 import { DataBadge, SourceLink } from '@/components/data-badge'
@@ -54,8 +53,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   )
 }
 
-const MORE = awardContext.races
-const CAL = calibration.races
+const AW = awardModel.awards
 
 export default function MethodologyPage() {
   return (
@@ -246,20 +244,18 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section id="award-races" title="Award races and the ABO player model">
-        <p>Every score is a league percentile from 0 to 100 among qualified players: at least 40% of the most games anyone has played, and 15 minutes a game. Counting stats blend per-game and per-36-minute rates.</p>
+      <Section id="award-races" title="Award races">
+        <p><strong>Two separate things.</strong> ABO Player of the Year is ABO’s own award. Its formula was set by ABO (overall impact 30%, production 25%, efficiency 20%, two-way play 15%, availability and consistency 10%) and is never adjusted to match a vote. The NBA award races predict what voters will decide.</p>
+        <p className="mt-2"><strong>From statistics to a score.</strong> Every number is compared with regular rotation players (18 or more minutes a game, 40% of team games) and turned into standard deviations above or below their average, limited to 4. Statistics that say nearly the same thing share one part, so they are not counted several times: box plus-minus, VORP, win shares and PER are averaged into one impact index, with the on/off difference as 15% of it. Rates are mixed with 400 minutes of average play, and on/off with 1,000, so a small sample cannot lead. The score shown is 50 plus 15 for each standard deviation.</p>
+        <p className="mt-2"><strong>Learning and testing.</strong> Each formula began with weights ABO chose. They were adjusted on 2006–07 to 2017–18 with a choice model: the chance voters pick a player rises with his score. For MVP and Rookie of the Year it learned from full vote counts, for the others from winners and selections. No weight may go below zero, and the fit is pulled toward the starting weights. The adjusted weights were kept only when they predicted left-out seasons from those same years better. 2018–19 to 2025–26 were used only to judge the result.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Offense: scoring 30%, true shooting 20%, playmaking 15%, ball security 5%, offensive BPM 30%.</li>
-          <li>Defense: defensive BPM 50%, steals 15%, blocks 10%, defensive rebounds 10%, defensive win shares per minute 15%.</li>
-          <li>Two-Way: offense 60%, defense 40%. Best Player: BPM 55%, Two-Way 35%, minutes 10%.</li>
-          <li>Most Valuable: Best Player 50%, VORP 30%, games played 20%.</li>
+          {([['mvp', 'MVP'], ['dpoy', 'Defensive Player'], ['roy', 'Rookie'], ['smoy', 'Sixth Man'], ['mip', 'Most Improved'], ['coy', 'Coach']] as const).map(([k, n]) => <li key={k}>{n}: the favorite won {AW[k].after.test.first} of {AW[k].after.test.seasons} unseen seasons, and the winner was in the top three {AW[k].after.test.three} times. The starting weights got {AW[k].before.test.first}.</li>)}
+          {([['all-nba', 'All-NBA'], ['all-defensive', 'All-Defensive'], ['all-rookie', 'All-Rookie']] as const).map(([k, n]) => <li key={k}>{n}: named {AW[k].after.test.hits} of {AW[k].after.test.of} players on unseen seasons. The starting weights named {AW[k].before.test.hits}.</li>)}
         </ul>
-        <p className="mt-2">MVP and All-NBA sort by Most Valuable; Defensive Player and All-Defensive by Defense; Rookie, All-Rookie and Sixth Man by Best Player. The 65-game check assumes a team has played as many games as its most-used player. These are projections, never votes.</p>
-        <p className="mt-2">Win estimates split 100% across every eligible player. Each player’s weight is e raised to (steepness × his weighted score, before it becomes a percentile). The weights are divided by their total and rounded so they add up to exactly 100.00%.</p>
-        <p className="mt-2">Steepness decides how far the favorite stands out. ABO chose the values that best fit the real winners: MVP {CAL.mvp.steepness}, Rookie {CAL.roy.steepness}, Defensive Player {CAL.dpoy.steepness}. In that test the favorite won {CAL.mvp.favoriteWon} of {CAL.mvp.seasons} MVPs, {CAL.roy.favoriteWon} of {CAL.roy.seasons} Rookie awards and {CAL.dpoy.favoriteWon} of {CAL.dpoy.seasons} Defensive Player awards.</p>
-        <p className="mt-2">Limits: the archive has no BPM, VORP or defensive win shares, so PER above 15 stands in and defense is judged on steals, blocks and rebounds alone. The test covers full seasons, so early-season estimates are less certain than they look. Sixth Man cannot be tested and borrows the Rookie value. Team record is not used.</p>
-        <p className="mt-2"><strong>Most Improved.</strong> Production a game is points + 1.2 × rebounds + 1.5 × assists + 2 × steals and blocks, minus turnovers, 0.7 × missed shots and 0.4 × missed free throws. The score is half the rise over last season, half the rise over his best season before, plus 10% of his current level; second-year players lose 2 points. On {MORE.mip.seasons} past seasons the favorite won {MORE.mip.favoriteWon} and the winner was in the top five {MORE.mip.topFive} times.</p>
-        <p className="mt-2"><strong>Coach of the Year.</strong> A team’s expected winning percentage is .500 plus 64% of its distance from .500 last season, which is how far teams have drifted back since 1980. The score is the gap above that, plus 30% of the current percentage. On {MORE.coy.seasons} past seasons the favorite won {MORE.coy.favoriteWon} and the winner was in the top five {MORE.coy.topFive} times.</p>
+        <p className="mt-2"><strong>Chances.</strong> For each of the last 20 seasons ABO rebuilt the standings with 20%, 35%, 50%, 65%, 80% and all of the season played, and predicted the winner with a formula that had not seen that season. A percentage is shown only if, at the nearest of those points, it beat an even guess and favorites won about as often as they should. A small share is always kept for surprises, and no chance is shown above the highest one the tests produced; it then reads “over”. Clutch Player has been given four times, which is too few, so it shows none.</p>
+        <p className="mt-2"><strong>Eligibility.</strong> MVP, Defensive Player, Most Improved, All-NBA and All-Defensive need 65 games of 20 minutes or more, of which two may be 15 to 19 minutes. The NBA Cup final does not count. A player who can no longer reach 65 is taken off the list. The league can still clear a player after a season-ending injury at 62 games or in extraordinary circumstances, and ABO does not try to predict that. Sixth Man needs more games off the bench than started. Rookie, All-Rookie, Sixth Man, Clutch Player and Coach have no 65-game rule.</p>
+        <p className="mt-2"><strong>Movement.</strong> Past days are worked out again from the box scores up to that day, so every point on a chart uses today’s formula.</p>
+        <p className="mt-2"><strong>Limits.</strong> Most of the tested seasons had no 65-game rule, so a favorite’s chance can be a little high while an injury could still rule him out. Box scores miss much of defense, such as who guarded whom. Win shares and box plus-minus are ABO’s calculations from the published methods and can differ slightly from Basketball-Reference. Estimated plus-minus (EPM) is another site’s own number and is not used. On/off is not available for players who changed teams. The voter-sentiment part of the MVP score, 5%, is the NBA.com ladder; past ladders are not on file, so that part could not be tested, and it is dropped when the ladder is more than 21 days old. All-NBA and All-Defensive teams were picked by position before 2023–24, which ABO ignores.</p>
       </Section>
 
       <Section id="salary-value" title="Player Salary and Team Salary estimates">

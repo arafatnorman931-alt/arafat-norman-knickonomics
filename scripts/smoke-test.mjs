@@ -26,7 +26,7 @@ const PAGES = [
   { path: '/stats', text: 'NBA stats center' },
   { path: '/analytics-lab', text: 'NBA Analytics Lab' },
   { path: '/nba-model', text: 'NBA Player Model' },
-  { path: '/awards', text: 'NBA award voting' },
+  { path: '/awards', text: 'ABO Player of the Year' },
   { path: '/finances', text: null },
   { path: '/player-salary', text: 'Player Salary' },
   { path: '/team-salary', text: 'Team Salary' },
@@ -282,22 +282,19 @@ try {
       await page.close()
     }
     if (!process.env.HARNESS) {
-      // The Awards page and the NBA Player Model must rank the same players in the same order.
-      const page = await ctx.newPage()
-      await page.goto(BASE + '/nba-model/index.html', { waitUntil: 'networkidle' })
-      const model = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#awards .aw')].map((a) => [a.querySelector('h3').textContent, [...a.querySelectorAll('li')].map((li) => li.children[1].firstChild.textContent + ' ' + li.querySelector('b').textContent)])))
+      const page = await ctx.newPage(), bad = (m) => fail(`Award races (${vp.name}): ${m}`)
       await page.goto(BASE + '/awards', { waitUntil: 'networkidle' })
-      for (const [id, name] of [['mvp', 'Most Valuable Player'], ['dpoy', 'Defensive Player of the Year'], ['roy', 'Rookie of the Year'], ['smoy', 'Sixth Man of the Year']]) {
-        await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
-        const mine = await page.evaluate(() => [...document.querySelectorAll('[aria-labelledby="race-h"] ol > li')].map((li) => li.querySelector('p.font-semibold').textContent + ' ' + li.querySelector('p.text-xl').textContent))
-        const parts = await page.locator('[data-testid="chance-total"] dd').allTextContents()
-        if (parts[2] !== '100.00%') fail(`${name} (${vp.name}): win estimates total ${parts[2]}`)
-        if (!mine.length || JSON.stringify(mine) !== JSON.stringify(model[name])) fail(`${name} (${vp.name}): Awards page and NBA Model disagree: ${JSON.stringify(mine)} vs ${JSON.stringify(model[name])}`)
+      if (await page.locator('[data-race]').count() !== 10) bad('ten NBA races expected')
+      for (const id of ['apoy', 'mvp', 'dpoy', 'roy', 'smoy', 'mip', 'clutch', 'coy', 'all-nba', 'all-defensive', 'all-rookie']) {
+        const res = await page.goto(`${BASE}/awards/${id}`, { waitUntil: 'load' }), n = await page.locator('[data-candidate]').count()
+        if (res.status() !== 200 || n < 10) bad(`${id}: ${res.status()}, ${n} candidates`)
+        if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) bad(`${id} is too wide`)
       }
-      for (const id of ['all-nba', 'all-defensive', 'all-rookie', 'mip', 'coy']) {
-        await page.locator('[aria-labelledby="race-h"] select').first().selectOption(id)
-        if (id === 'mip' || id === 'coy') { const shares = await page.locator('[aria-labelledby="race-h"] ol > li [data-share]').count(), total = await page.locator('[data-testid="chance-total"] dd').allTextContents(); if (shares !== 10 || total[2] !== '100.00%') fail(`${id} race (${vp.name}): ${shares} rows, total ${total[2]}`) }
-      }
+      await page.goto(`${BASE}/awards/mvp`, { waitUntil: 'networkidle' })
+      await page.getByLabel('Against').selectOption('4')
+      await page.locator('[data-candidate] a:has-text("Full case")').first().click(); await page.waitForURL(/\/awards\/mvp\/\d+/)
+      for (const h of ['Strengths', 'Weaknesses', 'Where the score comes from', 'Season statistics']) if (!(await page.getByRole('heading', { name: h }).isVisible())) bad(`case page has no ${h}`)
+      if ((await page.goto(`${BASE}/awards/nonsense`)).status() !== 404) bad('an unknown award should be missing')
       await page.goto(BASE + '/stats', { waitUntil: 'networkidle' })
       for (const label of ['Rebounds', 'FG%', 'Box plus/minus', 'Points']) {
         await page.getByLabel('Statistic').selectOption({ label })

@@ -282,13 +282,32 @@ test('leaderboards: qualified by default, missing stays out, totals only when ex
   for (const c of cats.CATEGORIES) for (const { row, value } of cats.leaderboard(c, store.LEAGUE_ROWS)) ok(Number.isFinite(value) && cats.isQualified(c, row, G), `${c.key}: ${row.name}`)
   if (totalsFile.players.every((p) => p.trb === undefined)) eq(cats.leaderboard(cats.categoryOf('trb'), store.LEAGUE_ROWS, { mode: 'totals' }).length, 0)
 })
-test('award races follow their pools; team races hold 15, 10 and up to 10', () => {
-  for (const id of ['mvp', 'dpoy', 'roy', 'smoy']) { const r = store.race(id); ok(r.length > 0 && r.every((x, i) => i === 0 || r[i - 1].score >= x.score) && r.every((x) => pmodel.RACE_RULES[id].test(x.player, store.LEAGUE_GAMES)), id) }
-  eq([store.race('all-nba').length, store.race('all-defensive').length, store.race('mip').length], [15, 10, 0])
-  ok(store.race('all-rookie').every((r) => r.player.rookie), 'non-rookie in All-Rookie')
+const AL = await import('../lib/awards/live.ts'), AC = await import('../lib/awards/cases.ts'), AM = await import('../lib/awards/model.mjs'), AF = await import('../lib/awards/features.mjs')
+test('award races: ranked, complete, eligible, and every sentence is finished', () => {
+  for (const { id } of AL.RACES) {
+    const r = AC.raceOf(id), l = r.list, sum = Object.values(r.weights).reduce((a, b) => a + b, 0)
+    ok(l.length >= 10 && l.every((c, i) => c.rank === i + 1 && (!i || l[i - 1].score >= c.score)), id); ok(Math.abs(sum - 1) < 0.01, `${id} weights ${sum}`); eq(new Set(l.map((c) => c.key)).size, l.length)
+    for (const c of l) {
+      const k = AC.caseOf(id, c), e = AC.eligibility(id, c); if (/undefined|NaN|null|\[object/.test(JSON.stringify([k, e, c.name]))) throw new Error(`${id} ${c.name}: ${JSON.stringify(k)}`)
+      ok(c.chance === null || (c.chance >= 0 && c.chance <= 1)); if (AC.formula(id).rule65) ok(c.rule.status !== 'out', `${c.name} cannot reach 65`); if (id === 'smoy') ok(c.stats.gs < c.stats.g / 2, c.name)
+      ok(Math.abs(AM.display(AM.scoreOf(c.parts, r.weights)) - c.score) < 0.4, `${id} ${c.name}: the parts do not make the score`)
+    }
+    if (l[0].chance !== null && !AC.formula(id).picks) ok(l.reduce((a, c) => a + c.chance, 0) <= 1.01, `${id} chances`)
+    eq(AL.raceList(id).slice(0, 10).map((x) => x.key), l.slice(0, 10).map((c) => c.key), `${id}: the short list agrees`)
+  }
+  eq([AC.raceOf('all-nba').list.length, AC.raceOf('all-defensive').list.length, AC.raceOf('all-rookie').list.length], [15, 10, 10]); ok(store.race('roy').every((r) => r.player.rookie)); eq(AC.raceOf('clutch').list[0].chance, null)
+})
+test('award model: the owner\'s weights, honest seasons, and percentages only where the tests allow them', () => {
+  const m = AC.MODEL; eq(m.awards.apoy.weights, { impact: 0.3, production: 0.25, efficiency: 0.2, twoway: 0.15, available: 0.1 }); eq([m.train, m.test], [[2007, 2018], [2019, 2026]]); eq(AM.FORMULAS.mvp.start, { production: 25, impact: 25, team: 20, efficiency: 15, available: 10, sentiment: 5 })
+  for (const [id, a] of Object.entries(m.awards)) if (a.chance) { eq(a.results.length, 20, id); ok(Object.values(a.weights).every((w) => w >= 0)); const r = AC.raceOf(id); if (r.chances) ok(a.chance[r.stage].ok, `${id} shows chances that failed their test`) }
+  ok(m.awards.mvp.after.train.first + m.awards.mvp.after.test.first >= 13 && m.awards.dpoy.after.test.three >= 5)
+})
+test('award rules: 65 games, small samples, and doubt', () => {
+  const p = (full, near, teamG) => AM.rule65({ full, near, teamG }); eq([p(20, 5, 30).have, p(20, 5, 30).most, p(20, 5, 30).status], [22, 74, 'track']); eq([p(10, 0, 30).status, p(65, 0, 70).status, p(15, 0, 30).status], ['out', 'met', 'risk'])
+  const c = AM.chancesOf([3, 1, 0], 2, 0.1); ok(Math.abs(c.reduce((a, b) => a + b, 0) - 1) < 1e-9 && c[0] < 0.95 && c[2] > 0.03); eq(AM.scoreOf({ a: 1 }, { a: 0.5, b: 0.5 }), 1)
+  ok(Math.abs(AF.gameScore({ pts: 20, fg: 8, fga: 15, ft: 3, fta: 4, orb: 1, drb: 6, stl: 1, ast: 5, blk: 1, pf: 2, tov: 3 }) - 16.2) < 0.01)
 })
 const { AWARD_WINNERS, mostWins, seasonOf } = await import('../lib/awards/winners.ts')
-const { calibration: recalibrate } = await import('./lib/backtest.mjs')
 test('award winners: every season present, once, and in step with the source file', () => {
   execFileSync(process.execPath, ['--import', './scripts/lib/register.mjs', 'scripts/build-award-winners.mjs', '--check'], { stdio: 'pipe' })
   const first = { mvp: 1956, dpoy: 1983, roy: 1953, smoy: 1983, mip: 1986, clutch: 2023, coy: 1963, fmvp: 1969, 'all-nba': 1947, 'all-defensive': 1969, 'all-rookie': 1963 }
@@ -307,14 +326,7 @@ test('award winners agree with every loaded ballot and with known career totals'
   const lead = (a) => { const t = mostWins(AWARD_WINNERS[a])[0]; return [t.name, t.count] }
   eq([lead('mvp'), lead('fmvp'), lead('all-nba'), lead('all-defensive')], [['Kareem Abdul-Jabbar', 6], ['Michael Jordan', 6], ['LeBron James', 21], ['Tim Duncan', 15]])
 })
-const more = await import('../lib/league/more-races.mjs'), { records: payRecords } = await import('../lib/salary-records.ts'), { TWO_WAY } = await import('../lib/salary/two-way.ts'), { ATTENDANCE } = await import('../lib/attendance.ts')
-test('most improved and coach races: tested on past winners, and a bigger rise ranks higher', () => {
-  const ctx = JSON.parse(readFileSync(resolve(ROOT, 'data/awards/context.json'), 'utf8')), coaches = JSON.parse(readFileSync(resolve(ROOT, 'data/league/coaches.json'), 'utf8'))
-  eq([ctx.races.mip.seasons, ctx.races.coy.seasons, Object.keys(ctx.teams).length, Object.keys(coaches.coaches).length], [41, 47, 30, 30])
-  ok(ctx.races.mip.topFive >= 25 && ctx.races.coy.topFive >= 38, 'track record')
-  ok(more.mipScore(30, 20, 20, false) > more.mipScore(30, 28, 28, false) && more.mipScore(30, 20, 20, true) < more.mipScore(30, 20, 20, false), 'bigger rise ranks higher, second year counts less')
-  ok(more.coyScore(0.7, 0.3) > more.coyScore(0.7, 0.7), 'beating expectations ranks higher')
-})
+const { records: payRecords } = await import('../lib/salary-records.ts'), { TWO_WAY } = await import('../lib/salary/two-way.ts'), { ATTENDANCE } = await import('../lib/attendance.ts')
 const Rt = await import('../lib/ratings/store.ts'), { VIEWS } = await import('../lib/ratings/views.ts'), HS = await import('../lib/history/store.ts')
 test('net rating: published team and player seasons, and offense minus defense everywhere', () => {
   const near = (a, b, d, m) => ok(Math.abs(a - b) <= d, `${m}: ${a} against ${b}`), team = (t, y) => Rt.teamRates(Rt.TEAM_ROWS.find((r) => r.team === t && r.end === y && !r.phase))
@@ -358,8 +370,6 @@ test('playoff lines belong to someone who was on that team that season', () => {
   const jackson = HS.ROWS.find((r) => r.id === '1536' && r.end === 2003 && r.phase === 1); eq([jackson.g, jackson.pts, jackson.team], [24, 307, 'SAS'])
   eq(HS.ROWS.filter((r) => r.id === '78249' && r.end > 1960).length, 0)
 })
-const extra = await import('../lib/league/extra-races.ts')
-test('clutch race: shares total 100% and follow close-game points', () => { const l = extra.clutchRace(); ok(l.length > 40); eq(l.reduce((t, x) => t + x.share, 0), 10000); ok(l.every((x, i) => !i || x.pts <= l[i - 1].pts)) })
 const { DUMP_ROWS } = await import('../lib/dumps/data.ts')
 test('salary dumps: real players on the right teams, sourced, with sensible money', () => {
   eq(new Set(DUMP_ROWS.map((d) => d.slug)).size, DUMP_ROWS.length)
@@ -379,19 +389,6 @@ test('salary histories: known seasons, one two-way amount, and no invented clubs
 test('attendance: averages match the published 2024–25 table for all 30 teams', () => {
   const att = JSON.parse(readFileSync(resolve(ROOT, 'data/history/attendance.json'), 'utf8')).teams
   for (const [t, r] of Object.entries(ATTENDANCE)) { const [n, total] = att[t]['2025'], avg = total / n; ok(Math.abs(avg - r[4]) / r[4] < 0.03, `${t}: ${avg} against ${r[4]}`) }
-})
-test('race estimates cover the whole pool, total 100.00% and follow the model order', () => {
-  for (const id of ['mvp', 'dpoy', 'roy', 'smoy']) {
-    const c = store.raceChances(id)
-    eq([...c.shares.values()].reduce((a, b) => a + b, 0), 10000, id)
-    eq(c.pool, store.SCORED.filter((p) => pmodel.RACE_RULES[id].test(p, store.LEAGUE_GAMES)).length, id)
-    const top = store.race(id).map((r) => c.shares.get(r.id))
-    ok(top.every((v, i) => v !== undefined && (i === 0 || top[i - 1] >= v - 5)), `${id} order: ${top}`)
-  }
-  eq([store.raceChances('all-nba'), store.raceChances('coy')], [null, null])
-})
-test('the stored track record is what the formulas really score on past seasons', () => {
-  eq(JSON.parse(JSON.stringify(recalibrate())), JSON.parse(readFileSync(new URL('../data/awards/calibration.json', import.meta.url), 'utf8')))
 })
 const con = await import('../lib/contracts.ts')
 const pay = await import('../lib/team-payroll.ts')

@@ -60,7 +60,7 @@ nav a[aria-current=page]{color:#fff;border-color:var(--hot)}
    </div>
   </div>
   <nav id="tabs">
-   <a href="#rankings">Rankings</a><a href="#awards">Award races</a><a href="#compare">Head-to-head</a><a href="#teams">Teams</a><a href="#salaries">Salaries</a><a href="#injured">Injured</a><a href="#trade">Trade machine</a><a href="#block">Trade block</a><a href="#data">Data &amp; weights</a>
+   <a href="#rankings">Rankings</a><a href="#awards">Award leaders</a><a href="#compare">Head-to-head</a><a href="#teams">Teams</a><a href="#salaries">Salaries</a><a href="#injured">Injured</a><a href="#trade">Trade machine</a><a href="#block">Trade block</a><a href="#data">Data &amp; weights</a>
   </nav>
  </div>
 </header>
@@ -116,7 +116,8 @@ td.l,th.l{text-align:left}
 .aw .bar i{display:block;height:100%;background:var(--hot);border-radius:2px}
 </style>
 <section class="view" id="v-awards">
- <h2>Award races</h2>
+ <h2>Award leaders in this model</h2>
+ <p class="muted">These rank players by this page’s own scores. ABO Player of the Year and the tested NBA award predictions are on the <a href="/awards" target="_top">Awards page</a>.</p>
  <p class="muted">Top 10 in each race, from the model's scores and the eligibility rules on the Data tab.</p>
  <div class="awards" id="awards"></div>
 </section>
@@ -488,10 +489,10 @@ let rankRows=[];
 function renderAwards(){
  const ps=D.players,mg=D.maxG;
  const races=[
-  ['Most Valuable Player','Most Valuable score · 65%+ of games',ps.filter(p=>p.g>=0.65*mg&&p.mp>=20),'mv'],
-  ['Defensive Player of the Year','Defense score · 60%+ of games, 20+ MPG',ps.filter(p=>p.g>=0.6*mg&&p.mp>=20),'def'],
-  ['Rookie of the Year','Best Player score · rookies with 30%+ of games',ps.filter(p=>p.isRook&&p.g>=0.3*mg),'best'],
-  ['Sixth Man of the Year','Best Player score · started under half their games, 50%+ of games',ps.filter(p=>p.g>=0.5*mg&&Number.isFinite(p.gs)&&p.gs/p.g<0.5),'best']];
+  ['Highest Most Valuable scores','Most Valuable score · 65%+ of games',ps.filter(p=>p.g>=0.65*mg&&p.mp>=20),'mv'],
+  ['Highest Defense scores','Defense score · 60%+ of games, 20+ MPG',ps.filter(p=>p.g>=0.6*mg&&p.mp>=20),'def'],
+  ['Best rookies by this model','Best Player score · rookies with 30%+ of games',ps.filter(p=>p.isRook&&p.g>=0.3*mg),'best'],
+  ['Best bench players by this model','Best Player score · started under half their games, 50%+ of games',ps.filter(p=>p.g>=0.5*mg&&Number.isFinite(p.gs)&&p.gs/p.g<0.5),'best']];
  $('awards').innerHTML=races.map(([t,sub,pool,k])=>{const l=[...pool].sort((a,b)=>b[k]-a[k]).slice(0,10);
   return `<div class="aw"><h3>${t}</h3><p>${sub}</p>${l.length?`<ol>${l.map((p,i)=>`<li><span>${i+1}</span><span>${esc(p.name)}<em>${esc(p.team)}</em></span><b>${r1(p[k])}</b><div class="bar"><i style="width:${p[k]}%"></i></div></li>`).join('')}</ol>`:'<p>No eligible players yet. For rookies, list their names on the Data tab.</p>'}</div>`}).join('');
 }
