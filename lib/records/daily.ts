@@ -1,7 +1,7 @@
 // Server-only: "History Being Made" for one day. Each day replaces the last.
 // Order: feats the NBA's own channel announced that day, feats ABO's box scores found for that day, then that day's finished games.
 import { nick, pair, recap } from '@/lib/holiday/games'
-import { HOLIDAYS } from '@/lib/holiday/holidays'
+import { STORIES } from '@/lib/holiday/holidays'
 import { LAST, LIVE_ROWS, nameOf } from '@/lib/history/store'
 import type { LiveGame } from '@/lib/live/nba'
 import { franchiseAbbr } from '@/lib/media'
@@ -37,7 +37,7 @@ function official(id: string, name: string, list: MediaItem[], date: string, gam
   // The title that says it most plainly leads; the rest are listed.
   const l = [...list].sort((a, b) => Number(/makes? .*history/i.test(b.title)) - Number(/makes? .*history/i.test(a.title)) || (a.at < b.at ? 1 : -1)), top = l[0]
   const team = teamOf(id), g = games.find((x) => [x.home.tricode, x.away.tricode].includes(code(team))), last = name.split(' ').at(-1)!
-  const note = g && HOLIDAYS.find((h) => h.day === date)?.games[pair(g)]?.after, said = note?.title.includes(last) ? note.lines : note?.lines.filter((x) => x.includes(last)) ?? []
+  const note = g && STORIES[date]?.[pair(g)], said = note?.title.includes(last) ? note.lines : note?.lines.filter((x) => x.includes(last)) ?? []
   const others = l.slice(1).map((x) => calm(x.title)).filter((x, i, a) => a.indexOf(x) === i)
   const more = others.length ? [`Also from the NBA that day: ${others.join('. ')}.`] : []
   const lines = [...(said.length ? said : g && g.status === 'final' ? [recap(g)!] : []), ...more].filter(Boolean)
@@ -48,7 +48,7 @@ function official(id: string, name: string, list: MediaItem[], date: string, gam
   }
 }
 function gameStory(g: LiveGame, date: string, items: MediaItem[]): Story {
-  const [w, l] = g.home.score! > g.away.score! ? [g.home, g.away] : [g.away, g.home], note = HOLIDAYS.find((h) => h.day === date)?.games[pair(g)]?.after, list = reels(items), key = { date, away: nick(g.away), home: nick(g.home) }, r = reelFor(list, key), x = reelFor(list, key, true)
+  const [w, l] = g.home.score! > g.away.score! ? [g.home, g.away] : [g.away, g.home], note = STORIES[date]?.[pair(g)], list = reels(items), key = { date, away: nick(g.away), home: nick(g.home) }, r = reelFor(list, key), x = reelFor(list, key, true)
   return {
     key: `game_${g.gameId}`, id: '', name: w.name, team: w.tricode, date, kicker: 'Final', headline: note?.title ?? `${nick(w)} beat the ${nick(l)}, ${w.score}–${l.score}`, text: note?.lines[0] ?? recap(g)!, why: note?.lines.slice(1) ?? [],
     stats: [{ label: 'Final score', value: `${w.score}–${l.score}`, note: `${nick(w)} over ${nick(l)}` }, { label: 'Winning margin', value: String(w.score! - l.score!), note: '' }], table: null, before: null, with: null,

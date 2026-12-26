@@ -1536,10 +1536,11 @@ test('votes: only open questions, real answers and random voter numbers are acce
 const HD = await import('../lib/holiday/holidays.ts'), HG = await import('../lib/holiday/games.ts')
 test('holiday home page: each one starts and ends by itself, and lead, recap and score updates hold', () => {
   const on = (d) => HD.holidayOn(d)?.key ?? null
-  eq(['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-31', '2027-01-01', '2027-01-02'].map(on), [null, 'christmas', 'christmas', 'new-year', 'new-year', 'new-year', null])
-  eq(HD.holidayFor('2026-12-25', 'new-year').key, 'new-year'); eq(HD.holidayFor('2027-03-01', 'x'), null)
+  eq(['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-31', '2027-01-01', '2027-01-02'].map(on), [null, null, null, 'new-year', 'new-year', 'new-year', null])
+  eq(HD.holidayFor('2026-12-25', 'new-year').key, 'new-year'); eq(HD.holidayFor('2027-03-01', 'x'), null); eq(HD.holidayFor('2026-12-26', 'christmas'), null)
   ok(!/merry/i.test(JSON.stringify(HD.HOLIDAYS)))
   const feed = JSON.parse(readFileSync(resolve(ROOT, 'data/feeds/games.json'), 'utf8')).games
+  for (const [day, l] of Object.entries(HD.STORIES)) for (const k of Object.keys(l)) ok(feed.some((g) => g.date === day && `${g.away.tricode}-${g.home.tricode}` === k), k)
   for (const h of HD.HOLIDAYS) { const l = new Set(feed.filter((g) => g.date === h.day).map((g) => `${g.away.tricode}-${g.home.tricode}`)); ok(l.size, h.key); for (const k of Object.keys(h.games)) ok(l.has(k), k) }
   const side = (name, score, periods) => ({ tricode: name, name, score, periods, wins: null, losses: null }), g = (id, status, a = 0, b = 0, p = [[], []]) => ({ gameId: id, status, statusText: '', startUtc: '2026-12-25T17:00:00Z', period: 4, clock: null, away: side('San Antonio Spurs', a, p[0]), home: side('New York Knicks', b, p[1]) })
   eq(HG.recap(g('1', 'final', 93, 91, [[21, 33, 14, 25], [18, 24, 19, 30]])), 'The Spurs won by 2. Their best quarter was the second, 33–24.')
