@@ -1,25 +1,25 @@
 {
- "at": "2026-12-25T21:59:06.216Z",
- "total": 658413,
- "verified": 646348,
- "calculated": 7117,
+ "at": "2026-12-26T20:58:22.967Z",
+ "total": 658447,
+ "verified": 646375,
+ "calculated": 7124,
  "estimated": 16,
  "missing": 4948,
  "notDisclosed": 674,
  "notApplicable": 44902,
- "completeness": 99.248,
- "lastSuccess": "2026-12-25T10:28:08.125Z",
+ "completeness": 99.249,
+ "lastSuccess": "2026-12-26T18:04:50.308Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "results",
+   "feed": "player-stats",
    "runs": 4,
    "ok": 4
   },
   {
-   "feed": "player-stats",
-   "runs": 3,
-   "ok": 3
+   "feed": "results",
+   "runs": 7,
+   "ok": 7
   },
   {
    "feed": "season-totals",
@@ -73,8 +73,8 @@
    "label": "This season’s player statistics",
    "page": "/stats",
    "kind": "verified",
-   "total": 7056,
-   "have": 7055,
+   "total": 7070,
+   "have": 7069,
    "missing": 1,
    "na": 0,
    "hidden": 0,
@@ -88,8 +88,8 @@
    "label": "This season’s advanced statistics",
    "page": "/analytics-lab",
    "kind": "calculated",
-   "total": 3528,
-   "have": 3519,
+   "total": 3535,
+   "have": 3526,
    "missing": 9,
    "na": 0,
    "hidden": 0,
@@ -144,8 +144,8 @@
    "label": "This season’s salaries",
    "page": "/player-salary",
    "kind": "verified",
-   "total": 504,
-   "have": 497,
+   "total": 505,
+   "have": 498,
    "missing": 7,
    "na": 0,
    "hidden": 0,
@@ -263,8 +263,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 16785,
-   "have": 16785,
+   "total": 16797,
+   "have": 16797,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -338,7 +338,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37618,
+   "of": 37619,
    "examples": [],
    "note": ""
   },
@@ -368,7 +368,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37618,
+   "of": 37619,
    "examples": [],
    "note": ""
   },
@@ -378,7 +378,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 504,
+   "of": 505,
    "examples": [],
    "note": ""
   },
@@ -390,7 +390,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 0 of 101,814 points"
+   "note": "Off by 0 of 102,889 points"
   },
   {
    "id": "standings",
@@ -418,7 +418,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 1258,
+   "of": 1259,
    "examples": [],
    "note": ""
   },
@@ -428,7 +428,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 16785,
+   "of": 16797,
    "examples": [],
    "note": ""
   },
@@ -438,7 +438,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 120,
+   "of": 119,
    "examples": [],
    "note": ""
   },
@@ -450,7 +450,7 @@
    "problems": 0,
    "of": 1,
    "examples": [],
-   "note": "Through 2026-12-23"
+   "note": "Through 2026-12-25"
   },
   {
    "id": "salary-history-dupes",
@@ -458,7 +458,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 15964,
+   "of": 15965,
    "examples": [],
    "note": ""
   },
@@ -468,7 +468,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 17075,
+   "of": 17076,
    "examples": [],
    "note": ""
   },
@@ -488,7 +488,7 @@
    "ok": true,
    "level": "warning",
    "problems": 0,
-   "of": 1258,
+   "of": 1259,
    "examples": [],
    "note": ""
   },
@@ -500,7 +500,7 @@
    "problems": 0,
    "of": null,
    "examples": [],
-   "note": "Through 2026-12-23"
+   "note": "Through 2026-12-25"
   },
   {
    "id": "fresh-salaries",
@@ -520,7 +520,7 @@
    "problems": 1,
    "of": null,
    "examples": [
-    "5 days old"
+    "6 days old"
    ],
    "note": "Read by hand 2026-12-20"
   },
@@ -590,7 +590,7 @@
    "ok": true,
    "level": "warning",
    "problems": 0,
-   "of": 504,
+   "of": 505,
    "examples": [],
    "note": "A player without one is shown with his initials"
   },
@@ -599,19 +599,20 @@
    "label": "Source links still work",
    "ok": false,
    "level": "warning",
-   "problems": 1,
-   "of": 184,
+   "problems": 2,
+   "of": 187,
    "examples": [
-    "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
+    "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)",
+    "https://hoopshype.com/lists/the-highest-paid-players-of-each-nba-finals (on /player/1032)"
    ],
    "note": ""
   }
  ],
  "web": {
-  "at": "2026-12-25T21:59:06.216Z",
+  "at": "2026-12-26T20:58:22.967Z",
   "pages": 203,
-  "photos": 504,
-  "links": 184,
+  "photos": 505,
+  "links": 187,
   "checks": [
    {
     "id": "pages",
@@ -629,7 +630,7 @@
     "ok": true,
     "level": "warning",
     "problems": 0,
-    "of": 504,
+    "of": 505,
     "examples": [],
     "note": "A player without one is shown with his initials"
    },
@@ -638,10 +639,11 @@
     "label": "Source links still work",
     "ok": false,
     "level": "warning",
-    "problems": 1,
-    "of": 184,
+    "problems": 2,
+    "of": 187,
     "examples": [
-     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
+     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)",
+     "https://hoopshype.com/lists/the-highest-paid-players-of-each-nba-finals (on /player/1032)"
     ],
     "note": ""
    }
@@ -663,6 +665,12 @@
   [
    "2026-12-25",
    99.248,
+   4948,
+   2
+  ],
+  [
+   "2026-12-26",
+   99.249,
    4948,
    2
   ]
