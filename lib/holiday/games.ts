@@ -9,6 +9,8 @@ export function overlay(stored: LiveGame[], fresh: LiveGame[]): LiveGame[] {
   const by = new Map(fresh.map((g) => [g.gameId, g]))
   return stored.map((g) => { const n = by.get(g.gameId); return n && !(g.status === 'final' && n.status !== 'final') ? n : g })
 }
+/** Everything a scoreboard answer knows. `games` drops last night's finished games at midnight; `recent` keeps them. */
+export const answered = (data: { games?: LiveGame[]; recent?: LiveGame[] } | null | undefined): LiveGame[] => data?.recent ?? data?.games ?? []
 /** The one on now, else the next to start, else the first of the day. */
 export const leadOf = (l: LiveGame[]): LiveGame | undefined => l.find((g) => g.status === 'live') ?? l.find((g) => g.status === 'scheduled' && g.startUtc) ?? l[0]
 /** A plain sentence from the score alone, for games nobody has written up. */
