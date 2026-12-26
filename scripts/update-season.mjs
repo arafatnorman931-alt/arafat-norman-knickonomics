@@ -4,7 +4,7 @@
 //   node --import ./scripts/lib/register.mjs scripts/update-season.mjs [--file box.csv] [--through YYYY-MM-DD] [--dry-run]
 // Rewrites season totals, per-game and advanced stats, last 5/10/20 games, this season's game highs and the
 // daily rankings. Any failed check stops the run before a file is written, so the last good data stays.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { abbr, countsForSeason } from '../lib/feeds/balldontlie.mjs'
 import { agreement, idMatcher, playerTotals, validLine } from '../lib/feeds/season.mjs'
@@ -118,6 +118,17 @@ export function gameHighs(lines, nbaOf, first) {
   return players
 }
 
+/** One small file per game day, for the box scores on the home page. A row is BOX_ROW, starters first. */
+export const BOX_ROW = ['id', 'name', 'team', 'start', 'min', 'pts', 'trb', 'ast', 'stl', 'blk', 'tov', 'pf', 'orb', 'drb', 'fg', 'fga', 'tp', 'tpa', 'ft', 'fta']
+export function boxFiles(lines, store, nbaOf) {
+  const key = (d, a, b) => [d, ...[a, b].sort()].join('|'), ids = new Map(store.games.filter((g) => g.state === 'final').map((g) => [key(g.date, g.home.tricode, g.away.tricode), g.id])), days = {}
+  for (const l of [...lines].sort((a, b) => a.team.localeCompare(b.team) || Number(b.gs) - Number(a.gs) || b.min - a.min || b.pts - a.pts || a.name.localeCompare(b.name))) {
+    const g = ids.get(key(l.date, l.team, l.opp)); if (!g || !(l.min > 0)) continue
+    ;((days[l.date] ??= {})[g] ??= []).push([nbaOf(l.playerId) ?? 0, l.name, l.team, l.gs ? 1 : 0, ...BOX_ROW.slice(4).map((k) => l[k])])
+  }
+  return days
+}
+
 /** Everything the job writes, worked out in memory. */
 export function buildSeason({ csv, store, league, current, espn, bref, list, bio, history, end, now, through }) {
   const season = seasonLabel(end), label = SDV_SOURCE.label
@@ -160,6 +171,7 @@ export function buildSeason({ csv, store, league, current, espn, bref, list, bio
     form: { season, updatedAt: now, asOf, source: SDV_SOURCE, rows: totals.map((t) => ({ id: t.id, dd: t.dd, td: t.td, last5: t.last5, last10: t.last10, last20: t.last20 })) },
     games: { through: asOf, season: end, players: gameHighs(lines, nbaOf, end) },
     history: addDay(history, season, rankingDay(asOf, season, merged)),
+    boxes: boxFiles(lines, store, nbaOf),
     report: { asOf, players: totals.length, games: new Set(regular.map((l) => l.game)).size, check, fresh, ...checks },
   }
 }
@@ -177,6 +189,10 @@ async function main() {
   const { report: r } = out
   console.log(`${r.players} players, ${r.games} games through ${r.asOf}.${r.check ? ` ${r.check.matched} of ${r.check.checked} match the last verified snapshot.` : ''}`)
   for (const [k, l] of [['Not counted', r.left], ['Points do not match the final score', r.wrong], ['No box score yet', r.missing], ['New players', r.fresh]]) if (l.length) console.log(`${k}: ${l.join(', ')}`)
+  if (!process.argv.includes('--dry-run')) {
+    const dir = fileURLToPath(new URL('../public/boxes/', import.meta.url)); mkdirSync(dir, { recursive: true })
+    for (const [day, games] of Object.entries(out.boxes)) { const text = `{${Object.entries(games).map(([g, rows]) => `"${g}":[\n${rows.map((x) => JSON.stringify(x)).join(',\n')}\n]`).join(',\n')}}\n`, f = dir + day + '.json'; if (!existsSync(f) || readFileSync(f, 'utf8') !== text) writeFileSync(f, text) }
+  }
   const same = JSON.stringify(current.players) === JSON.stringify(out.current.players) && current.source.label === out.current.source.label
   if (same) {
     console.log('Nothing new since the last run.')

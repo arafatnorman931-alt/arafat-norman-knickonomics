@@ -3,6 +3,8 @@
 export type LiveTeam = { tricode: string; name: string; score: number | null; wins: number | null; losses: number | null; periods: (number | null)[] }
 export type LiveGame = {
   gameId: string
+  /** Game day in New York. */
+  date?: string
   status: 'scheduled' | 'live' | 'final'
   statusText: string
   period: number | null

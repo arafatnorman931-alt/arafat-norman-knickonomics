@@ -68,6 +68,7 @@ const PAGES = [
   { path: '/?look=christmas', text: 'Christmas Day Games' },
   { path: '/?look=new-year', text: 'New Year’s Eve Games' },
   { path: '/', text: 'Witnessing Greatness' },
+  { path: '/', text: 'Game Highlights' },
   { path: '/', text: 'History Being Made' },
   { path: '/records?view=teams', text: 'Team records' },
   { path: '/records?view=all&type=rook&season=2010', text: 'Brandon Jennings' },
@@ -149,6 +150,15 @@ try {
         if (!(await hero.getByRole('link', { name: /^Explore (Player Accomplishments|Team Records)/ }).getAttribute('href'))?.startsWith('/')) fail('Landing page: the story has no Explore button')
         const made = page.locator('main').getByRole('button', { name: /^(Approaching History|Career Milestones)$/ })
         for (const b of await made.all()) { await b.click(); if (!(await page.locator('main a:has-text("Learn more about")').first().getAttribute('href'))?.startsWith('/player/')) fail('Landing page: a history card does not open a profile') }
+      }
+      {
+        const hl = page.locator('section[aria-labelledby="hl-h"]'), slide = hl.locator('li[data-highlight]:not([inert])')
+        await hl.locator('input[type=date]').fill('2026-12-23')
+        try { await hl.locator('p[aria-live]:has-text("15 games")').waitFor({ timeout: 15000 }) } catch { fail(`Highlights (${vp.name}): December 23 did not open`) }
+        await page.waitForTimeout(1500); const first = await slide.getAttribute('data-highlight'); await hl.getByRole('button', { name: 'Previous game', exact: true }).click(); await page.waitForTimeout(1200)
+        if ((await slide.getAttribute('data-highlight')) === first) fail(`Highlights (${vp.name}): the arrow did not change the game`)
+        await slide.getByRole('button', { name: 'Box score' }).click(); if (await hl.locator('table').count() !== 2) fail(`Highlights (${vp.name}): no box score`)
+        if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Highlights (${vp.name}): too wide`)
       }
       if (await page.locator('main article[data-situation] a:has-text("Explore the Situation")').count() !== 1) fail('Landing page: the lead trade story is missing')
       if (await categories.count() !== 25) fail('Landing page: expected all 25 categories')

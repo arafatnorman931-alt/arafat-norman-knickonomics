@@ -34,7 +34,7 @@ export function statusNow(s: Situation): { status: Status; date: string; auto: b
 }
 export const updated = (s: Situation) => [s.timeline.at(-1)!.date, ...headsFor(s).map((h) => etDay(h.at))].sort().at(-1)!
 export const OPEN = () => SITUATIONS.filter(live)
-export const ordered = () => { const open = new Set(OPEN()); return [...SITUATIONS].sort((a, b) => Number(open.has(b)) - Number(open.has(a)) || statusNow(b).date.localeCompare(statusNow(a).date) || STATUSES.indexOf(statusNow(b).status) - STATUSES.indexOf(statusNow(a).status)) }
+export const ordered = () => { const open = new Set(OPEN()); return [...SITUATIONS].sort((a, b) => Number(!!a.minor) - Number(!!b.minor) || Number(open.has(b)) - Number(open.has(a)) || statusNow(b).date.localeCompare(statusNow(a).date) || STATUSES.indexOf(statusNow(b).status) - STATUSES.indexOf(statusNow(a).status)) }
 
 // ——— What he gives them now ———
 export type Impact = { asset: Asset; season: [string, string, string][]; court: [string, string, string][]; money: string; lost: string[]; trend: { end: string; g: number; mpg: number; ppg: number; ts: number }[] }
