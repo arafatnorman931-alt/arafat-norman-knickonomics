@@ -14,5 +14,5 @@ export async function GET() {
     const games = STORED.games.filter((g) => g.date === today).map(toLiveGame)
     if (games.length) return NextResponse.json({ ...body, data: { gameDate: today, games }, fetchedAt: STORED.updatedAt }, { headers: { 'Cache-Control': 'public, s-maxage=30' } })
   }
-  return NextResponse.json(body, { status, headers: { 'Cache-Control': status === 200 ? 'public, s-maxage=15, stale-while-revalidate=30' : 'public, s-maxage=30' } })
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': status === 200 && body.stale ? 'public, s-maxage=1' : status === 200 ? 'public, s-maxage=15, stale-while-revalidate=30' : 'public, s-maxage=30' } })
 }

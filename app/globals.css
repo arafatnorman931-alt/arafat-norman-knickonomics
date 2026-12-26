@@ -130,3 +130,9 @@
 }
 @keyframes mamba-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012); } }
 @keyframes mamba-tongue { 0%, 86%, 100% { opacity: 0; transform: scaleX(0.4); } 89%, 95% { opacity: 1; transform: scaleX(1); } }
+
+/* Holiday home page: falling snow or confetti. Still when motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-fall { animation: holiday-fall linear infinite; }
+}
+@keyframes holiday-fall { from { transform: translate3d(0, -60px, 0); } 50% { transform: translate3d(14px, 60px, 0); } to { transform: translate3d(0, 180px, 0); opacity: 0; } }
