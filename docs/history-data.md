@@ -14,7 +14,7 @@ git clone https://github.com/briandk/2009-nba-data /tmp/archive
 node --import ./scripts/lib/register.mjs scripts/import-archive.mjs --dir /tmp/archive/data
 python3 scripts/build-modern.py --dir /tmp/sdv   # seasons after 2009–10, see below
 pnpm build:players
-node --import ./scripts/lib/register.mjs scripts/calibrate-awards.mjs
+node --import ./scripts/lib/register.mjs scripts/build-award-model.mjs DIR   # DIR holds the SportsDataverse player_box files as 2004.csv, 2005.csv, …
 node --import ./scripts/lib/register.mjs scripts/coverage-report.mjs
 pnpm test
 ```

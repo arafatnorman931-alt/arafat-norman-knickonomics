@@ -26,4 +26,4 @@
 
 ## Read by hand
 
-These have no free feed with permission, so the daily check only reports their age: contracts and injuries (`data/league/current.json`), two-way deals (`data/league/two-way.json`), coaches (`data/league/coaches.json`), news. After each finished season run `scripts/build-award-context.mjs`.
+These have no free feed with permission, so the daily check only reports their age: contracts and injuries (`data/league/current.json`), two-way deals (`data/league/two-way.json`), coaches (`data/league/coaches.json`), news. After each finished season run `scripts/build-award-model.mjs`. The NBA.com MVP ladder (`data/awards/mvp-ladder.json`) is typed in by hand and is ignored after 21 days.
