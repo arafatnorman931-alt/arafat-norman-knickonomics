@@ -11,7 +11,7 @@ const records = new Map((standingsJson.rows as unknown as { team: string; w: num
 export function toLiveGame(g: StoredGame): LiveGame {
   const team = (t: StoredGame['home']): LiveTeam => ({ tricode: t.tricode, name: t.name, score: t.score, wins: records.get(t.tricode)?.w ?? null, losses: records.get(t.tricode)?.l ?? null, periods: t.periods })
   return {
-    gameId: g.id, status: g.state === 'live' ? 'live' : g.state === 'final' ? 'final' : 'scheduled',
+    gameId: g.id, date: g.date, status: g.state === 'live' ? 'live' : g.state === 'final' ? 'final' : 'scheduled',
     statusText: g.state === 'live' ? [g.status, g.clock].filter((x, i, a) => x && a.indexOf(x) === i).join(' ') : g.state === 'postponed' ? 'Postponed' : g.status,
     period: g.period, clock: g.clock, startUtc: g.state === 'postponed' ? null : g.startUtc, home: team(g.home), away: team(g.away),
   }
@@ -21,7 +21,7 @@ const list = (json: any): StoredGame[] => {
   return json.data.map(parseGame)
 }
 /** Today's games plus any from last night still being played. */
-export const scoreboard = (today: string) => (json: any) => ({ gameDate: today, games: list(json).filter((g) => g.date === today || g.state === 'live').map(toLiveGame) })
+export const scoreboard = (today: string) => (json: any) => { const l = list(json); return { gameDate: today, games: l.filter((g) => g.date === today || g.state === 'live').map(toLiveGame), /** Everything the feed sent: today and yesterday. */ recent: l.map(toLiveGame) } }
 
 export const schedule = (json: any): ScheduledGame[] => list(json).filter((g) => g.state === 'scheduled')
   .map((g) => ({ gameId: g.id, startUtc: g.startUtc, home: g.home.tricode, away: g.away.tricode, arena: '' }))

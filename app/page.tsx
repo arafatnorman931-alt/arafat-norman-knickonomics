@@ -3,6 +3,7 @@ import { Greatness } from '@/components/records/greatness'
 import { HistoryBeingMade } from '@/components/records/history-being-made'
 import { HistoryHome } from '@/components/records/history-home'
 import { easternDate } from '@/lib/live/nba'
+import { HighlightsSection } from '@/components/highlights/section'
 import { HolidayHome } from '@/components/holiday/holiday-home'
 import { HatProvider } from '@/components/holiday/hats'
 import { holidayFor } from '@/lib/holiday/holidays'
@@ -67,7 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     <HatProvider on={holiday?.key === 'christmas'}>
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
-      {holiday && <HolidayHome h={holiday} today={today} />}
+      {holiday ? <HolidayHome h={holiday} today={today}><HighlightsSection /></HolidayHome> : <HighlightsSection />}
       <TradeSpotlight />
       <HistoryBeingMade stories={featured()} close={close.slice(0, 4)} through={homeUpdated.through} />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">

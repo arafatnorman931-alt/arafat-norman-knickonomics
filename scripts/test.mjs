@@ -3,7 +3,7 @@
 //   node --import ./scripts/lib/register.mjs scripts/test.mjs      (or: pnpm test)
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -1537,6 +1537,26 @@ test('holiday home page: each one starts and ends by itself, and lead, recap and
   eq(HG.recap(g('1', 'final', 93, 91, [[21, 33, 14, 25], [18, 24, 19, 30]])), 'The Spurs won by 2. Their best quarter was the second, 33–24.')
   eq(HG.recap(g('1', 'live', 93, 91)), null); eq(HG.leadOf([g('1', 'final'), g('2', 'scheduled'), g('3', 'live')]).gameId, '3'); eq(HG.leadOf([g('1', 'final'), g('2', 'scheduled')]).gameId, '2')
   eq(HG.overlay([g('1', 'final', 9), g('2', 'scheduled')], [g('1', 'live', 5), g('2', 'live', 3)]).map((x) => x.away.score), [9, 3])
+})
+
+const HT = await import('../lib/highlights/types.ts')
+test('highlights: reels match one game by teams and game date, and only from the NBA', () => {
+  const r = mediaLib.reels([{ v: 'aaaaaaaaaaa', title: 'EXTENDED: SPURS at KNICKS | FULL GAME HIGHLIGHTS | December 25, 2026', at: '2026-12-25T21:27:18Z', source: 'NBA' }, { v: 'bbbbbbbbbbb', title: 'SPURS at KNICKS | FULL GAME HIGHLIGHTS | December 25, 2026', at: '2026-12-26T06:16:10Z', source: 'NBA' }, { v: 'ccccccccccc', title: 'HEAT at CELTICS | FULL GAME HIGHLIGHTS | December 25, 2026', at: '2026-12-25T22:16:10Z', source: 'ESPN' }, { v: 'ddddddddddd', title: 'Wembanyama 41 PTS', at: '2026-12-25T22:16:10Z', source: 'NBA' }])
+  eq(r.length, 2); const g = { date: '2026-12-25', away: 'Spurs', home: 'Knicks' }
+  eq(mediaLib.reelFor(r, g).v, 'bbbbbbbbbbb', 'uploaded the next day, still the right game day'); eq(mediaLib.reelFor(r, g, true).v, 'aaaaaaaaaaa'); eq(mediaLib.reelFor(r, { ...g, date: '2026-12-26' }), null); eq(mediaLib.reelFor(r, { ...g, home: 'Celtics' }), null)
+  const s = (video, status = 'final') => ({ video, status }), v = { id: 'x', title: 'x' }
+  eq(HT.nextReel([s(v), s(null), s(v)], 0), 2); eq(HT.nextReel([s(v), s(null)], 0), null); eq(HT.firstSlide([s(v), s(v), s(null, 'live')]), 1); eq(HT.firstSlide([s(null), s(null, 'live')]), 1)
+})
+test('highlights: stored reels belong to games, and box scores add up to the final score', () => {
+  const feed = JSON.parse(readFileSync(resolve(ROOT, 'data/feeds/games.json'), 'utf8')).games, nickOf = (n) => (n.endsWith('Trail Blazers') ? 'trail blazers' : n.split(' ').at(-1).toLowerCase())
+  // One odd title must not stop the night's numbers, so a few may be left unmatched. The page simply does not show those.
+  const stored = mediaLib.reels(JSON.parse(readFileSync(resolve(ROOT, 'data/highlights/reels.json'), 'utf8')).items), lost = stored.filter((r) => !feed.some((g) => g.date === r.date && [nickOf(g.away.name), nickOf(g.home.name)].sort().join() === [r.away, r.home].sort().join())); ok(lost.length <= stored.length * 0.05, lost.map((r) => r.title).join())
+  let n = 0, off = 0
+  for (const f of readdirSync(resolve(ROOT, 'public/boxes'))) for (const [id, rows] of Object.entries(JSON.parse(readFileSync(resolve(ROOT, 'public/boxes', f), 'utf8')))) {
+    const g = feed.find((x) => x.id === id); ok(g && g.date === f.slice(0, 10), f + id); n++
+    for (const t of [g.home, g.away]) if (rows.filter((r) => r[2] === t.tricode).reduce((m, r) => m + r[5], 0) !== t.score) off++
+  }
+  ok(n > 400); ok(off <= Math.max(4, n * 0.04), `${off} team totals differ`)
 })
 
 const { execSync: shell } = await import('node:child_process')
