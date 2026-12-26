@@ -78,7 +78,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     <HatProvider on={holiday?.key === 'christmas'}>
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
-      {holiday ? <HolidayHome h={holiday} today={today} fresh={fresh} freshAt={scores?.body.fetchedAt}><HighlightsSection /></HolidayHome> : <HighlightsSection />}
+      {holiday ? <HolidayHome h={holiday} today={today} fresh={fresh} freshAt={scores?.body.fetchedAt}><HighlightsSection fresh={fresh} /></HolidayHome> : <HighlightsSection fresh={fresh} />}
       <TradeSpotlight />
       <HistoryBeingMade stories={history.stories} day={history.date} close={close.slice(0, 4)} through={homeUpdated.through} />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
