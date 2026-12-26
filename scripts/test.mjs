@@ -1420,6 +1420,17 @@ test('stories: every one is complete, true today and appears once', () => {
   const l = storyLib.featured(); ok(l.length >= 3, `${l.length} stories`); eq(new Set(l.map((s) => s.key)).size, l.length); eq(new Set(l.map((s) => s.id || s.team)).size, l.length)
   for (const s of l) { ok(s.headline && s.text && s.stats.length && s.sources.length && s.why.length, s.key); if (/undefined|NaN|null|\[object/.test(JSON.stringify({ ...s, table: 0, before: 0, with: 0, video: 0, posts: 0 }))) throw new Error(s.headline); for (const x of s.sources) ok(new URL(x.url).protocol === 'https:') }
 })
+const dailyLib = await import('../lib/records/daily.ts')
+test('daily stories: only that day, from the NBA channel, the box scores or the final scores', () => {
+  eq(dailyLib.calm('Victor Wembanyama MAKES CHRISTMAS HISTORY with 41 PTS & 13 REB 🚨 | December 25, 2026'), 'Victor Wembanyama Makes Christmas History'); eq(dailyLib.calm('Cooper Flagg BECOMES THE YOUNGEST PLAYER EVER to Record'), 'Cooper Flagg Becomes the Youngest Player Ever to Record')
+  eq(dailyLib.dayOf({ title: 'x', at: '2026-12-26T06:30:00Z' }), '2026-12-25'); eq(dailyLib.dayOf({ title: 'x', at: '2026-12-26T20:30:00Z' }), '2026-12-26'); eq(dailyLib.playerIn('LeBron James & Bronny MAKE HISTORY').name, 'LeBron James'); eq(dailyLib.playerIn('Nobody here'), null)
+  const v = (title, source = 'NBA') => ({ v: 'aaaaaaaaaaa', title, at: '2026-12-25T22:00:00Z', source }), side = (tricode, name, score) => ({ tricode, name, score, periods: [], wins: 0, losses: 0 })
+  ok(!dailyLib.isFeat(v('Jayson Tatum makes history', 'ESPN')) && !dailyLib.isFeat(v('Top 10 plays in history')) && !dailyLib.isFeat(v('HEAT at CELTICS | FULL GAME HIGHLIGHTS | December 25, 2026')))
+  const g = [{ gameId: '1', date: '2027-03-01', status: 'final', home: side('BOS', 'Boston Celtics', 100), away: side('MIA', 'Miami Heat', 90) }, { gameId: '2', date: '2027-03-01', status: 'final', home: side('DEN', 'Denver Nuggets', 99), away: side('UTA', 'Utah Jazz', 98) }]
+  const d = dailyLib.daily('2027-03-02', [{ ...v('Jayson Tatum MAKES CELTICS HISTORY with 60 PTS | March 1, 2027'), at: '2027-03-02T02:00:00Z' }], g)
+  eq(d.date, '2027-03-01'); eq(d.stories.map((s) => s.headline), ['Jayson Tatum Makes Celtics History', 'Nuggets beat the Jazz, 99–98'])
+  const now = dailyLib.daily('2026-12-23', [], JSON.parse(readFileSync(resolve(ROOT, 'data/feeds/games.json'), 'utf8')).games.map((x) => ({ ...x, gameId: x.id, status: x.state }))); eq(now.date, '2026-12-23'); ok(now.stories.length >= 3 && now.stories.every((s) => s.date === '2026-12-23' && s.sources.length && s.stats.length))
+})
 test('stories: Harden and LeBron, and who stood in both top tens before them', () => {
   const past = storyLib.onceInBoth(10, ['pts', 'ast']); for (const n of ['Oscar Robertson', 'Jerry West', 'John Havlicek']) ok(past.has(recId(n)), n); ok(!past.has(recId('John Stockton')))
   const l = recStore.careerList('ast'), at = l.findIndex((x) => x.id === recId('James Harden')) + 1

@@ -13,6 +13,7 @@ export type Story = {
   key: string; id: string; name: string; team: string; date: string; kicker: string; headline: string; text: string; why: string[]
   stats: { label: string; value: string; note: string }[]; table: { title: string; cols: string[]; rows: { id: string; name: string; team: string; cells: [string, string][]; me: boolean }[] } | null
   before: { title: string; people: { id: string; name: string; note: string }[] } | null; with: { id: string; name: string; team: string } | null
+  /** More official videos from the same day. */ clips?: { id: string; title: string; source: string }[]
   sources: { label: string; url: string }[]; video: { id: string; title: string; source: string } | null; posts: { embed: string; url: string; source: string; fix: string; info: string }[]
   href: string; board: string; provisional: boolean; score: number
 }
@@ -56,10 +57,10 @@ export function onceInBoth(level: number, [a, b]: [string, string]) {
   pastCache.set(key, out); return out
 }
 
-const teamOf = (id: string) => LIVE_ROWS.find((r) => r.id === id)?.team ?? bioOf(id)?.teams.at(-1) ?? ''
+export const teamOf = (id: string) => LIVE_ROWS.find((r) => r.id === id)?.team ?? bioOf(id)?.teams.at(-1) ?? ''
 const upper = (s: string) => s[0].toUpperCase() + s.slice(1)
 const live = (id: string) => LIVE_ROWS.find((r) => r.id === id)
-function careerStats(id: string, first?: string, second?: string) {
+export function careerStats(id: string, first?: string, second?: string) {
   const lead = (c: string) => (c === first ? 0 : c === second ? 1 : 2)
   const l = PAIR.map((c) => ({ c, v: total(id, c), r: rankNow(id, c) })).filter((x) => x.v > 0).sort((a, b) => lead(a.c) - lead(b.c) || a.r - b.r).slice(0, 4)
   return l.map((x) => ({ label: `Career ${CAT[x.c]}`, value: n0(x.v), note: x.r <= 500 ? `${ord(x.r)} all-time` : '' }))
@@ -85,7 +86,7 @@ function media(e: Ev, name: string): Pick<Story, 'sources' | 'video' | 'posts'> 
 }
 
 const LISTED = [...PAIR, 'fg', 'ft', 'g', 'min'] as string[]
-function playerStory(e: Ev): Story {
+export function playerStory(e: Ev): Story {
   const card = eventCard(e), name = card.name, combo = comboOf(e), c = e.c ?? 'pts', isEarly = 'src' in e
   let headline = card.title, table: Story['table'] = null, before: Story['before'] = null, buddy: Story['with'] = null; const why: string[] = []
   if (combo) {
@@ -119,7 +120,7 @@ export function teamStory(e: Ev): Story {
   return { key: `team_${e.d}_${e.t}_${c}`, id: '', name, team: e.t, date: e.d, kicker: 'Team History', headline, text: c === 'streak' ? `The run began on ${longDay(e.from!)}.` : `They beat or met the ${nick(e.o)}: ${e.score![0]}–${e.score![1]}.`.replace('beat or met', e.score![0] > e.score![1] ? 'beat' : 'lost to'), why: [franchise && top ? `Their best had been ${top[1]}, on ${longDay(top[2])}.` : q.length ? `The best before: ${and(q.map(([t, n, d]) => `${teamFull(t)} (${n}, ${longDay(d, { month: 'short', year: 'numeric' })})`))}.` : '', 'Team records on ABO are counted from box scores, which begin in 2001–02. Older marks can be higher.'].filter(Boolean), stats: c === 'streak' ? [{ label: 'Straight wins', value: String(v), note: 'regular season' }] : [{ label: upper(TEAM_WORD[c] ?? 'winning margin'), value: String(v), note: 'that night' }, { label: 'Final score', value: `${e.score![0]}–${e.score![1]}`, note: `against the ${nick(e.o)}` }], table: null, before: null, with: null, ...media(e, name), href: `/records?view=teams&team=${e.t}`, board: '/records?view=teams', provisional: false, score: e.s }
 }
 /** How much a story matters: what the engine gave it, plus rarity. */
-function score(e: Ev, combo: Combo | null) {
+export function score(e: Ev, combo: Combo | null) {
   let s = e.s
   if (combo) s += 26 - combo.members.length * 3 + (combo.level <= 10 ? 8 : 0)
   if (e.k === 'fran' && e.r === 1) s += 10
@@ -129,7 +130,7 @@ function score(e: Ev, combo: Combo | null) {
 }
 const days = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000)
 /** Still true today, and big enough to lead the page. */
-const stands = (e: Ev) => (e.k === 'rank' && !e.p && LISTED.includes(e.c!) ? rankNow(e.id, e.c!) <= e.r! : e.k === 'fran' ? e.r! <= 2 : true)
+export const stands = (e: Ev) => (e.k === 'rank' && !e.p && LISTED.includes(e.c!) ? rankNow(e.id, e.c!) <= e.r! : e.k === 'fran' ? e.r! <= 2 : true)
 /** The stories to show: newest and rarest first, one for each player. Quiet weeks look further back. */
 export function featured(n = 8): Story[] {
   const pool = [...EARLY, ...(NOW.season > LAST ? NOW.events : [])], latest = pool.reduce((m, e) => (e.d > m ? e.d : m), NOW.through)

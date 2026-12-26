@@ -8,7 +8,12 @@ import { HolidayHome } from '@/components/holiday/holiday-home'
 import { HatProvider } from '@/components/holiday/hats'
 import { holidayFor } from '@/lib/holiday/holidays'
 import { greatness } from '@/lib/records/portfolio'
-import { approaching, featured } from '@/lib/records/stories'
+import { daily } from '@/lib/records/daily'
+import { approaching } from '@/lib/records/stories'
+import { readChannel, videos } from '@/lib/highlights/store'
+import { overlay } from '@/lib/holiday/games'
+import { STORED, scoreboard, toLiveGame } from '@/lib/live/feed'
+import { fetchFeed } from '@/lib/live/fetch'
 import { home, homeUpdated, onThisDay } from '@/lib/records/store'
 import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem, Milestone, LibraryBig } from 'lucide-react'
 import { TradeSpotlight } from '@/components/trades/spotlight'
@@ -64,13 +69,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   if (typeof season === 'string' && season) redirect('/champions?season=' + encodeURIComponent(season))
   const today = easternDate(), made = home(), close = approaching(made.close)
   const holiday = holidayFor(today, typeof look === 'string' ? look : undefined)
+  // Newest videos and scores, from the shared caches. A slow answer never holds the page: the stored copy is used instead.
+  const wait = <T,>(p: Promise<T>) => Promise.race([p.catch(() => null), new Promise<null>((go) => setTimeout(() => go(null), 1500))])
+  const [scores] = await Promise.all([wait(fetchFeed('games', { 'dates[]': [easternDate(new Date(Date.now() - 86_400_000)), today], per_page: 100 }, scoreboard(today), 30)), wait(readChannel())])
+  const history = daily(today, videos(), overlay(STORED.games.map(toLiveGame), scores?.body.data?.recent ?? []))
   return (
     <HatProvider on={holiday?.key === 'christmas'}>
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
       {holiday ? <HolidayHome h={holiday} today={today}><HighlightsSection /></HolidayHome> : <HighlightsSection />}
       <TradeSpotlight />
-      <HistoryBeingMade stories={featured()} close={close.slice(0, 4)} through={homeUpdated.through} />
+      <HistoryBeingMade stories={history.stories} day={history.date} close={close.slice(0, 4)} through={homeUpdated.through} />
       <header className="mb-10 border-b border-white/15 pb-8 md:mb-12">
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-7xl">A Basketball <span className="text-[var(--team-accent)]">Omnia</span></h1>
         <p className="mt-4 text-lg font-medium text-slate-200 md:text-xl">Discover the Realm of Basketball Analytics</p>

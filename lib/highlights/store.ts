@@ -1,5 +1,6 @@
 // Server-only: one day of games with their official NBA reels, ABO's record events and any written note.
 import 'server-only'
+import feedJson from '@/data/media/feed.json'
 import reelsJson from '@/data/highlights/reels.json'
 import { FEEDS, parseFeed, reelFor, reels } from '@/lib/media-feeds.mjs'
 import { HOLIDAYS } from '@/lib/holiday/holidays'
@@ -26,6 +27,8 @@ export async function readChannel(): Promise<void> {
     rest = Date.now() + 30_000
   } catch { rest = Date.now() + 60_000 }
 }
+/** Every video the site knows of, the newest channel reading included. */
+export const videos = (): Item[] => [...new Map([...(feedJson.items as Item[]), ...kept.values()].map((i) => [i.v, i])).values()]
 const slim = (r: { v: string; title: string } | null): Reel | null => (r ? { id: r.v, title: r.title } : null)
 
 export function showDay(date: string, fresh: LiveGame[] = []): ShowDay {
