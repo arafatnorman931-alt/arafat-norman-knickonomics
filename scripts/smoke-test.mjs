@@ -145,8 +145,10 @@ try {
       {
         const hero = page.locator('main section[aria-labelledby="hbm-h"]'), h1 = await page.locator('main h1').boundingBox(), box = await hero.boundingBox()
         if (!(box && h1 && box.y < h1.y)) fail('Landing page: History Being Made is not first')
-        const first = await hero.locator('[aria-current="true"]').getAttribute('aria-label'); await hero.getByRole('button', { name: 'Next story' }).click(); await page.waitForTimeout(1200)
-        if ((await hero.locator('[aria-current="true"]').getAttribute('aria-label')) === first) fail('Landing page: the next story did not open')
+        // Early in the day only one game may be over, so there is one story and no next one.
+        const many = (await hero.getByRole('button', { name: /^Story \d+:/ }).count()) > 1, first = await hero.locator('[aria-current="true"]').getAttribute('aria-label')
+        if (many) { await hero.getByRole('button', { name: 'Next story' }).click(); await page.waitForTimeout(1200) }
+        if (many && (await hero.locator('[aria-current="true"]').getAttribute('aria-label')) === first) fail('Landing page: the next story did not open')
         if (!(await hero.getByRole('link', { name: /^Explore (Player Accomplishments|Team Records)/ }).getAttribute('href'))?.startsWith('/')) fail('Landing page: the story has no Explore button')
         const made = page.locator('main').getByRole('button', { name: /^(Approaching History|Career Milestones)$/ })
         for (const b of await made.all()) { await b.click(); if (!(await page.locator('main a:has-text("Learn more about")').first().getAttribute('href'))?.startsWith('/player/')) fail('Landing page: a history card does not open a profile') }
