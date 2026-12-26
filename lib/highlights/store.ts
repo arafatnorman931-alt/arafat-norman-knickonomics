@@ -3,7 +3,7 @@ import 'server-only'
 import feedJson from '@/data/media/feed.json'
 import reelsJson from '@/data/highlights/reels.json'
 import { FEEDS, parseFeed, reelFor, reels } from '@/lib/media-feeds.mjs'
-import { HOLIDAYS } from '@/lib/holiday/holidays'
+import { STORIES } from '@/lib/holiday/holidays'
 import { nick, overlay, pair } from '@/lib/holiday/games'
 import { STORED, toLiveGame } from '@/lib/live/feed'
 import type { LiveGame } from '@/lib/live/nba'
@@ -34,11 +34,11 @@ const slim = (r: { v: string; title: string } | null): Reel | null => (r ? { id:
 export function showDay(date: string, fresh: LiveGame[] = []): ShowDay {
   const stored = STORED.games.filter((g) => g.date === date).map(toLiveGame), mine = fresh.filter((g) => g.date === date)
   const games = [...overlay(stored, mine), ...mine.filter((g) => !stored.some((s) => s.gameId === g.gameId))].sort((a, b) => (a.startUtc ?? '9').localeCompare(b.startUtc ?? '9') || a.gameId.localeCompare(b.gameId))
-  const list = reels([...kept.values()]), notes = HOLIDAYS.find((h) => h.day === date)?.games ?? {}, events = EVENTS.filter((e) => e.d === date && e.s >= 34 && e.p === 0)
+  const list = reels([...kept.values()]), notes = STORIES[date] ?? {}, events = EVENTS.filter((e) => e.d === date && e.s >= 34 && e.p === 0)
   return {
     date,
     games: games.map((g): ShowGame => {
-      const key = { date, away: nick(g.away), home: nick(g.home) }, after = notes[pair(g)]?.after, teams = [g.away.tricode, g.home.tricode]
+      const key = { date, away: nick(g.away), home: nick(g.home) }, after = notes[pair(g)], teams = [g.away.tricode, g.home.tricode]
       return {
         ...g, video: slim(reelFor(list, key)), extended: slim(reelFor(list, key, true)),
         note: g.status === 'final' && after ? { title: after.title, source: after.source } : null,

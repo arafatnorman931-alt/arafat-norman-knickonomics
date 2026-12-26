@@ -1,5 +1,5 @@
 import { HolidayBoard } from '@/components/holiday/holiday-board'
-import { Sky, SnowBank } from '@/components/holiday/decor'
+import { Sky } from '@/components/holiday/decor'
 import { PANEL } from '@/components/records/panel'
 import { etDay } from '@/lib/trades/day'
 import { nameOf } from '@/lib/history/store'
@@ -37,14 +37,13 @@ export function HolidayHome({ h, today, fresh = [], freshAt, children }: { h: Ho
   return (
     <section aria-labelledby="holiday-h" data-holiday={h.key} className="relative mb-14">
       <style>{`:root{--team-primary:${h.theme.primary};--team-secondary:${h.theme.secondary};--team-accent:${h.theme.accent};--team-muted:${h.theme.primary}}`}</style>
-      <Sky look={h.key} />
+      <Sky />
       <div className="relative">
         <header className="pb-4 pt-4 md:pt-8">
           <p className="text-base font-medium text-[var(--team-accent)]">{h.kicker}</p>
           <h2 id="holiday-h" className="mt-1 text-balance text-6xl font-bold uppercase leading-[0.88] tracking-tight [font-family:var(--font-condensed),var(--font-geist-sans),sans-serif] sm:text-7xl md:text-9xl">{h.title}</h2>
           <p className="mt-4 max-w-2xl text-pretty text-lg text-slate-200 md:text-xl">{h.intro}</p>
         </header>
-        {h.key === 'christmas' && <SnowBank />}
         {children}
         <HolidayBoard h={h} today={today} games={games} stars={stars} others={others} storedAt={freshAt ?? STORED.updatedAt} />
         {news.length > 0 && (

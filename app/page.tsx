@@ -5,7 +5,6 @@ import { HistoryHome } from '@/components/records/history-home'
 import { easternDate } from '@/lib/live/nba'
 import { HighlightsSection } from '@/components/highlights/section'
 import { HolidayHome } from '@/components/holiday/holiday-home'
-import { HatProvider } from '@/components/holiday/hats'
 import { holidayFor } from '@/lib/holiday/holidays'
 import { greatness } from '@/lib/records/portfolio'
 import { daily } from '@/lib/records/daily'
@@ -75,7 +74,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const fresh = answered(scores?.body.data)
   const history = daily(today, videos(), overlay(STORED.games.map(toLiveGame), fresh))
   return (
-    <HatProvider on={holiday?.key === 'christmas'}>
     <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pt-16">
       <LegacyChampionLinks />
       {holiday ? <HolidayHome h={holiday} today={today} fresh={fresh} freshAt={scores?.body.fetchedAt}><HighlightsSection fresh={fresh} /></HolidayHome> : <HighlightsSection fresh={fresh} />}
@@ -129,6 +127,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         ))}
       </div>
     </main>
-    </HatProvider>
   )
 }
