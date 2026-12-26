@@ -15,10 +15,10 @@ function scorer(team: string): { id: string; name: string; ppg?: number } | null
   const top = l.filter((r) => r.g >= most / 3).sort((a, b) => b.pts - a.pts)[0]
   return top ? { id: String(top.nbaId), name: top.name, ppg: top.pts } : null
 }
-/** One headline per player, so one big story does not fill the list. */
+/** One headline per player, so one big story does not fill the list. Round-up posts are left out. */
 function headlines(from: string, n = 5) {
   const seen = new Set<string>()
-  return FEED.items.filter((h) => etDay(h.at) >= from && !h.players.some((p) => seen.has(p)) && (h.players.forEach((p) => seen.add(p)), true)).slice(0, n)
+  return FEED.items.filter((h) => etDay(h.at) >= from && !/^[^:]*\b(notes|rumors):/i.test(h.title) && !h.players.some((p) => seen.has(p)) && (h.players.forEach((p) => seen.add(p)), true)).slice(0, n)
 }
 const before = (day: string, n: number) => new Date(Date.parse(day) - n * 86_400_000).toISOString().slice(0, 10)
 

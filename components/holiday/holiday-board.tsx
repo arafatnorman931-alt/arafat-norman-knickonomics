@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TeamLogo } from '@/components/media'
-import { FADE, PANEL } from '@/components/records/panel'
+import { PANEL } from '@/components/records/panel'
 import { Portrait } from '@/components/records/portrait'
 import { leadOf, nick, overlay, pair, recap, tip } from '@/lib/holiday/games'
 import type { Holiday, Note } from '@/lib/holiday/holidays'
@@ -42,7 +42,7 @@ function Quarters({ g }: { g: LiveGame }) {
 }
 function Story({ g, note, stars, big }: { g: LiveGame; note?: Note; stars: Star[]; big?: boolean }) {
   const auto = recap(g)
-  if (note) return <div><h4 className={`text-balance font-bold leading-[1.02] ${big ? 'text-3xl md:text-4xl' : 'text-2xl'}`}>{note.title}</h4>{note.lines.map((l) => <p key={l} className="mt-2 text-lg leading-snug text-slate-200">{l}</p>)}<p className="mt-2 text-base text-slate-400">Source: <a href={note.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{note.source.label}</a></p></div>
+  if (note) return <div><h4 className={`text-balance font-bold leading-[1.02] ${big ? 'text-3xl md:text-4xl' : 'text-2xl'}`}>{note.title}</h4>{note.lines.map((l) => <p key={l} className="mt-2 text-lg leading-snug text-slate-200">{l}</p>)}{auto && <p className="mt-2 text-lg leading-snug text-slate-200">{auto}</p>}<p className="mt-2 text-base text-slate-400">Source: <a href={note.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{note.source.label}</a></p></div>
   if (auto) return <p className="text-lg leading-snug text-slate-200">{auto}</p>
   const ppg = stars.filter((s): s is NonNullable<Star> => !!s?.ppg)
   return ppg.length ? <p className="text-lg leading-snug text-slate-300">{ppg.map((s) => `${s.name}, ${s.ppg!.toFixed(1)} points a game`).join('. ')}.</p> : null
@@ -51,7 +51,7 @@ function Faces({ g, stars, className, eager }: { g: LiveGame; stars: Star[]; cla
   const a = teamTheme(g.away.tricode).primary, b = teamTheme(g.home.tricode).primary
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ backgroundImage: `radial-gradient(80% 110% at 15% 30%, ${a}cc 0%, transparent 70%), radial-gradient(80% 110% at 85% 30%, ${b}cc 0%, transparent 70%)` }}>
-      {stars.map((s, i) => s && <Portrait key={s.id} id={s.id} name={s.name} lazy={!eager} className={`!absolute bottom-0 h-[94%] w-[58%] ${FADE} ${i ? 'right-0' : 'left-0'}`} />)}
+      {stars.map((s, i) => s && <Portrait key={s.id} id={s.id} name={s.name} lazy={!eager} className={`!absolute bottom-0 [mask-image:linear-gradient(180deg,#000_78%,transparent)] ${eager ? `aspect-[260/200] w-[72%] ${i ? '-right-[9%]' : '-left-[9%]'}` : `h-[98%] w-[58%] ${i ? 'right-0' : 'left-0'}`}`} />)}
     </div>
   )
 }

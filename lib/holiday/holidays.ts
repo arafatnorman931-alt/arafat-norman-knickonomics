@@ -11,12 +11,12 @@ export type Holiday = {
 const NBA = { label: 'NBA.com', url: 'https://www.nba.com/news/nba-christmas-day-2026-live-updates-scores-highlights' }
 export const HOLIDAYS: Holiday[] = [
   {
-    key: 'christmas', from: '2026-12-25', to: '2026-12-28', day: '2026-12-25', kicker: 'December 25, 2026', title: 'Christmas Day Games', intro: 'Five games, noon to midnight. Live scores and what happened in each one.', more: 'The rest of the holiday weekend',
+    key: 'christmas', from: '2026-12-25', to: '2026-12-28', day: '2026-12-25', kicker: 'December 25, 2026', title: 'Christmas Day Games', intro: 'Five games, from noon into the night. Live scores and what happened in each one.', more: 'The rest of the holiday weekend',
     theme: { primary: '#2a6a99', secondary: '#c4161f', accent: '#cfe8ff' },
     games: {
       'SAS-NYK': { star: ['1641705', '1628973'], after: { title: 'Wembanyama scores 41 and the Spurs hold on', lines: ['Victor Wembanyama had 41 points and 13 rebounds. A late four-point play and free throws held off New York’s rally.', 'Jalen Brunson led the Knicks with 32 points. Karl-Anthony Towns had 15 points and 11 rebounds before fouling out.'], source: NBA } },
       'MIA-BOS': { star: ['203507', '1628369'], after: { title: 'Boston wins by 46, its 11th straight', lines: ['Jayson Tatum had 30 points, 10 assists and 7 rebounds. Derrick White added 20 points, and the Celtics made 21 threes.', 'Giannis Antetokounmpo led Miami with 21 points.'], source: NBA } },
-      'PHI-LAL': { star: ['2544', '1630559'], before: { title: 'LeBron James is back in Los Angeles, as a 76er', lines: ['He passed Oscar Robertson for the most assists in Christmas Day history. It is his 21st Christmas game, also a record.', 'Luka Dončić is out with a right quad contusion.'], source: NBA } },
+      'PHI-LAL': { star: ['2544', '1630559'], before: { title: 'LeBron James is back in Los Angeles, as a 76er', lines: ['He passed Oscar Robertson for the most assists in Christmas Day history. It is his 21st Christmas game, also a record.', 'Luka Dončić is out with a right quad contusion.'], source: NBA }, after: { title: 'LeBron James sets a Christmas record in Los Angeles', lines: ['Back at the Lakers’ arena as a 76er, he passed Oscar Robertson for the most assists in Christmas Day history. It was his 21st Christmas game, also a record.', 'Luka Dončić was out with a right quad contusion.'], source: NBA } },
       'OKC-MIN': { star: ['1628983', '1630162'], before: { title: 'Minnesota’s first Christmas home game', lines: ['The Timberwolves are playing on Christmas for the third straight season, and hosting for the first time.'], source: NBA } },
       'DEN-GSW': { star: ['203999', '201939'], before: { title: 'Jokić and Curry close the night', lines: ['Nikola Jokić had 56 points, 16 rebounds and 15 assists on Christmas last season.'], source: NBA } },
     },

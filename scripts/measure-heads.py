@@ -44,7 +44,9 @@ with ThreadPoolExecutor(12) as ex:
     for i, h, raw in ex.map(one, ids):
         if h: found[i] = h; raws[i] = raw
 if len(found) < 400: sys.exit(f'Only {len(found)} heads measured, keeping the old file')
-json.dump(found, open(OUT, 'w'), separators=(',', ':'))
+# Most retired players share one stand-in picture. The page's usual position (USUAL in hats.tsx) already fits it.
+saved = {i: h for i, h in found.items() if h != [7, 128, 70]}
+json.dump(saved, open(OUT, 'w'), separators=(',', ':'))
 print(len(found), 'of', len(ids), 'measured. Median', [statistics.median(h[k] for h in found.values()) for k in range(3)])
 if len(sys.argv) > 1:
     show = [i for i in '1641705 1628973 203507 1628369 2544 1630559 1628983 1630162 203999 201939 1626157 1630178 1629029 201942 1628384 1628404 1628969 203076 201935 201142'.split() if i in found]

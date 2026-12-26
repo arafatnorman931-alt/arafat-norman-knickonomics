@@ -17,7 +17,7 @@ export function Sky({ look }: { look: Holiday['key'] }) {
 export function SnowBank() {
   const ball = (x: number, y: number, r: number) => <g key={`${x}-${y}`}><circle cx={x} cy={y} r={r} fill="url(#sb)" /></g>
   return (
-    <svg aria-hidden="true" viewBox="0 0 1200 120" preserveAspectRatio="xMaxYMax slice" className="pointer-events-none -mb-3 block h-20 w-full md:h-28">
+    <svg aria-hidden="true" viewBox="0 0 1200 120" preserveAspectRatio="xMaxYMax slice" className="pointer-events-none mb-3 block h-20 w-full md:h-32">
       <defs><radialGradient id="sb" cx="35%" cy="28%" r="80%"><stop offset="35%" stopColor="#fff" /><stop offset="100%" stopColor="#b4c8dc" /></radialGradient><linearGradient id="bank" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#cfdeed" /></linearGradient></defs>
       {[[1010, 84, 21], [1052, 86, 21], [1094, 84, 21], [1031, 50, 20], [1073, 50, 20], [1052, 19, 18], [930, 92, 15]].map(([x, y, r]) => ball(x, y, r))}
       <path d="M0 96 C120 74 230 104 380 92 S640 70 800 94 S1080 92 1200 98 V120 H0 Z" fill="url(#bank)" />
