@@ -18,7 +18,7 @@ export default function Page() {
         <div className="relative mt-3 overflow-x-auto"><table className="w-full text-sm"><caption className="sr-only">Teams over the luxury tax line</caption>
           <thead><tr className="text-xs text-slate-300"><th scope="col" className="py-2 text-left font-medium">Team</th><th scope="col" className="px-2 py-2 text-right font-medium">Over the line</th><th scope="col" className="py-2 pl-2 text-right font-medium">Projected bill</th></tr></thead>
           <tbody className="divide-y divide-white/10">{TAXED.map(([t, over, bill]) => <tr key={t}><th scope="row" className="py-2 text-left font-medium"><span className="flex items-center gap-2"><TeamLogo team={t} size={22} />{nameTeam(t)}</span></th><td className="px-2 py-2 text-right tabular-nums">{mil(over)}</td><td className="py-2 pl-2 text-right tabular-nums">{mil(bill)}</td></tr>)}</tbody></table></div>
-        <p className="mt-3 text-xs text-slate-400">From <a className="underline" href="https://www.salaryswish.com/luxury-tax" target="_blank" rel="noreferrer">SalarySwish</a>, read December 23, 2026. Other trackers can differ by a few million dollars. For example, ESPN put Denver’s bill at $29 million.</p>
+        <p className="mt-3 text-xs text-slate-400">From <a className="underline" href="https://www.salaryswish.com/luxury-tax" target="_blank" rel="noreferrer">SalarySwish</a>, read December 25, 2026. Other trackers can differ by a few million dollars. For example, ESPN put Denver’s bill at $29 million.</p>
       </section>
       <section aria-labelledby="how-h" className="mt-8 rounded-2xl border border-white/15 bg-slate-950/80 p-4 text-sm md:p-6">
         <h2 id="how-h" className="text-lg font-semibold">How trades get on this list</h2>

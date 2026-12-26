@@ -65,6 +65,8 @@ const PAGES = [
   { path: '/net-rating/regular-season?sort=bogus&page=-9&team=%3Cx%3E&from=abc&min=-1', text: 'ranked by' },
   { path: '/leaders', text: 'Kareem Abdul-Jabbar' },
   { path: '/', text: 'History in the Making' },
+  { path: '/?look=christmas', text: 'Christmas Day Games' },
+  { path: '/?look=new-year', text: 'New Year’s Eve Games' },
   { path: '/', text: 'Witnessing Greatness' },
   { path: '/', text: 'History Being Made' },
   { path: '/records?view=teams', text: 'Team records' },

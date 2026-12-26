@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { SantaHat, useHat } from '@/components/holiday/hats'
 import { franchiseAbbr, headshotUrl, initials, teamLogoUrl } from '@/lib/media'
 import { teamTheme } from '@/lib/teams'
 
@@ -102,11 +103,12 @@ function HeadshotAvatar({
   const url = headshotUrl(id, nbaId)
   const t = teamTheme(franchiseAbbr(team ?? '') ?? 'NYK')
   const showImage = url && img.state !== 'failed'
-  return (
+  const hat = useHat(url?.match(/(\d+)\.png$/)?.[1])
+  const face = (
     <span
       role="img"
       aria-label={img.state === 'loaded' ? name : `${name} (${url&&img.state==='pending'?'photo loading':'no photo available'})`}
-      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white ${className}`}
+      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white ${hat ? '' : className}`}
       style={{ width: size, height: size, background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})`, fontSize: Math.max(11, size * 0.34) }}
     >
       {img.state !== 'loaded' && <span style={{ textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>{initials(name)}</span>}
@@ -129,5 +131,6 @@ function HeadshotAvatar({
       )}
     </span>
   )
+  if (!hat) return face
+  return <span className={`relative inline-grid shrink-0 ${className}`}>{face}{img.state === 'loaded' && <SantaHat head={hat} fit="xMidYMid slice" />}</span>
 }
-
