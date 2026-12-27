@@ -2,6 +2,7 @@
 import gamesJson from '@/data/feeds/games.json'
 import standingsJson from '@/data/feeds/standings.json'
 import aliasJson from '@/data/players/aliases.json'
+import { listed, proofOf, withLists } from '@/lib/ask/links'
 import { MADE, STAT_ROWS, LAST, capOf, linesFor, shareOf, type StatRow } from '@/lib/ask/rows'
 import type { Answer, Block, Cell, Column, Context, Link, Plan, StatKey, TableRow, Tag } from '@/lib/ask/types'
 import { AWARD_WORDS, NOW_END, makeFinder, understand, type Read } from '@/lib/ask/understand'
@@ -14,7 +15,8 @@ import { CPI_MONTH, CPI_SOURCE_URL, toNow } from '@/lib/cpi'
 import { FINESSORS } from '@/lib/finessors/data'
 import { UNDERPAID } from '@/lib/finessors/underpaid'
 import { FRANCHISES } from '@/lib/franchises'
-import { INDEX, MODERN, TEAM_NAMES, SOURCE as ARCHIVE, bioOf, comboWords, factsFor, playerOf, rarest, seasonGames } from '@/lib/history/store'
+import { comboId, comboOfId, meets, type SeasonRow } from '@/lib/history/engine'
+import { ROWS as SEASONS, INDEX, MODERN, TEAM_NAMES, SOURCE as ARCHIVE, bioOf, comboWords, factsFor, playerOf, rarest, seasonGames } from '@/lib/history/store'
 import { RACES, RACES_THROUGH, raceList, raceName, sayChance, type RaceId } from '@/lib/awards/live'
 import { LEAGUE, LEAGUE_GAMES, LEAGUE_ROWS } from '@/lib/league/store'
 import { franchiseAbbr, nbaPersonId } from '@/lib/media'
@@ -110,6 +112,7 @@ function leaders(p0: Plan, text = ''): Out {
     next: [p.phase ? 'What about the regular season?' : 'What about the playoffs?', 'Only guards', 'Compare the top three'],
   })
 }
+const BAR = ['pts', 'trb', 'ast', 'stl', 'blk', 'tp', 'fgPct'] as string[]
 function filter(p: Plan): Out {
   const [a, b, span] = range(p), needPay = p.conds.some((c) => c.stat === 'salary' || c.stat === 'cap')
   // Pay alone needs no minimum of games, so an injured star still counts.
@@ -125,10 +128,14 @@ function filter(p: Plan): Out {
   const people = new Set(hits.map((r) => r.id)), stats = [...new Set(p.conds.map((c) => c.stat).filter((s): s is StatKey => s !== 'salary' && s !== 'cap' && s !== 'g'))]
   const cover = `${needPay ? 'Only seasons with a salary on file can match: this season’s full list, and past seasons mostly from title teams. ' : ''}${hole(a, b)}`
   if (!hits.length) return { ...none(`No season on file matches all of that`, a, b), text: `I looked for ${list(say)} in ${span}. Nothing on file meets every condition.`, coverage: cover }
+  // Round numbers have a list of their own. This answer rounds the way averages are printed; the list does not, and the answer says so.
+  const combo = p.from === null && !p.pos && !p.teams.length && !p.ids.length && !p.phase && p.conds.length <= 3 && p.conds.every((c) => c.op === 'min') ? `combo-${[...p.conds].sort((x, y) => BAR.indexOf(x.stat) - BAR.indexOf(y.stat)).map((c) => (c.stat === 'fgPct' ? `fgp${Math.round(c.value * 100)}` : `${c.stat}${c.value}`)).join('-')}` : '', c = combo ? comboOfId(combo) : null
+  const exact = c ? SEASONS.filter((r: SeasonRow) => !r.phase && r.g >= Math.ceil((58 * seasonGames(r.end)) / 82) && meets(r, c)).length : 0, proof = exact ? proofOf({ board: combo }) : null, done = hits.filter((r) => r.end < NOW_END).length
+  const gap = proof && exact !== done ? ` The full list has ${exact} finished seasons instead of ${done}, because it does not round near misses up.` : ''
   return make({
-    title: `${people.size} ${people.size === 1 ? 'player' : 'players'}, ${hits.length} ${hits.length === 1 ? 'season' : 'seasons'}`, text: `Seasons with ${list(say)}, ${span}${p.phase ? ', playoffs' : ''}. ${payOnly ? '' : `Per-game averages, at least ${p.phase ? '5 playoff games' : '70% of the season’s games'}.`}${hits.length > 50 ? ' The top 50 are shown.' : ''}`,
+    proof, title: `${people.size} ${people.size === 1 ? 'player' : 'players'}, ${hits.length} ${hits.length === 1 ? 'season' : 'seasons'}`, text: `Seasons with ${list(say)}, ${span}${p.phase ? ', playoffs' : ''}. ${payOnly ? '' : `Per-game averages, at least ${p.phase ? '5 playoff games' : '70% of the season’s games'}.`}${hits.length > 50 ? ' The top 50 are shown.' : ''}`,
     blocks: [{ type: 'table', columns: [col('Player', 'player'), col('Season', 'text'), ...stats.map((s) => col(L[s][1], SHARE.has(s) ? 'pct' : 'num')), col('Games'), ...(needPay ? [col('Salary', 'money'), col('Cap share', 'pct')] : [])], rows: hits.slice(0, 50).map((r) => row(r.id, r.team, [r.name, season(r.end), ...stats.map((s) => { const v = r.v[s]; return v === null || v === undefined ? null : SHARE.has(s) ? v : Number(v.toFixed(1)) }), r.g, ...(needPay ? [r.salary, r.cap] : [])])) }],
-    coverage: cover, asOf: b >= NOW_END ? META.statsAsOf : null, sources: [...statSources(a, b), ...(needPay ? [S.pay] : [])], links: [{ label: 'All-time leaders', href: '/leaders' }, ...(needPay ? [{ label: 'Player Salary', href: '/player-salary' }] : [])], ids: [...people].slice(0, 20), next: ['Only this season', 'Compare the top three', 'What about the playoffs?'],
+    coverage: cover + gap, asOf: b >= NOW_END ? META.statsAsOf : null, sources: [...statSources(a, b), ...(needPay ? [S.pay] : [])], links: [{ label: 'All-time leaders', href: '/leaders' }, ...(needPay ? [{ label: 'Player Salary', href: '/player-salary' }] : [])], ids: [...people].slice(0, 20), next: ['Only this season', 'Compare the top three', 'What about the playoffs?'],
   })
 }
 function none(title: string, a: number, b: number): Out { return make({ ok: false, tag: 'Not on file', title, text: 'Nothing on file answers that.', coverage: hole(a, b), links: [{ label: 'Data status', href: '/data-status' }], next: ['Who leads the league in scoring this season?', 'Highest career points'] }) }
@@ -210,15 +217,16 @@ function compare(p: Plan): Out {
 function rare(p: Plan): Out {
   const id = p.ids[0]
   if (!id) {
-    const all = [...INDEX].sort((a, b) => b.weight - a.weight).slice(0, 160).flatMap((x) => { const r = rarest(x.id), when = r?.holders.get(x.id); return r && when && r.holders.size < 5 ? [{ id: x.id, n: r.holders.size, what: comboWords(r.c), when: when.length > 3 ? `${when.length} seasons, first in ${season(when[0])}` : when.map(season).join(', ') }] : [] }).sort((a, b) => a.n - b.n).slice(0, 25)
-    return make({ title: 'Season averages fewer than five players have reached', text: `${all.length} examples, each counted against every qualifying season on file.`, blocks: [{ type: 'table', columns: [col('Player', 'player'), col('What he did', 'text'), col('Season', 'text'), col('Players to do it')], rows: all.map((x) => row(x.id, '', [nameOf(x.id), x.what, x.when, x.n])) }], coverage: `Counted from 1946–47 to ${season(LAST)}.`, sources: [S.archive], links: [{ label: 'Analytic Breakers', href: '/analytic-breakers' }], ids: all.slice(0, 5).map((x) => x.id), next: ['What makes Michael Jordan unique?', 'Greatest scoring season'] })
+    const all = [...INDEX].sort((a, b) => b.weight - a.weight).slice(0, 160).flatMap((x) => { const r = rarest(x.id), when = r?.holders.get(x.id); return r && when && r.holders.size < 5 ? [{ id: x.id, n: r.holders.size, combo: comboId(r.c), what: comboWords(r.c), when: when.length > 3 ? `${when.length} seasons, first in ${season(when[0])}` : when.map(season).join(', ') }] : [] }).sort((a, b) => a.n - b.n).slice(0, 25)
+    return make({ title: 'Season averages fewer than five players have reached', text: `${all.length} examples, each counted against every qualifying season on file.`, blocks: [{ type: 'table', columns: [col('Player', 'player'), col('What he did', 'text'), col('Season', 'text'), col('Players to do it')], rows: all.map((x) => { const to = listed({ board: x.combo, focus: x.id }); return { ...row(x.id, '', [nameOf(x.id), x.what, x.when, x.n]), ...(to ? { to: { 1: to, 3: to } } : {}) } }) }], coverage: `Counted from 1946–47 to ${season(LAST)}.`, sources: [S.archive], links: [{ label: 'Analytic Breakers', href: '/analytic-breakers' }], ids: all.slice(0, 5).map((x) => x.id), next: ['What makes Michael Jordan unique?', 'Greatest scoring season'] })
   }
   const f = factsFor(id), name = nameOf(id), h = honours(id), at = p.from !== null && p.from === p.to ? p.from : null
   const yr = at ? linesFor(id).find((r) => r.end === at) : null, won = at ? h.filter(([, , e]) => e.includes(at)).map(([n]) => n) : []
   if (!f.length && !h.length) return make({ ok: false, tag: 'Not on file', title: name, text: 'There is not enough on file to support a fair claim about what sets him apart.', coverage: GAP, links: [{ label: `${name}’s profile`, href: `/player/${id}` }], ids: [id] })
   return make({
+    marks: !at && f[0]?.href ? [[f[0].title, f[0].href]] : [],
     title: at ? `${name} in ${season(at)}` : `What sets ${name} apart`, text: at ? `${yr ? `He averaged ${avgText(yr)}.` : `His ${season(at)} statistics are not on file, so I cannot rank that season.`}${won.length ? ` Honors that season: ${list(won)}.` : ''}${f.length ? ' From the seasons on file:' : ''}` : f.length ? `${f[0].title}. ${f[0].text}` : `He has won ${list(h.map(([n, c]) => `${c} ${n}`))}.`,
-    blocks: [{ type: 'people', items: [person(id)] }, ...(f.length ? [{ type: 'facts' as const, title: 'Calculated from the archive', items: f.map((x) => [x.title, `${x.text} ${x.season}. ${x.criteria}.`] as [string, string]) }] : []), ...(h.length ? [{ type: 'facts' as const, title: 'Honors', items: h.map(([n, c, e]) => [n, `${c}: ${e.map(season).join(', ')}`] as [string, string]) }] : [])],
+    blocks: [{ type: 'people', items: [person(id)] }, ...(f.length ? [{ type: 'facts' as const, title: 'Calculated from the archive', items: f.map((x) => [x.title, `${x.text} ${x.season}. ${x.criteria}.`, ...(x.href ? [x.href] : [])] as [string, string, string?]) }] : []), ...(h.length ? [{ type: 'facts' as const, title: 'Honors', items: h.map(([n, c, e]) => [n, `${c}: ${e.map(season).join(', ')}`] as [string, string]) }] : [])],
     coverage: incomplete(id) ? GAP : 'His whole career is on file.', sources: [S.archive, { label: 'NBA.com award winners', href: winnersSource('mvp').url }], links: [{ label: `${name}’s profile`, href: `/player/${id}` }], ids: [id], next: [`${name} career`, `Who is similar to ${name}?`].slice(0, 1),
   })
 }
@@ -577,5 +585,5 @@ export function ask(question: string, context: unknown = null): Answer {
   if (!q) return wrap(make({ ok: false, title: 'Ask a question', text: 'Type anything about basketball.', next: STARTERS }), null)
   if (r.missing) return wrap(missing(r), null)
   if (!r.plan) return wrap(make(r.outside ? { ok: false, title: 'That is outside basketball', text: 'Ask ABO only covers the NBA: players, teams, statistics, salaries and history.', next: STARTERS } : { ok: false, tag: 'Not on file', title: 'I did not understand that one', text: 'Try naming a player, a team or a statistic, and a season if you have one in mind.', links: [{ label: 'Player directory', href: '/directory' }, { label: 'All categories', href: '/' }], next: STARTERS }), null)
-  return wrap(RUN[r.plan.topic](r.plan, r.text), r.plan)
+  return wrap(withLists(RUN[r.plan.topic](r.plan, r.text), r.plan), r.plan)
 }

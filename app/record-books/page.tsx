@@ -46,6 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const me = locate(all, a), jump = me >= 0 && a.part !== 'above' && one(sp.page) === '' && a.part !== 'led'
   const { page, pages } = jump ? { page: Math.floor(me / SIZE) + 1, pages: Math.max(1, Math.ceil(all.length / SIZE)) } : pageOf(sp.page, all.length, SIZE), start = (page - 1) * SIZE, rows = all.slice(start, page * SIZE)
   const games = phase === (b.first ?? 0) ? '' : phase === 0 ? 'regular' : PHASE_KEYS[phase]
+  const clubNote = team && b.teams && phase === 0 ? 'About one box score in a thousand is missing. A player traded during a season can be a few points short here; everyone else matches the official season totals.' : ''
   const own = { board: b.id, games, decade: dec?.[0] ?? '', season: single ? String(single) : '', team, pos, status, age }, params = { ...own, q, sort: sort?.id ?? '', focus: a.focus, on: a.on, y: a.y ? String(a.y) : '', part: a.part }
   const boards = allBoards(), groups = [...new Set(boards.map((x) => x.group))], known = boards.some((x) => x.id === b.id), showGap = !b.low && !b.season && !sort && !q
   const gap = (n: number) => (n === 0 ? 'Tied' : `${amount(b, n)} behind`)
@@ -72,7 +73,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <section aria-labelledby="rb-h" className={a.focus ? 'mt-2' : 'mt-8'}>
         {a.focus ? <h1 id="rb-h" className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">{b.title}</h1> : <h2 id="rb-h" className="text-balance text-2xl font-semibold md:text-3xl">{b.title}</h2>}
         <p className="mt-2 text-sm text-slate-300">{[PHASES[phase], single ? seasonLabel(single) : dec?.[1], team && (b.team ? TEAM_NOW[team] : b.teams && phase === 0 ? `with the ${TEAM_NOW[team]}` : b.season ? `for the ${TEAM_NOW[team]}` : `players who have been with the ${TEAM_NOW[team]}`), pos && `${positionLabel(pos).toLowerCase()}s`, status, age && AGES.find((x) => x[0] === age)![1].toLowerCase()].filter(Boolean).join(', ')}. {full.length.toLocaleString('en-US')} {full.length === 1 ? 'entry' : 'entries'}. Kept since {b.since}.{b.rule ? ` Minimum: ${b.rule}.` : ''} {b.tag && <DataBadge label={b.tag} />}</p>
-        {(b.note || phase === 2 || gapNote(b.id, phase)) && <p className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">{[b.note, gapNote(b.id, phase), phase === 2 && !b.note?.includes('2001–02') ? FINALS_NOTE : ''].filter(Boolean).join(' ')}</p>}
+        {(b.note || phase === 2 || gapNote(b.id, phase) || clubNote) && <p className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">{[b.note, gapNote(b.id, phase), clubNote, phase === 2 && !b.note?.includes('2001–02') ? FINALS_NOTE : ''].filter(Boolean).join(' ')}</p>}
         {info && <Focus a={a} info={info} title={title(a.focus)} total={full.length} />}
         {(ctx.facts.length > 0 || ctx.led.length > 0) && <About ctx={ctx} open={a.part === 'led' || !a.focus} b={b} />}
 

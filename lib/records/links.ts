@@ -3,13 +3,13 @@
 export type Mark = [phrase: string, href: string]
 export type To = {
   board: string; /** 0 regular season, 1 playoffs, 2 Finals, 3 everything. */ games?: number; team?: string; pos?: string; /** Player ID, or a team code on team lists. */ focus?: string
-  /** The game, for lists of games. */ on?: string; /** The season's end year, for lists of seasons. */ y?: number; season?: number
+  /** The game, for lists of games. */ on?: string; /** The season's end year, for lists of seasons. */ y?: number; season?: number; /** '1990s' */ decade?: string
   /** 'above' opens at the top and marks where he is; 'led' opens who has led the list. */ part?: 'above' | 'led'; sort?: string
 }
 const GAMES = ['', 'playoffs', 'finals', 'all']
 export function listHref(t: To): string {
   const q = new URLSearchParams({ board: t.board })
-  for (const [k, v] of [['games', t.games === undefined ? '' : GAMES[t.games]], ['team', t.team], ['pos', t.pos], ['season', t.season], ['focus', t.focus], ['on', t.on], ['y', t.y], ['part', t.part], ['sort', t.sort]] as const) if (v) q.set(k, String(v))
+  for (const [k, v] of [['games', t.games === undefined ? '' : GAMES[t.games]], ['team', t.team], ['pos', t.pos], ['season', t.season], ['decade', t.decade], ['focus', t.focus], ['on', t.on], ['y', t.y], ['part', t.part], ['sort', t.sort]] as const) if (v) q.set(k, String(v))
   return `/record-books?${q}${t.part === 'led' ? '#led' : ''}`
 }
 export const profileHref = (id: string) => `/player/${id}#history`

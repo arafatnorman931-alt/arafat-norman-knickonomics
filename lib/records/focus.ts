@@ -71,12 +71,17 @@ export function contextOf(a: Asked, rows: BoardRow[]): Context {
 
 /** Everything the page needs from one address, except search and paging. */
 export const rowsFor = (a: Asked, o: { from?: number; to?: number; status?: string; age?: string } = {}) => table(a.b, { phase: a.phase, from: o.from ?? 1947, to: o.to ?? THROUGH, team: a.team }, { pos: a.pos, status: o.status ?? '', age: o.age ?? '' })
+/** The rows a list link opens, with its season or decade applied. */
+export function opened(href: string): { a: Asked; rows: BoardRow[] } {
+  const u = new URL(href, 'https://x'), a = read((k) => u.searchParams.get(k) ?? undefined), year = Number(u.searchParams.get('season')) || null, ten = Number(u.searchParams.get('decade')?.slice(0, 4)) || null
+  return { a, rows: rowsFor(a, year ? { from: year, to: year } : ten ? { from: ten === 1950 ? 1947 : ten + 1, to: ten + 10 } : {}) }
+}
 /** Follows a link the way a visitor would. Used by the tests: null when it works, else what is wrong. */
 export function broken(href: string): string | null {
   const u = new URL(href, 'https://x'); if (u.pathname !== '/record-books') return null
   const a = read((k) => u.searchParams.get(k) ?? undefined); if (a.b.id !== u.searchParams.get('board')) return `no list ${u.searchParams.get('board')}`
   if (u.searchParams.get('games') && PHASE_KEYS[a.phase] !== u.searchParams.get('games')) return `${a.b.id} has no ${u.searchParams.get('games')}`
-  const rows = rowsFor(a); if (!rows.length) return `${href} is empty`
+  const { rows } = opened(href); if (!rows.length) return `${href} is empty`
   if (!a.focus) return null
   const i = locate(rows, a); if (i < 0) return around(a, rows)?.short ? null : `${a.focus} is not on ${href}`
   return a.on && rows[i].date !== a.on ? `the game is not on ${href}` : a.y && rows[i].end !== a.y ? `the season is not on ${href}` : null
