@@ -12,11 +12,13 @@ import { INDEX, LAST, LIVE_ROWS, bioOf, leaders, defaults, nameOf, playerOf, row
 import { LEAGUE_ROWS } from '@/lib/league/store'
 import { STORED } from '@/lib/live/feed'
 import { TEAM_NOW } from '@/lib/salary/team-names'
+import confirmedJson from '@/data/records/confirmed.json'
+import { mixId } from '@/lib/records/mix.mjs'
 import { gameScore, isNotable } from '@/lib/records/engine.mjs'
 import { clubId, featId, listHref, profileHref, type Mark } from '@/lib/records/links'
 import { CAT, RUN, longDay, type Card, type Section } from '@/lib/records/words'
 
-export type Ev = { k: string; d: string; id: string; t: string; o: string; c?: string; p: number; v?: number; r?: number; n?: number; u?: number; m?: number; s: number; y: number; q?: [string, number, (string | number)?][]; b?: number[]; f?: Record<string, number>; from?: string; age?: number; young?: number; pos?: string; mine?: number; g?: string; fr?: number; score?: [number, number] }
+export type Ev = { k: string; d: string; id: string; t: string; o: string; c?: string; p: number; v?: number; r?: number; n?: number; u?: number; m?: number; s: number; y: number; q?: [string, number, (string | number)?][]; b?: number[]; f?: Record<string, number>; from?: string; age?: number; young?: number; pos?: string; mine?: number; g?: string; fr?: number; score?: [number, number]; /** Combined feats: his place among those who did it for the team, and who came before him. */ tr?: number; tq?: [string, number][]; /** What the NBA says holds for all of its history, not only since 2001–02. */ all?: ('age' | 'team')[]; src?: string }
 export type Near = { id: string; team: string; kind: string; c: string; p: number; have: number; target: number; need: number; now?: number; r?: number; n?: number; q?: [string, number]; s: number; pos?: string; fran?: string; rate: number; games: number; last: string }
 type Now = { season: number; through: string; updatedAt: string; events: Ev[]; upcoming: Near[]; streaks: { id: string; team: string; c: string; n: number; from: string; to: string; r: number }[]; counts: CountRow[]; teams: Record<string, number[][]>; best: Record<string, [string, [number, string, string]][]>; games: GameRow[]; teamEvents?: Ev[] }
 export type CountRow = [string, number[] | 0, number[] | 0, number[] | 0, number[] | 0]
@@ -54,6 +56,15 @@ const one = (c: string, n: number) => (n === 1 ? CAT[c].replace(/^games/, 'game'
 export const lineOf = (b: number[]) => [[b[0], 'points'], [b[1], 'rebounds'], [b[2], 'assists'], [b[3], 'steals'], [b[4], 'blocks'], [b[5], 'threes']].filter(([v, w]) => (w === 'steals' || w === 'blocks' ? (v as number) >= 4 : w === 'threes' ? (v as number) >= 6 : w === 'points' ? true : (v as number) >= 5)).map(([v, w]) => `${v} ${w}`)
 const AGE_WORDS: Record<string, string> = { pts30: 'a 30-point game', pts40: 'a 40-point game', pts50: 'a 50-point game', pts60: 'a 60-point game', td: 'a triple-double', td30: 'a 30-point triple-double', td40: 'a 40-point triple-double', trb20: 'a 20-rebound game', ast15: 'a 15-assist game', ast20: 'a 20-assist game', tp8: 'eight threes in a game', tp10: 'ten threes in a game', blk8: 'eight blocks in a game' }
 const POSITION: Record<string, string> = { G: 'guards', F: 'forwards', C: 'centers' }
+
+// ——— Combined feats ———
+/** Marks the NBA itself has confirmed for all of its history. ABO's own count begins in 2001–02, so only these may say more. */
+const TOLD = new Map((confirmedJson.events as unknown as Ev[]).filter((e) => e.k === 'mix' && e.f).map((e) => [e.d + e.id + mixId(e.f!), e]))
+const told = (e: Ev) => TOLD.get(e.d + e.id + mixId(e.f!))
+/** Announced, with no box score on file yet: the lists cannot show the game, so they open without it. */
+const waiting = (e: Ev) => !!e.src && e.d > NOW.through
+const mixWords = (f: Record<string, number>) => and(Object.entries(f).map(([k, v]) => `${v}+ ${k === 'tp' ? 'threes' : CAT[k]}`))
+const ageText = (a: number) => `${Math.floor(a)} years, ${Math.floor((a % 1) * 365)} days`
 
 // ——— Who led before, and since when ———
 const firsts = new Map<string, { id: string; when: string; year: number }[]>()
@@ -103,6 +114,11 @@ export function eventLinks(e: Ev): { href: string; marks: Mark[] } {
     case 'rook': return { href: listHref({ board: featId({ [c]: ROOKIE_MIN[c] }, { rookie: true }), focus, on }), marks: [] }
     case 'rseason': return { href: listHref({ board: `rookie-${c}`, focus, y: e.y }), marks: [] }
     case 'age': return { href: listHref({ board: `${e.m ? 'oldest' : 'youngest'}-${e.g}`, focus }), marks: [] }
+    case 'mix': {
+      const f = e.f!, off = waiting(e), at = off ? {} : { focus, on }, games = listHref({ board: featId(f), ...at }), own = listHref({ board: featId(f), team: e.t, ...at }), age = `${e.m ? 'oldest' : 'youngest'}-${mixId(f)}`
+      const marks: Mark[] = [...(off ? [] : [[`${n0(e.n! + 1)} games`, games], [`${n0(e.u!)} players`, listHref({ board: featId(f, { who: true }), focus })]] as Mark[]), ...(e.m !== undefined && e.q ? [[nameOf(e.q[0][0]), listHref({ board: age, focus: e.q[0][0] })] as Mark] : []), ...(e.tr ? (e.tq ?? []).filter(([p]) => p !== e.q?.[0]?.[0]).map(([p]) => [nameOf(p), listHref({ board: featId(f), team: e.t, focus: p })] as Mark) : [])]
+      return { href: e.m === undefined ? own : listHref({ board: age, ...(off ? {} : { focus }) }), marks }
+    }
     case 'perf': return { href: listHref({ board: featId({}, { kind: 'perfect' }), focus, on }), marks: [[`${n0(e.n!)} games`, listHref({ board: featId({}, { kind: 'perfect' }), focus, on })]] }
     case 'first': return { href: listHref({ board: c === 'td' ? featId({}, { kind: 'td' }) : featId({ pts: Number(c.slice(1)) }), focus, on }), marks: [] }
     case 'high': return { href: listHref({ board: featId({ pts: Math.max(30, e.v! - (e.v! % 5)) }), focus, on }), marks: [] }
@@ -160,6 +176,15 @@ export function eventCard(e: Ev): Card {
     case 'rook': card.title = `${name} ${e.r === 1 && !e.n ? 'sets' : e.r === 1 ? 'ties' : 'joins'} ${e.r === 1 ? `the rookie game high since 2001–02: ${e.v} ${c === 'tp' ? 'threes' : w}` : `the best rookie games since 2001–02: ${e.v} ${c === 'tp' ? 'threes' : w}`}`; card.status = e.r === 1 ? (e.n ? 'Record Tied' : 'Record Surpassed') : 'History Made'; card.text = `${and(lineOf(e.b!))} ${vs}${where}.`; card.why = e.q?.length ? `${e.r === 1 ? 'Level with' : 'At or above him'}: ${and(e.q.map(([id, v, d]) => `${nameOf(id)} (${v}, ${longDay(String(d), { month: 'short', year: 'numeric' })})`))}.` : `No rookie had done it since box scores begin in 2001–02.`; card.peers = peers; break
     case 'rseason': card.title = `${name} has ${e.r === 1 ? 'the most' : `the ${ord(e.r!)}-most`} ${w} by a rookie, ever`; card.status = e.r === 1 ? 'Record Surpassed' : 'History Made'; card.text = `${n0(e.v!)} in ${seasonLabel(e.y)}, after playing ${vs}.`; card.why = e.q?.length ? `He passed ${and(e.q.map(([id, v, y]) => `${nameOf(id)} (${n0(v)} in ${seasonLabel(Number(y))})`))}.` : ''; card.peers = peers; break
     case 'age': { const old = e.q![0], yrs = (a: number) => `${Math.floor(a)} years, ${Math.floor((a % 1) * 365)} days`; card.title = `${name} is the ${e.m ? 'oldest' : 'youngest'} player with ${AGE_WORDS[e.g!]} since 2001–02`; card.status = 'Record Surpassed'; card.text = `${and(lineOf(e.b!))} ${vs}${where}, at ${yrs(e.v!)}.`; card.why = old[0] === e.id ? `He already held the mark, from ${longDay(String(old[2]))}.` : `${nameOf(old[0])} had held it since ${longDay(String(old[2]))}, at ${yrs(old[1])}.`; card.peers = [{ id: old[0], name: nameOf(old[0]), note: yrs(old[1]) }]; break }
+    case 'mix': {
+      const what = mixWords(e.f!), t = told(e), since = (k: 'age' | 'team') => (t?.all?.includes(k) ? 'in NBA history' : 'since 2001–02'), mavs = nick(e.t), mates = e.tq ?? [], old = e.m !== undefined ? e.q![0] : null
+      const team = !e.tr ? '' : mates.length ? `He joins ${and(mates.map(([id, n]) => `${nameOf(id)} (${n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`})`))} as the only ${mavs} players to do it${t?.all?.includes('team') ? '' : ' since 2001–02'}.` : `No other ${mavs} player has done it${t?.all?.includes('team') ? '' : ' since 2001–02'}.`
+      card.status = old ? 'Record Surpassed' : 'History Made'
+      card.title = old ? `${name} is the ${e.m ? 'oldest' : 'youngest'} player ${since('age')} with ${what} in a game` : `${name} is the ${place(e.tr!)} ${mavs} player ${t?.all?.includes('team') ? 'ever' : 'since 2001–02'} with ${what} in a game`
+      card.text = `${and(lineOf(e.b!))} ${vs}${where}${old ? `, at ${ageText(e.v!)}` : ''}.`
+      card.why = [old ? `${nameOf(old[0])} had held it since ${longDay(String(old[2]))}, at ${ageText(old[1])}${t?.all?.includes('age') ? ', by ABO’s count since 2001–02' : ''}.` : '', team, waiting(e) ? '' : `There have been ${n0(e.n! + 1)} games like it since 2001–02, by ${n0(e.u!)} players.`].filter(Boolean).join(' ')
+      card.peers = old ? [{ id: old[0], name: nameOf(old[0]), note: ageText(old[1]) }] : mates.map(([id, n]) => ({ id, name: nameOf(id), note: `${n} ${n === 1 ? 'game' : 'games'}` })); break
+    }
     case 'perf': card.title = `${name} makes all ${e.v} of his shots`; card.text = `${and(lineOf(e.b!))} ${vs}${where}, without a miss.`; card.why = `${n0(e.n!)} games with ten or more shots and no miss since 2001–02. ${e.r === 1 ? 'Nobody made more.' : `This one ranks ${ord(e.r!)} by shots made.`}`; card.peers = peers; break
     case 'first': card.title = `${name}’s first career ${one(c, 1)}`; card.text = `${and(lineOf(e.b!))} ${vs}${where}.`; card.why = ''; break
     case 'high': card.title = `${name} sets a career high with ${e.v} points`; card.text = `It came ${vs}${where}. His best had been ${e.q![0][1]}.`; card.why = ''; card.peers = []; break
@@ -199,7 +224,7 @@ export const NEAR: Near[] = fresh ? NOW.upcoming : []
 const within = (d: string, days: number) => Date.parse(NOW.through) - Date.parse(d) <= days * 86_400_000
 const RECORDS = (e: Ev) => ['record', 'tierecord', 'lead', 'season'].includes(e.k) || (['rank', 'fran'].includes(e.k) && e.r === 1)
 export const inSection = (e: Ev, s: Section): boolean => ({
-  today: e.d === NOW.through, close: false, records: RECORDS(e), games: ['game', 'high', 'streak', 'first', 'rook', 'age', 'perf'].includes(e.k), milestones: ['mile', 'club', 'count', 'rseason'].includes(e.k), ranks: ['rank', 'tie', 'pos', 'lead'].includes(e.k), franchise: ['fran', 'fgame'].includes(e.k), day: false,
+  today: e.d === NOW.through, close: false, records: RECORDS(e), games: ['game', 'high', 'streak', 'first', 'rook', 'age', 'perf', 'mix'].includes(e.k), milestones: ['mile', 'club', 'count', 'rseason'].includes(e.k), ranks: ['rank', 'tie', 'pos', 'lead'].includes(e.k), franchise: ['fran', 'fgame'].includes(e.k) || (e.k === 'mix' && !!e.tr), day: false,
 })[s]
 /** At most `each` cards for one player, so one big night cannot fill the page. */
 export function varied<T extends { id: string }>(l: T[], n: number, each = 1): T[] {

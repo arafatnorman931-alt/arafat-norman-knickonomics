@@ -6,7 +6,7 @@ import type { AwardId } from '@/lib/awards/types'
 import { comboOfId, comboText, comboSince, meets, seasonLabel, statOf, valueOf, type Field, type Line, type SeasonRow } from '@/lib/history/engine'
 import { FIRST, INDEX, LAST, LIVE_ROWS, PER_RANKED, ROWS, THROUGH, bioOf, defaults, leaders, playerOf, publishedPlayoff, rowsOf, seasonGames, seasonTops, shortInPlayoffs } from '@/lib/history/store'
 import { CODES } from '@/lib/players/search.mjs'
-import { featBoard, gameRow, ageBoards, rookieBoards, teamBoards, LISTED } from '@/lib/records/feats'
+import { featBoard, ageMixBoard, gameRow, ageBoards, rookieBoards, teamBoards, LISTED } from '@/lib/records/feats'
 import type { Feat } from '@/lib/records/links'
 import { uniqueRule } from '@/lib/records/unique'
 import { BEST_RUNS, COUNTS, COUNT_KEYS, EVENTS, FINALS_KEYS, KNOWN, MARKS, TEAM_KEYS, TEAM_TOTALS, careerList, count, n0, ord, rankOf } from '@/lib/records/store'
@@ -230,7 +230,7 @@ export const BOARDS: Board[] = [
 ]
 export const allBoards = () => [...BOARDS, ...discovered().map(clubBoard)]
 /** Any list by its id: a standing Record Book, or one built from the id itself. */
-export const findBoard = (id: string): Board | null => allBoards().find((b) => b.id === id) ?? featBoard(id) ?? overBoard(id) ?? withBoard(id) ?? bothBoard(id) ?? comboBoard(id) ?? oneBoard(id)
+export const findBoard = (id: string): Board | null => allBoards().find((b) => b.id === id) ?? featBoard(id) ?? ageMixBoard(id) ?? overBoard(id) ?? withBoard(id) ?? bothBoard(id) ?? comboBoard(id) ?? oneBoard(id)
 export const boardOf = (id: string) => findBoard(id) ?? BOARDS[0]
 /** Records the brief asks for that no open source supports. Shown on the page, so a gap is never a silent one. */
 /** What a playoff list of this board leaves out. */

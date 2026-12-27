@@ -6,7 +6,7 @@ import { LAST, LIVE_ROWS, nameOf } from '@/lib/history/store'
 import type { LiveGame } from '@/lib/live/nba'
 import { franchiseAbbr } from '@/lib/media'
 import { reelFor, reels, type MediaItem } from '@/lib/media-feeds.mjs'
-import { careerStats, featured, playerStory, score, stands, comboOf, teamOf, teamStory, type Story } from '@/lib/records/stories'
+import { EARLY, careerStats, featured, playerStory, score, stands, comboOf, teamOf, teamStory, type Story } from '@/lib/records/stories'
 import { EVENTS, eventCard, NOW, TEAM_EVENTS, varied } from '@/lib/records/store'
 import { listHref } from '@/lib/records/links'
 import { longDay } from '@/lib/records/words'
@@ -63,7 +63,8 @@ function gameStory(g: LiveGame, date: string, items: MediaItem[]): Story {
 export function storiesFor(date: string, items: MediaItem[], games: LiveGame[], n = 8): Story[] {
   const mine = games.filter((g) => g.date === date), said = new Map<string, { name: string; l: MediaItem[] }>()
   for (const i of items) if (isFeat(i) && dayOf(i) === date) { const p = playerIn(i.title); if (p) said.set(p.id, { name: p.name, l: [...(said.get(p.id)?.l ?? []), i] }) }
-  const events = NOW.season > LAST ? NOW.events.filter((e) => e.d === date && !['count', 'first', 'high', 'tie', 'pos'].includes(e.k) && e.s >= 44 && stands(e)) : []
+  // What the league has confirmed for this night leads until the box score arrives.
+  const events = NOW.season > LAST ? [...EARLY, ...NOW.events].filter((e) => e.d === date && !['count', 'first', 'high', 'tie', 'pos'].includes(e.k) && e.s >= 44 && stands(e)) : []
   const counted = varied(events.map((e) => ({ id: e.id, e, w: score(e, comboOf(e)) })).sort((a, b) => b.w - a.w), n).map(({ e, w }): Story => {
     const s = playerStory(e), v = said.get(e.id); said.delete(e.id)
     return { ...s, score: w, clips: (v?.l ?? []).filter((x) => x.v !== s.video?.id).slice(0, 4).map(clip) }
@@ -76,7 +77,7 @@ export function storiesFor(date: string, items: MediaItem[], games: LiveGame[], 
 }
 /** Today's stories as soon as there is one, otherwise the last day that has any. */
 export function daily(today: string, items: MediaItem[], games: LiveGame[]): { date: string; stories: Story[] } {
-  const seen = [...new Set([...games.filter((g) => g.status === 'final').map((g) => g.date!), ...items.filter(isFeat).map(dayOf)])].filter((d) => d <= today).sort().reverse()
+  const seen = [...new Set([...games.filter((g) => g.status === 'final').map((g) => g.date!), ...items.filter(isFeat).map(dayOf), ...EARLY.map((e) => e.d)])].filter((d) => d <= today).sort().reverse()
   for (const d of seen.slice(0, 7)) { const stories = storiesFor(d, items, games); if (stories.length) return { date: d, stories } }
   const old = featured(); return { date: old[0]?.date ?? today, stories: old }
 }

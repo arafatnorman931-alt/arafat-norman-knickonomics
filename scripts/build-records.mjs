@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { COUNT_KEYS, FRANCHISE_KEYS, KEYS, PLAYOFF_KEYS, STREAKS, isListed, isNotable, newMemory, replay, upcoming } from '../lib/records/engine.mjs'
+import { mix, newMix } from '../lib/records/mix.mjs'
 import { newRare, rare, rookieTops } from '../lib/records/rare.mjs'
 import { cutsOf, keepGames, keepRuns, teamGames, winRuns } from '../lib/records/team-games.mjs'
 import { CODES } from '../lib/players/search.mjs'
@@ -178,11 +179,11 @@ export async function seasonLines(C, csv) {
 const firstSeasons = (H) => { const m = new Map(); for (const r of H.ROWS) if (!r.phase) m.set(r.id, Math.min(m.get(r.id) ?? 9999, r.end)); return m }
 /** Rebuilds the starting point and the archive of rare feats: --rare /tmp/log.csv (about a minute). */
 async function pastRare(log) {
-  const C = await context(), { H } = C, firsts = firstSeasons(H), first = (id) => firsts.get(id) ?? 9999, mem = newRare(), text = new Set(['id', 'date', 'game_id', 'team', 'opp']), by = new Map(), all = [], teams = []
+  const C = await context(), { H } = C, firsts = firstSeasons(H), first = (id) => firsts.get(id) ?? 9999, mem = newRare(), mixed = newMix(), text = new Set(['id', 'date', 'game_id', 'team', 'opp']), by = new Map(), all = [], teams = []
   const [head, ...body] = readFileSync(log, 'utf8').trim().split('\n'), keys = head.split(',')
   for (const row of body) { const c = row.split(','), l = {}; keys.forEach((k, i) => { l[k] = text.has(k) ? c[i] : Number(c[i]) }); l.team = franchiseOf(l.team); l.opp = franchiseOf(l.opp); const y = by.get(l.end); if (y) y.push(l); else by.set(l.end, [l]) }
   // The first five seasons only fill the lists. Without them almost everything would look like a record.
-  for (const end of [...by.keys()].sort((a, b) => a - b)) { const r = rare(mem, by.get(end), { end, first, born: C.bornOf, rookieTops: rookieTops(H.ROWS, first, end), quiet: end < 2007 }); all.push(...r.events); teams.push(...r.teamEvents) }
+  for (const end of [...by.keys()].sort((a, b) => a - b)) { const r = rare(mem, by.get(end), { end, first, born: C.bornOf, rookieTops: rookieTops(H.ROWS, first, end), quiet: end < 2007 }); all.push(...r.events, ...mix(mixed, flagFinals(C, end, by.get(end)), { end, born: C.bornOf, quiet: end < 2007 })); teams.push(...r.teamEvents) }
   write('data/records/rare.json', `{"through":${H.LAST},"since":2002,"mem":${JSON.stringify(mem)},"events":${lines(all)},"teams":${lines(teams)}}\n`)
   const n = {}; for (const e of [...all, ...teams]) n[e.k + (e.c ?? e.g ?? '')] = (n[e.k + (e.c ?? e.g ?? '')] ?? 0) + 1; console.log(n)
 }
@@ -202,7 +203,12 @@ export function rareNow(C, season) {
   const { H } = C, saved = read('data/records/rare.json'), firsts = firstSeasons(H), end = H.LAST + 1
   if (saved.through !== H.LAST) throw new Error('rare feats are built through another season: run --rare first')
   const first = (id) => firsts.get(id) ?? end
-  return rare(saved.mem, season.map((l) => ({ ...l, team: franchiseOf(l.team), opp: franchiseOf(l.opp) })), { end, first, born: C.bornOf, rookieTops: rookieTops(H.ROWS, first, end) })
+  const mine = season.map((l) => ({ ...l, team: franchiseOf(l.team), opp: franchiseOf(l.opp) })), mixed = newMix()
+  // Combined feats are compared with every listed game of the seasons before.
+  const g = read('data/records/games.json'), past = [...g.rows, ...read('data/records/performances.json').rows].filter((x) => x[1] < end).map((x) => ({ ...Object.fromEntries(g.fields.map((k, i) => [k, x[i]])), phase: x[2] ? 1 : 0, final: x[2] === 2 }))
+  mix(mixed, past, { end, born: C.bornOf, quiet: true })
+  const out = rare(saved.mem, mine, { end, first, born: C.bornOf, rookieTops: rookieTops(H.ROWS, first, end) })
+  return { ...out, events: [...out.events, ...mix(mixed, flagFinals(C, end, mine), { end, born: C.bornOf })] }
 }
 async function daily(file) {
   const C = await context(), U = await import('./update-season.mjs'), end = C.H.LAST + 1
