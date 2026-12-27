@@ -1,27 +1,17 @@
-// Compares Highlightly's player lines with the box scores already on file. Writes only counts and differences, never the key.
+// Temporary check: does the lineup endpoint say who is playing, and do box scores move during a game? Writes counts, not the data.
 import { writeFileSync } from 'node:fs'
 import { hlGet, hlLines, hlMatches } from '../lib/feeds/highlightly.mjs'
-import { parseCsv, toLines } from './update-season.mjs'
-const out = [], say = (s) => { out.push(s); console.log(s) }, fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '')
-const K = ['pts', 'trb', 'ast', 'stl', 'blk', 'tp', 'fg', 'fga', 'ft', 'fta', 'tov']
-try {
-  if (!process.env.HIGHLIGHTLY_API_KEY) throw new Error('the key is missing')
-  const csv = await (await fetch('https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_2027.csv')).text(), mine = toLines(parseCsv(csv))
-  const stats = new Set(), diff = Object.fromEntries(K.map((k) => [k, 0])); let left, compared = 0, same = 0, lost = 0, extra = 0, games = 0, minOff = 0
-  for (const date of ['2026-12-23', '2026-12-25', '2026-12-26']) {
-    const r = await hlGet('/matches', { league: 'NBA', date, timezone: 'America/New_York', limit: 100 }), l = hlMatches(r.json); left = r.left
-    say(`${date}: ${l.length} games, plan ${JSON.stringify(r.json.plan ?? null)}. ${l.map((m) => `${m.away.team}@${m.home.team} ${m.state}`).join(', ')}`)
-    for (const m of l.filter((x) => /finish/i.test(x.state))) {
-      const b = await hlGet(`/box-score/${m.id}`); left = b.left; for (const s of b.json.flatMap?.((x) => x.boxScores ?? []) ?? []) for (const x of s.statistics ?? []) stats.add(x.name)
-      const lines = hlLines(b.json, m).filter((x) => x.min > 0), theirs = mine.filter((x) => x.date === date && [m.home.team, m.away.team].includes(x.team)); games++
-      if (!theirs.length) { say(`  ${m.away.team}@${m.home.team}: ${lines.length} players, nothing on file yet to compare`); const f = lines.find((x) => x.name.includes('Flagg')); if (f) say(`  Flagg ${JSON.stringify(f)}`); continue }
-      for (const t of theirs) {
-        const h = lines.find((x) => x.team === t.team && fold(x.name) === fold(t.name)); if (!h) { lost++; say(`  not found: ${t.name} ${t.team}, ${t.min} minutes`); continue }
-        compared++; const bad = K.filter((k) => h[k] !== t[k]); if (Math.abs(h.min - t.min) > 1) minOff++; if (!bad.length) same++; else { for (const k of bad) diff[k]++; if (compared - same <= 25) say(`  ${date} ${t.name}: ${bad.map((k) => `${k} ${h[k]} there, ${t[k]} on file`).join(', ')}`) }
-      }
-      extra += lines.filter((x) => !theirs.some((t) => t.team === x.team && fold(t.name) === fold(x.name))).length
-    }
+const out = [new Date().toISOString()], say = (s) => { out.push(s); console.log(s) }
+const WATCH = ['Shai Gilgeous-Alexander', 'Ajay Mitchell', 'Kevin Durant', 'Alperen Sengun', 'Anthony Davis', 'Trae Young', 'Donovan Mitchell', 'Giannis Antetokounmpo', 'Coby White', 'Jalen Brunson', 'Landry Shamet', 'Tyler Herro', 'Paolo Banchero', 'Franz Wagner', 'Zach LaVine', 'Lauri Markkanen', 'Cade Cunningham', 'Damian Lillard', 'Jalen Johnson', 'Victor Wembanyama', 'Tyrese Haliburton', 'Nikola Jokic', 'Anthony Edwards', 'Stephen Curry', 'Joel Embiid', 'LeBron James', 'Luka Doncic', 'Ty Jerome']
+const p = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+for (const date of ['2026-12-26', '2026-12-27']) {
+  const r = await hlGet('/matches', { league: 'NBA', date, timezone: 'America/New_York', limit: 100 }), l = hlMatches(r.json)
+  for (const m of l.slice(0, date.endsWith('26') ? 1 : 12)) {
+    say(`${date} ${m.away.team}@${m.home.team} ${m.state}`)
+    try { const x = await hlGet(`/lineups/${m.id}`), j = x.json, body = Array.isArray(j) ? j[0] : j
+      say(`  keys ${Object.keys(body ?? {})} left ${x.left}`)
+      for (const s of ['away', 'home']) { const a = body?.[s]?.lineup ?? []; say(`  ${s} n=${a.length} starters=${a.filter((q) => q.isStarter).length} fields=${Object.keys(a[0] ?? {})} watch=${WATCH.filter((w) => a.some((q) => p(q.player?.name ?? q.player) === w)).map((w) => w + (a.find((q) => p(q.player?.name ?? q.player) === w).isStarter ? '*' : ''))}`) } } catch (e) { say(`  lineup: ${e.message}`) }
+    if (!/not started|scheduled/i.test(m.state)) try { const b = await hlGet(`/box-score/${m.id}`), n = hlLines(b.json, m); say(`  box rows ${n.length} played ${n.filter((q) => q.min > 0).length} zero ${n.filter((q) => q.min === 0).length} null ${n.filter((q) => q.min === null).length} points ${m.away.team} ${n.filter((q) => q.team === m.away.team).reduce((a, q) => a + (q.pts ?? 0), 0)} ${m.home.team} ${n.filter((q) => q.team === m.home.team).reduce((a, q) => a + (q.pts ?? 0), 0)}`) } catch (e) { say(`  box: ${e.message}`) }
   }
-  say(`Games read ${games}. Players compared ${compared}, identical ${same}, not found ${lost}, extra ${extra}, minutes off by more than one ${minOff}.`); say(`Differences by statistic ${JSON.stringify(diff)}`); say(`Statistics sent: ${[...stats].join(', ')}`); say(`Requests left today: ${left}`)
-} catch (e) { say(`Stopped: ${e.message}`) }
+}
 writeFileSync('highlightly-check.txt', out.join('\n') + '\n')
