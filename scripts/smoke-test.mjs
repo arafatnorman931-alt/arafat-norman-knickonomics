@@ -469,6 +469,14 @@ try {
       if (!(await old.locator('li').first().innerText()).includes('Chicago Bulls')) fail(`Payroll history (${vp.name}): the 1997–98 Bulls are not first`)
       await old.getByLabel('Order').selectOption('l')
       if ((await old.locator('li').first().innerText()).includes('Chicago Bulls')) fail(`Payroll history (${vp.name}): the order did not change`)
+      for (const [path, link, pick] of [['/news', '[data-h^="news-"] a[href^="/record-books"]'], ['/awards', '[data-h="win-2016"] a[href*="board=smoy"]', 'smoy'], ['/awards/mvp', '[data-h^="res-"] a[href*="board=mvp"]']]) {
+        await page.goto(BASE + path, { waitUntil: 'networkidle' })
+        try {
+          if (pick) await page.locator('section[aria-labelledby="winners-h"] select').first().selectOption(pick)
+          await page.locator(link).first().click(); await page.waitForURL(/record-books\?board=/, { timeout: 15000 }); await page.locator('#me').waitFor({ timeout: 15000 })
+          await page.getByRole('button', { name: /^Back to/ }).click(); await page.waitForURL(BASE + path, { timeout: 15000 }); await page.locator(link).first().waitFor({ timeout: 15000 })
+        } catch { fail(`${path} (${vp.name}): a historical link did not open its list and come back`) }
+      }
       await page.goto(BASE + '/ask', { waitUntil: 'networkidle' })
       const box = page.getByRole('combobox', { name: 'Ask anything about basketball' })
       const say = async (q, want) => { await box.fill(q); await page.keyboard.press('Enter'); try { await page.locator('main article').getByText(want).first().waitFor({ timeout: 15000 }) } catch { fail(`Ask ABO (${vp.name}): “${q}” did not show ${want}`) } }

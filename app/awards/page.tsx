@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { RaceHub } from '@/components/awards/race/hub'
 import { AwardsCenter } from '@/components/awards/awards-center'
+import { voteLines } from '@/lib/awards/lines'
 
 export const metadata: Metadata = {
   title: 'NBA Awards: Voting History & Races | A Basketball Omnia',
@@ -19,7 +20,7 @@ export default function AwardsPage() {
         </p>
       </header>
       <RaceHub />
-      <AwardsCenter />
+      <AwardsCenter lines={voteLines()} />
     </main>
   )
 }

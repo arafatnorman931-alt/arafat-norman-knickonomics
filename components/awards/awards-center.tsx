@@ -5,16 +5,22 @@ import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { DataStamp } from '@/components/data/data-stamp'
 import { CommunityPolls } from '@/components/awards/community-poll'
 import { AwardWinners } from '@/components/awards/winners'
+import { HistoryLink } from '@/components/records/say'
 import { RankingBadge } from '@/components/awards/ranking-badge'
 import { allScored, careerLeaders, racesByMargin, seasonsLoaded } from '@/lib/awards/analysis'
 import { AWARD_DATA_RETRIEVED } from '@/lib/awards/history'
 import { fmtHundredths } from '@/lib/awards/percentages'
 import { AWARD_WINNERS } from '@/lib/awards/winners'
+import { awardHref, wonIn } from '@/lib/awards/lists'
+import { nbaPersonId } from '@/lib/media'
+import { listHref } from '@/lib/records/links'
+import { returning } from '@/lib/records/return'
 import { AWARDS, type AwardId } from '@/lib/awards/types'
 
 const pct1 = (x: number) => `${(x * 100).toFixed(1)}%`
 
-export function AwardsCenter() {
+/** `lines` says which averages have a list that agrees with them. See lib/awards/lines.ts. */
+export function AwardsCenter({ lines }: { lines: Record<string, string> }) {
   const votes = useMemo(() => allScored(), [])
   const [award, setAward] = useState<AwardId>('mvp')
   const seasons = seasonsLoaded(award)
@@ -26,6 +32,8 @@ export function AwardsCenter() {
     if (a && AWARDS.some((x) => x.id === a)) setAward(a)
     const s = q.get('season')
     if (s) setSeason(s)
+    const l = returning()
+    if (l?.key.startsWith('vote-') && l.tab) { const [x, y] = l.tab.split('|'); if (AWARDS.some((z) => z.id === x)) { setAward(x as AwardId); setSeason(y) } }
   }, [])
   useEffect(() => {
     if (!seasonsLoaded(award).includes(season)) setSeason(seasonsLoaded(award)[0] ?? '')
@@ -34,7 +42,11 @@ export function AwardsCenter() {
   const info = AWARDS.find((a) => a.id === award)!
   const vote = votes.find((v) => v.award === award && v.season === season)
   const leaders = careerLeaders(award, votes)
-  const races = racesByMargin(award, votes)
+  const races = racesByMargin(award, votes), tab = `${award}|${season}`
+  const line = (c: { id: string; name: string; pts: number; trb: number; ast: number }) => {
+    const id = nbaPersonId(c.id), y = Number(season.slice(0, 4)) + 1, has = lines[`${id}|${y}`] ?? ''
+    return ([['p', c.pts, 'season-avg-pts', 'points'], ['r', c.trb, 'season-avg-trb', 'rebounds'], ['a', c.ast, 'season-avg-ast', 'assists']] as const).map(([k, v, board, word], i) => <span key={k}>{i ? '/' : ''}{has.includes(k) ? <HistoryLink href={listHref({ board, focus: String(id), y })} label={`${season} ${info.name} vote`}>{v.toFixed(1)}<span className="sr-only"> {word}, {c.name}</span></HistoryLink> : v.toFixed(1)}</span>)
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -110,7 +122,7 @@ export function AwardsCenter() {
                 </thead>
                 <tbody>
                   {vote.candidates.map((c) => (
-                    <tr key={c.id} className={`border-b border-white/5 ${c.position === 1 ? 'bg-emerald-300/5' : ''}`}>
+                    <tr key={c.id} data-h={`vote-${c.id}`} data-tab={tab} className={`border-b border-white/5 ${c.position === 1 ? 'bg-emerald-300/5' : ''}`}>
                       <td className="py-2 pr-2 tabular-nums text-slate-400">{c.rank}</td>
                       <td className="py-2 pr-3">
                         <span className="flex items-center gap-2">
@@ -125,7 +137,7 @@ export function AwardsCenter() {
                       <td className="py-2 pr-3 text-right tabular-nums">{c.points.toLocaleString()}</td>
                       <td className="py-2 pr-3 text-right font-semibold tabular-nums">{fmtHundredths(c.shareHundredths)}</td>
                       <td className="hidden py-2 pr-3 text-right tabular-nums sm:table-cell">{c.shareOfMax.toFixed(3)}</td>
-                      <td className="hidden py-2 text-right tabular-nums text-slate-300 sm:table-cell">{c.g} · {c.pts.toFixed(1)}/{c.trb.toFixed(1)}/{c.ast.toFixed(1)}</td>
+                      <td className="hidden py-2 text-right tabular-nums text-slate-300 sm:table-cell">{c.g} · {line(c)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -155,7 +167,7 @@ export function AwardsCenter() {
                 <thead className="text-xs uppercase text-slate-400"><tr className="border-b border-white/10"><th scope="col" className="py-1 text-left">Player</th><th scope="col" className="text-right">Wins</th><th scope="col" className="text-right">2nd</th><th scope="col" className="text-right">Top 3</th><th scope="col" className="text-right" title="Sum of share of max across seasons">Support</th></tr></thead>
                 <tbody>
                   {leaders.slice(0, 10).map((r) => (
-                    <tr key={r.id} className="border-b border-white/5"><td className="py-1.5"><span className="flex items-center gap-2"><PlayerHeadshot id={r.id} name={r.name} size={28}/>{r.name}</span></td><td className="text-right tabular-nums">{r.wins}</td><td className="text-right tabular-nums">{r.runnerUps}</td><td className="text-right tabular-nums">{r.topThree}</td><td className="text-right tabular-nums">{r.shareOfMaxSum.toFixed(3)}</td></tr>
+                    <tr key={r.id} data-h={`vote-top-${r.id}`} data-tab={tab} className="border-b border-white/5"><td className="py-1.5"><span className="flex items-center gap-2"><PlayerHeadshot id={r.id} name={r.name} size={28}/>{r.name}</span></td><td className="text-right tabular-nums">{(() => { const id = String(nbaPersonId(r.id) ?? ''), h = r.wins > 0 && wonIn(award, id).length === r.wins ? awardHref(award, id) : null; return h ? <HistoryLink href={h} label={`${info.name}, ${r.name}`}>{r.wins}</HistoryLink> : r.wins })()}</td><td className="text-right tabular-nums">{r.runnerUps}</td><td className="text-right tabular-nums">{r.topThree}</td><td className="text-right tabular-nums">{r.shareOfMaxSum.toFixed(3)}</td></tr>
                   ))}
                 </tbody>
               </table>
