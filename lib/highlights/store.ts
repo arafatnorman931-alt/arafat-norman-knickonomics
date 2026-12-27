@@ -2,13 +2,16 @@
 import 'server-only'
 import feedJson from '@/data/media/feed.json'
 import reelsJson from '@/data/highlights/reels.json'
+import lineupsJson from '@/data/highlights/lineups.json'
 import { FEEDS, parseFeed, reelFor, reels } from '@/lib/media-feeds.mjs'
 import { STORIES } from '@/lib/holiday/holidays'
 import { nick, overlay, pair } from '@/lib/holiday/games'
 import { STORED, toLiveGame } from '@/lib/live/feed'
 import type { LiveGame } from '@/lib/live/nba'
-import { franchiseAbbr } from '@/lib/media'
-import { EVENTS, eventCard, varied } from '@/lib/records/store'
+import { franchiseAbbr, nbaPersonId } from '@/lib/media'
+import { EVENTS, eventCard, NOW, varied } from '@/lib/records/store'
+import { expected, toStar, type Star } from '@/lib/highlights/stars'
+import { LEAGUE_ROWS } from '@/lib/league/store'
 import type { Reel, ShowDay, ShowGame } from '@/lib/highlights/types'
 
 type Item = { v: string; title: string; at: string; source: string }
@@ -31,6 +34,14 @@ export async function readChannel(): Promise<void> {
 export const videos = (): Item[] => [...new Map([...(feedJson.items as Item[]), ...kept.values()].map((i) => [i.v, i])).values()]
 const slim = (r: { v: string; title: string } | null): Reel | null => (r ? { id: r.v, title: r.title } : null)
 
+const PICKED = lineupsJson.games as Record<string, { date: string; away: string | null; home: string | null }>
+const BY_NBA = new Map(LEAGUE_ROWS.flatMap((r) => { const id = r.nbaId ?? nbaPersonId(r.id); return id ? [[String(id), r] as const] : [] }))
+/** Each team's best player for this game: from its lineup once that is out, else the best one expected to play. */
+export const starsFor = (g: LiveGame): (Star | null)[] => (['away', 'home'] as const).map((side) => {
+  const named = BY_NBA.get(PICKED[g.gameId]?.[side] ?? ''), r = named ?? expected(LEAGUE_ROWS, g[side].tricode)
+  return r ? toStar(r, !!named) : null
+})
+
 export function showDay(date: string, fresh: LiveGame[] = []): ShowDay {
   const stored = STORED.games.filter((g) => g.date === date).map(toLiveGame), mine = fresh.filter((g) => g.date === date)
   const games = [...overlay(stored, mine), ...mine.filter((g) => !stored.some((s) => s.gameId === g.gameId))].sort((a, b) => (a.startUtc ?? '9').localeCompare(b.startUtc ?? '9') || a.gameId.localeCompare(b.gameId))
@@ -43,6 +54,7 @@ export function showDay(date: string, fresh: LiveGame[] = []): ShowDay {
         ...g, video: slim(reelFor(list, key)), extended: slim(reelFor(list, key, true)),
         note: g.status === 'final' && after ? { title: after.title, source: after.source } : null,
         records: g.status === 'final' ? varied(events.filter((e) => teams.includes(franchiseAbbr(e.t) ?? e.t)), 3).map((e) => ((c) => ({ id: e.id, title: c.title, href: c.href }))(eventCard(e))) : [],
+        stars: g.statusText === 'Postponed' || (g.status === 'final' && date < NOW.through) ? [] : starsFor(g),
       }
     }),
   }

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { HistoryLink } from '@/components/records/say'
 import { PANEL } from '@/components/records/panel'
+import { Portrait } from '@/components/records/portrait'
 import { nick, recap, tip } from '@/lib/holiday/games'
 import { firstSlide, nextReel, standouts, toLine, words, type BoxLine, type Line, type Reel, type ShowDay, type ShowGame } from '@/lib/highlights/types'
 import type { LiveTeam } from '@/lib/live/nba'
@@ -29,7 +30,17 @@ function Thumb({ id, eager }: { id: string; eager: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img ref={ref} src={`https://i.ytimg.com/vi/${id}/${small ? 'hqdefault' : 'maxresdefault'}.jpg`} alt="" loading={eager ? undefined : 'lazy'} onLoad={(e) => check(e.currentTarget)} onError={() => setSmall(true)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none" />
 }
-function Screen({ g, here, playing, onPlay, onStop, old }: { g: ShowGame; here: boolean; playing: Reel | null; onPlay: (r: Reel) => void; onStop: () => void; old: boolean }) {
+type Face = { id: string; name: string; text: string; team: string }
+/** Each team's best player, away first: tonight's lines once they are in, his season before that. */
+function facesOf(g: ShowGame, rows: Line[] | null): (Face | null)[] {
+  const best = rows ? standouts(rows) : []
+  return [g.away, g.home].map((t, i) => {
+    const l = best.find((x) => x.team === t.tricode && x.id), s = g.stars[i]
+    if (l) return { id: String(l.id), name: l.name, text: words(l), team: t.tricode }
+    return s && { id: s.id, name: s.name, text: `${s.ppg.toFixed(1)} points a game${g.status === 'scheduled' && !s.sure ? '. Expected to play' : ''}`, team: t.tricode }
+  })
+}
+function Screen({ g, faces, near, here, playing, onPlay, onStop, old }: { g: ShowGame; faces: (Face | null)[]; /** On screen or one turn away, so big photos load only when needed. */ near: boolean; here: boolean; playing: Reel | null; onPlay: (r: Reel) => void; onStop: () => void; old: boolean }) {
   const a = teamTheme(g.away.tricode).primary, b = teamTheme(g.home.tricode).primary
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-black" style={{ backgroundImage: `linear-gradient(105deg, ${a} 0%, #07090d 50%, ${b} 100%)` }}>
@@ -41,10 +52,12 @@ function Screen({ g, here, playing, onPlay, onStop, old }: { g: ShowGame; here: 
       ) : g.video ? (
         <button type="button" onClick={() => onPlay(g.video!)} className="group absolute inset-0 h-full w-full"><Thumb id={g.video.id} eager={here} /><span className="absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-black/75 ring-2 ring-white md:size-20"><Play aria-hidden="true" className="ml-1 size-7 fill-white md:size-9" /></span></span><span className="sr-only">Play video: {g.video.title}</span></button>
       ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center">
-          <span className="flex items-center gap-6 md:gap-12"><TeamLogo team={g.away.tricode} size={84} /><TeamLogo team={g.home.tricode} size={84} /></span>
-          <p className="text-2xl font-bold leading-tight md:text-3xl">{g.status === 'final' ? (old ? 'No highlights on file' : 'Highlights coming soon') : g.status === 'live' ? 'Game in progress' : g.statusText === 'Postponed' ? 'Postponed' : `Tips off at ${tip(g.startUtc)}`}</p>
-          {g.status === 'final' && old && <a href={`${NBA_CHANNEL}/search?query=${encodeURIComponent(`${nick(g.away)} at ${nick(g.home)} full game highlights`)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-lg underline underline-offset-4">Search the NBA’s channel</a>}
+        <div className={`absolute inset-0 flex flex-col items-center gap-3 px-4 pb-3 text-center md:pb-5 ${faces.some(Boolean) ? 'justify-end' : 'justify-center'}`}>
+          {faces.some(Boolean) ? faces.map((f, i) => <span key={i} className="contents">{f ? near && <Portrait id={f.id} name={f.name} className={`!absolute bottom-0 h-[94%] w-[58%] [mask-image:linear-gradient(180deg,#000_72%,transparent)] ${i ? '-right-[4%]' : '-left-[4%]'}`} /> : null}<span className={`absolute top-3 md:top-5 ${i ? 'right-3 md:right-5' : 'left-3 md:left-5'}`}><TeamLogo team={(i ? g.home : g.away).tricode} size={44} /></span></span>)
+            : <span className="flex items-center gap-6 md:gap-12"><TeamLogo team={g.away.tricode} size={84} /><TeamLogo team={g.home.tricode} size={84} /></span>}
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 to-transparent" />
+          <p className="relative text-xl font-bold leading-tight md:text-3xl">{g.status === 'final' ? (old ? 'No highlights on file' : 'Highlights coming soon') : g.status === 'live' ? 'Game in progress' : g.statusText === 'Postponed' ? 'Postponed' : `Tips off at ${tip(g.startUtc)}`}</p>
+          {g.status === 'final' && old && <a href={`${NBA_CHANNEL}/search?query=${encodeURIComponent(`${nick(g.away)} at ${nick(g.home)} full game highlights`)}`} target="_blank" rel="noreferrer" className="relative inline-flex min-h-11 items-center text-lg underline underline-offset-4">Search the NBA’s channel</a>}
         </div>
       )}
     </div>
@@ -55,7 +68,7 @@ function Score({ t, o, g }: { t: LiveTeam; o: LiveTeam; g: ShowGame }) {
   return <div className={`flex items-center justify-between gap-3 ${lost ? 'text-slate-400' : ''}`}><span className="flex min-w-0 items-center gap-3"><TeamLogo team={t.tricode} size={40} /><span className="truncate text-3xl font-bold leading-none">{nick(t)}</span></span>{g.status !== 'scheduled' && <span className="text-5xl font-bold leading-none tabular-nums">{t.score ?? '—'}</span>}</div>
 }
 type Boxes = Record<string, BoxLine[]> | null | undefined
-function Info({ g, rows, late, open, onBox, onPlay }: { g: ShowGame; rows: Line[] | null; late: boolean; open: boolean; onBox: () => void; onPlay: (r: Reel) => void }) {
+function Info({ g, faces, rows, late, open, onBox, onPlay }: { g: ShowGame; faces: (Face | null)[]; rows: Line[] | null; late: boolean; open: boolean; onBox: () => void; onPlay: (r: Reel) => void }) {
   const best = rows ? standouts(rows) : [], line = recap(g)
   return (
     <div className="flex flex-1 flex-col gap-4 px-4 py-4 md:px-6 lg:py-6">
@@ -63,7 +76,10 @@ function Info({ g, rows, late, open, onBox, onPlay }: { g: ShowGame; rows: Line[
       <div className="space-y-3"><Score t={g.away} o={g.home} g={g} /><Score t={g.home} o={g.away} g={g} /></div>
       {g.note && <p className="text-xl font-semibold leading-snug">{g.note.title}. <a href={g.note.source.url} target="_blank" rel="noreferrer" className="text-base font-normal text-slate-400 underline underline-offset-2">{g.note.source.label}</a></p>}
       {best.length > 0 ? <ul aria-label="Standout performances" className="space-y-2.5">{best.map((l) => <li key={l.name + l.team} className="flex items-center gap-3"><PlayerHeadshot id={l.id ? `nba-${l.id}` : l.name} nbaId={l.id || null} name={l.name} team={l.team} size={46} /><span className="min-w-0"><span className="block truncate text-xl font-semibold leading-tight">{l.id ? <a href={`/player/${l.id}`} className="hover:underline">{l.name}</a> : l.name}</span><span className="block text-lg leading-tight text-slate-300">{words(l)}</span></span></li>)}</ul>
-        : !g.note && line && <p className="text-lg leading-snug text-slate-200">{line}</p>}
+        : faces.some(Boolean) && (g.video
+          ? <ul aria-label="Best players" className="space-y-2.5">{faces.map((f) => f && <li key={f.id} className="flex items-center gap-3"><PlayerHeadshot id={`nba-${f.id}`} nbaId={Number(f.id)} name={f.name} team={f.team} size={46} /><span className="min-w-0"><a href={`/player/${f.id}`} className="block truncate text-xl font-semibold leading-tight hover:underline">{f.name}</a><span className="block text-lg leading-tight text-slate-300">{f.text}</span></span></li>)}</ul>
+          : <ul aria-label="Best players" className="grid grid-cols-2 gap-4">{faces.map((f, i) => f && <li key={f.id} className={i ? 'col-start-2 text-right lg:text-left' : ''}><a href={`/player/${f.id}`} className="block text-balance text-xl font-semibold leading-tight hover:underline">{f.name}</a><span className="mt-1 block text-pretty text-lg leading-tight text-slate-300">{f.text}</span></li>)}</ul>)}
+      {best.length === 0 && !g.note && line && <p className="text-lg leading-snug text-slate-200">{line}</p>}
       {g.records.length > 0 && <ul aria-label="Records and milestones" className="space-y-1.5 border-t border-white/10 pt-3">{g.records.map((r) => <li key={r.id + r.title} className="text-lg leading-snug"><HistoryLink href={r.href} label={r.title} className="text-[var(--team-accent)] underline decoration-white/30 underline-offset-4 hover:decoration-white">{r.title}</HistoryLink></li>)}</ul>}
       <p className="mt-auto flex flex-wrap gap-2.5 pt-1">
         {rows && <button type="button" onClick={onBox} aria-expanded={open} className="min-h-11 rounded-md border border-white/40 px-4 text-lg font-semibold hover:border-white">{open ? 'Hide box score' : 'Box score'}</button>}
@@ -79,7 +95,7 @@ function Box({ g, rows }: { g: ShowGame; rows: Line[] }) {
       {[g.away, g.home].map((t) => <div key={t.tricode} className="overflow-x-auto"><h4 className="mb-2 flex items-center gap-2 text-2xl font-bold"><TeamLogo team={t.tricode} size={28} />{nick(t)} {t.score}</h4>
         <table className="w-full min-w-[640px] text-lg tabular-nums"><caption className="sr-only">{t.name} box score</caption><thead className="text-base text-slate-400"><tr>{['Player', 'Min', 'Pts', 'Reb', 'Ast', 'Stl', 'Blk', 'TO', 'FG', '3P', 'FT'].map((h, i) => <th key={h} scope="col" className={`py-1 font-medium ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr></thead>
           <tbody>{rows.filter((l) => l.team === t.tricode).map((l) => <tr key={l.name} className="border-t border-white/10"><th scope="row" className="whitespace-nowrap py-1.5 pr-3 text-left font-semibold">{l.id ? <a href={`/player/${l.id}`} className="hover:underline">{l.name}</a> : l.name}{l.start && <span className="ml-1.5 hidden text-sm font-normal text-slate-400 sm:inline">starter</span>}</th><td className="text-right">{l.min}</td><td className="text-right font-bold">{l.pts}</td>{[l.trb, l.ast, l.stl, l.blk, l.tov].map((v, i) => <td key={i} className="text-right">{v}</td>)}{[[l.fg, l.fga], [l.tp, l.tpa], [l.ft, l.fta]].map(([m, a], i) => <td key={i} className="pl-2 text-right">{m}–{a}</td>)}</tr>)}</tbody></table></div>)}
-      <p className="text-base text-slate-400">Box scores: <a className="underline" href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer">SportsDataverse (CC BY 4.0)</a>, and <a className="underline" href="https://highlightly.net/nba-api/" target="_blank" rel="noreferrer">Highlightly</a> on the night of the game. Standouts are ranked by game score.</p>
+      <p className="text-base text-slate-400">Box scores: <a className="underline" href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer">SportsDataverse (CC BY 4.0)</a>, and <a className="underline" href="https://highlightly.net/nba-api/" target="_blank" rel="noreferrer">Highlightly</a> on the night of the game. Standouts are ranked by game score, and each team’s best is always shown.</p>
     </div>
   )
 }
@@ -155,8 +171,8 @@ export function Highlights({ today, days, first, stats }: { today: string; days:
           <div ref={stage} role="group" aria-roledescription="carousel" aria-label="Games" className={`${PANEL} mt-3`}>
             <ul ref={track} onPointerDown={() => { touched.current = true }} onScroll={(e) => { const w = e.currentTarget.clientWidth, i = Math.round(e.currentTarget.scrollLeft / w); if (i !== at && games[i] && Math.abs(e.currentTarget.scrollLeft - i * w) < w * 0.2) { setAt(i); setPlaying(null); setOpen(false) } }} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {games.map((x, i) => <li key={x.gameId} inert={i !== at} aria-roledescription="slide" aria-label={`${x.away.name} at ${x.home.name}`} data-highlight={x.gameId} className="flex w-full shrink-0 snap-center snap-always flex-col lg:grid lg:grid-cols-[1.75fr_1fr]" style={{ backgroundImage: `radial-gradient(80% 90% at 100% 0%, ${teamTheme(x.home.tricode).primary}55 0%, transparent 70%), radial-gradient(80% 90% at 0% 100%, ${teamTheme(x.away.tricode).primary}55 0%, transparent 70%)` }}>
-                <div className="lg:self-center"><Screen g={x} here={i === at} playing={playing} onPlay={(r) => { touched.current = true; setPlaying(r) }} onStop={() => setPlaying(null)} old={date < yesterday} /></div>
-                <Info g={x} rows={rowsFor(x.gameId)} late={date > stats} open={open && i === at} onBox={() => { touched.current = true; setOpen(!open) }} onPlay={(r) => { touched.current = true; setPlaying(r) }} />
+                <div className="lg:self-center"><Screen g={x} faces={facesOf(x, rowsFor(x.gameId))} near={Math.abs(i - at) < 2} here={i === at} playing={playing} onPlay={(r) => { touched.current = true; setPlaying(r) }} onStop={() => setPlaying(null)} old={date < yesterday} /></div>
+                <Info g={x} faces={facesOf(x, rowsFor(x.gameId))} rows={rowsFor(x.gameId)} late={date > stats} open={open && i === at} onBox={() => { touched.current = true; setOpen(!open) }} onPlay={(r) => { touched.current = true; setPlaying(r) }} />
               </li>)}
             </ul>
           </div>

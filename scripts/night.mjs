@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { countsForSeason } from '../lib/feeds/balldontlie.mjs'
-import { hlGet, hlLines, hlMatches } from '../lib/feeds/highlightly.mjs'
+import { hlGet, hlLines, hlLineup, hlMatches } from '../lib/feeds/highlightly.mjs'
 import { validLine } from '../lib/feeds/season.mjs'
 import { seasonEndYear } from './lib/sources.mjs'
 import { FILE, parseCsv, plain, toLines, withRetries } from './update-season.mjs'
@@ -48,11 +48,37 @@ export function asRows(head, lines, g, who) {
   return { rows: rows.flatMap((r) => r.row ?? []), lost: rows.flatMap((r) => r.lost ?? []) }
 }
 
+/** Games whose lineup is worth asking for: about to start or on, and not known yet. */
+export const dueLineups = (store, have, now = Date.now()) => store.games.filter((g) => ['scheduled', 'live'].includes(g.state) && g.startUtc && !have[g.id] && Date.parse(g.startUtc) - now < 35 * 60_000 && now - Date.parse(g.startUtc) < 4 * HOUR)
+/** Who each team's best player is among those available tonight. Only that choice is stored, never the lineup. */
+async function lineups(store, out, path, now = Date.now()) {
+  const file = path('data/highlights/lineups.json'), games = JSON.parse(readFileSync(file, 'utf8')).games, due = dueLineups(store, games, now); if (!due.length) return
+  const { fromLineup } = await import('../lib/highlights/stars.ts'), { LEAGUE_ROWS } = await import('../lib/league/store.ts')
+  // Final box scores come first, so enough requests are kept back for every game still to finish.
+  const keep = 10 + 2 * store.games.filter((g) => ['scheduled', 'live'].includes(g.state) && g.startUtc && Math.abs(Date.parse(g.startUtc) - now) < 12 * HOUR).length
+  let left = null, found = 0
+  for (const date of [...new Set(due.map((g) => g.date))]) {
+    const cache = `${out}/matches-${date}.json`; let list
+    if (existsSync(cache)) list = JSON.parse(readFileSync(cache, 'utf8')); else { const r = await hlGet('/matches', { league: 'NBA', date, timezone: 'America/New_York', limit: 100 }); left = r.left; list = hlMatches(r.json); writeFileSync(cache, JSON.stringify(list)) }
+    for (const g of due.filter((x) => x.date === date)) {
+      if (left !== null && left < keep) { console.log('Lineups wait: the remaining requests are kept for box scores.'); break }
+      const m = list.find((x) => x.home.team === g.home.tricode && x.away.team === g.away.tricode); if (!m) continue
+      const r = await hlGet(`/lineups/${m.id}`), l = hlLineup(r.json); left = r.left
+      const away = fromLineup(LEAGUE_ROWS, g.away.tricode, l.away), home = fromLineup(LEAGUE_ROWS, g.home.tricode, l.home)
+      if (away && home) { games[g.id] = { date, away, home }; found++ }
+    }
+  }
+  const since = new Date(now - 4 * 24 * HOUR).toISOString().slice(0, 10), rows = Object.entries(games).filter(([, g]) => g.date >= since)
+  if (found) writeFileSync(file, `{"games":{\n${rows.map(([id, g]) => `${JSON.stringify(id)}:${JSON.stringify(g)}`).join(',\n')}\n}}\n`)
+  console.log(`Lineups: ${found} of ${due.length} found.${left === null ? '' : ` ${left} requests left today.`}`)
+}
+
 async function main() {
   const i = process.argv.indexOf('--out'), out = i < 0 ? '/tmp/night' : process.argv[i + 1]; mkdirSync(out, { recursive: true })
   const path = (p) => fileURLToPath(new URL('../' + p, import.meta.url)), read = (p) => JSON.parse(readFileSync(path(p), 'utf8')), end = Number(process.env.SEASON_END_YEAR) || seasonEndYear()
   const say = (s) => { writeFileSync(`${out}/state.json`, JSON.stringify(s)); console.log(`${s.note}${s.ahead ? ` ${s.ahead} games still to finish.` : ''}`) }
   const store = read('data/feeds/games.json'), onSite = (g) => { const f = path(`public/boxes/${g.date}.json`); return existsSync(f) && !!JSON.parse(readFileSync(f, 'utf8'))[g.id] }
+  try { await lineups(store, out, path) } catch (e) { console.log(`Lineups: ${e.message}`) }
   // Nothing finished since the last look: no file is read and no request is spent.
   const first = plan(store, [], onSite); if (!first.fresh.length) return say({ ready: false, ahead: first.ahead, waiting: 0, note: 'No newly finished games.' })
   const res = await withRetries(() => fetch(FILE(end), { signal: AbortSignal.timeout(120_000) })); if (!res.ok) throw new Error(`box scores: HTTP ${res.status}`)

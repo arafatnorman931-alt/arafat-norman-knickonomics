@@ -5,19 +5,12 @@ import { etDay } from '@/lib/trades/day'
 import { nameOf } from '@/lib/history/store'
 import { overlay } from '@/lib/holiday/games'
 import type { Holiday } from '@/lib/holiday/holidays'
-import { LEAGUE_BY_ID } from '@/lib/league/store'
+import { starsFor } from '@/lib/highlights/store'
 import { STORED, toLiveGame } from '@/lib/live/feed'
-import { franchiseAbbr } from '@/lib/media'
 import { SITUATIONS } from '@/lib/trades/situations'
 import type { LiveGame } from '@/lib/live/nba'
 import { FEED } from '@/lib/trades/view'
 
-/** Leading scorer among players who have played at least a third of the leader's games and are not listed out. */
-function scorer(team: string): { id: string; name: string; ppg?: number } | null {
-  const l = [...LEAGUE_BY_ID.values()].filter((r) => r.nbaId && (franchiseAbbr(r.team) ?? r.team) === team && !r.injury), most = Math.max(0, ...l.map((r) => r.g))
-  const top = l.filter((r) => r.g >= most / 3).sort((a, b) => b.pts - a.pts)[0]
-  return top ? { id: String(top.nbaId), name: top.name, ppg: top.pts } : null
-}
 /** One headline per player, so one big story does not fill the list. Round-up posts are left out. */
 function headlines(from: string, n = 5) {
   const seen = new Set<string>(), minor = new Set(SITUATIONS.filter((s) => s.minor).flatMap((s) => s.players)), low = (h: { players: string[] }) => Number(h.players.some((p) => minor.has(p)))
@@ -30,7 +23,8 @@ export function HolidayHome({ h, today, fresh = [], freshAt, children }: { h: Ho
   if (!games.length) return null
   const stars = Object.fromEntries(games.map((g) => {
     const k = `${g.away.tricode}-${g.home.tricode}`, s = h.games[k]?.star
-    return [k, s ? s.map((id) => ({ id, name: nameOf(id) })) : [scorer(g.away.tricode), scorer(g.home.tricode)]]
+    // Players picked by hand give way as soon as a lineup says who is really there.
+    const best = starsFor(g); return [k, s ? s.map((id, i) => (best[i]?.sure ? best[i] : { id, name: nameOf(id) })) : best]
   }))
   const others = STORED.games.filter((g) => g.date >= h.from && g.date <= h.to && g.date !== h.day).map((g) => ({ date: g.date, game: overlay([toLiveGame(g)], fresh)[0] }))
   const news = headlines(before(today, 2))
