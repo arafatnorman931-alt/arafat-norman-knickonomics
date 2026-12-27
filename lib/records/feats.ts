@@ -33,7 +33,9 @@ export function featWords(f: Feat) {
   return [kind, need && `at least ${need}`].filter(Boolean).join(' and ')
 }
 export const lineText = (g: Game) => `${and(lineOf([g.pts, g.trb, g.ast, g.stl, g.blk, g.tp]))}${g.fga ? `. ${g.fg} for ${g.fga} shooting` : ''}, ${g.min} minutes`
-const at = (g: Game) => `${day(g.date)} against ${g.opp}${g.phase === 2 ? ', NBA Finals' : g.phase ? ', playoffs' : ''}`
+/** Franchises are stored under today’s code. A game is shown under the name the team had that night. */
+export const thenCode = (t: string, end: number) => (t === 'OKC' && end <= 2008 ? 'SEA' : t === 'BKN' && end <= 2012 ? 'NJN' : t === 'NOP' && end <= 2013 ? 'NOH' : t)
+const at = (g: Game) => `${day(g.date)} against ${thenCode(g.opp, g.end)}${g.phase === 2 ? ', NBA Finals' : g.phase ? ', playoffs' : ''}`
 const lead = (f: Feat) => (f.kind === 'perfect' ? 'fg' : FEAT_KEYS.find((k) => f.min[k]) ?? 'pts') as FeatKey | 'fg'
 const cache = new Map<string, Game[]>()
 export const gamesWith = (f: Feat, phase = 3) => { const k = JSON.stringify([f.min, f.kind, f.rookie, phase]); let l = cache.get(k); if (!l) { l = LISTED.filter((g) => inPhase(g, phase) && meetsFeat(g, f)); if (cache.size > 80) cache.clear(); cache.set(k, l) } return l }
@@ -74,6 +76,6 @@ const T_NOTE = 'Counted from box scores since 2001–02, so older marks can be h
 /** True when a team list still holds this night. Old franchise marks can be far below today’s best. */
 export const teamListed = (k: string, team: string, own: boolean, v: number) => v >= (own ? cuts[k][team] ?? 0 : cuts[k].all)
 export const teamBoards: Board[] = [
-  ...TEAM.map(([k, title, unit, v]): Board => ({ id: `team-${k}`, group: 'Team records', title, unit, phases: [3, 0, 1], first: 3, since: SINCE, season: true, decades: true, team: true, note: T_NOTE, rows: (o) => TG.filter((r) => inside({ end: r[1] }, o) && (o.phase === 3 || r[2] === o.phase) && (!o.team || r[0] === o.team) && v(r) >= (o.team ? cuts[k][o.team] ?? 0 : cuts[k].all)).map((r) => ({ id: r[0], value: v(r), show: String(v(r)), sub: `${day(r[3])} against ${r[4]}${r[2] ? ', playoffs' : ''}`, g: null, avg: '', end: r[1], team: r[0], date: r[3], line: `Final score ${r[5]}–${r[6]}` })) })),
+  ...TEAM.map(([k, title, unit, v]): Board => ({ id: `team-${k}`, group: 'Team records', title, unit, phases: [3, 0, 1], first: 3, since: SINCE, season: true, decades: true, team: true, note: T_NOTE, rows: (o) => TG.filter((r) => inside({ end: r[1] }, o) && (o.phase === 3 || r[2] === o.phase) && (!o.team || r[0] === o.team) && v(r) >= (o.team ? cuts[k][o.team] ?? 0 : cuts[k].all)).map((r) => ({ id: r[0], value: v(r), show: String(v(r)), sub: `${day(r[3])} against ${thenCode(r[4], r[1])}${r[2] ? ', playoffs' : ''}`, g: null, avg: '', end: r[1], team: r[0], date: r[3], line: `Final score ${r[5]}–${r[6]}` })) })),
   { id: 'team-streak', group: 'Team records', title: 'Longest winning runs', unit: 'wins in a row', phases: [0], since: SINCE, season: true, decades: true, team: true, note: `Regular season, inside one season. ${T_NOTE}`, rows: (o) => RUNS.filter((r) => inside({ end: r[1] }, o) && (o.team ? r[0] === o.team : r[2] >= cuts.streak.all)).map((r) => ({ id: r[0], value: r[2], show: String(r[2]), sub: `${day(r[3])} to ${day(r[4])}`, g: null, avg: '', end: r[1], team: r[0], date: r[3] })) },
 ]

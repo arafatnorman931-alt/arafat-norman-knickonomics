@@ -1,7 +1,7 @@
 // Server-only: opens a list link. Reads the address, finds the row it is about, and says what stands around it.
 import { THROUGH, nameOf } from '@/lib/history/store'
 import { boardOf, franchise, table, type Board, type BoardRow, type Phase } from '@/lib/records/books'
-import { gamesWith } from '@/lib/records/feats'
+import { gamesWith, thenCode } from '@/lib/records/feats'
 import { featId, listHref, parseFeat, type Feat } from '@/lib/records/links'
 import { EVENTS, n0, rankOf, reigns, type Ev } from '@/lib/records/store'
 import { CAT, longDay } from '@/lib/records/words'
@@ -55,7 +55,7 @@ export function contextOf(a: Asked, rows: BoardRow[]): Context {
     out.games = listHref({ board: id, ...base }); out.players = listHref({ board: who, ...base })
     if (l.length) {
       const n = new Map<string, number>(); for (const g of l) n.set(g.id, (n.get(g.id) ?? 0) + 1)
-      const most = Math.max(...n.values()), top = [...n].filter((x) => x[1] === most), one = (label: string, g: (typeof l)[number]) => ({ label, value: nameOf(g.id), note: `${short(g.date)} against ${g.opp}`, href: listHref({ board: id, ...base, focus: g.id, on: g.date }) })
+      const most = Math.max(...n.values()), top = [...n].filter((x) => x[1] === most), one = (label: string, g: (typeof l)[number]) => ({ label, value: nameOf(g.id), note: `${short(g.date)} against ${thenCode(g.opp, g.end)}`, href: listHref({ board: id, ...base, focus: g.id, on: g.date }) })
       out.facts = [{ label: 'Times it has happened', value: n0(l.length), note: 'since 2001–02', href: listHref({ board: id, ...base, sort: 'old' }) }, { label: 'Players who have done it', value: n0(n.size), note: 'since 2001–02', href: out.players }, one('First on file', l[0]), one('Most recent', l.at(-1)!), { label: 'Most often', value: top.length > 2 ? `${top.length} players` : top.map((x) => nameOf(x[0])).join(' and '), note: `${n0(most)} ${most === 1 ? 'time' : 'times'}`, href: listHref({ board: who, ...base, ...(top.length === 1 ? { focus: top[0][0] } : {}) }) }]
     }
   } else if (b.over && rows.length) {

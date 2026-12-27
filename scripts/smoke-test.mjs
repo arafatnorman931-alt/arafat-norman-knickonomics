@@ -91,7 +91,7 @@ const PAGES = [
   { path: '/record-books?board=who-pts40-trb10&focus=1641705', text: 'Players with a game of' },
   { path: '/record-books?board=over-pts-30000&focus=2544', text: 'Got there' },
   { path: '/record-books?board=youngest-td', text: 'years' },
-  { path: '/record-books?board=team-streak', text: 'Miami Heat' },
+  { path: '/record-books?board=team-streak', text: 'Feb 3, 2013 to Mar 25, 2013' },
   { path: '/record-books?board=pts&team=BOS', text: 'John Havlicek' },
   { path: '/record-books?board=nonsense&games=x&decade=y&page=999', text: 'Kept since' },
   { path: '/player/893', text: 'Place in NBA history' },
