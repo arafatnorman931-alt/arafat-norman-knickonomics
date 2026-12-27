@@ -143,6 +143,14 @@ export function combosFor(r: Line): Combo[] {
   for (let a = 0; a < hit.length; a++) for (let b = a + 1; b < hit.length; b++) { push([hit[a], hit[b]]); for (let c = b + 1; c < hit.length; c++) push([hit[a], hit[b], hit[c]]) }
   return out
 }
+/** A list id for a combination of season averages: combo-pts25-trb10-fgp50. */
+export const comboId = (c: Combo) => ['combo', ...c.parts.map(([i, n]) => BARS[i].key + (BARS[i].key === 'fgp' ? Math.round(n * 100) : n))].join('-')
+export function comboOfId(id: string): Combo | null {
+  const [head, ...l] = id.split('-'); if (head !== 'combo' || !l.length || l.length > 3) return null
+  const parts: [number, number][] = []
+  for (const x of l) { const m = /^([a-z]+)(\d+)$/.exec(x), i = m ? BARS.findIndex((b) => b.key === m[1]) : -1, n = m ? Number(m[2]) / (m[1] === 'fgp' ? 100 : 1) : 0; if (i < 0 || !BARS[i].steps.includes(n) || parts.some((p) => p[0] === i)) return null; parts.push([i, n]) }
+  return { parts, key: parts.map((p) => p.join(':')).join('|') }
+}
 export const meets = (r: Line, c: Combo) => c.parts.every(([i, n]) => { const v = BARS[i].value(r); return v !== null && v >= n })
 export function comboText(c: Combo): string {
   const counts = c.parts.filter(([i]) => BARS[i].key !== 'fgp').map(([i, n]) => `${BARS[i].fmt(n)} ${BARS[i].word}`)

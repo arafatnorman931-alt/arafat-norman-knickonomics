@@ -86,6 +86,12 @@ const PAGES = [
   { path: '/records?view=day&date=2026-03-02', text: 'sets the NBA record with 100 points' },
   { path: '/record-books', text: 'Kareem Abdul-Jabbar' },
   { path: '/record-books?board=high-tp', text: 'Klay Thompson' },
+  { path: '/record-books?board=g&focus=201144', text: 'Next ahead' },
+  { path: '/record-books?board=feat-pts40-trb10&focus=1641705&on=2026-12-25', text: 'Most recent' },
+  { path: '/record-books?board=who-pts40-trb10&focus=1641705', text: 'Players with a game of' },
+  { path: '/record-books?board=over-pts-30000&focus=2544', text: 'Got there' },
+  { path: '/record-books?board=youngest-td', text: 'years' },
+  { path: '/record-books?board=team-streak', text: 'Miami Heat' },
   { path: '/record-books?board=pts&team=BOS', text: 'John Havlicek' },
   { path: '/record-books?board=nonsense&games=x&decade=y&page=999', text: 'Kept since' },
   { path: '/player/893', text: 'Place in NBA history' },
@@ -152,6 +158,15 @@ try {
         if (!(await hero.getByRole('link', { name: /^Explore (Player Accomplishments|Team Records)/ }).getAttribute('href'))?.startsWith('/')) fail('Landing page: the story has no Explore button')
         const made = page.locator('main').getByRole('button', { name: /^(Approaching History|Career Milestones)$/ })
         for (const b of await made.all()) { await b.click(); if (!(await page.locator('main a:has-text("Learn more about")').first().getAttribute('href'))?.startsWith('/player/')) fail('Landing page: a history card does not open a profile') }
+      }
+      {
+        // A statement opens its list at him, and the way back lands on the same card at the same height.
+        const home = page.locator('section[aria-labelledby="hm-h"]'); await home.getByRole('button', { name: 'Approaching History' }).click(); await page.waitForTimeout(300)
+        const card = home.locator('article[data-h]').first(), key = await card.getAttribute('data-h'), a = card.locator('h3 a'); await a.scrollIntoViewIfNeeded(); await page.waitForTimeout(800); const was = (await card.boundingBox()).y
+        await a.click(); await page.waitForURL(/record-books/); await page.waitForTimeout(1500)
+        const seen = await page.evaluate(() => { const r = document.getElementById('me')?.getBoundingClientRect(); return !!r && r.bottom > 0 && r.top < innerHeight }); if (!seen) fail('History links: the player is not on screen when his list opens')
+        await page.getByRole('button', { name: /^Back to/ }).click(); await page.waitForTimeout(3000); const now = (await page.locator(`article[data-h="${key}"]`).first().boundingBox().catch(() => null))?.y ?? 1e6
+        if (Math.abs(now - was) > 60) fail(`History links: coming back lands ${Math.round(now - was)}px away from the card`)
       }
       {
         const hl = page.locator('section[aria-labelledby="hl-h"]'), slide = hl.locator('li[data-highlight]:not([inert])')

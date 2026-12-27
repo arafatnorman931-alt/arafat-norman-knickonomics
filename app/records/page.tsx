@@ -14,6 +14,7 @@ import { fold } from '@/lib/players/search.mjs'
 import { ARCHIVE, EVENTS, NEAR, NOW, TEAM_EVENTS, eventCard, inSection, nearCard, onThisDay } from '@/lib/records/store'
 import { CAT_FILTERS, SECTIONS, TYPES, longDay, type Card, type Section } from '@/lib/records/words'
 import { MAIN, POSTER_VIEWS, posters, type PosterView } from '@/lib/records/posters'
+import { HistoryLink } from '@/components/records/say'
 import { teamStory } from '@/lib/records/stories'
 import { TEAM_NOW } from '@/lib/salary/team-names'
 
@@ -97,5 +98,5 @@ function AllTimeLeaders({ list }: { list: string }) {
 function TeamRecords({ team, season, date }: { team: string; season: number | null; date: string }) {
   const l = TEAM_EVENTS.filter((e) => (!team || e.t === team) && (!season || e.y === season) && (!date || e.d === date)).slice(0, 60).map(teamStory)
   return <><h2 className="mt-8 text-xl font-semibold md:text-2xl">Team records</h2><p className="mt-1 text-sm text-slate-300">Most points, threes and assists in a game, biggest wins and longest winning runs. Counted from box scores, which begin in 2001–02, so older marks can be higher.</p>
-    {l.length ? <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{l.map((s) => <li key={s.key} className="rounded-2xl border border-white/15 bg-slate-950/80 p-4"><p className="flex items-center gap-2 text-xs text-slate-300"><TeamLogo team={s.team} size={20} />{longDay(s.date)}</p><h3 className="mt-2 text-lg font-semibold leading-snug">{s.headline}</h3><p className="mt-1.5 text-sm text-slate-200">{s.text} {s.why[0]}</p></li>)}</ul> : <p className="mt-4 rounded-2xl border border-white/15 p-6 text-slate-300">No team record matches. Clear a filter and try again.</p>}</>
+    {l.length ? <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{l.map((s) => <li key={s.key} data-h={s.key} className="rounded-2xl border border-white/15 bg-slate-950/80 p-4"><p className="flex items-center gap-2 text-xs text-slate-300"><TeamLogo team={s.team} size={20} />{longDay(s.date)}</p><h3 className="mt-2 text-lg font-semibold leading-snug"><HistoryLink href={s.list} label={s.headline}>{s.headline}</HistoryLink></h3><p className="mt-1.5 text-sm text-slate-200">{s.text} {s.why[0]}</p></li>)}</ul> : <p className="mt-4 rounded-2xl border border-white/15 p-6 text-slate-300">No team record matches. Clear a filter and try again.</p>}</>
 }

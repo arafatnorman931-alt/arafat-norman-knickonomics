@@ -7,15 +7,17 @@ import { seasonLabel } from '@/lib/history/engine'
 import { LAST, LIVE_ROWS, ROWS, bioOf, nameOf } from '@/lib/history/store'
 import { videoFor, type MediaItem } from '@/lib/media-feeds.mjs'
 import { MARKS, NEAR, NOW, TEAM_EVENTS, and, careerList, eventCard, n0, nearCard, nick, ord, rankOf, teamFull, varied, type Ev } from '@/lib/records/store'
+import { teamListed } from '@/lib/records/feats'
+import { listHref, type Mark } from '@/lib/records/links'
 import { CAT, longDay, type Card } from '@/lib/records/words'
 
 export type Story = {
   key: string; id: string; name: string; team: string; date: string; kicker: string; headline: string; text: string; why: string[]
-  stats: { label: string; value: string; note: string }[]; table: { title: string; cols: string[]; rows: { id: string; name: string; team: string; cells: [string, string][]; me: boolean }[] } | null
+  stats: { label: string; value: string; note: string; href?: string }[]; table: { title: string; cols: string[]; rows: { id: string; name: string; team: string; cells: [string, string][]; me: boolean }[] } | null
   before: { title: string; people: { id: string; name: string; note: string }[] } | null; with: { id: string; name: string; team: string } | null
   /** More official videos from the same day. */ clips?: { id: string; title: string; source: string }[]
   sources: { label: string; url: string }[]; video: { id: string; title: string; source: string } | null; posts: { embed: string; url: string; source: string; fix: string; info: string }[]
-  href: string; board: string; provisional: boolean; score: number
+  href: string; board: string; /** The list the headline comes from, and phrases below it that open their own. */ list: string; marks: Mark[]; provisional: boolean; score: number
 }
 type Confirmed = Ev & { src: string }
 /** Announced by the league, not in the box scores yet. */
@@ -63,7 +65,7 @@ const live = (id: string) => LIVE_ROWS.find((r) => r.id === id)
 export function careerStats(id: string, first?: string, second?: string) {
   const lead = (c: string) => (c === first ? 0 : c === second ? 1 : 2)
   const l = PAIR.map((c) => ({ c, v: total(id, c), r: rankNow(id, c) })).filter((x) => x.v > 0).sort((a, b) => lead(a.c) - lead(b.c) || a.r - b.r).slice(0, 4)
-  return l.map((x) => ({ label: `Career ${CAT[x.c]}`, value: n0(x.v), note: x.r <= 500 ? `${ord(x.r)} all-time` : '' }))
+  return l.map((x) => ({ label: `Career ${CAT[x.c]}`, value: n0(x.v), note: x.r <= 500 ? `${ord(x.r)} all-time` : '', href: listHref({ board: x.c, focus: id }) }))
 }
 const ranksTable = (cats: string[], ids: string[], me: string, title: string): Story['table'] => ({ title, cols: cats.map((c) => upper(CAT[c])), rows: ids.map((id) => ({ id, name: nameOf(id), team: teamOf(id), me: id === me, cells: cats.map((c) => [ord(rankNow(id, c)), n0(total(id, c))]) })) })
 
@@ -106,18 +108,21 @@ export function playerStory(e: Ev): Story {
     else if (e.k === 'game' && e.q?.[0]) before = { title: 'The last to do it', people: [{ id: e.q[0][0], name: nameOf(e.q[0][0]), note: longDay(String(e.q[0][2])) }] }
   }
   if (combo) { const up = careerList(c).filter((x) => x.id !== e.id && total(x.id, c) > e.v!).at(-1); if (up) why.push(`Next ahead of him in ${CAT[c]}: ${nameOf(up.id)}, ${n0(total(up.id, c) - e.v! + 1)} away.`) }
-  const own = e.k === 'fran' ? [{ label: `${upper(CAT[c])} for the ${nick(e.t)}`, value: n0(e.v!), note: `${ord(e.r!)} in team history` }] : e.k === 'rank' && !PAIR.includes(c as 'pts') ? [{ label: `Career ${CAT[c]}`, value: n0(e.v!), note: `${ord(e.r!)} all-time` }] : e.k === 'rseason' ? [{ label: `${upper(CAT[c])} as a rookie`, value: n0(e.v!), note: `${ord(e.r!)} all-time` }] : []
+  const own = e.k === 'fran' ? [{ label: `${upper(CAT[c])} for the ${nick(e.t)}`, value: n0(e.v!), note: `${ord(e.r!)} in team history`, href: card.href }] : e.k === 'rank' && !PAIR.includes(c as 'pts') ? [{ label: `Career ${CAT[c]}`, value: n0(e.v!), note: `${ord(e.r!)} all-time`, href: card.href }] : e.k === 'rseason' ? [{ label: `${upper(CAT[c])} as a rookie`, value: n0(e.v!), note: `${ord(e.r!)} all-time`, href: card.href }] : []
+  const list = combo ? listHref({ board: `both-${combo.level}-${combo.cats.join('-')}`, focus: e.id }) : card.href, marks: Mark[] = combo ? [...card.marks, ...(combo.members.length > 1 ? [[`${combo.members.length} players are`, list] as Mark] : [])] : card.marks
   const lines = e.b ? [{ label: 'Points', value: String(e.b[0]), note: 'that night' }, { label: 'Rebounds', value: String(e.b[1]), note: 'that night' }, { label: 'Assists', value: String(e.b[2]), note: 'that night' }, { label: 'Shooting', value: `${e.b[7]}/${e.b[8]}`, note: 'that night' }] : null
-  return { key: card.key, id: e.id, name, team: e.t, date: e.d, kicker: isEarly ? 'History Made' : card.status, headline, text: isEarly ? card.text.replace('and now has', 'and reached') : card.text, why, stats: lines ?? [...own, ...careerStats(e.id, e.c, combo?.cats.find((x) => x !== e.c))].slice(0, 4), table, before, with: buddy, ...media(e, name), href: `/player/${e.id}#history`, board: card.board, provisional: isEarly, score: score(e, combo) }
+  return { key: card.key, id: e.id, name, team: e.t, date: e.d, kicker: isEarly ? 'History Made' : card.status, headline, text: isEarly ? card.text.replace('and now has', 'and reached') : card.text, why, stats: lines ?? [...own, ...careerStats(e.id, e.c, combo?.cats.find((x) => x !== e.c))].slice(0, 4), table, before, with: buddy, ...media(e, name), href: `/player/${e.id}#history`, board: list, list, marks, provisional: isEarly, score: score(e, combo) }
 }
 const feats = (e: Ev) => and(Object.entries(e.f!).map(([k, v]) => `${n0(v)} ${CAT[k]}`))
+/** The team list an event belongs to, opened at that night or that run. */
+export const teamHref = (e: Ev, own = !!e.fr || !teamListed(e.c!, e.t, false, e.v!)) => listHref({ board: `team-${e.c}`, team: own ? e.t : undefined, focus: e.t, on: !teamListed(e.c!, e.t, own, e.v!) ? undefined : e.c === 'streak' ? e.from : e.d })
 const TEAM_WORD: Record<string, string> = { pts: 'points', tp: 'three-pointers', ast: 'assists' }
 export function teamStory(e: Ev): Story {
   const name = teamFull(e.t), c = e.c!, v = e.v!, q = (e.q ?? []) as unknown as [string, number, string][], franchise = !!e.fr, where = franchise ? `in franchise history since 2001–02` : 'since 2001–02'
   const what = c === 'streak' ? `${v} wins in a row` : c === 'margin' ? `a ${v}-point win` : `${v} ${TEAM_WORD[c]} in a game`
   const top = q[0], tied = !!top && top[1] === v
   const headline = c === 'streak' ? `${name}: ${what}${franchise ? ', their longest run since 2001–02' : `, ${e.r === 1 ? 'the longest' : `the ${ord(e.r!)}-longest`} run since 2001–02`}` : `${name}: ${what}, ${franchise || e.r === 1 ? (tied ? 'level with the most' : c === 'margin' ? 'the biggest' : 'the most') : `the ${ord(e.r!)}-${c === 'margin' ? 'biggest' : 'most'}`} ${where}`
-  return { key: `team_${e.d}_${e.t}_${c}`, id: '', name, team: e.t, date: e.d, kicker: 'Team History', headline, text: c === 'streak' ? `The run began on ${longDay(e.from!)}.` : `They beat or met the ${nick(e.o)}: ${e.score![0]}–${e.score![1]}.`.replace('beat or met', e.score![0] > e.score![1] ? 'beat' : 'lost to'), why: [franchise && top ? `Their best had been ${top[1]}, on ${longDay(top[2])}.` : q.length ? `The best before: ${and(q.map(([t, n, d]) => `${teamFull(t)} (${n}, ${longDay(d, { month: 'short', year: 'numeric' })})`))}.` : '', 'Team records on ABO are counted from box scores, which begin in 2001–02. Older marks can be higher.'].filter(Boolean), stats: c === 'streak' ? [{ label: 'Straight wins', value: String(v), note: 'regular season' }] : [{ label: upper(TEAM_WORD[c] ?? 'winning margin'), value: String(v), note: 'that night' }, { label: 'Final score', value: `${e.score![0]}–${e.score![1]}`, note: `against the ${nick(e.o)}` }], table: null, before: null, with: null, ...media(e, name), href: `/records?view=teams&team=${e.t}`, board: '/records?view=teams', provisional: false, score: e.s }
+  return { key: `team_${e.d}_${e.t}_${c}`, id: '', name, team: e.t, date: e.d, kicker: 'Team History', headline, text: c === 'streak' ? `The run began on ${longDay(e.from!)}.` : `They beat or met the ${nick(e.o)}: ${e.score![0]}–${e.score![1]}.`.replace('beat or met', e.score![0] > e.score![1] ? 'beat' : 'lost to'), why: [franchise && top ? `Their best had been ${top[1]}, on ${longDay(top[2])}.` : q.length ? `The best before: ${and(q.map(([t, n, d]) => `${teamFull(t)} (${n}, ${longDay(d, { month: 'short', year: 'numeric' })})`))}.` : '', 'Team records on ABO are counted from box scores, which begin in 2001–02. Older marks can be higher.'].filter(Boolean), stats: c === 'streak' ? [{ label: 'Straight wins', value: String(v), note: 'regular season' }] : [{ label: upper(TEAM_WORD[c] ?? 'winning margin'), value: String(v), note: 'that night' }, { label: 'Final score', value: `${e.score![0]}–${e.score![1]}`, note: `against the ${nick(e.o)}` }], table: null, before: null, with: null, ...media(e, name), href: `/records?view=teams&team=${e.t}`, board: teamHref(e), list: teamHref(e), marks: [], provisional: false, score: e.s }
 }
 /** How much a story matters: what the engine gave it, plus rarity. */
 export function score(e: Ev, combo: Combo | null) {

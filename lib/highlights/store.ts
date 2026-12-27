@@ -42,7 +42,7 @@ export function showDay(date: string, fresh: LiveGame[] = []): ShowDay {
       return {
         ...g, video: slim(reelFor(list, key)), extended: slim(reelFor(list, key, true)),
         note: g.status === 'final' && after ? { title: after.title, source: after.source } : null,
-        records: g.status === 'final' ? varied(events.filter((e) => teams.includes(franchiseAbbr(e.t) ?? e.t)), 3).map((e) => ({ id: e.id, title: eventCard(e).title })) : [],
+        records: g.status === 'final' ? varied(events.filter((e) => teams.includes(franchiseAbbr(e.t) ?? e.t)), 3).map((e) => ((c) => ({ id: e.id, title: c.title, href: c.href }))(eventCard(e))) : [],
       }
     }),
   }

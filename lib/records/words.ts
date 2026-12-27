@@ -1,4 +1,5 @@
 // Shared by server and browser: names of statistics, kinds and sections.
+import type { Mark } from '@/lib/records/links'
 export const CAT: Record<string, string> = {
   pts: 'points', ast: 'assists', trb: 'rebounds', stl: 'steals', blk: 'blocks', tp: 'three-pointers', fg: 'field goals', ft: 'free throws', g: 'games', min: 'minutes',
   td: 'triple-doubles', dd: 'double-doubles', qd: 'quadruple-doubles', p20: '20-point games', p25: '25-point games', p30: '30-point games', p35: '35-point games', p40: '40-point games', p45: '45-point games', p50: '50-point games', p60: '60-point games', p70: '70-point games',
@@ -18,6 +19,8 @@ export type Card = {
   key: string; id: string; name: string; team: string; type: string; cat: string; status: string; title: string; text: string; why: string
   facts: [string, string][]; peers: { id: string; name: string; note: string }[]
   date: string | null; season: string; score: number; board: string; phase: string
+  /** The list this statement comes from, opened at him. */ href: string
+  /** Phrases in the title, text or why that open a list of their own. */ marks: Mark[]
   progress?: { have: number; from: number; target: number; need: number; unit: string; games: number; next: { date: string; opp: string; home: boolean; startUtc: string | null } | null; field: string | null; injury: string | null }
 }
 export const longDay = (iso: string, o: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric', year: 'numeric' }) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...o })

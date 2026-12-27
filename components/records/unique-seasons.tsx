@@ -1,16 +1,17 @@
 import Link from 'next/link'
+import { HistoryLink } from '@/components/records/say'
 import { Portrait } from '@/components/records/portrait'
 import { FADE, PANEL, glow } from '@/components/records/panel'
 import { SEARCHED, uniques, type Unique } from '@/lib/records/unique'
 
 function Item({ u }: { u: Unique }) {
   return (
-    <article data-unique={u.id} className={`${PANEL} w-full`}>
+    <article data-h={`one_${u.id}`} data-unique={u.id} className={`${PANEL} w-full`}>
       <div className="grid grid-cols-[37%_1fr]">
         <div style={glow(u.team)}><Portrait id={u.pid} name={u.name} lazy fit="object-cover object-bottom" className={`h-full min-h-60 ${FADE}`} /></div>
         <div className="min-w-0 border-l border-white/[0.12] px-3 pb-3 pt-3.5">
           <p className="text-base font-semibold text-[var(--team-accent)]">{u.season}{u.live && ', so far'}</p>
-          <h3 className="mt-0.5 text-balance text-[1.65rem] font-bold uppercase leading-[0.96] tracking-tight">{u.title}</h3>
+          <h3 className="mt-0.5 text-balance text-[1.65rem] font-bold uppercase leading-[0.96] tracking-tight"><HistoryLink href={`/record-books?board=one-${u.id}&focus=${u.pid}`} label={u.title}>{u.title}</HistoryLink></h3>
           <p className="mt-2 text-lg font-semibold leading-tight"><Link href={`/player/${u.pid}`} className="hover:underline">{u.name}</Link>{u.where && <span className="block text-base font-medium text-slate-400">{u.where}</span>}</p>
         </div>
       </div>

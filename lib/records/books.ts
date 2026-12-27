@@ -3,21 +3,24 @@ import finalsJson from '@/data/history/finals.json'
 import idsJson from '@/data/nba-player-ids.json'
 import { AWARD_WINNERS } from '@/lib/awards/winners'
 import type { AwardId } from '@/lib/awards/types'
-import { seasonLabel, statOf, valueOf, type Field, type Line, type SeasonRow } from '@/lib/history/engine'
-import { FIRST, INDEX, LAST, LIVE_ROWS, ROWS, THROUGH, bioOf, defaults, leaders, playerOf, publishedPlayoff, rowsOf, seasonGames, seasonTops, shortInPlayoffs } from '@/lib/history/store'
+import { comboOfId, comboText, comboSince, meets, seasonLabel, statOf, valueOf, type Field, type Line, type SeasonRow } from '@/lib/history/engine'
+import { FIRST, INDEX, LAST, LIVE_ROWS, PER_RANKED, ROWS, THROUGH, bioOf, defaults, leaders, playerOf, publishedPlayoff, rowsOf, seasonGames, seasonTops, shortInPlayoffs } from '@/lib/history/store'
 import { CODES } from '@/lib/players/search.mjs'
-import { BEST_RUNS, COUNTS, COUNT_KEYS, FINALS_KEYS, GAMES, KNOWN, MARKS, TEAM_KEYS, TEAM_TOTALS, count, lineObj, n0 } from '@/lib/records/store'
+import { featBoard, gameRow, ageBoards, rookieBoards, teamBoards, LISTED } from '@/lib/records/feats'
+import type { Feat } from '@/lib/records/links'
+import { uniqueRule } from '@/lib/records/unique'
+import { BEST_RUNS, COUNTS, COUNT_KEYS, EVENTS, FINALS_KEYS, KNOWN, MARKS, TEAM_KEYS, TEAM_TOTALS, careerList, count, n0, ord, rankOf } from '@/lib/records/store'
 import { TD_FLOOR } from '@/lib/records/engine.mjs'
 import { CAT, RUN, longDay } from '@/lib/records/words'
 import { OFFICIAL_MEMBER_SEASONS } from '@/lib/shooting/history'
 
 export type Phase = 0 | 1 | 2 | 3
-export type BoardRow = { id: string; value: number; show: string; sub: string; g: number | null; avg: string; end?: number; team?: string; rank: number; behind: number | null; move: number | null }
-type Raw = Omit<BoardRow, 'rank' | 'behind' | 'move'>
-export type Board = { id: string; group: string; title: string; unit: string; phases: Phase[]; since: string; rule?: string; tag?: 'Estimated'; season?: boolean; decades?: boolean; teams?: boolean; low?: boolean; note?: string; rows: (o: Opts) => Raw[] }
+export type BoardRow = { id: string; value: number; show: string; sub: string; g: number | null; avg: string; end?: number; team?: string; /** The day it happened. */ date?: string; /** The first of several. */ first?: string; /** The full line. */ line?: string; rank: number; behind: number | null; move: number | null }
+export type Raw = Omit<BoardRow, 'rank' | 'behind' | 'move'>
+export type Board = { id: string; group: string; title: string; unit: string; phases: Phase[]; since: string; rule?: string; tag?: 'Estimated'; season?: boolean; decades?: boolean; teams?: boolean; low?: boolean; note?: string; /** Opens on these games when none are asked for. */ first?: Phase; /** The rule, for lists of games. */ feat?: Feat; /** Rows are teams. */ team?: boolean; /** Everyone past a mark. */ over?: { field: Field; mark: number }; rows: (o: Opts) => Raw[] }
 export type Opts = { phase: Phase; from: number; to: number; team: string }
 
-const franchise = (c: string) => Object.entries(CODES as Record<string, string[]>).find(([, l]) => l.includes(c))?.[0] ?? c
+export const franchise = (c: string) => Object.entries(CODES as Record<string, string[]>).find(([, l]) => l.includes(c))?.[0] ?? c
 const span = (ends: number[]) => (ends.length ? `${Math.min(...ends) - 1}–${Math.max(...ends)}` : '')
 const spans = new Map<string, string>()
 export const careerYears = (id: string) => { let s = spans.get(id); if (s === undefined) { s = span([...rowsOf(id, 0), ...LIVE_ROWS.filter((r) => r.id === id)].map((r) => r.end)); if (liveBy.has(id)) s = s.replace(/–.*/, ' to now'); spans.set(id, s) } return s }
@@ -60,14 +63,16 @@ const career = (id: string, field: Field, title: string, group = 'Career totals'
 })
 const average = (id: string, field: Field, title: string, group: string): Board => ({ id, group, title, unit: 'a game', phases: [0, 1, 2, 3], since: seasonLabel(statOf(field).since), decades: true, rule: 'At least 400 regular-season games, 25 in the playoffs or 5 in the Finals (100 inside one decade)', rows: (o) => { const need = o.from > 1947 || o.to < THROUGH ? Math.min(100, MIN_G[o.phase]) : MIN_G[o.phase]; return [...totals(o)].filter(([, l]) => l.g >= need).map(([i, l]) => base(i, (l[field] ?? 0) / l.g, dec((l[field] ?? 0) / l.g), l.g, '', `${n0(l[field] ?? 0)} in all`)) } })
 const percent = (id: string, stat: string, title: string, group = 'Shooting'): Board => ({ id, group, title, unit: '', phases: [0, 1], since: seasonLabel(statOf(stat).since), decades: true, rule: `${n0(statOf(stat).careerMin!)} makes in a career, ${statOf(stat).playoffMin} in the playoffs (a quarter of that inside one decade)`, rows: (o) => leaders({ ...defaults, stat, phase: o.phase as 0 | 1, from: o.from, to: o.to }).map((r) => base(r.id, r.value, `${(r.value * 100).toFixed(1)}%`, r.line.g, '', `${n0(r.line[statOf(stat).made!]!)} makes`)) })
-const season = (id: string, stat: string, mode: 'total' | 'pergame', title: string, group: string): Board => ({ id, group, title, unit: '', phases: [0, 1], since: seasonLabel(statOf(stat).since), season: true, decades: true, rule: mode === 'pergame' && statOf(stat).kind === 'count' ? 'At least 70% of the season’s games, or 5 in the playoffs' : statOf(stat).kind === 'pct' ? `${statOf(stat).seasonMin} makes in 82 games, prorated` : undefined, note: 'Finished seasons only.', rows: (o) => leaders({ ...defaults, scope: 'season', stat, mode, phase: o.phase as 0 | 1, from: o.from, to: Math.min(o.to, LAST), team: '' }).map((r) => ({ ...base(r.id, r.value, statOf(stat).kind === 'pct' ? `${(r.value * 100).toFixed(1)}%` : mode === 'total' ? n0(r.value) : dec(r.value), r.line.g, mode === 'total' ? dec((valueOf(statOf(stat), r.line, 'pergame') ?? 0)) : '', seasonLabel(r.end!)), end: r.end!, team: r.team })) })
+const season = (id: string, stat: string, mode: 'total' | 'pergame', title: string, group: string): Board => ({ id, group, title, unit: '', phases: [0, 1], since: seasonLabel(statOf(stat).since), season: true, decades: true, teams: false, rule: mode === 'pergame' && statOf(stat).kind === 'count' ? 'At least 70% of the season’s games, or 5 in the playoffs' : statOf(stat).kind === 'pct' ? `${statOf(stat).seasonMin} makes in 82 games, prorated` : undefined, note: mode === 'total' ? 'Finished seasons, plus this season’s totals so far.' : 'Finished seasons only.', rows: (o) => [...(mode === 'total' && !o.phase && o.to > LAST ? LIVE_ROWS.map((r) => ({ id: r.id, value: r[stat as 'pts'] ?? 0, line: r as Line, end: r.end, team: r.team })) : []), ...leaders({ ...defaults, scope: 'season', stat, mode, phase: o.phase as 0 | 1, from: o.from, to: Math.min(o.to, LAST), team: '' })].map((r) => ({ ...base(r.id, r.value, statOf(stat).kind === 'pct' ? `${(r.value * 100).toFixed(1)}%` : mode === 'total' ? n0(r.value) : dec(r.value), r.line.g, mode === 'total' ? dec((valueOf(statOf(stat), r.line, 'pergame') ?? 0)) : '', `${seasonLabel(r.end!)}${r.end! > LAST ? ', so far' : ''}`), end: r.end!, team: r.team })) })
 const GAME_NOTE = 'Counted game by game from 2001–02 on, because no open source has every earlier box score. Careers that began before then are missing their early games.'
 const counted = (key: string, title: string, group: string, note = GAME_NOTE): Board => ({ id: key, group, title, unit: CAT[key], phases: [0, 1, 2, 3], since: '2001–02', note, rows: (o) => [...COUNTS].map(([id, r]) => { const at = (p: 0 | 1 | 2) => count(id, key, p), g = (p: 0 | 1 | 2) => (r[(p + 1) as 1] ? (r[(p + 1) as 1] as number[])[0] : 0); const v = o.phase === 3 ? at(0) + at(1) : at(o.phase as 0), n = o.phase === 3 ? g(0) + g(1) : g(o.phase as 0); return base(id, v, n0(v), n, n ? `${((100 * v) / n).toFixed(1)}% of games` : '', KNOWN.has(id) ? '' : 'Earlier games not counted') }) })
-const high = (key: 'pts' | 'trb' | 'ast' | 'stl' | 'blk' | 'tp', title: string, group: string): Board => ({
-  id: `high-${key}`, group, title, unit: CAT[key], phases: [0, 1, 2], since: '2001–02, plus the all-time record', season: true, note: `Every game since 2001–02 with ${{ pts: '40 points', trb: '20 rebounds', ast: '17 assists', stl: '7 steals', blk: '8 blocks', tp: '9 threes' }[key]} or more, plus the NBA record. Famous games between the two are missing.`,
+const HIGH_MIN = { pts: 40, trb: 20, ast: 17, stl: 7, blk: 8, tp: 9, ft: 18, fg: 18 }, TEAM_MIN = { pts: 30, trb: 20, ast: 15, stl: 5, blk: 5, tp: 7, ft: 18, fg: 15 }
+const high = (key: keyof typeof HIGH_MIN, title: string, group: string): Board => ({
+  id: `high-${key}`, group, title, unit: CAT[key], phases: [0, 1, 2], since: '2001–02, plus the all-time record', season: true, note: `Every game since 2001–02 with ${{ pts: '40 points', trb: '20 rebounds', ast: '17 assists', stl: '7 steals', blk: '8 blocks', tp: '9 threes', ft: '18 free throws', fg: '18 field goals' }[key]} or more${TEAM_MIN[key] < HIGH_MIN[key] ? ` (${TEAM_MIN[key]} when one franchise is chosen)` : ''}, plus the NBA record. Famous games between the two are missing.`,
   rows: (o) => {
-    const min = { pts: 40, trb: 20, ast: 17, stl: 7, blk: 8, tp: 9 }[key], own = GAMES.map(lineObj).filter((g) => g[key] >= min && (o.phase === 0 ? g.phase === 0 : o.phase === 1 ? g.phase > 0 : g.phase === 2)).map((g) => ({ ...base(g.id, g[key], String(g[key]), null, '', `${longDay(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} against ${g.opp}`), end: g.end, team: g.team }))
-    const old = o.phase === 0 ? (MARKS.games.find((m) => m[0] === key)?.[2] ?? []).filter(([, d]) => d < '2001-10').map(([id, d, opp]) => ({ ...base(id, MARKS.games.find((m) => m[0] === key)![1], String(MARKS.games.find((m) => m[0] === key)![1]), null, '', `${longDay(d, { month: 'short', day: 'numeric', year: 'numeric' })} against ${opp}`), end: Number(d.slice(0, 4)) + (Number(d.slice(5, 7)) > 8 ? 1 : 0) })) : []
+    const min = (o.team ? TEAM_MIN : HIGH_MIN)[key], own = LISTED.filter((g) => g[key] >= min && (o.phase === 0 ? g.phase === 0 : o.phase === 1 ? g.phase > 0 : g.phase === 2)).map((g) => gameRow(g, key))
+    const mark = MARKS.games.find((m) => m[0] === key)
+    const old = o.phase === 0 ? (mark?.[2] ?? []).filter(([, d]) => d < '2001-10').map(([id, d, opp]) => ({ ...base(id, mark![1], String(mark![1]), null, '', `${longDay(d, { month: 'short', day: 'numeric', year: 'numeric' })} against ${opp}`), date: d, end: Number(d.slice(0, 4)) + (Number(d.slice(5, 7)) > 8 ? 1 : 0) })) : []
     return [...old, ...own].filter((x) => x.end! >= o.from && x.end! <= o.to)
   },
   decades: true,
@@ -100,11 +105,11 @@ const club5049 = () => OFFICIAL_MEMBER_SEASONS.flatMap((m) => (slugs[m.id] ? [{ 
 
 // ——— Milestones by age and speed ———
 const year = 31_556_952_000
-export function milestone(field: Field, mark: number) {
-  const out: { id: string; end: number; age: number | null; games: number }[] = [], ids = [...totals({ phase: 0, from: 1947, to: THROUGH, team: '' })].filter(([, l]) => (l[field] ?? 0) >= mark).map(([id]) => id)
+export function milestone(field: Field, mark: number, phase: 0 | 1 = 0) {
+  const out: { id: string; end: number; age: number | null; games: number }[] = [], ids = [...totals({ phase, from: 1947, to: THROUGH, team: '' })].filter(([, l]) => (l[field] ?? 0) >= mark).map(([id]) => id)
   for (const id of ids) {
     let t = 0, g = 0; const born = bioOf(id)?.born
-    for (const r of [...rowsOf(id, 0), ...(liveBy.has(id) ? [liveBy.get(id)!] : [])]) { const v = r[field] ?? 0; if (t + v >= mark) { const part = (mark - t) / v; out.push({ id, end: r.end, age: born ? (Date.parse(`${r.end - 1}-10-22`) + part * 173 * 86_400_000 - Date.parse(born)) / year : null, games: Math.round(g + part * r.g) }); break } t += v; g += r.g }
+    for (const r of [...rowsOf(id, phase), ...(!phase && liveBy.has(id) ? [liveBy.get(id)!] : [])]) { const v = r[field] ?? 0; if (t + v >= mark) { const part = (mark - t) / v; out.push({ id, end: r.end, age: born ? (Date.parse(`${r.end - 1}-10-22`) + part * 173 * 86_400_000 - Date.parse(born)) / year : null, games: Math.round(g + part * r.g) }); break } t += v; g += r.g }
   }
   return out
 }
@@ -159,6 +164,45 @@ export function clubsOf(id: string) {
   return [...CLUBS, ...discovered()].filter((c) => inClub(l, c.needs)).map((c) => ({ id: c.id, name: c.name, size: [...all()].filter(([, x]) => inClub(x, c.needs)).length })).sort((a, b) => a.size - b.size)
 }
 
+// ——— Lists made when a statement needs them ———
+const DAYS = new Map<string, string>()
+for (const e of EVENTS) if (e.k === 'mile') DAYS.set([e.c, e.p, e.m, e.id].join(), e.d)
+const SUM_FIELDS = ['pts', 'trb', 'ast', 'stl', 'blk', 'tp', 'fg', 'ft', 'g', 'min']
+/** over-pts-30000: everyone who has reached a round number, and when. */
+function overBoard(id: string): Board | null {
+  const m = /^over-([a-z]+)-(\d{2,6})$/.exec(id); if (!m || !SUM_FIELDS.includes(m[1])) return null
+  const field = m[1] as Field, mark = Number(m[2]), w = CAT[field]
+  return { id, group: 'Exclusive clubs', title: `Everyone with ${n0(mark)} career ${w}`, unit: w, phases: [0, 1], since: seasonLabel(statOf(field).since), over: { field, mark }, note: 'Exact days are known from 2001–02 on. Before that, ABO shows the season.',
+    rows: (o) => { const when = new Map(milestone(field, mark, o.phase as 0 | 1).map((x) => [x.id, x])); return whole(o, field).filter(([, l]) => (l[field] ?? 0) >= mark).map(([i, l]) => { const x = when.get(i), d = DAYS.get([field, o.phase, mark, i].join()); return { ...base(i, l[field]!, n0(l[field]!), l.g, field === 'g' ? '' : dec(l[field]! / l.g), d ? `Got there on ${longDay(d, { month: 'short', day: 'numeric', year: 'numeric' })}` : x ? `Got there in ${seasonLabel(x.end)}` : ''), ...(d ? { date: d } : x ? { date: `${x.end - 1}-12-31` } : {}) } }) } }
+}
+/** with-pts30000-ast5000: everyone who has all of these career totals. */
+function withBoard(id: string): Board | null {
+  const [head, ...l] = id.split('-'); if (head !== 'with' || !l.length || l.length > 5) return null
+  const needs: Club['needs'] = {}
+  for (const x of l) { const m = /^([a-z]+)(\d{2,6})$/.exec(x); if (!m || !SUM_FIELDS.includes(m[1]) || needs[m[1] as Field]) return null; needs[m[1] as Field] = Number(m[2]) }
+  const t = Object.entries(needs).map(([k, n]) => `${n0(n!)} ${CAT[k]}`)
+  return { ...clubBoard({ id, name: `Everyone with ${t.length > 1 ? `${t.slice(0, -1).join(', ')} and ${t.at(-1)}` : t[0]} in a career`, needs }), group: 'Exclusive clubs' }
+}
+/** both-10-pts-ast: everyone in the top N of two career lists today. */
+function bothBoard(id: string): Board | null {
+  const m = /^both-(\d{1,3})-([a-z]+)-([a-z]+)$/.exec(id); if (!m || !SUM_FIELDS.includes(m[2]) || !SUM_FIELDS.includes(m[3]) || m[2] === m[3] || Number(m[1]) > 100) return null
+  const n = Number(m[1]), [a, b] = [m[2], m[3]]
+  return { id, group: 'Exclusive clubs', title: `In the all-time top ${n} in both ${CAT[a]} and ${CAT[b]}`, unit: '', phases: [0], since: seasonLabel(Math.max(statOf(a).since, statOf(b).since)), low: true, note: 'Where they stand today. Players who were in both and have since been passed are not here.', rows: () => careerList(a).filter((x) => x.rank <= n && (rankOf(x.id, b)?.rank ?? 9999) <= n).map((x) => { const y = rankOf(x.id, b)!; return base(x.id, x.rank + y.rank, `${ord(x.rank)} and ${ord(y.rank)}`, null, '', `${n0(x.value)} ${CAT[a]}, ${n0(y.value)} ${CAT[b]}`) }) }
+}
+/** combo-pts25-trb10-ast5: every full season with these averages. */
+function comboBoard(id: string): Board | null {
+  const c = comboOfId(id); if (!c) return null
+  const words = comboText(c)
+  return { id, group: 'Season averages', title: `Seasons averaging ${words}`, unit: '', phases: [0], since: seasonLabel(comboSince(c)), season: true, decades: true, rule: 'At least 70% of the season’s games', note: 'Finished seasons only.', rows: (o) => ROWS.filter((r) => !r.phase && r.end >= o.from && r.end <= o.to && r.g >= Math.ceil((58 * seasonGames(r.end)) / 82) && meets(r, c)).map((r) => ({ ...base(r.id, r.pts / r.g, dec(r.pts / r.g), r.g, '', seasonLabel(r.end)), end: r.end, team: r.team, line: averages(r) })) }
+}
+const averages = (r: Line) => [[r.pts, 'points'], [r.trb, 'rebounds'], [r.ast, 'assists'], [r.stl, 'steals'], [r.blk, 'blocks']].filter(([v]) => v !== null).map(([v, w]) => `${dec(Number(v) / r.g)} ${w}`).join(', ') + (r.fga ? `, ${((100 * r.fg) / r.fga).toFixed(1)}% shooting` : '')
+/** one-p40: the seasons behind a One of a Kind entry. */
+function oneBoard(id: string): Board | null {
+  const u = id.startsWith('one-') ? uniqueRule(id.slice(4)) : null; if (!u) return null
+  return { id, group: 'Season averages', title: `Everyone who ever ${u.what}`, unit: '', phases: [0], since: u.since ?? '1946–47', season: true, rule: '20 games in the season', rows: () => u.seasons().map((r) => ({ ...base(r.id, r.ppg, dec(r.ppg), r.g, '', `${seasonLabel(r.end)}${r.live ? ', so far' : ''}`), end: r.end, team: r.team, line: averages(r) })) }
+}
+const perBoard: Board = { id: 'season-per', group: 'Season averages', title: 'Best seasons by PER', unit: '', phases: [0], since: '1977–78', season: true, decades: true, rule: '1,500 minutes per 82 games, prorated', note: 'Player efficiency rating, worked out by ABO. The league average is always 15. Finished seasons only.', rows: (o) => PER_RANKED.filter((x) => x.row.end >= o.from && x.row.end <= o.to).map((x) => ({ ...base(x.row.id, x.value, dec(x.value), x.row.g, '', seasonLabel(x.row.end)), end: x.row.end, team: x.row.team, line: averages(x.row) })) }
+
 const TD: Board = { id: 'td', group: 'Career totals', title: 'Most triple-doubles', unit: 'triple-doubles', phases: [0, 1, 2, 3], since: '1946–47', note: `The all-time order is complete down to ${TD_FLOOR}: published totals for careers that began before 2001–02, ABO’s own count for everyone since. Playoff and Finals counts start in 2001–02.`, rows: (o) => { if (o.phase) return counted('td', '', '').rows(o); const old = new Map(MARKS.tripleDoubles.rows), out = new Map(old); for (const id of KNOWN) { const v = count(id, 'td', 0); if (v) out.set(id, v) } const l = all(); return [...out].filter(([, v]) => v >= TD_FLOOR).map(([id, v]) => base(id, v, n0(v), l.get(id)?.g ?? null, l.get(id) ? `${((100 * v) / l.get(id)!.g).toFixed(1)}% of games` : '')) } }
 const T = 'Career totals', SC = 'Scoring', SH = 'Shooting', PL = 'Playmaking', DF = 'Defense', AW = 'Awards and honors', LG = 'Longevity and age'
 export const BOARDS: Board[] = [
@@ -178,9 +222,15 @@ export const BOARDS: Board[] = [
   ...[10000, 20000, 30000].flatMap((n) => miles('pts', n)), ...miles('ast', 5000), ...miles('trb', 10000), ...miles('tp', 2000),
   byAge('age-pts', 'Best scoring season at every age', ageIn, (n) => `Age ${n}`, 'pts'), byAge('age-ast', 'Best passing season at every age', ageIn, (n) => `Age ${n}`, 'ast'), byAge('age-trb', 'Best rebounding season at every age', ageIn, (n) => `Age ${n}`, 'trb'), byAge('year-pts', 'Best scoring season by NBA year', yearNo, (n) => `Year ${n}`, 'pts'),
   ...CLUBS.map(clubBoard),
+  average('avg-stl', 'stl', 'Highest career steals average', DF), average('avg-blk', 'blk', 'Highest career blocks average', DF), high('ft', 'Most free throws in a game', SC), high('fg', 'Most field goals in a game', SC),
+  ...(['trb', 'ast', 'stl', 'blk'] as const).map((k) => season(`season-avg-${k}`, k, 'pergame', `Highest ${{ trb: 'rebounding', ast: 'assists', stl: 'steals', blk: 'blocks' }[k]} average in a season`, 'Season averages')),
+  ...([['ts', 'True shooting'], ['fg', 'Field goal'], ['tp', 'Three-point'], ['ft', 'Free throw']] as const).map(([k, t]) => season(`season-pct-${k}`, k === 'ts' ? 'ts' : `${k}Pct`, 'pergame', `Highest ${t.toLowerCase()} percentage in a season`, 'Season averages')), perBoard,
+  { ...featBoard('feat-td')! }, { ...featBoard('feat-perfect')! }, ...rookieBoards, ...ageBoards, ...teamBoards,
 ]
 export const allBoards = () => [...BOARDS, ...discovered().map(clubBoard)]
-export const boardOf = (id: string) => allBoards().find((b) => b.id === id) ?? BOARDS[0]
+/** Any list by its id: a standing Record Book, or one built from the id itself. */
+export const findBoard = (id: string): Board | null => allBoards().find((b) => b.id === id) ?? featBoard(id) ?? overBoard(id) ?? withBoard(id) ?? bothBoard(id) ?? comboBoard(id) ?? oneBoard(id)
+export const boardOf = (id: string) => findBoard(id) ?? BOARDS[0]
 /** Records the brief asks for that no open source supports. Shown on the page, so a gap is never a silent one. */
 /** What a playoff list of this board leaves out. */
 export const gapNote = (id: string, phase: Phase) => (phase !== 1 && phase !== 3 ? '' : id === 'stl' || id === 'blk' ? 'The season files have no playoff steals or blocks for 1973–74 to 1976–77. Published totals are used for the leaders from those years, and anyone else who played in them is left out.' : id === 'orb' || id === 'drb' ? 'The season files do not split playoff rebounds before 1979–80, so players from 1973–74 to 1978–79 are left out.' : '')
@@ -191,9 +241,9 @@ const AGES: Record<string, [number, number]> = { u21: [0, 21], '22': [22, 25], '
 const built = new Map<string, BoardRow[]>()
 export function table(b: Board, o: Opts, f: Filters): BoardRow[] {
   const key = JSON.stringify([b.id, o, f]), had = built.get(key); if (had) return had
-  const age = AGES[f.age], old = b.rows(o).filter((r) => r.value > 0 && playerOf(r.id))
-    .filter((r) => (!f.pos || (bioOf(r.id)?.pos ?? playerOf(r.id)!.pos) === f.pos) && (!f.status || (playerOf(r.id)!.active ? 'active' : 'retired') === f.status))
-    .filter((r) => !o.team || (b.teams && o.phase === 0) || (r.team ? franchise(r.team) === o.team : (bioOf(r.id)?.teams ?? []).some((t) => franchise(t) === o.team)))
+  const age = AGES[f.age], old = b.rows(o).filter((r) => r.value > 0 && (b.team || playerOf(r.id)))
+    .filter((r) => b.team || ((!f.pos || (bioOf(r.id)?.pos ?? playerOf(r.id)!.pos) === f.pos) && (!f.status || (playerOf(r.id)!.active ? 'active' : 'retired') === f.status)))
+    .filter((r) => !o.team || b.team || (b.teams && o.phase === 0) || (r.team ? franchise(r.team) === o.team : (bioOf(r.id)?.teams ?? []).some((t) => franchise(t) === o.team)))
     .filter((r) => !age || !r.end || (() => { const born = bioOf(r.id)?.born; const a = born ? Math.floor((Date.parse(`${r.end}-02-01`) - Date.parse(born)) / year) : -1; return a >= age[0] && a <= age[1] })())
     .sort((a, b2) => (b.low ? a.value - b2.value : b2.value - a.value))
   // Where he stood when this season began.
