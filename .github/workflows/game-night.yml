@@ -1,0 +1,47 @@
+name: Game night
+
+# Adds player stats, records and milestones minutes after each game ends. It starts in the evening (and for afternoon
+# games), checks every ten minutes, and stops when every game is in. Scores: BALLDONTLIE. Player stats until the open box
+# scores arrive in the morning: Highlightly, free plan. Without the HIGHLIGHTLY_API_KEY secret it does nothing.
+on:
+  schedule:
+    # GitHub starts timed jobs late or not at all, so it is asked several times. A run with nothing to do ends in a minute.
+    - cron: '7,37 17-23 * * *'
+    - cron: '7,37 0-7 * * *'
+  workflow_dispatch:
+  push:
+    branches: [same-night]
+    paths: ['.github/workflows/game-night.yml', 'scripts/night.mjs', 'scripts/game-night.sh']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-night
+  cancel-in-progress: false
+
+jobs:
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      HAS_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+      - name: Follow tonight's games
+        if: env.HAS_KEY == 'true'
+        env:
+          HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+          BALLDONTLIE_TIER: ${{ vars.BALLDONTLIE_TIER || 'free' }}
+          BRANCH: ${{ github.ref_name }}
+          MINUTES_ON: ${{ github.ref_name == 'main' && '330' || '1' }}
+        run: ./scripts/game-night.sh 2>&1 | tee night-log.txt
+      - if: always() && github.ref_name == 'same-night'
+        run: |
+          git fetch -q; git reset -q --hard origin/same-night; git add -f night-log.txt; git commit -qm "log"; git push -q

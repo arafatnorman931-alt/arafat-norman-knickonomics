@@ -83,7 +83,7 @@ function media(e: Ev, name: string): Pick<Story, 'sources' | 'video' | 'posts'> 
   const src = (e as Confirmed).src, articles = (postsJson.articles as Post[]).filter(mine)
   return {
     video: v ? { id: v.v, title: v.title, source: v.source } : null, posts,
-    sources: [...articles.map((a) => ({ label: `${a.source}: ${a.title}`, url: a.url })), ...(src && !articles.some((a) => a.url === src) ? [{ label: 'NBA.com', url: src }] : []), ...posts.map((p) => ({ label: `${p.source} on ${p.url.includes('instagram') ? 'Instagram' : 'Threads'}${p.info ? ' (' + p.info.replace(/\.$/, '') + ')' : ''}`, url: p.url })), ...(v ? [{ label: `${v.source} on YouTube: ${v.title}`, url: `https://www.youtube.com/watch?v=${v.v}` }] : []), ...(src ? [] : [{ label: 'Box score data: SportsDataverse (CC BY 4.0)', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }])],
+    sources: [...articles.map((a) => ({ label: `${a.source}: ${a.title}`, url: a.url })), ...(src && !articles.some((a) => a.url === src) ? [{ label: 'NBA.com', url: src }] : []), ...posts.map((p) => ({ label: `${p.source} on ${p.url.includes('instagram') ? 'Instagram' : 'Threads'}${p.info ? ' (' + p.info.replace(/\.$/, '') + ')' : ''}`, url: p.url })), ...(v ? [{ label: `${v.source} on YouTube: ${v.title}`, url: `https://www.youtube.com/watch?v=${v.v}` }] : []), ...(src ? [] : [e.d === NOW.night ? { label: 'Box score data: Highlightly', url: 'https://highlightly.net/nba-api/' } : { label: 'Box score data: SportsDataverse (CC BY 4.0)', url: 'https://github.com/sportsdataverse/hoopR-nba-data' }])],
   }
 }
 

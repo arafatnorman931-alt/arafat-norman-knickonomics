@@ -210,7 +210,7 @@ export function rareNow(C, season) {
   const out = rare(saved.mem, mine, { end, first, born: C.bornOf, rookieTops: rookieTops(H.ROWS, first, end) })
   return { ...out, events: [...out.events, ...mix(mixed, flagFinals(C, end, mine), { end, born: C.bornOf })] }
 }
-async function daily(file) {
+async function daily(file, night) {
   const C = await context(), U = await import('./update-season.mjs'), end = C.H.LAST + 1
   let csv
   if (file) csv = readFileSync(file, 'utf8')
@@ -221,7 +221,8 @@ async function daily(file) {
   const sum = new Map(); for (const l of list) if (!l.phase) sum.set(l.id, (sum.get(l.id) ?? 0) + l.pts)
   const wrong = C.H.LIVE_ROWS.filter((r) => sum.has(r.id) && sum.get(r.id) !== r.pts)
   if (wrong.length > C.H.LIVE_ROWS.length * 0.02) throw new Error(`${wrong.length} players do not match their season totals`)
-  const out = buildNow(C, list, new Date().toISOString()), old = existsSync(path('data/records/now.json')) ? read('data/records/now.json') : null
+  const out = { ...buildNow(C, list, new Date().toISOString()), night: night || '' }, old = existsSync(path('data/records/now.json')) ? read('data/records/now.json') : null
+  if (old && old.season === out.season && out.lines < old.lines - 15 && out.through <= old.through) { console.log(`The open file only reaches ${out.through} and has fewer games than the site. Nothing changed.`); return }
   if (old && old.season === out.season && out.lines < old.lines * 0.99) throw new Error(`only ${out.lines} box score lines, had ${old.lines}`)
   if (old && Object.keys(out).every((k) => k === 'updatedAt' || JSON.stringify(old[k]) === JSON.stringify(out[k]))) { console.log('Nothing new.'); return }
   const { events, upcoming: near, games, more, counts, ...rest } = out
@@ -231,5 +232,5 @@ async function daily(file) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] }
-  if (arg('--teams')) await settle(arg('--teams')); else if (arg('--lists')) await pastLists(arg('--lists')); else if (arg('--rare')) await pastRare(arg('--rare')); else if (arg('--past')) await past(arg('--past'), arg('--archive')); else await daily(arg('--file'))
+  if (arg('--teams')) await settle(arg('--teams')); else if (arg('--lists')) await pastLists(arg('--lists')); else if (arg('--rare')) await pastRare(arg('--rare')); else if (arg('--past')) await past(arg('--past'), arg('--archive')); else await daily(arg('--file'), arg('--night'))
 }
