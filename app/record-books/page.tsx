@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const me = locate(all, a), jump = me >= 0 && a.part !== 'above' && one(sp.page) === '' && a.part !== 'led'
   const { page, pages } = jump ? { page: Math.floor(me / SIZE) + 1, pages: Math.max(1, Math.ceil(all.length / SIZE)) } : pageOf(sp.page, all.length, SIZE), start = (page - 1) * SIZE, rows = all.slice(start, page * SIZE)
   const games = phase === (b.first ?? 0) ? '' : phase === 0 ? 'regular' : PHASE_KEYS[phase]
-  const clubNote = team && b.teams && phase === 0 ? 'About one box score in a thousand is missing. A player traded during a season can be a few points short here; everyone else matches the official season totals.' : ''
+  const clubNote = team && b.teams && phase === 0 ? 'Some team totals can differ from the official ones. A few box scores are missing, which affects players traded during a season, and some older players have seasons missing from the team records.' : ''
   const own = { board: b.id, games, decade: dec?.[0] ?? '', season: single ? String(single) : '', team, pos, status, age }, params = { ...own, q, sort: sort?.id ?? '', focus: a.focus, on: a.on, y: a.y ? String(a.y) : '', part: a.part }
   const boards = allBoards(), groups = [...new Set(boards.map((x) => x.group))], known = boards.some((x) => x.id === b.id), showGap = !b.low && !b.season && !sort && !q
   const gap = (n: number) => (n === 0 ? 'Tied' : `${amount(b, n)} behind`)
