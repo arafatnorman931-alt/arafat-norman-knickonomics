@@ -1,0 +1,41 @@
+(node:2623) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/shooting/ranking.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ results: 465 finished games (5 new)
+Done with 14 request(s).
+(node:2681) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/shooting/ranking.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+8 finished games not in the open file, 8 filled in. 60 requests left today.
+(node:2702) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/shooting/ranking.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+505 players, 465 games through 2026-12-26.
+Not counted: 2026-12-11 SAS-BOS (Championship)
+(node:2710) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/history/store.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+data/records/now.json 294 KB
+data/records/summary.json 0 KB
+827 events through 2026-12-26, 127 within reach.
+Wrote public/nba-model/data.js
+(node:2732) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/champions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Indexed 5202 players (all NBA players); eligible unknown until careers are imported; 0 without an NBA ID match
+(node:2744) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/records/books.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+194 record books.
+(node:2756) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/lib/shooting/core.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/arafat-norman-knickonomics/arafat-norman-knickonomics/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+210 passed, 0 failed
+Every game is in.
