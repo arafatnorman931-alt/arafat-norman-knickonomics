@@ -1,17 +1,55 @@
-2026-12-23: 15 games, plan {"tier":"BASIC","message":"All data available with current plan."}. GSW@LAC Finished, DAL@SAC Finished, DEN@LAL Finished, IND@PHX Finished, OKC@NOP Finished, MIN@MIL Finished, TOR@MEM Finished, HOU@PHI Finished, UTA@NYK Finished, CHI@MIA Finished, SAS@BKN Finished, POR@BOS Finished, CLE@WAS Finished, CHA@ORL Finished, DET@ATL Finished
-  2026-12-23 Dylan Harper: fga 14 there, 13 on file
-2026-12-25: 5 games, plan {"tier":"BASIC","message":"All data available with current plan."}. DEN@GSW Finished, OKC@MIN Finished, PHI@LAL Finished, MIA@BOS Finished, SAS@NYK Finished
-2026-12-26: 8 games, plan {"tier":"BASIC","message":"All data available with current plan."}. MEM@LAC Finished, PHX@DAL Finished, DET@CHI Finished, TOR@ORL Finished, NOP@BKN Finished, IND@UTA Finished, CHA@ATL Finished, POR@WAS Finished
-  MEM@LAC: 25 players, nothing on file yet to compare
-  PHX@DAL: 21 players, nothing on file yet to compare
-  Flagg {"playerId":"85","name":"Cooper Flagg","team":"DAL","min":40,"pts":41,"fg":13,"fga":23,"tp":0,"tpa":4,"ft":15,"fta":16,"trb":7,"orb":0,"drb":7,"ast":15,"tov":6,"stl":1,"blk":1,"pf":1,"pm":8}
-  DET@CHI: 21 players, nothing on file yet to compare
-  TOR@ORL: 19 players, nothing on file yet to compare
-  NOP@BKN: 23 players, nothing on file yet to compare
-  IND@UTA: 21 players, nothing on file yet to compare
-  CHA@ATL: 20 players, nothing on file yet to compare
-  POR@WAS: 21 players, nothing on file yet to compare
-Games read 28. Players compared 456, identical 455, not found 0, extra 0, minutes off by more than one 0.
-Differences by statistic {"pts":0,"trb":0,"ast":0,"stl":0,"blk":0,"tp":0,"fg":0,"fga":1,"ft":0,"fta":0,"tov":0}
-Statistics sent: Total Minutes Played, Total Points Scored, Successful Field Goals, Total Field Goals, Successful 3PT Field Goals, Total 3PT Field Goals, Successful Free Throws, Total Free Throws, Total Rebounds, Total Assists, Total Turnovers, Total Steals, Total Blocks, Total Offensive Rebounds, Total Defensive Rebounds, Total Fouls, Plus Minus
-Requests left today: 69
+2026-12-27T22:39:50.827Z
+2026-12-26 MEM@LAC Finished
+  keys home,away left 58
+  away n=13 starters=5 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=
+  home n=13 starters=5 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=
+  box rows 25 played 25 zero 0 null 0 points MEM 122 LAC 100
+2026-12-27 MEM@LAL Scheduled
+  keys home,away left 55
+  away n=0 starters=0 fields= watch=
+  home n=0 starters=0 fields= watch=
+2026-12-27 PHI@LAC Scheduled
+  keys home,away left 54
+  away n=0 starters=0 fields= watch=
+  home n=0 starters=0 fields= watch=
+2026-12-27 MIN@GSW Scheduled
+  keys home,away left 53
+  away n=0 starters=0 fields= watch=
+  home n=0 starters=0 fields= watch=
+2026-12-27 IND@DEN Scheduled
+  keys home,away left 52
+  away n=0 starters=0 fields= watch=
+  home n=0 starters=0 fields= watch=
+2026-12-27 ATL@SAS Scheduled
+  keys home,away left 51
+  away n=0 starters=0 fields= watch=
+  home n=0 starters=0 fields= watch=
+2026-12-27 POR@DET Scheduled
+  keys home,away left 50
+  away n=0 starters=0 fields= watch=
+  home n=0 starters=0 fields= watch=
+2026-12-27 UTA@SAC Scheduled
+  keys home,away left 49
+  away n=12 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Lauri Markkanen
+  home n=12 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Zach LaVine
+2026-12-27 MIL@ORL Scheduled
+  keys home,away left 48
+  away n=12 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Tyler Herro
+  home n=11 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=
+2026-12-27 BKN@NYK Scheduled
+  keys home,away left 47
+  away n=14 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=
+  home n=13 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Jalen Brunson,Landry Shamet
+2026-12-27 CHA@MIA Scheduled
+  keys home,away left 46
+  away n=14 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=
+  home n=15 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Giannis Antetokounmpo
+2026-12-27 WAS@CLE Scheduled
+  keys home,away left 45
+  away n=13 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Anthony Davis,Trae Young
+  home n=12 starters=0 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Donovan Mitchell
+2026-12-27 OKC@HOU In progress
+  keys home,away left 44
+  away n=12 starters=5 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=
+  home n=14 starters=5 fields=id,jersey,player,position,isStarter,positionAbbreviation watch=Kevin Durant*,Alperen Sengun*
+  box rows 26 played 19 zero 0 null 7 points OKC 91 HOU 84
