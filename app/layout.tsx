@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
 import { SiteNav } from '@/components/site-nav'
+import { SITE, SITE_NAME } from '@/lib/site.mjs'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 // SIL Open Font License, kept in app/fonts so no outside request is needed. Used on the all-time lists.
@@ -14,13 +15,21 @@ const condensedExt = localFont({ src: [{ path: './fonts/barlow-condensed-latin-e
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: 'A Basketball Omnia | ABO',
+  metadataBase: new URL(SITE),
+  // './' is the page's own path, so every page names itself on the official domain, without filters in the address.
+  alternates: { canonical: './' },
+  title: SITE_NAME,
   description:
     'A Basketball Omnia (ABO): Everything Basketball. Beyond the Numbers. Explore 30 NBA championship rosters, salaries, inflation-adjusted payrolls, team revenue, operating income, franchise valuations and an interactive team P&L simulator.',
   applicationName: 'A Basketball Omnia',
-  openGraph: { title: 'A Basketball Omnia | ABO', description: 'Everything Basketball. Beyond the Numbers.', siteName: 'A Basketball Omnia' },
+  // No title or description here: each page shares its own.
+  openGraph: { type: 'website', siteName: SITE_NAME, url: './', locale: 'en_US' },
+  twitter: { card: 'summary_large_image' },
   icons: { icon: { url: '/icon.svg', type: 'image/svg+xml' } },
 }
+
+/** Tells Google the name to print above the site's results. */
+const WEBSITE = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['A Basketball Omnia', 'ABO'], url: `${SITE}/` })
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
@@ -35,6 +44,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${condensed.variable} ${condensedExt.variable}`}>
       <body className="antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: WEBSITE }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-950">
           Skip to content
         </a>

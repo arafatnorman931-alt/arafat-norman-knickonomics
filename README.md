@@ -4,7 +4,7 @@
 and finance to championship teams: payroll, personnel costs, revenue, operating income, luxury tax, franchise
 valuation and a team P&L simulator.
 
-Live site: https://arafat-norman-knickonomics.vercel.app/
+Live site: https://abasketballomnia.com/
 Built by **Arafat Norman**, accounting major and finance minor at Lehman College.
 
 ## Pages
@@ -206,3 +206,9 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Recharts 3 · Vercel (
 
 
 Player photos use the existing NBA CDN, with [documented ID matching and initials fallbacks](docs/headshots.md).
+
+## Address and publishing
+
+The one official address is https://abasketballomnia.com (`lib/site.mjs`). Every earlier address in that file redirects
+there with the same path (308). Merging to `main` publishes: Vercel builds the `arafat-norman-knickonomics` project and
+moves the domain to the new build only when it succeeds. Preview builds are marked `noindex`.

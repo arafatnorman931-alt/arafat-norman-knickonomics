@@ -31,7 +31,7 @@ jobs:
         id: audit
         run: |
           set -o pipefail
-          node --import ./scripts/lib/register.mjs scripts/audit-data.mjs --strict --site https://arafat-norman-knickonomics.vercel.app | tee -a "$GITHUB_STEP_SUMMARY"
+          node --import ./scripts/lib/register.mjs scripts/audit-data.mjs --strict --site https://abasketballomnia.com | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Store the report
         if: always()
