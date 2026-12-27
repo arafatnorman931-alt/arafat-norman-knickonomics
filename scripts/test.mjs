@@ -1589,6 +1589,26 @@ test('franchise totals: players who spent whole seasons with one team match thei
   const sum = (id, k) => archiveOf(id, 0).reduce((t, r) => t + (r[k] ?? 0), 0)
   for (const [t, id] of [['SAS', '1495'], ['DAL', '1717'], ['BOS', '1449'], ['MIA', '2617']]) for (const k of ['pts', 'trb', 'ast', 'g']) eq(row(t, id)[i(k)], sum(id, k), `${id} ${k}`)
 })
+const awLists = await import('../lib/awards/lists.ts'), awLines = await import('../lib/awards/lines.ts'), newsPast = await import('../lib/news/history.ts'), newsStore = await import('../lib/news/store.ts'), awCases = await import('../lib/awards/cases.ts')
+test('awards: every award list agrees with the winners on the page, and every link finds its player', () => {
+  const bad = []; let n = 0
+  for (const [a, l] of Object.entries(awLists.AWARD_LIST)) for (const first of a.startsWith('all-') ? [false, true] : [false]) {
+    const rows = focusLib.opened(awLists.awardHref(a, undefined, first)).rows, by = new Map(rows.map((r) => [r.id, r.value])), t = mostWins(AWARD_WINNERS[a]).filter((x) => x.id && (!first || x.tiers[1]))
+    if (rows.length !== t.length) bad.push(`${a}${first ? ' first' : ''}: ${rows.length} listed, ${t.length} on the page`)
+    for (const x of t) { n++; if (by.get(x.id) !== (first ? x.tiers[1] : x.count)) bad.push(`${a} ${x.name}: list ${by.get(x.id)}, page ${x.count}`); if (awLists.wonIn(a, x.id).length !== x.count) bad.push(`${a} ${x.name}: count`) }
+    for (const x of t.slice(0, 12)) { const e = follow(awLists.awardHref(a, x.id, first)); if (e) bad.push(e) }
+    ok(l.title && l.one && l.many)
+  }
+  eq(bad.slice(0, 8), []); ok(n > 1000, `${n} players`)
+  eq([awLists.awardHref('coy', undefined), awLists.awardHref('mvp', ''), awLists.wonText('mvp', '2544').text, awLists.wonText('mvp', '1')], [null, null, '4 MVP awards', null])
+})
+test('awards and news: averages, stories and candidates open lists that hold them', () => {
+  const bad = [], lines = awLines.voteLines(); let n = 0
+  for (const [k, v] of Object.entries(lines)) { const [id, y] = k.split('|'); if (Number(id) % 7) continue; for (const c of v) { n++; const e = follow(linkLib.listHref({ board: awLines.LINE_BOARDS[c], focus: id, y: Number(y) })); if (e) bad.push(e) } }
+  for (const s of newsStore.STORIES) for (const p of newsPast.pastOf(s)) { n++; const e = follow(p.href); if (e) bad.push(`${s.title}: ${e}`); if (!s.players.some((x) => x.id === p.id)) bad.push(`${s.title}: ${p.name} is not in it`) }
+  for (const r of Object.keys(awCases.AWARD_DATA.races)) if (awCases.isPlayer(r)) for (const c of awCases.raceOf(r).list) { const h = awLists.wonText(r === 'apoy' ? 'mvp' : r, c.key); if (h) { n++; const e = follow(h.href); if (e) bad.push(e) } }
+  eq(bad.slice(0, 8), []); ok(n > 60, `${n} links`); eq(lines['201939|2016'], 'pra', 'Stephen Curry in 2015–16')
+})
 test('votes: only open questions, real answers and random voter numbers are accepted', () => {
   const s = TV.OPEN()[0]; if (s) { const v = TVotes.validVote; for (const o of TV.planFor(s).team) ok(v(`solution-${s.slug}`, o.id), o.id); ok(v(`trade-${s.slug}`, 'none') && v(`trade-${s.slug}`, 'BOS') && !v(`trade-${s.slug}`, s.team) && !v(`trade-${s.slug}`, 'XXX') && !v(`solution-${s.slug}`, 'BOS')) }
   ok(!TVotes.validVote('solution-nobody') && !TVotes.validVote("solution-x'; drop table") && !TVotes.validVote(null)); ok(!TVotes.validVoter('1') && TVotes.validVoter('3b241101-e2bb-4255-8caf-4136c566a962')); eq(TVotes.votesReady(), false)

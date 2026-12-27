@@ -3,10 +3,11 @@
 import { useState } from 'react'
 import { DataStamp } from '@/components/data/data-stamp'
 import { StoryList, when } from '@/components/news/story-list'
+import type { Past } from '@/lib/news/history'
 import { ACCOUNTS, NEWS_UPDATED, STORIES, type Label } from '@/lib/news/store'
 
 const panel = 'rounded-2xl border border-white/15 bg-slate-950/80 p-4 md:p-6'
-export function NewsCenter() {
+export function NewsCenter({ past }: { past: Record<string, Past[]> }) {
   const [label, setLabel] = useState<Label | 'All'>('All')
   const [play, setPlay] = useState(false)
   const list = STORIES.filter((s) => label === 'All' || s.label === label)
@@ -17,7 +18,7 @@ export function NewsCenter() {
         <h2 id="stories-h" className="text-xl font-semibold" style={{ color: 'var(--team-accent)' }}>Selected stories</h2>
         <p className="mt-1 text-sm text-slate-300">Chosen by hand and last updated {when(NEWS_UPDATED)}. This is not a live feed.</p>
         <div role="group" aria-label="Filter by label" className="mt-3 flex flex-wrap gap-2">{(['All', 'Official', 'Reported', 'Rumor'] as const).map((l) => <button key={l} type="button" aria-pressed={label === l} onClick={() => setLabel(l)} className={`min-h-11 rounded-full border px-4 text-sm ${label === l ? 'border-[var(--team-accent)] bg-white/10' : 'border-white/20'}`}>{l}</button>)}</div>
-        <StoryList stories={list} />
+        <StoryList stories={list} past={past} />
         <p className="text-xs text-slate-400">Official: the league or a team said it. Reported: a named outlet or reporter said it. Rumor: expectation or interest only. A reported trade never changes a roster here; an official one does. Payroll changes only when the terms are confirmed too.</p>
       </section>
       <section className={panel} aria-labelledby="video-h">

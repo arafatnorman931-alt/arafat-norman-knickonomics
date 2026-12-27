@@ -4,11 +4,15 @@ import { notFound } from 'next/navigation'
 import { TeamLogo } from '@/components/media'
 import { Chance, Move, Parts } from '@/components/awards/race/bits'
 import { Trend } from '@/components/awards/race/trend'
+import { HistoryLink } from '@/components/records/say'
 import { FADE, PANEL } from '@/components/records/panel'
 import { Portrait } from '@/components/records/portrait'
 import { Button, LINE } from '@/components/trades/parts'
 import { AWARD_DATA, caseOf, eligibility, fmt, formula, isPlayer, raceOf, same, type Point } from '@/lib/awards/cases'
 import { RACES, raceName } from '@/lib/awards/live'
+import { AWARD_LIST, wonText } from '@/lib/awards/lists'
+import type { AwardId } from '@/lib/awards/types'
+import { factsFor } from '@/lib/history/store'
 import { longDay } from '@/lib/records/words'
 import { TEAM_NOW } from '@/lib/salary/team-names'
 import { teamTheme } from '@/lib/teams'
@@ -23,6 +27,7 @@ const Points = ({ l, none }: { l: Point[]; none: string }) => (l.length ? <ul cl
 export default async function Page({ params }: P) {
   const { award: id, key } = await params, r = raceOf(id), c = find(id, key); if (!r || !c) notFound()
   const k = caseOf(id, c), e = eligibility(id, c), t = teamTheme(c.team), s = c.stats, player = isPlayer(id), ladder = AWARD_DATA.ladder, at = ladder ? ladder.order.findIndex((n) => same(n, c.name)) + 1 : 0, rival = r.list.find((x) => x.key !== c.key)!, i = r.list.indexOf(c)
+  const own = (id === 'apoy' ? 'mvp' : id) as AwardId, had = player ? [own, ...(['mvp', 'dpoy', 'fmvp', 'all-nba', 'all-defensive'] as const).filter((a) => a !== own && AWARD_LIST[a])].flatMap((a) => wonText(a, c.key) ?? []) : [], past = player ? factsFor(c.key).filter((f) => f.href && f.kind !== 'award').slice(0, 4) : []
   const rows: [string, string, string][] = player ? [['Points', f1(s.pts), 'pts'], ['Rebounds', f1(s.trb), 'trb'], ['Assists', f1(s.ast), 'ast'], ['Steals', f1(s.stl), 'stl'], ['Blocks', f1(s.blk), 'blk'], ['True shooting', pc(s.ts), 'ts'], ['Usage rate', `${f1(s.usg)}%`, 'usg'], ['Player efficiency rating', f1(s.per), 'per'], ['Box plus-minus', sg(s.bpm), 'bpm'], ['Offensive box plus-minus', sg(s.obpm), 'obpm'], ['Defensive box plus-minus', sg(s.dbpm), 'dbpm'], ['Value over replacement', f1(s.vorp), 'vorp'], ['Win shares (estimated)', f1(s.ws), 'ws'], ['Net rating on the court', sg(s.on), 'on'], ['On/off difference', sg(s.swing), 'swing'], ['Team winning percentage', pc(s.pct), ''], ['Team defensive rating', f1(s.drtg), ''], ['Schedule strength', sg(s.sos), '']]
     : [['Record', `${s.w}–${s.l}`, ''], ['Winning percentage', pc(s.pct), ''], ['Last season', pc(s.last), ''], ['Expected from last season', pc(s.expected), ''], ['Net rating', sg(s.net), ''], ['Offensive rating', f1(s.ortg), ''], ['Defensive rating', f1(s.drtg), ''], ['Schedule strength', sg(s.sos), '']]
   return (
@@ -44,6 +49,11 @@ export default async function Page({ params }: P) {
         <section aria-labelledby="good-h"><h2 id="good-h" className={H}>Strengths</h2><p className="mt-1 text-base text-slate-400">Better than the other leading candidates</p><Points l={k.strengths} none="Nothing clearly above the other leading candidates." /></section>
         <section aria-labelledby="bad-h"><h2 id="bad-h" className={H}>Weaknesses</h2><p className="mt-1 text-base text-slate-400">Behind the other leading candidates, or a risk</p><Points l={k.weaknesses} none="Nothing clearly below the other leading candidates." /></section>
       </div>
+
+      {had.length + past.length > 0 && <section aria-labelledby="hist-h" className="mt-12"><h2 id="hist-h" className={H}>His place in history</h2>
+        {had.length > 0 && <p data-h="case-had" className="mt-3 text-lg leading-relaxed">{had.map((x, n) => <span key={x.href}>{n ? ' · ' : ''}<HistoryLink href={x.href} label={`${c.name}: ${raceName(id)} case`}>{x.text}</HistoryLink></span>)}</p>}
+        {past.length > 0 && <ul className="mt-3 grid gap-x-10 gap-y-4 md:grid-cols-2">{past.map((f) => <li key={f.title} data-h={`case-${f.href}`} className="text-lg leading-snug"><b className="block text-xl"><HistoryLink href={f.href!} label={f.title}>{f.title}</HistoryLink></b>{f.text} <span className="text-slate-400">{f.season}</span></li>)}</ul>}
+        <p className="mt-3 text-base text-slate-400">This is background. It does not count toward the score.</p></section>}
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="parts-h"><h2 id="parts-h" className={H}>Where the score comes from</h2><div className={`${PANEL} mt-3 p-3 sm:p-5`}><Parts parts={c.parts} weights={r.weights} other={{ me: c.name, name: `${rival.name} (${nth(rival.rank)})`, parts: rival.parts }} /></div></section>

@@ -5,11 +5,14 @@ import { PlayerHeadshot, TeamLogo } from '@/components/media'
 import { Chance, Move } from '@/components/awards/race/bits'
 import { Compare } from '@/components/awards/race/compare'
 import { Trend } from '@/components/awards/race/trend'
+import { HistoryLink } from '@/components/records/say'
 import { FADE, PANEL } from '@/components/records/panel'
 import { Portrait } from '@/components/records/portrait'
 import { Button, LINE } from '@/components/trades/parts'
 import { AWARD_DATA, FINALISTS, MODEL, caseOf, eligibility, fmt, formula, gaps, isPlayer, partOf, poolText, raceOf, type Cand } from '@/lib/awards/cases'
 import { RACES, raceName } from '@/lib/awards/live'
+import { AWARD_LIST, awardHref, wonText } from '@/lib/awards/lists'
+import type { AwardId } from '@/lib/awards/types'
 import { AWARD_WINNERS } from '@/lib/awards/winners'
 import { nameOf } from '@/lib/history/store'
 import { longDay } from '@/lib/records/words'
@@ -22,10 +25,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> { const
 const { f1, pc } = fmt, label = (end: number) => `${end - 1}–${String(end).slice(-2)}`, H = 'text-2xl font-semibold md:text-3xl'
 const TONE = { good: 'text-emerald-300', warn: 'text-amber-200', plain: 'text-slate-300' }
 
+/** ABO's own award has no history, so its candidates are shown with their MVP awards. */
+const official = (id: string) => (id === 'apoy' ? 'mvp' : id) as AwardId
 function Row({ c, id }: { c: Cand; id: string }) {
-  const k = caseOf(id, c), e = eligibility(id, c), s = c.stats, href = `/awards/${id}/${c.key}`, form = (f: Cand['last5'], n: number) => f && <p key={n}><span className="text-slate-400">Last {n}: </span>{f1(f.pts)} points, {f1(f.trb)} rebounds, {f1(f.ast)} assists. {f.w} wins</p>
+  const k = caseOf(id, c), e = eligibility(id, c), s = c.stats, had = isPlayer(id) ? wonText(official(id), c.key) : null, href = `/awards/${id}/${c.key}`, form = (f: Cand['last5'], n: number) => f && <p key={n}><span className="text-slate-400">Last {n}: </span>{f1(f.pts)} points, {f1(f.trb)} rebounds, {f1(f.ast)} assists. {f.w} wins</p>
   return (
-    <li data-candidate={c.key} className={`grid gap-x-6 gap-y-3 border-t px-3 py-4 first:border-t-0 sm:px-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] ${LINE}`}>
+    <li data-candidate={c.key} data-h={`race-${c.key}`} className={`grid gap-x-6 gap-y-3 border-t px-3 py-4 first:border-t-0 sm:px-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] ${LINE}`}>
       <div className="flex items-start gap-3">
         <span className="w-9 shrink-0 text-center"><span className="block text-4xl font-bold leading-none tabular-nums">{c.rank}</span><Move c={c} /></span>
         {isPlayer(id) ? <PlayerHeadshot id={`nba-${c.key}`} nbaId={Number(c.key)} name={c.name} team={c.team} size={68} /> : <TeamLogo team={c.team} size={64} />}
@@ -35,6 +40,7 @@ function Row({ c, id }: { c: Cand; id: string }) {
       <div className="space-y-1.5 text-lg leading-snug">
         {isPlayer(id) ? <><p className="tabular-nums"><b>{f1(s.pts)}</b> points, <b>{f1(s.trb)}</b> rebounds, <b>{f1(s.ast)}</b> assists{['dpoy', 'all-defensive'].includes(id) ? <>, <b>{f1(s.blk)}</b> blocks, <b>{f1(s.stl)}</b> steals</> : <>, <b>{pc(s.ts)}</b> true shooting</>} in {s.g} games</p>{form(c.last5, 5)}{form(c.last10, 10)}</> : <p className="tabular-nums"><b>{s.w}–{s.l}</b>, from {pc(s.last)} last season. Net rating <b>{fmt.sg(s.net)}</b></p>}
         <p className={TONE[e.tone]}>{e.text}</p>
+        {had && <p><span className="text-slate-400">Already has </span><HistoryLink href={had.href} label={`${raceName(id)}: ${c.name}`}>{had.text}</HistoryLink></p>}
       </div>
       <div className="space-y-1.5 text-lg leading-snug">
         {k.strengths[0] && <p><b className="text-emerald-300">For, {k.strengths[0].label.toLowerCase()}: </b>{k.strengths[0].text}</p>}{k.weaknesses[0] && <p><b className="text-rose-300">Against, {k.weaknesses[0].label.toLowerCase()}: </b>{k.weaknesses[0].text}</p>}
@@ -95,15 +101,15 @@ export default async function Page({ params }: P) {
       </section>
 
       {m.past && <section aria-labelledby="past-h" className="mt-12"><h2 id="past-h" className={H}>Who would have won before</h2><p className="mt-2 max-w-3xl text-lg text-slate-200">The same formula on the last 20 seasons. It agreed with the MVP vote {m.past.filter((p) => p.top[0][0] === p.mvp).length} times, although it never tries to.</p>
-        <ol className={`${PANEL} mt-3 grid sm:grid-cols-2 lg:grid-cols-4`}>{[...m.past].reverse().map((p) => <li key={p.end} className={`flex items-center gap-3 border-b px-3 py-2.5 ${LINE}`}><PlayerHeadshot id={`nba-${p.top[0][0]}`} nbaId={Number(p.top[0][0])} name={nameOf(p.top[0][0])} team={p.top[0][2]} size={44} /><span className="text-lg leading-tight"><span className="block text-base text-slate-400">{label(p.end)}</span><b>{nameOf(p.top[0][0])}</b>{p.mvp && p.mvp !== p.top[0][0] && <span className="block text-base text-slate-400">MVP: {nameOf(p.mvp)}</span>}</span></li>)}</ol></section>}
+        <ol className={`${PANEL} mt-3 grid sm:grid-cols-2 lg:grid-cols-4`}>{[...m.past].reverse().map((p) => <li key={p.end} data-h={`past-${p.end}`} className={`flex items-center gap-3 border-b px-3 py-2.5 ${LINE}`}><PlayerHeadshot id={`nba-${p.top[0][0]}`} nbaId={Number(p.top[0][0])} name={nameOf(p.top[0][0])} team={p.top[0][2]} size={44} /><span className="text-lg leading-tight"><span className="block text-base text-slate-400">{label(p.end)}</span><b>{nameOf(p.top[0][0])}</b>{p.mvp && p.mvp !== p.top[0][0] && <span className="block text-base text-slate-400">MVP: <HistoryLink href={awardHref('mvp', p.mvp)!} label={`${label(p.end)}, ${name}`}>{nameOf(p.mvp)}</HistoryLink></span>}</span></li>)}</ol></section>}
       {m.results && <section aria-labelledby="test-h" className="mt-12"><h2 id="test-h" className={H}>How it did on past seasons</h2>
         <p className="mt-2 max-w-3xl text-lg text-slate-200">{picks ? `On ${test.seasons} seasons it had not seen, it named ${test.hits} of the ${test.of} players picked.` : `On ${test.seasons} seasons ${id === 'clutch' ? '' : 'it had not seen'}, its favorite won ${test.first}, and the winner was in its top three ${test.three} times.`}{train ? (picks ? ` On the ${train.seasons} it learned from, ${train.hits} of ${train.of}.` : ` On the ${train.seasons} it learned from, ${train.first} and ${train.three}.`) : ''}{m.changed && m.before ? (picks ? ` The starting weights named ${m.before.test.hits} on the unseen seasons.` : ` The starting weights got ${m.before.test.first} of the unseen seasons.`) : ''}</p>
         <div className={`${PANEL} mt-3 max-h-[32rem] overflow-auto`}><table className="w-full text-left text-lg"><thead className="sticky top-0 bg-[#0d1117] text-base text-slate-400"><tr><th scope="col" className="px-3 py-2 font-medium sm:px-4">Season</th>{!picks && <th scope="col" className="px-2 font-medium">ABO’s top three</th>}<th scope="col" className="px-2 font-medium">{picks ? 'Players named' : 'Winner'}</th>{!picks && <th scope="col" className="px-3 text-right font-medium sm:px-4">Winner’s ABO rank</th>}</tr></thead>
-          <tbody>{[...m.results].reverse().map((x) => <tr key={x.end} className={`border-t ${LINE}`}><th scope="row" className="whitespace-nowrap px-3 py-1.5 font-medium tabular-nums sm:px-4">{label(x.end)}{id !== 'clutch' && x.end > MODEL.train[1] && <span className="ml-2 text-sm font-normal text-slate-400">unseen</span>}</th>{!picks && <td className="px-2">{isPlayer(id) ? nameOf(x.top[0][0]) : TEAM_NOW[x.top[0][0]] ?? x.top[0][0]}<span className="block text-base leading-tight text-slate-400">then {x.top.slice(1, 3).map((q) => (isPlayer(id) ? nameOf(q[0]) : TEAM_NOW[q[0]] ?? q[0])).join(', ')}</span></td>}<td className="px-2">{picks ? `${x.hits} of ${picks}` : winners.filter((w) => w.end === x.end).map((w) => w.name).join(' and ')}</td>{!picks && <td className={`px-3 text-right tabular-nums sm:px-4 ${x.rank === 1 ? 'font-bold text-emerald-300' : ''}`}>{x.rank ?? 'Not ranked'}</td>}</tr>)}</tbody></table></div>
+          <tbody>{[...m.results].reverse().map((x) => <tr key={x.end} data-h={`res-${x.end}`} className={`border-t ${LINE}`}><th scope="row" className="whitespace-nowrap px-3 py-1.5 font-medium tabular-nums sm:px-4">{label(x.end)}{id !== 'clutch' && x.end > MODEL.train[1] && <span className="ml-2 text-sm font-normal text-slate-400">unseen</span>}</th>{!picks && <td className="px-2">{isPlayer(id) ? nameOf(x.top[0][0]) : TEAM_NOW[x.top[0][0]] ?? x.top[0][0]}<span className="block text-base leading-tight text-slate-400">then {x.top.slice(1, 3).map((q) => (isPlayer(id) ? nameOf(q[0]) : TEAM_NOW[q[0]] ?? q[0])).join(', ')}</span></td>}<td className="px-2">{picks ? `${x.hits} of ${picks}` : winners.filter((w) => w.end === x.end).map((w, i) => <span key={w.name}>{i ? ' and ' : ''}{w.id && AWARD_LIST[id as AwardId] ? <HistoryLink href={awardHref(id as AwardId, w.id)!} label={`${name}, ${label(x.end)}`}>{w.name}</HistoryLink> : w.name}</span>)}</td>{!picks && <td className={`px-3 text-right tabular-nums sm:px-4 ${x.rank === 1 ? 'font-bold text-emerald-300' : ''}`}>{x.rank ?? 'Not ranked'}</td>}</tr>)}</tbody></table></div>
         {m.finalists && <p className="mt-2 max-w-3xl text-base text-slate-300">Of the top three in each vote since 2020–21, {m.finalists.reduce((a, x) => a + x[1], 0)} of {m.finalists.reduce((a, x) => a + x[2], 0)} were in ABO’s top 10. <a className="underline" href={FINALISTS.sources['2025']} target="_blank" rel="noreferrer">NBA results</a></p>}
         {r.chances && r.stage !== null && m.chance && <details className="mt-3 max-w-3xl text-lg"><summary className="flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4">Are the percentages fair?</summary><p className="text-slate-200">ABO made the same predictions with about {Math.round(r.stage * 100)}% of the season played, for each of the last 20 seasons, using a formula that had not seen that season.</p><ul className="mt-2 space-y-1 tabular-nums">{m.chance[String(r.stage)].bins.filter((b) => b[2] > 0).map((b) => <li key={b[0]}>Given {Math.round(b[0] * 100)}% to {Math.round(b[1] * 100)}%: {Math.round((b[3] ?? 0) * 100)}% on average, and it happened {Math.round((b[4] ?? 0) * 100)}% of the time, in {b[2]} cases.</li>)}</ul><p className="mt-2 text-slate-300">“Over” means the score is stronger than any the tests could check.</p></details>}
       </section>}
-      <p className="mt-10 flex flex-wrap gap-3">{!own && <Button href="/awards#winners">Past winners</Button>}{['mvp', 'roy'].includes(id) && <Button href={`/awards?award=${id}#votes`}>Past vote counts</Button>}</p>
+      <p data-h="race-end" className="mt-10 flex flex-wrap items-center gap-3">{!own && AWARD_LIST[id as AwardId] && <HistoryLink href={awardHref(id as AwardId)!} label={name} className="inline-flex min-h-11 items-center rounded-full bg-[var(--team-accent)] px-5 font-semibold text-slate-950 hover:brightness-110">Full list: {AWARD_LIST[id as AwardId]!.title}</HistoryLink>}{!own && <Button href="/awards#winners">Past winners</Button>}{['mvp', 'roy'].includes(id) && <Button href={`/awards?award=${id}#votes`}>Past vote counts</Button>}</p>
     </main>
   )
 }
