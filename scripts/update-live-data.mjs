@@ -39,7 +39,7 @@ export function rebuildSeason({ totals, league, current, now, asOf, source = BDL
   return {
     league: { ...league, box: { asOf, source, rows: totals.map((t) => {
       const o = oldBox.get(t.id)
-      return { id: t.id, name: o?.name ?? t.name, age: o?.age ?? null, team: refCode(t.team), pos: o?.pos ?? t.pos, g: t.g, gs: t.gs ?? o?.gs ?? null, gsGames: t.gs !== undefined ? t.g : o ? o.gsGames ?? o.g : null, mp: pg(t, 'min'), ...Object.fromEntries(['fga', 'fta', 'drb', 'trb', 'ast', 'stl', 'blk', 'tov', 'pts'].map((k) => [k, pg(t, k)])) }
+      return { id: t.id, name: o?.name ?? t.name, age: o?.age ?? null, team: refCode(t.team), pos: o?.pos ?? t.pos, g: t.g, gs: t.gs ?? o?.gs ?? null, gsGames: t.gs !== undefined ? t.gsGames ?? t.g : o ? o.gsGames ?? o.g : null, mp: pg(t, 'min'), ...Object.fromEntries(['fga', 'fta', 'drb', 'trb', 'ast', 'stl', 'blk', 'tov', 'pts'].map((k) => [k, pg(t, k)])) }
     }).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name)) } },
     current: { season: current.season, updatedAt: now, coverage: 'full', coverageNote: `Every player with a ${current.season} regular-season game, added up from verified box scores.`, source,
       players: totals.map((t) => {

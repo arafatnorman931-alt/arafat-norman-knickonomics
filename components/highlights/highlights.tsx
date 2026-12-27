@@ -69,7 +69,7 @@ function Info({ g, rows, late, open, onBox, onPlay }: { g: ShowGame; rows: Line[
         {rows && <button type="button" onClick={onBox} aria-expanded={open} className="min-h-11 rounded-md border border-white/40 px-4 text-lg font-semibold hover:border-white">{open ? 'Hide box score' : 'Box score'}</button>}
         {g.extended && <button type="button" onClick={() => onPlay(g.extended!)} className="min-h-11 rounded-md border border-white/40 px-4 text-lg font-semibold hover:border-white">Extended highlights</button>}
       </p>
-      {g.status === 'final' && late && <p className="text-base text-slate-400">Player stats arrive the morning after the game.</p>}
+      {g.status === 'final' && late && <p className="text-base text-slate-400">Player stats arrive soon after the game, or by the next morning.</p>}
     </div>
   )
 }
@@ -79,7 +79,7 @@ function Box({ g, rows }: { g: ShowGame; rows: Line[] }) {
       {[g.away, g.home].map((t) => <div key={t.tricode} className="overflow-x-auto"><h4 className="mb-2 flex items-center gap-2 text-2xl font-bold"><TeamLogo team={t.tricode} size={28} />{nick(t)} {t.score}</h4>
         <table className="w-full min-w-[640px] text-lg tabular-nums"><caption className="sr-only">{t.name} box score</caption><thead className="text-base text-slate-400"><tr>{['Player', 'Min', 'Pts', 'Reb', 'Ast', 'Stl', 'Blk', 'TO', 'FG', '3P', 'FT'].map((h, i) => <th key={h} scope="col" className={`py-1 font-medium ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr></thead>
           <tbody>{rows.filter((l) => l.team === t.tricode).map((l) => <tr key={l.name} className="border-t border-white/10"><th scope="row" className="whitespace-nowrap py-1.5 pr-3 text-left font-semibold">{l.id ? <a href={`/player/${l.id}`} className="hover:underline">{l.name}</a> : l.name}{l.start && <span className="ml-1.5 hidden text-sm font-normal text-slate-400 sm:inline">starter</span>}</th><td className="text-right">{l.min}</td><td className="text-right font-bold">{l.pts}</td>{[l.trb, l.ast, l.stl, l.blk, l.tov].map((v, i) => <td key={i} className="text-right">{v}</td>)}{[[l.fg, l.fga], [l.tp, l.tpa], [l.ft, l.fta]].map(([m, a], i) => <td key={i} className="pl-2 text-right">{m}–{a}</td>)}</tr>)}</tbody></table></div>)}
-      <p className="text-base text-slate-400">Box scores: <a className="underline" href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer">SportsDataverse (CC BY 4.0)</a>. Standouts are ranked by game score.</p>
+      <p className="text-base text-slate-400">Box scores: <a className="underline" href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noreferrer">SportsDataverse (CC BY 4.0)</a>, and <a className="underline" href="https://highlightly.net/nba-api/" target="_blank" rel="noreferrer">Highlightly</a> on the night of the game. Standouts are ranked by game score.</p>
     </div>
   )
 }

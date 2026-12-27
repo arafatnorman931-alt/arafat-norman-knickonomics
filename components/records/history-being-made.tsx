@@ -55,7 +55,7 @@ function Details({ s }: { s: Story }) {
         <h4 className="text-lg font-bold">{s.key.startsWith('nba_') || !s.id ? 'What happened' : 'Why it matters'}</h4>
         <p className="mt-2 text-slate-100"><Say text={s.text} marks={s.marks} label={s.headline} /></p>
         {s.why.map((w) => <p key={w} className="mt-2 text-slate-300"><Say text={w} marks={s.marks} label={s.headline} /></p>)}
-        {s.provisional && <p className="mt-3 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">Announced by the NBA. ABO adds the full box score in the morning.</p>}
+        {s.provisional && <p className="mt-3 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm">Announced by the NBA. ABO adds the full box score when it arrives.</p>}
         {s.table && <div className="mt-6"><h4 className="font-semibold"><HistoryLink href={s.board} label={s.headline}>{s.table.title}</HistoryLink></h4>
           <table className="mt-2 w-full text-sm"><thead><tr className="text-left text-xs text-slate-400"><th scope="col" className="pb-2 font-normal">Player</th>{s.table.cols.map((c) => <th key={c} scope="col" className="pb-2 text-right font-normal">{c}</th>)}</tr></thead>
             <tbody>{s.table.rows.map((r) => <tr key={r.id} className={`border-t border-white/10 ${r.me ? 'bg-white/10 font-semibold' : ''}`}><th scope="row" className="py-2 pl-1 text-left font-[inherit]"><Link href={`/player/${r.id}#history`} className="flex min-h-11 items-center gap-2 hover:underline"><PlayerHeadshot id={`nba-${r.id}`} nbaId={Number(r.id)} name={r.name} team={franchiseAbbr(r.team) ?? undefined} size={36} />{r.name}</Link></th>{r.cells.map((c, i) => <td key={i} className="whitespace-nowrap py-2 pl-2 pr-1 text-right tabular-nums"><span className="block">{c[1]}</span><span className="block text-xs font-normal text-slate-300">{c[0]}</span></td>)}</tr>)}</tbody></table></div>}
@@ -102,7 +102,7 @@ export function HistoryBeingMade({ stories, day, close, through }: { stories: St
       <div onClick={() => setAuto(false)}><Details key={stories[at].key} s={stories[at]} /></div>
       </div>
       {close.length > 0 && <div className="mt-10"><div className="flex flex-wrap items-end justify-between gap-x-6"><h3 className="text-2xl font-bold tracking-tight md:text-3xl">Approaching History</h3><Link href="/records?view=close" className="inline-flex min-h-11 items-center underline underline-offset-4">Everyone who is close</Link></div><div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">{close.map((c) => <RecordCard key={c.key} c={c} live={live} />)}</div></div>}
-      <p className="mt-4 text-xs text-slate-400">Changes every game day. Same-day feats come from the NBA’s own channel. The next morning ABO adds what it finds itself, by comparing every box score with everyone who has played since 1946–47. Box scores through {longDay(through)}. <Link href="/methodology#records" className="underline">How it works</Link></p>
+      <p className="mt-4 text-xs text-slate-400">Changes every game day. ABO adds what it finds itself soon after each game, by comparing every box score with everyone who has played since 1946–47. Box scores through {longDay(through)}. <Link href="/methodology#records" className="underline">How it works</Link></p>
     </section>
   )
 }

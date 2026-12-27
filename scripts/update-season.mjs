@@ -25,7 +25,7 @@ export async function withRetries(run, tries = 3, wait = 5000) {
   if (last instanceof Error) throw last
   return last
 }
-const FILE = (end) => `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_${end}.csv`
+export const FILE = (end) => `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_${end}.csv`
 const TEAM = { NJ: 'BKN', SEA: 'OKC', GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS' }
 const NBA = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS DAL DEN GSW HOU LAC LAL MEM MIN NOP OKC PHX POR SAC SAS UTA'.split(' '))
 const COLS = { min: 'minutes', pts: 'points', trb: 'rebounds', orb: 'offensive_rebounds', drb: 'defensive_rebounds', ast: 'assists', stl: 'steals', blk: 'blocks', tov: 'turnovers', pf: 'fouls', fg: 'field_goals_made', fga: 'field_goals_attempted', tp: 'three_point_field_goals_made', tpa: 'three_point_field_goals_attempted', ft: 'free_throws_made', fta: 'free_throws_attempted' }
@@ -54,7 +54,7 @@ export function toLines(rows, through = '9999') {
     const t = team(r.team_abbreviation), phase = r.season_type === '2' ? 0 : r.season_type === '3' ? 1 : null
     if (phase === null || !NBA.has(t) || !NBA.has(team(r.opponent_team_abbreviation)) || r.game_date > through || !r.athlete_id || r.did_not_play === 'true' || r.minutes === '') return []
     const n = Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, Number(r[c] || 0)]))
-    return [{ playerId: String(Number(r.athlete_id)), name: r.athlete_display_name, pos: r.athlete_position_abbreviation, team: t, opp: team(r.opponent_team_abbreviation), home: r.home_away === 'home', game: r.game_id, date: r.game_date, phase, score: Number(r.team_score), gs: r.starter === 'true' ? 1 : 0, pm: /^[+-]?\d+$/.test(r.plus_minus) ? Number(r.plus_minus) : NaN, ...n }]
+    return [{ playerId: String(Number(r.athlete_id)), name: r.athlete_display_name, pos: r.athlete_position_abbreviation, team: t, opp: team(r.opponent_team_abbreviation), home: r.home_away === 'home', game: r.game_id, date: r.game_date, phase, score: Number(r.team_score), gs: r.starter === 'true' ? 1 : r.starter === '' ? null : 0, pm: /^[+-]?\d+$/.test(r.plus_minus) ? Number(r.plus_minus) : NaN, ...n }]
   })
 }
 /** Keeps the games the score feed says count, and checks every total against the final score. */
@@ -82,7 +82,7 @@ export function checkGames(lines, store) {
   if (missing.length > Math.max(2, total * 0.02)) throw new Error(`${missing.length} finished games have no box score`)
   return { lines: keep, left, wrong, missing: missing.map((g) => `${g.date} ${g.away.tricode}-${g.home.tricode}`), newest }
 }
-const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').trim()
+export const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').trim()
 /** ESPN player → { id: the site's code, nba: his NBA ID }. */
 export function identify(players, { espn, bref, list, known }) {
   const here = new Set(known.map((k) => k.id)), slug = new Map(); for (const [b, n] of Object.entries(bref)) if (!slug.has(String(n)) || here.has(b)) slug.set(String(n), b)
@@ -137,9 +137,9 @@ export function buildSeason({ csv, store, league, current, espn, bref, list, bio
   if (!regular.length) return null
   const newSeason = league.season !== season
   if (newSeason) throw new Error(`the site is set to ${league.season}, but the games are from ${season}: start the new season by hand first`)
-  const totals0 = playerTotals(regular), starts = new Map(); for (const l of regular) starts.set(l.playerId, (starts.get(l.playerId) ?? 0) + l.gs)
+  const totals0 = playerTotals(regular), starts = new Map(); for (const l of regular) { const x = starts.get(l.playerId) ?? { gs: 0, n: 0 }; if (l.gs !== null) { x.gs += l.gs; x.n++ } starts.set(l.playerId, x) }
   const { out: who, fresh } = identify(playerTotals(lines), { espn, bref, list, known: league.box.rows.map((r) => ({ id: r.id, name: r.name, team: abbr(r.team) })) })
-  const totals = totals0.map((t) => ({ ...t, id: who.get(t.playerId).id, gs: starts.get(t.playerId), last: regular.reduce((m, l) => (l.playerId === t.playerId && l.date > m ? l.date : m), '') }))
+  const totals = totals0.map((t) => ({ ...t, id: who.get(t.playerId).id, gs: starts.get(t.playerId).gs, gsGames: starts.get(t.playerId).n, last: regular.reduce((m, l) => (l.playerId === t.playerId && l.date > m ? l.date : m), '') }))
   if (new Set(totals.map((t) => t.id)).size !== totals.length) throw new Error('two players got the same code')
   const invalid = regular.filter((l) => l.min > 0 && !validLine(l)); if (invalid.length > 3) throw new Error(`${invalid.length} box score lines do not add up`)
   let check = null
@@ -187,6 +187,9 @@ async function main() {
   const out = buildSeason({ csv, store: read('feeds/games.json'), league: read('league/current.json'), current, espn: read('history/espn-ids.json'), bref: read('nba-player-ids.json').ids, list: read('players/nba-list.json').players, bio: read('history/bio.json'), history: read('league/rank-history.json'), end, now, through: arg('--through') ?? undefined })
   if (!out) { console.log('No regular-season games yet. Nothing changed.'); return }
   const { report: r } = out
+  // The site can hold last night's games before the open file does. An older file must not take them away.
+  const played = (l) => l.reduce((n, p) => n + p.g, 0)
+  if (current.season === out.current.season && current.source.label === out.current.source.label && played(out.current.players) < played(current.players) - 15) { console.log(`The open file only reaches ${r.asOf} and has fewer games than the site. Nothing changed.`); return }
   console.log(`${r.players} players, ${r.games} games through ${r.asOf}.${r.check ? ` ${r.check.matched} of ${r.check.checked} match the last verified snapshot.` : ''}`)
   for (const [k, l] of [['Not counted', r.left], ['Points do not match the final score', r.wrong], ['No box score yet', r.missing], ['New players', r.fresh]]) if (l.length) console.log(`${k}: ${l.join(', ')}`)
   if (!process.argv.includes('--dry-run')) {
@@ -208,7 +211,7 @@ async function main() {
   writeFileSync(path('feeds/form.json'), rows(out.form))
   writeFileSync(path('league/games.json'), `{"through":"${out.games.through}","season":${out.games.season},"players":{\n${Object.entries(out.games.players).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(',\n')}\n}}\n`)
   writeFileSync(path('league/rank-history.json'), formatHistory(out.history))
-  status.feeds['player-stats'] = { ok: true, lastSuccess: now, lastAttempt: now, source: SDV_SOURCE, records: r.players, players: r.players, teams: 30, note: `${r.players} players from ${r.games} box scores` }
+  status.feeds['player-stats'] = { ok: true, lastSuccess: now, lastAttempt: now, source: SDV_SOURCE, records: r.players, players: r.players, teams: 30, note: `${r.players} players from ${r.games} box scores${arg('--file') ? ', the newest from Highlightly' : ''}` }
   status.log = [{ at: now, feed: 'player-stats', ok: true, note: `${r.players} players from ${r.games} box scores` }, ...status.log].slice(0, 80)
   writeFileSync(path('feeds/status.json'), JSON.stringify(status, null, 1) + '\n')
 }
