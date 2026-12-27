@@ -476,6 +476,9 @@ try {
       await say('Which one provided the best value?', 'Best value among those players')
       await say('Compare prime Kobe Bryant and prime Michael Jordan', 'Kobe Bryant vs. Michael Jordan')
       if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Ask ABO (${vp.name}): too wide`)
+      await say('most career points', 'Most total points')
+      await page.locator('main article').last().locator('tbody a[href*="focus=977"]').click()
+      try { await page.waitForURL(/record-books\?board=pts&focus=977/, { timeout: 15000 }); await page.locator('#me').getByText('Kobe Bryant').first().waitFor({ timeout: 15000 }); await page.getByRole('button', { name: /^Back to/ }).click(); await page.locator('main article').getByText('Most total points').first().waitFor({ timeout: 15000 }) } catch { fail(`Ask ABO (${vp.name}): a number did not open its list and come back`) }
       await page.getByRole('button', { name: 'New conversation' }).click()
       if (await page.locator('main article').count()) fail(`Ask ABO (${vp.name}): conversation did not clear`)
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })

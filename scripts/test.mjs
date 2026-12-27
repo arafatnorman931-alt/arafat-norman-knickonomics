@@ -1563,6 +1563,32 @@ test('trade news: only trade headlines, only the feed\'s own links, full names o
 })
 
 const TVotes = await import('../lib/trades/votes.ts')
+test('Ask ABO: every list an answer opens exists, holds its player and shows the same number', () => {
+  const bad = []; let prev = null, n = 0
+  const more = [['most points in 2015-16'], ['highest scoring average in the 1990s'], ['Lakers all-time leading scorer'], ['players who averaged 30 points'], ['LeBron James career'], ['Michael Jordan vs LeBron James'], ['What makes Kevin Garnett unique?'], ['most All-Star selections'], ['who won MVP in 2005']]
+  for (const [q, , , next] of [...QUESTIONS, ...more]) {
+    const a = ask(q, next ? prev : null); prev = a.context
+    const cells = a.blocks.flatMap((b) => (b.type === 'table' ? b.rows.flatMap((r) => Object.entries(r.to ?? {}).map(([i, h]) => [h, r.cells[i]])) : b.type === 'facts' ? b.items.filter((i) => i[2]).map((i) => [i[2], null]) : []))
+    for (const [t, h] of a.marks ?? []) { cells.push([h, null]); if (!a.text.includes(t)) bad.push(`${q}: “${t}” is not in the text`) }
+    if (a.proof) cells.push([a.proof.href, null])
+    for (const [h, v] of cells) {
+      n++; const e = follow(h); if (e) { bad.push(`${q}: ${e}`); continue }
+      if (typeof v !== 'number' || h.includes('combo-') && q.includes('fewer')) continue
+      const { a: at, rows } = focusLib.opened(h), r = rows[focusLib.locate(rows, at)]
+      if (r && a.context.plan.topic !== 'rare' && Math.abs(r.value - v) > 0.0501) bad.push(`${q}: answer ${v}, list ${r.value} (${h})`)
+    }
+  }
+  eq(bad.slice(0, 8), []); ok(n > 1500, `${n} links`)
+  eq([ask('most career points').proof.href, ask('who won MVP in 2005').proof.href, ask('most 40-point games').proof.href], ['/record-books?board=pts', '/record-books?board=mvp&focus=959', '/record-books?board=p40'])
+  ok(ask('players who averaged 30 points').coverage.includes('does not round'), 'a count that differs from the list says why')
+  eq([ask('highest paid players').proof, ask('NBA standings').proof, ask('players who averaged 40 points').proof ?? null].map((x) => x ?? null), [null, null, null], 'no list is offered where none exists')
+})
+test('franchise totals: players who spent whole seasons with one team match their official totals', () => {
+  const row = (t, id) => recStore.TEAM_TOTALS[t].find((r) => String(r[0]) === id), i = (k) => recStore.TEAM_KEYS.indexOf(k)
+  eq([row('LAL', '977')[i('pts')], row('LAL', '977')[i('g')]], [33643, 1346], 'Kobe Bryant')
+  const sum = (id, k) => archiveOf(id, 0).reduce((t, r) => t + (r[k] ?? 0), 0)
+  for (const [t, id] of [['SAS', '1495'], ['DAL', '1717'], ['BOS', '1449'], ['MIA', '2617']]) for (const k of ['pts', 'trb', 'ast', 'g']) eq(row(t, id)[i(k)], sum(id, k), `${id} ${k}`)
+})
 test('votes: only open questions, real answers and random voter numbers are accepted', () => {
   const s = TV.OPEN()[0]; if (s) { const v = TVotes.validVote; for (const o of TV.planFor(s).team) ok(v(`solution-${s.slug}`, o.id), o.id); ok(v(`trade-${s.slug}`, 'none') && v(`trade-${s.slug}`, 'BOS') && !v(`trade-${s.slug}`, s.team) && !v(`trade-${s.slug}`, 'XXX') && !v(`solution-${s.slug}`, 'BOS')) }
   ok(!TVotes.validVote('solution-nobody') && !TVotes.validVote("solution-x'; drop table") && !TVotes.validVote(null)); ok(!TVotes.validVoter('1') && TVotes.validVoter('3b241101-e2bb-4255-8caf-4136c566a962')); eq(TVotes.votesReady(), false)

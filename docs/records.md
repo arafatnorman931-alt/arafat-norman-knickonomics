@@ -52,3 +52,7 @@ Lists can also be built from the address: `feat-pts40-trb10` (games), `who-pts40
 - Ages and games to a milestone are estimated inside a season for older careers.
 - Seasons before 2010–11 are corrected from `data/careers/corrections.json` (run `node scripts/fix-career-totals.mjs` after an import). A few career totals are still one or two off; the file lists them under `open`.
 - 403 of about 12,000 season lines differ slightly between the box scores and the season files. Career totals restart from the season files each year, so the gap cannot grow.
+
+**Ask ABO.** `lib/ask/links.ts` gives each answer its lists after it is built, from the question's plan. `proof` is the whole list behind the title, `marks` are phrases in the text and a table row's `to` holds the cells that open a list. A number is only a link when the list shows the same number for that player; otherwise it stays plain text. Salaries, scores, trades and ratings have no historical list, so they have no link.
+
+**Franchise totals.** `data/records/teams.json` starts from box scores, and a few are missing. `settleTeams` in `scripts/build-records.mjs` replaces each season a player spent with one team by his season totals. `--past` does it by itself; `--teams /tmp/log.csv` corrects an older file. Seasons split between teams keep the box-score sum, and the page says so.

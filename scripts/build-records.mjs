@@ -86,10 +86,38 @@ async function past(log, archive) {
     highs: N([...mem.highs].filter(([id]) => mem.known.has(id) && active.has(id))), teamHighs: N(mem.teamHighs), runs: N([...mem.runs].filter(([id, r]) => active.has(id) && Object.keys(r).length)),
     bestRuns: Object.fromEntries(Object.entries(mem.bestRuns).map(([k, m]) => [k, [...m].sort((a, b) => b[1][0] - a[1][0]).filter(([id], i) => i < 100 || active.has(id))])),
   }) + '\n')
-  write('data/records/teams.json', `{"through":${H.LAST},"fields":${JSON.stringify(['id', ...FRANCHISE_KEYS])},"teams":{\n${[...mem.teams].filter(([t]) => t.length === 3).sort().map(([t, m]) => `"${t}":${JSON.stringify([...m].map(([id, x]) => [id, ...FRANCHISE_KEYS.map((k) => x[k] ?? 0)]))}`).join(',\n')}\n}}\n`)
+  console.log(settleTeams(H, mem.teams, boxOf([...by.values()].flat()))); writeTeams(H, mem.teams)
   console.log({ events: all.length, notable: mem.notable.length, climbs: climbs.length, seasonLinesThatDifferFromBoxScores: drift.length })
 }
 const write = (p, s) => { writeFileSync(path(p), s); console.log(p, (s.length / 1e3).toFixed(0) + ' KB') }
+
+/** Franchise totals come from box scores, and about one game in a thousand is missing. When a player spent a season, or all his seasons
+ *  before the box scores, with one franchise, his season totals are his franchise totals, so those replace the sum. Seasons split
+ *  between teams keep the box-score sum, because nothing on file says which team a missing game was for. `box`: id|end → team → totals. */
+export function settleTeams(H, teams, box, start = 2002) {
+  const sums = new Map(), after = new Map(), get = (m, k) => m.get(k) ?? m.set(k, {}).get(k), add = (t, r, by = 1) => { for (const k of FRANCHISE_KEYS) t[k] = (t[k] ?? 0) + by * (r[k] ?? 0) }
+  for (const [key, by] of box) for (const [team, t] of by) add(get(after, `${key.split('|')[0]}|${team}`), t)
+  const old = new Map(), clubs = new Map() // what each franchise total holds from before the box scores
+  for (const [team, m] of teams) for (const [id, t] of m) { const x = {}; add(x, t); add(x, after.get(`${id}|${team}`) ?? {}, -1); if (FRANCHISE_KEYS.some((k) => x[k] < 0)) throw new Error(`${team} ${id}: box scores do not match the saved totals`); if (x.g > 0) { old.set(`${id}|${team}`, x); clubs.set(id, [...(clubs.get(id) ?? []), team]) } }
+  let fixed = 0, split = 0; const put = (id, team, want, have) => { if (FRANCHISE_KEYS.every((k) => (want[k] ?? 0) === (have[k] ?? 0))) return; const t = teams.get(team).get(id); for (const k of FRANCHISE_KEYS) t[k] = (t[k] ?? 0) + (want[k] ?? 0) - (have[k] ?? 0); fixed++ }
+  for (const r of H.ROWS) {
+    if (r.phase) continue
+    if (r.end < start) { const s = get(sums, r.id); add(s, r); (s.in ??= new Set()).add(franchiseOf(r.team)); continue }
+    const by = box.get(`${r.id}|${r.end}`); if (!by) continue
+    if (by.size === 1) { const [team, t] = [...by][0]; put(r.id, team, r, t) } else if (FRANCHISE_KEYS.some((k) => [...by.values()].reduce((n, t) => n + (t[k] ?? 0), 0) !== (r[k] ?? 0))) split++
+  }
+  for (const [id, want] of sums) { const c = clubs.get(id) ?? []; if (c.length === 1 && want.in.size === 1 && want.in.has(c[0])) put(id, c[0], want, old.get(`${id}|${c[0]}`)) }
+  return { fixed, split }
+}
+const boxOf = (lines) => { const box = new Map(); for (const l of lines) { if (l.phase !== 0) continue; const k = `${l.id}|${l.end}`, by = box.get(k) ?? box.set(k, new Map()).get(k), team = franchiseOf(l.team), t = by.get(team) ?? by.set(team, {}).get(team); t.g = (t.g ?? 0) + 1; for (const f of FRANCHISE_KEYS) if (f !== 'g') t[f] = (t[f] ?? 0) + l[f] } return box }
+const writeTeams = (H, teams) => write('data/records/teams.json', `{"through":${H.LAST},"settled":true,"fields":${JSON.stringify(['id', ...FRANCHISE_KEYS])},"teams":{\n${[...teams].filter(([t]) => t.length === 3).sort().map(([t, m]) => `"${t}":${JSON.stringify([...m].map(([id, x]) => [id, ...FRANCHISE_KEYS.map((k) => x[k] ?? 0)]))}`).join(',\n')}\n}}\n`)
+/** Corrects the saved franchise totals: --teams /tmp/log.csv (seconds). `--past` does the same by itself. */
+async function settle(log) {
+  const { H } = await context(), saved = read('data/records/teams.json'); if (saved.settled) return console.log('data/records/teams.json is already settled')
+  const [head, ...body] = readFileSync(log, 'utf8').trim().split('\n'), keys = head.split(','), text = new Set(['id', 'date', 'game_id', 'team', 'opp'])
+  const teams = new Map(Object.entries(saved.teams).map(([t, l]) => [t, new Map(l.map(([id, ...v]) => [String(id), Object.fromEntries(FRANCHISE_KEYS.map((k, i) => [k, v[i]]))]))]))
+  console.log(settleTeams(H, teams, boxOf(body.map((row) => { const c = row.split(','), l = {}; keys.forEach((k, i) => { l[k] = text.has(k) ? c[i] : Number(c[i]) }); return l })))); writeTeams(H, teams)
+}
 
 /** Memory as it stood when this season began. */
 export function restore(C) {
@@ -197,5 +225,5 @@ async function daily(file) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] }
-  if (arg('--lists')) await pastLists(arg('--lists')); else if (arg('--rare')) await pastRare(arg('--rare')); else if (arg('--past')) await past(arg('--past'), arg('--archive')); else await daily(arg('--file'))
+  if (arg('--teams')) await settle(arg('--teams')); else if (arg('--lists')) await pastLists(arg('--lists')); else if (arg('--rare')) await pastRare(arg('--rare')); else if (arg('--past')) await past(arg('--past'), arg('--archive')); else await daily(arg('--file'))
 }
