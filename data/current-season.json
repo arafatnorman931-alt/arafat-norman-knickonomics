@@ -1,6 +1,6 @@
 {
  "season": "2026–27",
- "updatedAt": "2026-12-27T06:23:52.747Z",
+ "updatedAt": "2026-12-27T18:29:03.459Z",
  "coverage": "full",
  "coverageNote": "Every player with a 2026–27 regular-season game, added up from open box scores each morning.",
  "source": {
@@ -1364,7 +1364,7 @@
    "ast": 48,
    "trb": 139,
    "stl": 30,
-   "blk": 17,
+   "blk": 18,
    "tov": 43,
    "min": 1000,
    "nbaId": 1641739
@@ -2305,7 +2305,7 @@
    "fta": 42,
    "pts": 348,
    "ast": 55,
-   "trb": 162,
+   "trb": 161,
    "stl": 26,
    "blk": 18,
    "tov": 26,
@@ -3841,7 +3841,7 @@
    "team": "ATL",
    "g": 26,
    "fg": 95,
-   "fga": 198,
+   "fga": 197,
    "tp": 15,
    "tpa": 51,
    "ft": 28,
@@ -4211,7 +4211,7 @@
    "ast": 69,
    "trb": 56,
    "stl": 13,
-   "blk": 7,
+   "blk": 6,
    "tov": 38,
    "min": 488,
    "nbaId": 1643515
@@ -5501,7 +5501,7 @@
    "playerId": "bambamo01",
    "name": "Mo Bamba",
    "team": "UTA",
-   "g": 19,
+   "g": 20,
    "fg": 56,
    "fga": 82,
    "tp": 7,
