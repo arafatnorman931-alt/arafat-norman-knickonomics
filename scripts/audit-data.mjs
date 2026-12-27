@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the whole site's data and writes data/quality/report.json, shown on /data-status.
 //   node --import ./scripts/lib/register.mjs scripts/audit-data.mjs            data only
-//   ... --site https://arafat-norman-knickonomics.vercel.app                   also the live pages, photos and links
+//   ... --site https://abasketballomnia.com                   also the live pages, photos and links
 //   ... --check                                                                 fail if completeness fell since the stored report
 // Nothing is repaired or guessed here. A gap is counted, explained and listed until someone fills it from a source.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
