@@ -1,25 +1,25 @@
 {
- "at": "2026-12-26T20:58:22.967Z",
- "total": 658447,
- "verified": 646375,
+ "at": "2026-12-27T21:28:57.212Z",
+ "total": 659499,
+ "verified": 647427,
  "calculated": 7124,
  "estimated": 16,
  "missing": 4948,
  "notDisclosed": 674,
  "notApplicable": 44902,
- "completeness": 99.249,
- "lastSuccess": "2026-12-26T18:04:50.308Z",
+ "completeness": 99.25,
+ "lastSuccess": "2026-12-27T18:29:03.459Z",
  "failedImports": 0,
  "sources": [
   {
    "feed": "player-stats",
-   "runs": 4,
-   "ok": 4
+   "runs": 6,
+   "ok": 6
   },
   {
    "feed": "results",
-   "runs": 7,
-   "ok": 7
+   "runs": 10,
+   "ok": 10
   },
   {
    "feed": "season-totals",
@@ -153,8 +153,8 @@
    "examples": [
     "Quenton Jackson (IND)",
     "Dylan Cardwell (SAC)",
-    "Riley Minix (CLE)",
     "Blake Wesley (IND)",
+    "Riley Minix (CLE)",
     "Tristan Enaruna (CLE)",
     "Dalen Terry (OKC)"
    ]
@@ -263,8 +263,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 16797,
-   "have": 16797,
+   "total": 17849,
+   "have": 17849,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -390,7 +390,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 0 of 102,889 points"
+   "note": "Off by 0 of 104,645 points"
   },
   {
    "id": "standings",
@@ -428,7 +428,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 16797,
+   "of": 17849,
    "examples": [],
    "note": ""
   },
@@ -438,7 +438,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 119,
+   "of": 127,
    "examples": [],
    "note": ""
   },
@@ -450,7 +450,7 @@
    "problems": 0,
    "of": 1,
    "examples": [],
-   "note": "Through 2026-12-25"
+   "note": "Through 2026-12-26"
   },
   {
    "id": "salary-history-dupes",
@@ -500,7 +500,7 @@
    "problems": 0,
    "of": null,
    "examples": [],
-   "note": "Through 2026-12-25"
+   "note": "Through 2026-12-26"
   },
   {
    "id": "fresh-salaries",
@@ -520,7 +520,7 @@
    "problems": 1,
    "of": null,
    "examples": [
-    "6 days old"
+    "7 days old"
    ],
    "note": "Read by hand 2026-12-20"
   },
@@ -599,20 +599,19 @@
    "label": "Source links still work",
    "ok": false,
    "level": "warning",
-   "problems": 2,
-   "of": 187,
+   "problems": 1,
+   "of": 185,
    "examples": [
-    "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)",
-    "https://hoopshype.com/lists/the-highest-paid-players-of-each-nba-finals (on /player/1032)"
+    "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
    ],
    "note": ""
   }
  ],
  "web": {
-  "at": "2026-12-26T20:58:22.967Z",
+  "at": "2026-12-27T21:28:57.212Z",
   "pages": 203,
   "photos": 505,
-  "links": 187,
+  "links": 185,
   "checks": [
    {
     "id": "pages",
@@ -639,11 +638,10 @@
     "label": "Source links still work",
     "ok": false,
     "level": "warning",
-    "problems": 2,
-    "of": 187,
+    "problems": 1,
+    "of": 185,
     "examples": [
-     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)",
-     "https://hoopshype.com/lists/the-highest-paid-players-of-each-nba-finals (on /player/1032)"
+     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
     ],
     "note": ""
    }
@@ -671,6 +669,12 @@
   [
    "2026-12-26",
    99.249,
+   4948,
+   2
+  ],
+  [
+   "2026-12-27",
+   99.25,
    4948,
    2
   ]
