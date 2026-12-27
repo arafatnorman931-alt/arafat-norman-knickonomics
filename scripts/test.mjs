@@ -1493,6 +1493,30 @@ test('rare feats: a rookie high, a youngest mark and a perfect night are found',
   eq(e.map((x) => x.k).sort(), ['age', 'perf', 'rook'])
 })
 
+const mixLib = await import('../lib/records/mix.mjs')
+test('combined feats: the youngest, and who did it first for a team, are found for anyone', () => {
+  const L = (id, date, team, o) => ({ id, end: 2027, phase: 0, date, team, opp: 'BOS', min: 36, pts: 0, trb: 0, ast: 0, stl: 0, blk: 0, tp: 0, ft: 0, fg: 10, fga: 20, ...o }), big = { pts: 41, trb: 7, ast: 15 }, born = (id) => (id === 'N' ? null : id === 'Y' ? '2006-12-21' : '1998-01-01')
+  const past = ['A', 'B', 'C', 'D', 'E'].map((id, i) => L(id, `2020-01-0${i + 1}`, i ? 'NYK' : 'DAL', big)), run = (before, l) => { const m = mixLib.newMix(); mixLib.mix(m, before, { end: 2020, born, quiet: true }); return mixLib.mix(m, l, { end: 2027, born }) }
+  const [e] = run(past, [L('Y', '2026-12-26', 'DAL', big)]); eq([e.k, mixLib.mixId(e.f), e.m, e.q[0][0], e.tr, e.tq, e.n, e.u], ['mix', 'pts40-ast15', 0, 'A', 2, [['A', 1]], 5, 6])
+  eq(run(past.slice(0, 4), [L('Y', '2026-12-26', 'DAL', big)]), [], 'four players are too few for a mark to mean something')
+  eq(run([...past, L('N', '2021-01-01', 'NYK', big)], [L('Y', '2026-12-26', 'DAL', big)]).map((x) => x.m), [undefined], 'an unknown birthday means no age claim')
+  eq(run([...past, L('Y', '2026-12-20', 'DAL', big)], [L('Y', '2026-12-26', 'DAL', big)]), [], 'a second time is not news')
+  ok(mixLib.feats(L('Q', '', '', { pts: 20, trb: 10, ast: 9 })).length === 0, 'a feat the files cannot hold in full is never offered')
+})
+test('combined feats: every claim agrees with the games on file, and Flagg’s 41 and 15 is picked up', () => {
+  const l = recStore.EVENTS.filter((e) => e.k === 'mix' && !e.src); ok(l.length > 900, `${l.length}`)
+  for (const [i, e] of l.entries()) {
+    if (i % 9 && e.y !== recStore.NOW.season) continue
+    const g = featLib.gamesWith({ min: e.f, kind: '', rookie: false }, 3).filter((x) => x.date < e.d), age = (x) => Date.parse(x.date) - Date.parse(histLib.bioOf(x.id).born), mine = Date.parse(e.d) - Date.parse(histLib.bioOf(e.id)?.born)
+    ok(e.n >= g.length, `${e.d} ${e.id}: ${e.n} said, ${g.length} on file`)
+    if (e.m === 0) ok(g.every((x) => age(x) > mine), `${e.d} ${e.id} is not the youngest`); if (e.m === 1) ok(g.every((x) => age(x) < mine), `${e.d} ${e.id} is not the oldest`)
+    if (e.tr) eq([...new Set(g.filter((x) => x.team === e.t).map((x) => x.id))].sort(), e.tq.map((x) => x[0]).sort(), `${e.d} ${e.id} for ${e.t}`)
+  }
+  const mem = mixLib.newMix(), born = (id) => histLib.bioOf(id)?.born ?? null; mixLib.mix(mem, featLib.LISTED.filter((g) => g.date < '2026-12-26').map((g) => ({ ...g })), { end: 2027, born, quiet: true })
+  const [e] = mixLib.mix(mem, [{ id: '1642843', end: 2027, phase: 0, date: '2026-12-26', team: 'DAL', opp: 'PHX', min: 38, pts: 41, trb: 7, ast: 15, stl: 1, blk: 1, tp: 0, ft: 15, fg: 13, fga: 23 }], { end: 2027, born }); const c = recStore.eventCard(e)
+  eq([mixLib.mixId(e.f), e.m, e.tr, e.tq], ['pts40-ast15', 0, 2, [['1629029', 2]]]); eq(c.title, 'Cooper Flagg is the youngest player in NBA history with 40+ points and 15+ assists in a game'); ok(c.why.includes('He joins Luka Dončić (twice) as the only Mavericks players to do it.'), c.why)
+})
+
 const posterLib = await import('../lib/records/posters.ts')
 test('posters: every all-time top 50 is ranked, complete and agrees with its Record Book', () => {
   for (const v of posterLib.POSTER_VIEWS) for (const p of posterLib.posters(v.id)) {

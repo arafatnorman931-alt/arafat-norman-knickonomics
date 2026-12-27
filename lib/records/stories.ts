@@ -104,7 +104,7 @@ export function playerStory(e: Ev): Story {
     if (e.k === 'club') { headline = e.n === 1 ? `${name} is the first player ever with ${feats(e)}` : `${name} is the ${ord(e.n!)} player ever with ${feats(e)}`; why.push('Many players reach one of these marks. Very few last long enough, at a high enough level, to reach them all.') }
     if (card.why) why.push(card.why)
     if (e.k === 'rank' && !e.p && LISTED.includes(c)) { const l = careerList(c).filter((x) => x.id !== e.id), at = l.findIndex((x) => total(x.id, c) <= e.v!), ids = [...l.slice(Math.max(0, at - 2), at).map((x) => x.id), e.id, ...l.slice(at, at + 2).map((x) => x.id)].sort((x, y) => rankNow(x, c) - rankNow(y, c)); table = ranksTable([c], ids, e.id, `All-time ${CAT[c]}`) }
-    if (card.peers.length) before = { title: ['rank', 'fran', 'pos', 'season', 'rseason'].includes(e.k) ? 'Players he passed' : e.k === 'tie' ? 'Level with' : e.k === 'age' || e.k === 'fgame' || e.k === 'record' ? 'Held it before' : 'Did it before him', people: card.peers }
+    if (card.peers.length) before = { title: ['rank', 'fran', 'pos', 'season', 'rseason'].includes(e.k) ? 'Players he passed' : e.k === 'tie' ? 'Level with' : e.k === 'age' || e.k === 'fgame' || e.k === 'record' || (e.k === 'mix' && e.m !== undefined) ? 'Held it before' : 'Did it before him', people: card.peers }
     else if (e.k === 'game' && e.q?.[0]) before = { title: 'The last to do it', people: [{ id: e.q[0][0], name: nameOf(e.q[0][0]), note: longDay(String(e.q[0][2])) }] }
   }
   if (combo) { const up = careerList(c).filter((x) => x.id !== e.id && total(x.id, c) > e.v!).at(-1); if (up) why.push(`Next ahead of him in ${CAT[c]}: ${nameOf(up.id)}, ${n0(total(up.id, c) - e.v! + 1)} away.`) }

@@ -1,6 +1,7 @@
 {
- "note": "Feats the league has announced that ABO's box scores do not hold yet. Each needs an nba.com source. An entry is ignored as soon as the box scores reach its date, and ABO's own count takes over.",
+ "note": "Feats the league has announced that ABO's box scores do not hold yet. Each needs an nba.com source. `all` on a combined feat keeps what the NBA says about its whole history, and stays in use after the box score arrives. An entry is ignored as soon as the box scores reach its date, and ABO's own count takes over.",
  "events": [
-  { "k": "rank", "d": "2026-12-23", "id": "201935", "t": "CLE", "o": "WAS", "c": "ast", "p": 0, "v": 9062, "r": 10, "n": 1, "q": [["78318", 9061]], "s": 74, "y": 2027, "src": "https://www.nba.com/news/james-harden-no-10-all-time-assists" }
+  { "k": "rank", "d": "2026-12-23", "id": "201935", "t": "CLE", "o": "WAS", "c": "ast", "p": 0, "v": 9062, "r": 10, "n": 1, "q": [["78318", 9061]], "s": 74, "y": 2027, "src": "https://www.nba.com/news/james-harden-no-10-all-time-assists" },
+  { "k": "mix", "d": "2026-12-26", "id": "1642843", "t": "DAL", "o": "PHX", "p": 0, "f": { "pts": 40, "ast": 15 }, "n": 20, "u": 0, "m": 0, "v": 20.014, "q": [["1629027", 20.447, "2019-03-01"]], "tr": 2, "tq": [["1629029", 2]], "all": ["age", "team"], "b": [41, 7, 15, 1, 1, 0, 0, 13, 23], "s": 86, "y": 2027, "src": "https://www.nba.com/news/cooper-flagg-40-points-15-assists" }
  ]
 }

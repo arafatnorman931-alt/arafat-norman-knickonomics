@@ -54,10 +54,16 @@ export function featBoard(id: string): Board | null {
 // ——— Youngest and oldest ———
 export const AGE_WORDS: Record<string, string> = { pts30: 'a 30-point game', pts40: 'a 40-point game', pts50: 'a 50-point game', pts60: 'a 60-point game', td: 'a triple-double', td30: 'a 30-point triple-double', td40: 'a 40-point triple-double', trb20: 'a 20-rebound game', ast15: 'a 15-assist game', ast20: 'a 20-assist game', tp8: 'eight threes in a game', tp10: 'ten threes in a game', blk8: 'eight blocks in a game' }
 const YEAR = 365.2425 * 86_400_000, years = (a: number) => `${Math.floor(a)} years, ${Math.floor((a % 1) * 365)} days`
-export const ageBoards: Board[] = Object.keys(AGE_WORDS).flatMap((k) => [0, 1].map((old): Board => ({
-  id: `${old ? 'oldest' : 'youngest'}-${k}`, group: 'Youngest and oldest', title: `${old ? 'Oldest' : 'Youngest'} with ${AGE_WORDS[k]}`, unit: '', phases: [3, 0, 1, 2], first: 3, since: SINCE, low: !old, note: `Each player’s ${old ? 'last' : 'first'} one. ${NOTE}`,
-  rows: (o) => { const best = new Map<string, [number, Game]>(); for (const g of LISTED) { if (!inPhase(g, o.phase) || !(AGE_GAMES as unknown as Record<string, (g: Game) => boolean>)[k](g)) continue; const b = bioOf(g.id)?.born; if (!b) continue; const a = (Date.parse(g.date) - Date.parse(b)) / YEAR, had = best.get(g.id); if (!had || (old ? a > had[0] : a < had[0])) best.set(g.id, [a, g]) } return [...best].map(([id, [a, g]]) => ({ id, value: a, show: years(a), sub: at(g), g: null, avg: '', team: g.team, date: g.date, line: lineText(g) })) },
-})))
+const ageBoard = (id: string, old: boolean, words: string, test: (g: Game) => boolean): Board => ({
+  id, group: 'Youngest and oldest', title: `${old ? 'Oldest' : 'Youngest'} with ${words}`, unit: '', phases: [3, 0, 1, 2], first: 3, since: SINCE, low: !old, note: `Each player’s ${old ? 'last' : 'first'} one. ${NOTE}`,
+  rows: (o) => { const best = new Map<string, [number, Game]>(); for (const g of LISTED) { if (!inPhase(g, o.phase) || !test(g)) continue; const b = bioOf(g.id)?.born; if (!b) continue; const a = (Date.parse(g.date) - Date.parse(b)) / YEAR, had = best.get(g.id); if (!had || (old ? a > had[0] : a < had[0])) best.set(g.id, [a, g]) } return [...best].map(([id, [a, g]]) => ({ id, value: a, show: years(a), sub: at(g), g: null, avg: '', team: g.team, date: g.date, line: lineText(g) })) },
+})
+export const ageBoards: Board[] = Object.keys(AGE_WORDS).flatMap((k) => [false, true].map((old) => ageBoard(`${old ? 'oldest' : 'youngest'}-${k}`, old, AGE_WORDS[k], (AGE_GAMES as unknown as Record<string, (g: Game) => boolean>)[k])))
+/** youngest-pts40-ast15: the same list for two or more statistics together. */
+export function ageMixBoard(id: string): Board | null {
+  const m = /^(youngest|oldest)-(.+)$/.exec(id), f = m && parseFeat(`feat-${m[2]}`); if (!m || !f || f.kind || f.rookie || Object.keys(f.min).length < 2 || !covered(f)) return null
+  return ageBoard(id, m[1] === 'oldest', `a game of ${featWords(f)}`, (g) => meetsFeat(g, f))
+}
 
 // ——— Rookies ———
 const ROOKIE: [FeatKey, number, string][] = [['pts', 30, 'points'], ['trb', 20, 'rebounds'], ['ast', 15, 'assists'], ['stl', 5, 'steals'], ['blk', 5, 'blocks'], ['tp', 8, 'threes']]
