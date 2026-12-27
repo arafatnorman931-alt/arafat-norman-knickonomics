@@ -9,6 +9,8 @@ while :; do
   git rebase --abort 2>/dev/null; git fetch -q origin "$B" && git reset -q --hard "origin/$B" && git clean -fdq data public
   $R scripts/update-live-data.mjs; git add -A data public
   rm -f $N/box.csv; $R scripts/night.mjs --out $N || echo '{"ready":false,"ahead":1,"waiting":1}' > $N/state.json
+  # Who is playing tonight stays, even when a box score does not pass.
+  git add -A data/highlights
   if [ -f $N/box.csv ]; then
     NIGHT=$(node -p "require('$N/state.json').night || ''")
     if ! { $R scripts/update-season.mjs --file $N/box.csv && $R scripts/build-records.mjs --file $N/box.csv --night "$NIGHT" && rebuild && DAILY=1 $R scripts/test.mjs; }; then

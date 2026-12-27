@@ -23,6 +23,7 @@
 
 ## Game night
 `game-night.yml` runs `scripts/game-night.sh`: it stays on while games are played and looks every ten minutes. `scripts/night.mjs` finds finished games the open box scores lack, reads them from Highlightly (free plan, 100 requests a day, secret `HIGHLIGHTLY_API_KEY`) and writes them in the open file's columns. The usual scripts then rebuild the season, records and lists, and the full tests run before anything is published. A game waits when a line does not add up, a team's points differ from the final score, or a player has no ID. The raw lines are never committed. In the morning the open box scores replace them; a late open file cannot take games away. Starters are not sent, so starts are counted the next morning. Ratings and award races also wait until then.
+From 35 minutes before tip-off it also reads each game's lineup and stores each team's best available player in `data/highlights/lineups.json` (never the lineup itself). Those requests stop when the rest are needed for box scores.
 Highlightly's terms allow display and storage, and forbid betting uses and passing the data on.
 
 ## Checks before data is replaced

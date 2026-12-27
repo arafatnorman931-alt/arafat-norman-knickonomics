@@ -1687,6 +1687,23 @@ test('highlights: stored reels belong to games, and box scores add up to the fin
   ok(n > 400); ok(off <= Math.max(4, n * 0.04), `${off} team totals differ`)
 })
 
+const ST = await import('../lib/highlights/stars.ts'), SL = await import('../lib/league/store.ts')
+test('highlights: every game shows the best player of each team who is there that day', () => {
+  const r = (id, name, pts, x = {}) => ({ id, nbaId: id, name, team: 'OKC', statTeam: 'OKC', g: 30, pts, trb: 5, drb: 4, ast: 5, stl: 1, blk: 1, tov: 2, fgT: 300, fgaT: 600, ftT: 100, ftaT: 120, last: '2026-12-25', injury: null, ...x })
+  const l = [r(1, 'Shai Gilgeous-Alexander', 31), r(2, 'Out Longterm', 40, { injury: { status: 'O' } }), r(3, 'Missed Last', 35, { last: '2026-12-20' }), r(4, 'One Bignight', 50, { g: 1 }), r(5, 'Nicolas Claxton', 20), ...Array.from({ length: 9 }, (_, i) => r(10 + i, `Bench ${'abcdefghi'[i]}man`, 5))]
+  eq(ST.expected(l, 'OKC').id, 1); eq(ST.ranked(l, 'OKC').at(-1).id, 4, 'one good night is not a best player')
+  const bench = l.slice(5).map((x) => x.name)
+  eq(ST.fromLineup(l, 'OKC', ['Nic Claxton', ...bench]), '5', 'the star is not in the lineup, so the next best is shown'); eq(ST.fromLineup(l, 'OKC', ['Shai Gilgeous-Alexander', 'Nic Claxton', ...bench]), '1')
+  eq(ST.fromLineup(l, 'OKC', []), null); eq(ST.fromLineup(l, 'OKC', Array.from({ length: 10 }, (_, i) => `Other ${i}x`)), null, 'another team’s names are not used')
+  const line = (name, team, pts) => ({ name, team, pts, trb: 0, ast: 0, stl: 0, blk: 0, tov: 0, pf: 0, orb: 0, drb: 0, fg: 0, fga: 0, tp: 0, tpa: 0, ft: 0, fta: 0 })
+  eq(HT.standouts([line('a', 'X', 40), line('b', 'X', 30), line('c', 'X', 20), line('d', 'Y', 10)]).map((x) => x.name), ['a', 'b', 'd'], 'both teams are always there')
+  const teams = [...new Set(JSON.parse(readFileSync(resolve(ROOT, 'data/feeds/games.json'), 'utf8')).games.map((g) => g.home.tricode))]; ok(teams.length >= 30)
+  for (const t of teams) { const e = ST.expected(SL.LEAGUE_ROWS, t); ok(e && /^\d+$/.test(ST.toStar(e, false).id), t) }
+  const known = new Set(SL.LEAGUE_ROWS.map((x) => ST.toStar(x, true).id)); for (const [id, g] of Object.entries(JSON.parse(readFileSync(resolve(ROOT, 'data/highlights/lineups.json'), 'utf8')).games)) ok(known.has(g.away) && known.has(g.home), id)
+  const now = Date.parse('2026-12-27T22:40:00Z'), G = (id, startUtc, state = 'scheduled') => ({ id, startUtc, state }); eq(nightLib.dueLineups({ games: [G('a', '2026-12-27T23:00:00Z'), G('b', '2026-12-28T00:00:00Z'), G('c', '2026-12-27T20:30:00Z', 'live'), G('d', '2026-12-27T20:30:00Z', 'final'), G('e', '2026-12-27T23:00:00Z')] }, { e: {} }, now).map((g) => g.id), ['a', 'c'])
+  eq(hlLib.hlLineup({ away: { lineup: [{ player: 'A B' }] }, home: {} }), { away: ['A B'], home: [] })
+})
+
 const { execSync: shell } = await import('node:child_process')
 test('the old site name is gone from pages, data and scripts', () => {
   const old = ['champo', 'nomics'].join('')
