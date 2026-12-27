@@ -1,3 +1,4 @@
+import { HistoryLink } from '@/components/records/say'
 import { seasonLabel, sum, tsPct, type Line } from '@/lib/history/engine'
 import { LAST, LIVE_DATE, MODERN, NEIGHBOR_POOL, SOURCE, advancedOf, rowsOf, teamName, type Bio, type Fact } from '@/lib/history/store'
 
@@ -29,9 +30,9 @@ export function FactList({ facts }: { facts: Fact[] }) {
     <>
       <ul className="mt-5 grid gap-x-8 gap-y-6 md:grid-cols-2">
         {facts.map((f) => (
-          <li key={f.kind} className="border-t border-white/15 pt-4">
+          <li key={f.kind} data-h={`fact_${f.kind}`} className="border-t border-white/15 pt-4">
             <p className="text-xs text-slate-400">{f.kind} · {f.season}</p>
-            <h3 className="mt-1 text-lg font-semibold leading-snug">{f.title}</h3>
+            <h3 className="mt-1 text-lg font-semibold leading-snug">{f.href ? <HistoryLink href={f.href} label={f.title}>{f.title}</HistoryLink> : f.title}</h3>
             <p className="mt-1 text-sm text-slate-200">{f.text}</p>
             {f.peers.length > 0 && <p className="mt-2 text-sm text-slate-300">Also: {f.peers.map((p, i) => <span key={p.id}>{i > 0 && ', '}<a href={`/player/${p.id}`} className="underline underline-offset-4">{p.name}</a></span>)}</p>}
             <details className="mt-2 text-xs text-slate-400">

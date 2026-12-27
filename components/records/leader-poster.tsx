@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Portrait } from '@/components/records/portrait'
+import { HistoryLink } from '@/components/records/say'
 import type { Poster, PosterRow } from '@/lib/records/posters'
 import { TEAM_NOW } from '@/lib/salary/team-names'
 import { teamTheme } from '@/lib/teams'
@@ -22,18 +23,18 @@ export function LeaderPoster({ p }: { p: Poster }) {
   const s = p.star, t = teamTheme(s.team || 'NBA'), lit = (r: PosterRow) => r.id === s.id && r.end === s.end
   const small = (l: string[]) => l.length > 0 && <p className="px-3 pt-2.5 font-sans text-xs leading-relaxed text-slate-400">{l.join(' ')}</p>
   return (
-    <article data-poster={p.id} className="w-full overflow-hidden rounded-md border border-white/[0.12] bg-[#07090d] [font-family:var(--font-condensed),var(--font-condensed-ext),var(--font-geist-sans),sans-serif]">
+    <article data-h={`poster_${p.id}`} data-poster={p.id} className="w-full overflow-hidden rounded-md border border-white/[0.12] bg-[#07090d] [font-family:var(--font-condensed),var(--font-condensed-ext),var(--font-geist-sans),sans-serif]">
       <div className="grid grid-cols-[37%_1fr]">
         <div className="min-w-0 overflow-hidden pt-10" style={{ backgroundImage: `radial-gradient(130% 60% at 50% 30%, ${t.primary}66 0%, transparent 75%), linear-gradient(180deg, #171b22 0%, #07090d 75%)` }}>
           <Portrait id={s.id} name={s.name} lazy fit="object-cover object-bottom" className="h-72 [mask-image:linear-gradient(180deg,transparent,#000_5%,#000_58%,transparent_90%)]" />
           <div className="relative -mt-8 px-3 pb-4">
             <p className="text-[1.6rem] font-bold uppercase leading-[0.95] tracking-tight">{s.name}</p>
             <p className="mt-1.5 text-base font-medium leading-tight text-slate-300">{TEAM_NOW[s.team] ?? ''}</p>
-            {s.note && <p className={`mt-1 text-base font-semibold leading-tight ${ACCENT}`}>{s.note}</p>}
+            {s.note && <p className={`mt-1 text-base font-semibold leading-tight ${ACCENT}`}><HistoryLink href={p.at} label={p.title}>{s.note}</HistoryLink></p>}
           </div>
         </div>
         <div className="min-w-0 border-l border-white/[0.12]">
-          <header className="px-3 pb-3 pt-3.5"><p className={`text-sm font-semibold ${ACCENT}`}>{p.band}</p><h3 className="mt-0.5 text-balance text-[1.7rem] font-bold uppercase leading-[0.95] tracking-tight">{p.title}</h3></header>
+          <header className="px-3 pb-3 pt-3.5"><p className={`text-sm font-semibold ${ACCENT}`}>{p.band}</p><h3 className="mt-0.5 text-balance text-[1.7rem] font-bold uppercase leading-[0.95] tracking-tight"><HistoryLink href={p.href} label={p.title} className="decoration-white/40 underline-offset-4 hover:underline">{p.title}</HistoryLink></h3></header>
           <ol>{p.rows.map((r) => <Row key={r.id + (r.end ?? '')} r={r} lit={lit(r)} />)}</ol>
         </div>
       </div>
@@ -46,7 +47,7 @@ export function LeaderPoster({ p }: { p: Poster }) {
       )}
       <footer className="border-t border-white/[0.12]">
         {small([p.rule && `Minimum: ${p.rule}.`, ...p.notes].filter(Boolean))}
-        <Link href={p.href} className="flex min-h-11 items-center px-3 text-base font-medium text-slate-300 underline-offset-4 hover:underline">Open the full Record Book</Link>
+        <HistoryLink href={p.href} label={p.title} className="flex min-h-11 items-center px-3 text-base font-medium text-slate-300 underline-offset-4 hover:underline">Open the full Record Book</HistoryLink>
       </footer>
     </article>
   )

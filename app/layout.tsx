@@ -1,3 +1,4 @@
+import { ReturnKeeper } from '@/components/records/return'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
@@ -40,6 +41,7 @@ export default function RootLayout({
         <div className="flex min-h-dvh flex-col">
           <SiteNav />
           <div id="main" className="flex-1">{children}</div>
+          <ReturnKeeper />
           <footer className="border-t border-white/10">
             <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-slate-400 md:flex-row md:justify-between md:px-8">
               <p>

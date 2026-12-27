@@ -7,7 +7,9 @@ import { nbaPersonId } from '@/lib/media'
 import { CODES, positionLabel } from '@/lib/players/search.mjs'
 import { CHAMPIONS, FINALS_TEAMS, RUNNERS_UP, clubsOf, milestone } from '@/lib/records/books'
 import { ARCHIVE, EVENTS, KNOWN, MARKS, NEAR, NOW, TEAM_KEYS, TEAM_TOTALS, and, careerList, count, eventCard, lineOf, n0, nearCard, nick, notableGames, ord, rankOf, reigns, varied, type Ev } from '@/lib/records/store'
+import { featId, listHref, type Mark } from '@/lib/records/links'
 import { CAT, RUN, longDay, type Card } from '@/lib/records/words'
+import { floors } from '@/lib/records/engine.mjs'
 import { OFFICIAL_MEMBER_SEASONS } from '@/lib/shooting/history'
 
 const franchise = (c: string) => Object.entries(CODES as Record<string, string[]>).find(([, l]) => l.includes(c))?.[0] ?? c
@@ -30,18 +32,18 @@ export type Portfolio = {
 export function portfolio(id: string): Portfolio | null {
   const reg = rowsOf(id, 0), live = liveOf(id); if (!reg.length && !live) return null
   const ranks: Portfolio['ranks'] = []
-  for (const p of [0, 1] as const) for (const c of RANKS) { const r = rankOf(id, c, p); if (r && r.rank <= (p ? 50 : 250)) ranks.push({ cat: CAT[c], phase: p ? 'Playoffs' : 'Regular season', rank: r.rank, value: r.value, href: `/record-books?board=${c}${p ? '&games=playoffs' : ''}` }) }
+  for (const p of [0, 1] as const) for (const c of RANKS) { const r = rankOf(id, c, p); if (r && r.rank <= (p ? 50 : 250)) ranks.push({ cat: CAT[c], phase: p ? 'Playoffs' : 'Regular season', rank: r.rank, value: r.value, href: listHref({ board: c, games: p || undefined, focus: id }) }) }
   const team: Portfolio['team'] = []
-  for (const [t, rows] of Object.entries(TEAM_TOTALS)) for (const c of TEAM_KEYS.slice(1)) { const r = teamRank.get(t + c)!.get(id); if (r) team.push({ team: nick(t), cat: CAT[c], rank: r, value: Number(rows.find((x) => String(x[0]) === id)![TEAM_KEYS.indexOf(c)]), href: `/record-books?board=${c}&team=${t}` }) }
+  for (const [t, rows] of Object.entries(TEAM_TOTALS)) for (const c of TEAM_KEYS.slice(1)) { const r = teamRank.get(t + c)!.get(id); if (r) team.push({ team: nick(t), cat: CAT[c], rank: r, value: Number(rows.find((x) => String(x[0]) === id)![TEAM_KEYS.indexOf(c)]), href: listHref({ board: c, team: t, focus: id }) }) }
   const held: Portfolio['held'] = [], former: Portfolio['former'] = []
-  for (const [c, v, l] of MARKS.games) for (const [who, d] of l) if (who === id) held.push({ text: `Most ${CAT[c]} in a game: ${v}, on ${longDay(d)}${l.length > 1 ? ' (shared)' : ''}`, href: `/record-books?board=${['pts', 'trb', 'ast', 'stl', 'blk', 'tp'].includes(c) ? `high-${c}` : c}` })
-  for (const [s, n, who] of MARKS.streaks) if (who === id && MARKS.streaks.find((x) => x[0] === s)![2] === id) held.push({ text: `Most straight games with ${RUN[s]}: ${n0(n)}`, href: `/record-books?board=run-${s}` })
+  for (const [c, v, l] of MARKS.games) for (const [who, d] of l) if (who === id) held.push({ text: `Most ${CAT[c]} in a game: ${v}, on ${longDay(d)}${l.length > 1 ? ' (shared)' : ''}`, href: listHref({ board: ['pts', 'trb', 'ast', 'stl', 'blk', 'tp', 'ft', 'fg'].includes(c) ? `high-${c}` : c, focus: id, on: d }) })
+  for (const [s, n, who] of MARKS.streaks) if (who === id && MARKS.streaks.find((x) => x[0] === s)![2] === id) held.push({ text: `Most straight games with ${RUN[s]}: ${n0(n)}`, href: listHref({ board: `run-${s}`, focus: id }) })
   for (const p of [0, 1] as const) for (const c of RANKS) {
     const l = careerList(c, p); const lead = l[0]?.id === id, note = c === 'stl' || c === 'blk' ? ' (kept since 1973–74)' : ''
-    if (lead) held.push({ text: `Most career ${p ? 'playoff ' : ''}${CAT[c]}: ${n0(l[0].value)}${note}`, href: `/record-books?board=${c}${p ? '&games=playoffs' : ''}` })
-    else { const all = reigns(c, p), i = all.findLastIndex((x) => x.id === id); if (i >= 0) { const next = all[i + 1]; former.push({ text: `Career ${p ? 'playoff ' : ''}${CAT[c]} leader from ${all[i].when}${next ? ` until ${nameOf(next.id)} passed him in ${next.when}` : ''}`, href: `/record-books?board=${c}${p ? '&games=playoffs' : ''}` }) } }
+    if (lead) held.push({ text: `Most career ${p ? 'playoff ' : ''}${CAT[c]}: ${n0(l[0].value)}${note}`, href: listHref({ board: c, games: p || undefined, focus: id }) })
+    else { const all = reigns(c, p), i = all.findLastIndex((x) => x.id === id); if (i >= 0) { const next = all[i + 1]; former.push({ text: `Career ${p ? 'playoff ' : ''}${CAT[c]} leader from ${all[i].when}${next ? ` until ${nameOf(next.id)} passed him in ${next.when}` : ''}`, href: listHref({ board: c, games: p || undefined, focus: id }) }) } }
   }
-  for (const c of ['pts', 'ast', 'trb', 'stl', 'blk', 'tp'] as const) { const t = seasonBest(c); if (t.id === id) held.push({ text: `Most ${CAT[c]} in a season: ${n0(t[c]!)} in ${seasonLabel(t.end)}`, href: `/record-books?board=season-${c}` }) }
+  for (const c of ['pts', 'ast', 'trb', 'stl', 'blk', 'tp'] as const) { const t = seasonBest(c); if (t.id === id) held.push({ text: `Most ${CAT[c]} in a season: ${n0(t[c]!)} in ${seasonLabel(t.end)}`, href: listHref({ board: `season-${c}`, focus: id, y: t.end }) }) }
   for (const t of team) if (t.rank === 1) held.push({ text: `${t.team} career record for ${t.cat}: ${n0(t.value)}`, href: t.href })
   const near = varied(NEAR.filter((u) => u.id === id).map((u) => ({ ...u, id: u.kind + u.c })), 8).map((u) => nearCard({ ...u, id }))
   return { bio: biography(id), ranks: ranks.sort((a, b) => a.rank - b.rank), team: team.sort((a, b) => a.rank - b.rank), held, former, clubs: clubsOf(id).slice(0, 12), near, season: varied((evBy.get(id) ?? []).filter((e) => e.y === NOW.season).sort((a, b) => b.s - a.s).map((e) => ({ ...e, id: e.k + (e.c ?? '') + e.d })), 12).map((e) => eventCard({ ...e, id })) }
@@ -49,6 +51,8 @@ export function portfolio(id: string): Portfolio | null {
 const tops = new Map<string, SeasonRow>()
 function seasonBest(c: 'pts' | 'ast' | 'trb' | 'stl' | 'blk' | 'tp') { let r = tops.get(c); if (!r) { for (const p of INDEX) for (const x of rowsOf(p.id, 0)) if (!r || (x[c] ?? 0) > (r[c] ?? 0)) r = x; tops.set(c, r!) } return r! }
 
+/** The list of games like this one, at the round numbers people would say. */
+function gameHref(x: ReturnType<typeof notableGames>[number]) { const f = floors(x); if (!Object.keys(f).length) f.stl = 5; return listHref({ board: featId(f), focus: x.id, on: x.date }) }
 /** Built only from facts on file, so it is short for players with little on file. */
 export function biography(id: string): string {
   const b = bioOf(id), p = playerOf(id), reg = rowsOf(id, 0), live = liveOf(id), all = live ? [...reg, live] : reg; if (!all.length) return ''
@@ -64,7 +68,8 @@ export function biography(id: string): string {
   return out.join(' ')
 }
 
-export type Item = { kind: 'award' | 'record' | 'milestone' | 'playoffs' | 'game' | 'career'; text: string; date?: string; big?: boolean }
+const BOOK = new Set(['mvp', 'fmvp', 'dpoy', 'all-nba', 'all-defensive'])
+export type Item = { kind: 'award' | 'record' | 'milestone' | 'playoffs' | 'game' | 'career'; text: string; date?: string; big?: boolean; href?: string }
 export type Year = { end: number; season: string; team: string; line: string; live: boolean; items: Item[] }
 const lead: Record<string, string> = { pts: 'scoring', trb: 'rebounding', ast: 'assists', stl: 'steals', blk: 'blocks' }
 const member = by(OFFICIAL_MEMBER_SEASONS.map((m) => ({ id: String(nbaPersonId(m.id) ?? ''), end: Number(m.season.slice(0, 4)) + 1 })))
@@ -72,10 +77,10 @@ const member = by(OFFICIAL_MEMBER_SEASONS.map((m) => ({ id: String(nbaPersonId(m
 export function timeline(id: string): Year[] {
   const reg = rowsOf(id, 0), live = liveOf(id), rows = live ? [...reg, live] : reg, po = rowsOf(id, 1), out: Year[] = []
   const games = notableGames(id), events = (evBy.get(id) ?? []).filter((e) => e.s >= 50 || ['first', 'high'].includes(e.k)), seen = new Set<string>()
-  const crossed = new Map<number, string[]>()
+  const crossed = new Map<number, [string, string][]>()
   // Round numbers from before the box scores, placed in their season.
   for (const [k, l] of [['pts', [5000, 10000, 15000, 20000, 25000, 30000, 35000]], ['trb', [5000, 10000, 15000, 20000]], ['ast', [5000, 7500, 10000, 15000]], ['stl', [1000, 1500, 2000, 2500, 3000]], ['blk', [1000, 2000, 3000]], ['tp', [1000, 2000, 3000, 4000]]] as const) for (const m of l) {
-    let t = 0; for (const r of rows) { const v = r[k] ?? 0; if (t < m && t + v >= m && r.end < 2002) crossed.set(r.end, [...(crossed.get(r.end) ?? []), `Passes ${n0(m)} career ${CAT[k]}`]); t += v }
+    let t = 0; for (const r of rows) { const v = r[k] ?? 0; if (t < m && t + v >= m && r.end < 2002) crossed.set(r.end, [...(crossed.get(r.end) ?? []), [`Passes ${n0(m)} career ${CAT[k]}`, listHref({ board: `over-${k}-${m}`, focus: id })]]); t += v }
   }
   rows.forEach((r, i) => {
     const items: Item[] = [], y = r.end, now = r === live
@@ -83,26 +88,26 @@ export function timeline(id: string): Year[] {
     if (i === 0) items.push({ kind: 'career', text: `NBA debut season${bioOf(id)?.draft ? `, after being picked by the ${teamName(bioOf(id)!.draft![3])}` : ''}`, big: true })
     else if (r.team !== rows[i - 1].team && r.team !== 'TOT' && rows[i - 1].team !== 'TOT' && franchise(r.team) !== franchise(rows[i - 1].team)) items.push({ kind: 'career', text: `First season with the ${teamName(r.team)}` })
     else if (r.team === 'TOT' || (now && r.team === 'TOT')) items.push({ kind: 'career', text: 'Plays for more than one team' })
-    for (const a of AWARDS) for (const w of (awards.get(a.id)?.get(id) ?? []).filter((x) => x.end === y)) items.push({ kind: 'award', text: w.tier ? `${a.name.replace(/ Teams$/, '')} ${TIER[w.tier]}` : a.name, big: !w.tier || w.tier === 1 })
-    if (MARKS.allStarMvp.rows.some(([e, w]) => e === y && w === id)) items.push({ kind: 'award', text: 'All-Star Game MVP', big: true })
-    if (bioOf(id)?.stars.includes(y)) items.push({ kind: 'award', text: 'All-Star' })
-    for (const [k, m] of seasonTops) if (m.get(id)?.includes(y)) items.push({ kind: 'award', text: `Leads the league in ${lead[k] ?? k}, ${per(r[k as 'pts'])} a game`, big: true })
-    if (member.get(id)?.some((x) => x.end === y)) items.push({ kind: 'record', text: '50–40–90 shooting season', big: true })
+    for (const a of AWARDS) for (const w of (awards.get(a.id)?.get(id) ?? []).filter((x) => x.end === y)) items.push({ kind: 'award', text: w.tier ? `${a.name.replace(/ Teams$/, '')} ${TIER[w.tier]}` : a.name, big: !w.tier || w.tier === 1, ...(BOOK.has(a.id) ? { href: listHref({ board: a.id, focus: id }) } : {}) })
+    if (MARKS.allStarMvp.rows.some(([e, w]) => e === y && w === id)) items.push({ kind: 'award', text: 'All-Star Game MVP', big: true, href: listHref({ board: 'asmvp', focus: id }) })
+    if (bioOf(id)?.stars.includes(y)) items.push({ kind: 'award', text: 'All-Star', href: listHref({ board: 'stars', focus: id }) })
+    for (const [k, m] of seasonTops) if (m.get(id)?.includes(y)) items.push({ kind: 'award', text: `Leads the league in ${lead[k] ?? k}, ${per(r[k as 'pts'])} a game`, big: true, href: listHref({ board: `titles-${k}`, focus: id }) })
+    if (member.get(id)?.some((x) => x.end === y)) items.push({ kind: 'record', text: '50–40–90 shooting season', big: true, href: listHref({ board: 'club-504090', focus: id }) })
     const p = po.find((x) => x.end === y)
-    if (champs.get(id)?.some((x) => x.end === y)) items.push({ kind: 'playoffs', text: `Wins the NBA championship with the ${teamName(FINALS_TEAMS.find((f) => f[0] === y)![1])}`, big: true })
+    if (champs.get(id)?.some((x) => x.end === y)) items.push({ kind: 'playoffs', text: `Wins the NBA championship with the ${teamName(FINALS_TEAMS.find((f) => f[0] === y)![1])}`, big: true, href: listHref({ board: 'rings', focus: id }) })
     else if (losers.get(id)?.some((x) => x.end === y)) items.push({ kind: 'playoffs', text: `Reaches the NBA Finals with the ${teamName(FINALS_TEAMS.find((f) => f[0] === y)![2])}`, big: true })
     if (p) items.push({ kind: 'playoffs', text: `Playoffs: ${(p.pts / p.g).toFixed(1)} points${p.trb !== null ? `, ${(p.trb / p.g).toFixed(1)} rebounds` : ''} and ${((p.ast ?? 0) / p.g).toFixed(1)} assists in ${p.g} ${p.g === 1 ? 'game' : 'games'}` })
-    for (const t of crossed.get(y) ?? []) items.push({ kind: 'milestone', text: t })
+    for (const t of crossed.get(y) ?? []) items.push({ kind: 'milestone', text: t[0], href: t[1] })
     // Before the box scores there is no day, only the season in which he climbed.
-    if (y < 2002) for (const [, , c, rank, v] of (climbs.get(id) ?? []).filter((c) => c[1] === y)) items.push({ kind: 'record', text: rank === 1 ? `Becomes the all-time leader in ${CAT[c]}, with ${n0(v)}` : `Ends the season ${place(rank)} all-time in ${CAT[c]}`, big: rank <= 3 })
+    if (y < 2002) for (const [, , c, rank, v] of (climbs.get(id) ?? []).filter((c) => c[1] === y)) items.push({ kind: 'record', text: rank === 1 ? `Becomes the all-time leader in ${CAT[c]}, with ${n0(v)}` : `Ends the season ${place(rank)} all-time in ${CAT[c]}`, big: rank <= 3, href: listHref({ board: c, focus: id }) })
     // One line for each kind of climb a season: the highest place he reached.
     const mine = events.filter((e) => e.y === y), best = new Map<string, Ev>()
     for (const e of mine) {
       if (e.k === 'game' || e.k === 'tie' || e.k === 'pos' || e.k === 'lead') continue
       const k = ['rank', 'fran', 'streak', 'season'].includes(e.k) ? e.k + e.c + e.p + (e.k === 'fran' ? e.t : '') : e.k + e.c + (e.m ?? e.d); const b = best.get(k); if (!b || (e.r ?? 0) < (b.r ?? 0) || (e.r === b.r && e.d > b.d)) best.set(k, e)
     }
-    for (const e of [...best.values()].sort((a, b) => b.s - a.s).slice(0, 9)) { const c = eventCard(e); items.push({ kind: ['mile', 'club', 'count', 'first', 'high'].includes(e.k) ? 'milestone' : 'record', text: c.title.replace(`${nameOf(id)}’s `, '').replace(`${nameOf(id)}: `, '').replace(`${nameOf(id)} `, '').replace(/^./, (x) => x.toUpperCase()), date: longDay(e.d, { month: 'short', day: 'numeric' }), big: e.s >= 80 }); seen.add(e.d + e.k) }
-    for (const x of games.filter((q) => q.end === y).slice(0, 4)) items.push({ kind: 'game', text: `${and(lineOf([x.pts, x.trb, x.ast, x.stl, x.blk, x.tp]))} against ${x.opp}${x.phase === 2 ? ' in the NBA Finals' : x.phase ? ' in the playoffs' : ''}`, date: longDay(x.date, { month: 'short', day: 'numeric' }), big: x.score >= 74 })
+    for (const e of [...best.values()].sort((a, b) => b.s - a.s).slice(0, 9)) { const c = eventCard(e); items.push({ kind: ['mile', 'club', 'count', 'first', 'high'].includes(e.k) ? 'milestone' : 'record', text: c.title.replace(`${nameOf(id)}’s `, '').replace(`${nameOf(id)}: `, '').replace(`${nameOf(id)} `, '').replace(/^./, (x) => x.toUpperCase()), date: longDay(e.d, { month: 'short', day: 'numeric' }), big: e.s >= 80, href: c.href }); seen.add(e.d + e.k) }
+    for (const x of games.filter((q) => q.end === y).slice(0, 4)) items.push({ kind: 'game', text: `${and(lineOf([x.pts, x.trb, x.ast, x.stl, x.blk, x.tp]))} against ${x.opp}${x.phase === 2 ? ' in the NBA Finals' : x.phase ? ' in the playoffs' : ''}`, date: longDay(x.date, { month: 'short', day: 'numeric' }), big: x.score >= 74, href: gameHref(x) })
     if (i === rows.length - 1 && !playerOf(id)?.active) items.push({ kind: 'career', text: 'Last NBA season on file' })
     const ts = tsPct(r)
     out.push({ end: y, season: seasonLabel(y), live: now, team: r.team === 'TOT' ? 'More than one team' : teamName(r.team), line: `${n0(g)} games: ${per(r.pts)} points${r.trb !== null ? `, ${per(r.trb)} rebounds` : ''}, ${per(r.ast) ?? '0.0'} assists${ts ? `, ${(ts * 100).toFixed(1)}% true shooting` : ''}`, items })
@@ -112,7 +117,7 @@ export function timeline(id: string): Year[] {
 void KNOWN; void count; void straight; void milestone
 
 // ——— Witnessing Greatness ———
-export type Great = { id: string; name: string; team: string; headline: string; points: string[]; next: string | null; nextHref: string; score: number }
+export type Great = { id: string; name: string; team: string; headline: string; points: string[]; marks: Mark[]; /** For the line about the playoffs. */ pmarks: Mark[]; href: string; next: string | null; nextHref: string; score: number }
 const RATE: Record<string, number> = { pts: 1, ast: 1, trb: 1, stl: 0.8, blk: 0.8, tp: 1, fg: 0.4, ft: 0.4, g: 0.5, min: 0.3 }
 /** Current players ordered by how high they stand in history, by one rule for everybody. */
 export function greatness(n = 12): Great[] {
@@ -137,8 +142,9 @@ export function greatness(n = 12): Great[] {
     const near = NEAR.filter((u) => u.id === id && u.s >= 50 && u.kind !== 'pos').sort((x, y) => y.s - x.s || x.games - y.games)[0], card = near ? nearCard(near) : null
     const latest = (evBy.get(id) ?? []).find((e) => e.y === NOW.season && e.s >= 66 && ['rank', 'mile', 'club', 'record', 'lead', 'season'].includes(e.k)), name = nameOf(id), one = top[0]
     const headline = near && near.games <= 10 ? `${name} Is Closing In on Another Piece of History` : one?.r === 1 ? `${name} Keeps Extending the All-Time Record for ${title(CAT[one.c])}` : latest && latest.k === 'rank' ? `${name} Climbs to ${place(latest.r!)} in All-Time ${title(CAT[latest.c!])}` : one ? `${name}: ${place(one.r)} in NBA History in ${title(CAT[one.c])}` : `${name} Is Building a Historic Career`
-    out.push({ id, name, team: r.team === 'TOT' ? playerOf(id)?.team ?? '' : franchise(r.team), headline, points: points.slice(0, 4), next: card ? `${card.title.replace(`${name} is `, 'Next: ')}.` : null, nextHref: card ? card.board : one ? `/record-books?board=${one.c}` : '/record-books', score })
+    out.push({ id, name, team: r.team === 'TOT' ? playerOf(id)?.team ?? '' : franchise(r.team), headline, points: points.slice(0, 4), next: card ? `${card.title.replace(`${name} is `, 'Next: ')}.` : null, nextHref: card ? card.board : one ? listHref({ board: one.c, focus: id }) : `/player/${id}#history`, href: near && near.games <= 10 ? card!.href : latest && one?.r !== 1 && latest.k === 'rank' ? listHref({ board: latest.c!, focus: id }) : one ? listHref({ board: one.c, focus: id }) : `/player/${id}#history`, pmarks: ptop.slice(0, 3).map((x): Mark => [`${place(x.r)} in ${CAT[x.c]}`, listHref({ board: x.c, games: 1, focus: id })]), marks: [...ranks.filter((x) => x.r <= 25).map((x): Mark => [`${place(x.r)} in ${CAT[x.c]}`, listHref({ board: x.c, focus: id })]), ...(td >= 32 ? [[`${n0(td)} triple-doubles`, listHref({ board: 'td', focus: id })] as Mark] : []), ...HONOR.filter(([k]) => (k === 'rings' ? won : a(k))).map(([k, w]): Mark => [`${k === 'rings' ? won : a(k)} ${w}${(k === 'rings' ? won : a(k)) > 1 ? 's' : ''}`, listHref({ board: k, focus: id })]), ...(club && club.size <= 5 ? [[club.size === 1 ? 'The only player ever' : `One of ${club.size} players ever`, listHref({ board: club.id, focus: id })] as Mark] : []), ...single.map((m): Mark => [`the NBA record of ${m[1]} ${CAT[m[0]]} in a game`, listHref({ board: `high-${m[0]}`, focus: id })])], score })
   }
   return out.sort((x, y) => y.score - x.score).slice(0, n)
 }
+const HONOR = [['mvp', 'MVP'], ['rings', 'title'], ['fmvp', 'Finals MVP'], ['all-nba', 'All-NBA team'], ['dpoy', 'Defensive Player of the Year award']] as const
 const title = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase())

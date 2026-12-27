@@ -3,6 +3,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PlayerHeadshot, TeamLogo } from '@/components/media'
+import { HistoryLink } from '@/components/records/say'
 import { PANEL } from '@/components/records/panel'
 import { nick, recap, tip } from '@/lib/holiday/games'
 import { firstSlide, nextReel, standouts, toLine, words, type BoxLine, type Line, type Reel, type ShowDay, type ShowGame } from '@/lib/highlights/types'
@@ -63,7 +64,7 @@ function Info({ g, rows, late, open, onBox, onPlay }: { g: ShowGame; rows: Line[
       {g.note && <p className="text-xl font-semibold leading-snug">{g.note.title}. <a href={g.note.source.url} target="_blank" rel="noreferrer" className="text-base font-normal text-slate-400 underline underline-offset-2">{g.note.source.label}</a></p>}
       {best.length > 0 ? <ul aria-label="Standout performances" className="space-y-2.5">{best.map((l) => <li key={l.name + l.team} className="flex items-center gap-3"><PlayerHeadshot id={l.id ? `nba-${l.id}` : l.name} nbaId={l.id || null} name={l.name} team={l.team} size={46} /><span className="min-w-0"><span className="block truncate text-xl font-semibold leading-tight">{l.id ? <a href={`/player/${l.id}`} className="hover:underline">{l.name}</a> : l.name}</span><span className="block text-lg leading-tight text-slate-300">{words(l)}</span></span></li>)}</ul>
         : !g.note && line && <p className="text-lg leading-snug text-slate-200">{line}</p>}
-      {g.records.length > 0 && <ul aria-label="Records and milestones" className="space-y-1.5 border-t border-white/10 pt-3">{g.records.map((r) => <li key={r.id + r.title} className="text-lg leading-snug"><a href={`/player/${r.id}#history`} className="text-[var(--team-accent)] underline decoration-white/30 underline-offset-4 hover:decoration-white">{r.title}</a></li>)}</ul>}
+      {g.records.length > 0 && <ul aria-label="Records and milestones" className="space-y-1.5 border-t border-white/10 pt-3">{g.records.map((r) => <li key={r.id + r.title} className="text-lg leading-snug"><HistoryLink href={r.href} label={r.title} className="text-[var(--team-accent)] underline decoration-white/30 underline-offset-4 hover:decoration-white">{r.title}</HistoryLink></li>)}</ul>}
       <p className="mt-auto flex flex-wrap gap-2.5 pt-1">
         {rows && <button type="button" onClick={onBox} aria-expanded={open} className="min-h-11 rounded-md border border-white/40 px-4 text-lg font-semibold hover:border-white">{open ? 'Hide box score' : 'Box score'}</button>}
         {g.extended && <button type="button" onClick={() => onPlay(g.extended!)} className="min-h-11 rounded-md border border-white/40 px-4 text-lg font-semibold hover:border-white">Extended highlights</button>}
@@ -139,7 +140,7 @@ export function Highlights({ today, days, first, stats }: { today: string; days:
   const tab = (d: string, label: string) => <button type="button" onClick={() => pick(d)} aria-pressed={date === d} className={`min-h-11 rounded-full px-4 text-base font-semibold ${date === d ? 'bg-[var(--team-accent)] text-slate-950' : 'border border-white/30 hover:border-white'}`}>{label}</button>
   const rows = g ? rowsFor(g.gameId) : null
   return (
-    <section aria-labelledby="hl-h" className="mb-14">
+    <section data-h="highlights" aria-labelledby="hl-h" className="mb-14">
       <h2 id="hl-h" className="text-3xl font-black tracking-tight md:text-5xl">Game Highlights</h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {tab(today, 'Today')}{tab(yesterday, 'Yesterday')}

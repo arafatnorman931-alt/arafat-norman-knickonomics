@@ -8,6 +8,7 @@
 | `archive.json` | Events since 2001–02 (score 50 and up) | Yearly |
 | `memory.json`, `counts.json`, `teams.json`, `games.json` | Where the replay starts: runs, game counts, franchise totals, big games | Yearly |
 | `marks.json` | Published all-time marks from before 2001–02 | By hand, with a source |
+| `performances.json`, `team-games.json` | Every listed game and team mark since 2001–02 | Yearly |
 | `boards.json` | Names of the Record Books, for site search | Daily |
 
 | `rare.json` | Rookie, age, perfect-shooting and team records since 2001–02 | Yearly |
@@ -23,6 +24,10 @@ Instagram has no free, permitted way to search other accounts' posts, so those a
 
 **Races.** `lib/records/races.ts` asks the questions and works out the chances from `data/records/race-odds.json`. Once a year, after a season ends: `python3 scripts/build-race-odds.py /tmp/log.csv`, and add `--test --saved` to check it on seasons it has not seen. `data/awards/mvp-ladder.json` is typed in by hand and hides itself after 21 days.
 
+**Every statement opens its list.** `eventLinks` in `lib/records/store.ts` gives each kind of event its list, once, for all players. A new kind of event needs one line there. `lib/records/links.ts` builds the address and cuts a sentence into linked phrases (`marks`), `components/records/say.tsx` draws them, and `lib/records/focus.ts` finds the player and works out who is around him. `scripts/test.mjs` follows the links, and fails if a list is missing, a player is not on it, or “n games by u players” differs from what opens.
+Lists can also be built from the address: `feat-pts40-trb10` (games), `who-pts40-trb10` (players), `over-pts-30000`, `with-pts30000-ast5000`, `both-10-pts-ast`, `combo-pts25-trb10-ast5` (seasons), `one-p40`. A list of games is offered only when `isListed` in `engine.mjs` guarantees that every such game is on file.
+`performances.json` and `team-games.json` hold those games. The daily job adds this season's to `now.json`.
+
 **One of a kind.** `lib/records/unique.ts` holds the rules. An entry shows only while exactly one player meets it.
 
 **Pages.** Home (History in the Making, Witnessing Greatness), `/records`, `/record-books`, and two sections on every player page.
@@ -34,6 +39,7 @@ Instagram has no free, permitted way to search other accounts' posts, so those a
     python3 scripts/build-game-log.py        # needs the SportsDataverse player box files
     node --max-old-space-size=6000 --import ./scripts/lib/register.mjs scripts/build-records.mjs --past /tmp/log.csv --archive <DatabaseBasketball data folder>
     node --import ./scripts/lib/register.mjs scripts/build-records.mjs --rare /tmp/log.csv
+    node --import ./scripts/lib/register.mjs scripts/build-records.mjs --lists /tmp/log.csv
     pnpm test
 
 **Sources.** SportsDataverse box scores (CC BY 4.0), the DatabaseBasketball archive, Wikipedia record lists, champions and All-Stars (CC BY-SA), ESPN's list of scoring streaks (facts only), NBA.com's list of All-Star MVPs. Cost: $0.

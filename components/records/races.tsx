@@ -1,3 +1,4 @@
+import { HistoryLink } from '@/components/records/say'
 import Link from 'next/link'
 import { FADE, PANEL, glow } from '@/components/records/panel'
 import { Portrait } from '@/components/records/portrait'
@@ -43,11 +44,11 @@ function Ladder({ r }: { r: RecordRace }) {
 
 function Lead({ r }: { r: RecordRace }) {
   return (
-    <article data-race={r.key} className={`${PANEL} mt-4 md:grid md:grid-cols-[19rem_1fr]`}>
+    <article data-h={`race_${r.key}`} data-race={r.key} className={`${PANEL} mt-4 md:grid md:grid-cols-[19rem_1fr]`}>
       <div className="relative" style={glow(r.team)}><Portrait id={r.id} name={r.name} fit="object-contain object-bottom md:object-cover" className={`h-52 md:h-[30rem] ${FADE}`} /></div>
       <div className={`md:border-l ${RULE}`}>
         <div className="px-3 pt-3 sm:px-4 sm:pt-4"><p className={`text-base font-semibold ${ACCENT}`}>{TEAM_NOW[r.team]}{r.status && `. ${r.status}`}</p>
-          <h3 className="mt-1 text-balance text-[2rem] font-bold uppercase leading-[0.98] tracking-tight sm:text-4xl">{r.question}</h3>
+          <h3 className="mt-1 text-balance text-[2rem] font-bold uppercase leading-[0.98] tracking-tight sm:text-4xl"><HistoryLink href={r.href} label={r.question}>{r.question}</HistoryLink></h3>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-3"><span className={`text-4xl font-bold tabular-nums ${ACCENT}`}>{sayChance(r.chance)}</span><span className="text-xl font-semibold">{verdict(r.chance)}</span></p>
           <p className="mt-2 text-lg leading-snug text-slate-200">{r.everyText}</p></div>
         <Track r={r} />
@@ -59,10 +60,10 @@ function Lead({ r }: { r: RecordRace }) {
 
 function Card({ r }: { r: RecordRace }) {
   return (
-    <article data-race={r.key} className={`${PANEL} w-full`}>
+    <article data-h={`race_${r.key}`} data-race={r.key} className={`${PANEL} w-full`}>
       <div className="grid grid-cols-[6.5rem_1fr]">
         <div style={glow(r.team)}><Portrait id={r.id} name={r.name} lazy fit="object-cover object-bottom" className={`h-full min-h-36 ${FADE}`} /></div>
-        <div className="min-w-0 px-3 pb-2 pt-3"><h3 className="text-balance text-[1.45rem] font-bold leading-[1.02]">{r.question}</h3>
+        <div className="min-w-0 px-3 pb-2 pt-3"><h3 className="text-balance text-[1.45rem] font-bold leading-[1.02]"><HistoryLink href={r.href} label={r.question}>{r.question}</HistoryLink></h3>
           <p className="mt-2 leading-tight"><span className={`text-2xl font-bold tabular-nums ${ACCENT}`}>{sayChance(r.chance)}</span><span className="block text-base font-medium text-slate-200">{verdict(r.chance)}{r.status && `. ${r.status}`}</span></p></div>
       </div>
       <Track r={r} />

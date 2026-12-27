@@ -1,7 +1,7 @@
 import type { LiveGame } from '@/lib/live/nba'
 
 export type Reel = { id: string; title: string }
-export type ShowGame = LiveGame & { video: Reel | null; extended: Reel | null; note: { title: string; source: { label: string; url: string } } | null; records: { id: string; title: string }[] }
+export type ShowGame = LiveGame & { video: Reel | null; extended: Reel | null; note: { title: string; source: { label: string; url: string } } | null; records: { id: string; title: string; href: string }[] }
 export type ShowDay = { date: string; games: ShowGame[] }
 /** NBA id, name, team, starter, minutes, then the counts, in the order scripts/update-season.mjs writes them. */
 export type BoxLine = [number, string, string, 0 | 1, ...number[]]

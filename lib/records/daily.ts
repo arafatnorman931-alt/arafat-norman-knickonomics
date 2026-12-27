@@ -7,7 +7,8 @@ import type { LiveGame } from '@/lib/live/nba'
 import { franchiseAbbr } from '@/lib/media'
 import { reelFor, reels, type MediaItem } from '@/lib/media-feeds.mjs'
 import { careerStats, featured, playerStory, score, stands, comboOf, teamOf, teamStory, type Story } from '@/lib/records/stories'
-import { NOW, TEAM_EVENTS, varied } from '@/lib/records/store'
+import { EVENTS, eventCard, NOW, TEAM_EVENTS, varied } from '@/lib/records/store'
+import { listHref } from '@/lib/records/links'
 import { longDay } from '@/lib/records/words'
 
 const FEAT = /\b(history|historic|all[- ]time|records?|passes|milestone|career[- ]high|youngest|oldest|first (?:player|father|time|ever)|triple[- ]double)\b/i
@@ -33,6 +34,8 @@ export const isFeat = (i: MediaItem) => i.source === 'NBA' && FEAT.test(i.title)
 const clip = (i: MediaItem) => ({ id: i.v, title: i.title, source: i.source })
 const code = (t: string) => franchiseAbbr(t) ?? t
 
+/** What ABO itself found for him that night, once the box score is in. Until then the league's headline opens his place in history. */
+const own = (id: string, date: string) => { const e = EVENTS.find((x) => x.id === id && x.d === date); return e ? eventCard(e) : null }
 function official(id: string, name: string, list: MediaItem[], date: string, games: LiveGame[]): Story {
   // The title that says it most plainly leads; the rest are listed.
   const l = [...list].sort((a, b) => Number(/makes? .*history/i.test(b.title)) - Number(/makes? .*history/i.test(a.title)) || (a.at < b.at ? 1 : -1)), top = l[0]
@@ -44,7 +47,7 @@ function official(id: string, name: string, list: MediaItem[], date: string, gam
   return {
     key: `nba_${date}_${id}`, id, name, team, date, kicker: 'History Made', headline: calm(top.title), text: lines[0] ?? `Announced by the NBA on ${longDay(date)}.`, why: lines.slice(1), stats: careerStats(id), table: null, before: null, with: null,
     sources: [...(said.length && note ? [note.source] : []), ...l.map((x) => ({ label: `NBA on YouTube: ${x.title}`, url: `https://www.youtube.com/watch?v=${x.v}` }))].filter((x, i, a) => a.findIndex((y) => y.url === x.url) === i),
-    video: clip(top), clips: l.slice(1, 5).map(clip), posts: [], href: `/player/${id}#history`, board: '/record-books', provisional: date > NOW.through, score: 60 + l.length * 5,
+    video: clip(top), clips: l.slice(1, 5).map(clip), posts: [], href: `/player/${id}#history`, board: own(id, date)?.href ?? careerStats(id)[0]?.href ?? '/record-books', list: own(id, date)?.href ?? `/player/${id}#history`, marks: [], provisional: date > NOW.through, score: 60 + l.length * 5,
   }
 }
 function gameStory(g: LiveGame, date: string, items: MediaItem[]): Story {
@@ -53,7 +56,7 @@ function gameStory(g: LiveGame, date: string, items: MediaItem[]): Story {
     key: `game_${g.gameId}`, id: '', name: w.name, team: w.tricode, date, kicker: 'Final', headline: note?.title ?? `${nick(w)} beat the ${nick(l)}, ${w.score}–${l.score}`, text: note?.lines[0] ?? recap(g)!, why: note?.lines.slice(1) ?? [],
     stats: [{ label: 'Final score', value: `${w.score}–${l.score}`, note: `${nick(w)} over ${nick(l)}` }, { label: 'Winning margin', value: String(w.score! - l.score!), note: '' }], table: null, before: null, with: null,
     sources: [...(note ? [note.source] : []), ...(r ? [{ label: `NBA on YouTube: ${r.title}`, url: `https://www.youtube.com/watch?v=${r.v}` }] : []), { label: 'Score: BALLDONTLIE', url: 'https://nba.balldontlie.io/' }],
-    video: r ? { id: r.v, title: r.title, source: 'NBA' } : null, clips: x ? [{ id: x.v, title: x.title, source: 'NBA' }] : [], posts: [], href: `/records?view=teams&team=${w.tricode}`, board: '/records?view=teams', provisional: false, score: 0,
+    video: r ? { id: r.v, title: r.title, source: 'NBA' } : null, clips: x ? [{ id: x.v, title: x.title, source: 'NBA' }] : [], posts: [], href: `/records?view=teams&team=${w.tricode}`, board: listHref({ board: 'team-margin', team: w.tricode }), list: `/records?view=teams&team=${w.tricode}`, marks: [], provisional: false, score: 0,
   }
 }
 

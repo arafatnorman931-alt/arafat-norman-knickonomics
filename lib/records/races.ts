@@ -11,6 +11,7 @@ import { finishedGames, STORED } from '@/lib/live/feed'
 import { countsForSeason } from '@/lib/feeds/balldontlie.mjs'
 import { franchiseAbbr } from '@/lib/media'
 import { NOW, and, careerList, n0, ord } from '@/lib/records/store'
+import { listHref } from '@/lib/records/links'
 import { CAT, longDay } from '@/lib/records/words'
 import { TEAM_NOW } from '@/lib/salary/team-names'
 
@@ -67,7 +68,7 @@ export const verdict = (p: number) => (p >= 0.8 ? 'Very likely' : p >= 0.6 ? 'Mo
 
 // ——— Career list races ———
 export type Rung = { id: string; name: string; rank: number; value: string; need: string; games: number | null; chance: number; active: boolean }
-export type RecordRace = { key: string; id: string; name: string; team: string; stat: string; question: string; answer: string; chance: number; have: number; mark: number; need: number; rank: number; rate: string; left: number; low: number; likely: number; high: number; every: number; needRate: string; everyText: string; ladder: Rung[]; status: string; score: number }
+export type RecordRace = { key: string; id: string; name: string; team: string; stat: string; question: string; answer: string; chance: number; have: number; mark: number; need: number; rank: number; rate: string; left: number; low: number; likely: number; high: number; every: number; needRate: string; everyText: string; ladder: Rung[]; status: string; score: number; /** The list he is climbing, opened at him. */ href: string }
 
 const HYPE: Record<StatKey, number> = { pts: 1, ast: 0.9, trb: 0.85, tp: 0.95, stl: 0.75, blk: 0.75 }
 const rankHype = (k: number) => ({ 1: 110, 2: 88, 3: 86, 5: 84, 10: 145, 15: 52, 20: 56, 25: 44, 30: 26, 40: 18, 50: 24 })[k] ?? 10
@@ -89,7 +90,7 @@ function build(id: string, c: StatKey): RecordRace[] {
     const rival = g.rival ? paceOf(g.rival, c) : null
     const everyText = rival ? `${nameOf(g.rival!)} is still playing and adds ${d(rival.rate)} a game himself. ${last} is at ${d(me.rate)}.` : every >= g.mark ? `At his average he gets there in ${n0(Math.ceil(need / me.rate))} games. The ${franchise(team)} have ${me.left} left.` : `Even with no missed games, his average leaves him ${n0(g.mark - every)} short. He would need ${d(per)} a game in all ${me.left} games left; he is at ${d(me.rate)}.`
     const by = ladder.length > 1 && g.kind === 'rank' ? ` ${ladder.length} players are in the way.` : ''
-    return { key: `${id}-${c}-${g.kind}${g.k}`, id, name, team, stat: CAT[c], question: g.kind === 'rank' ? `Will ${name} finish the season ${g.k === 1 ? '' : 'in '}${goal}?` : `Will ${name} reach ${goal} this season?`, answer: `${verdict(p)}. ${last} is ${ord(rank)} with ${n0(have)} and needs ${n0(need)} more.${by}`, chance: p, have, mark: g.mark, need, rank, rate: d(me.rate), left: me.left, low: Math.round(have + full * me.s[5]), likely: Math.round(have + full * me.s[25]), high: Math.round(have + full * me.s[45]), every, needRate: d(per), everyText, ladder, status: hurt(out.get(id) ?? null), score: g.hype * HYPE[c] * (p > 0.97 ? 0.25 : p < 0.01 ? 0.3 : 0.55 + 0.45 * (1 - Math.abs(p - 0.5) * 2)) * (r.g < 10 ? 0.6 : 1) }
+    return { key: `${id}-${c}-${g.kind}${g.k}`, id, name, team, stat: CAT[c], question: g.kind === 'rank' ? `Will ${name} finish the season ${g.k === 1 ? '' : 'in '}${goal}?` : `Will ${name} reach ${goal} this season?`, answer: `${verdict(p)}. ${last} is ${ord(rank)} with ${n0(have)} and needs ${n0(need)} more.${by}`, chance: p, have, mark: g.mark, need, rank, rate: d(me.rate), left: me.left, low: Math.round(have + full * me.s[5]), likely: Math.round(have + full * me.s[25]), high: Math.round(have + full * me.s[45]), every, needRate: d(per), everyText, ladder, status: hurt(out.get(id) ?? null), href: listHref({ board: c, focus: id }), score: g.hype * HYPE[c] * (p > 0.97 ? 0.25 : p < 0.01 ? 0.3 : 0.55 + 0.45 * (1 - Math.abs(p - 0.5) * 2)) * (r.g < 10 ? 0.6 : 1) }
   })
 }
 const franchise = (t: string) => TEAM_NOW[t] ?? t

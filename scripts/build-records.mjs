@@ -6,8 +6,9 @@
 // box score corrects the announcement. If a check fails nothing is written and yesterday's file stays.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { COUNT_KEYS, FRANCHISE_KEYS, KEYS, PLAYOFF_KEYS, STREAKS, newMemory, replay, upcoming } from '../lib/records/engine.mjs'
+import { COUNT_KEYS, FRANCHISE_KEYS, KEYS, PLAYOFF_KEYS, STREAKS, isListed, isNotable, newMemory, replay, upcoming } from '../lib/records/engine.mjs'
 import { newRare, rare, rookieTops } from '../lib/records/rare.mjs'
+import { cutsOf, keepGames, keepRuns, teamGames, winRuns } from '../lib/records/team-games.mjs'
 import { CODES } from '../lib/players/search.mjs'
 
 const path = (p) => fileURLToPath(new URL('../' + p, import.meta.url)), read = (p) => JSON.parse(readFileSync(path(p), 'utf8'))
@@ -127,8 +128,12 @@ export function buildNow(C, lines, now) {
   const teams = Object.fromEntries([...mem.teams].filter(([t]) => t.length === 3).map(([t, m]) => [t, [...m].filter(([id]) => mine.has(id) && mine.get(id).some((l) => l.team === t)).map(([id, x]) => [id, ...FRANCHISE_KEYS.map((k) => x[k] ?? 0)])]).filter((x) => x[1].length))
   const best = Object.fromEntries(Object.entries(mem.bestRuns).map(([k, m]) => [k, [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, 100)]))
   const games = mem.notable.filter((l) => l.end === end).map((l) => [l.id, l.end, l.final ? 2 : l.phase, l.date, l.team, l.opp, l.min, l.pts, l.trb, l.ast, l.stl, l.blk, l.tp, l.fg, l.fga, l.ft, l.fta])
-  return { season: end, through, updatedAt: now, lines: season.length, events: events.sort((a, b) => (a.d === b.d ? b.s - a.s : a.d < b.d ? 1 : -1)), upcoming: close, streaks: runs.sort((a, b) => a.r - b.r), counts, teams, best, games, teamEvents: extra.teamEvents.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.s - a.s)) }
+  // Games the lists show one by one. The biggest are in `games` already, so only the rest are kept here.
+  const more = season.filter((l) => isListed(l) && !isNotable(l)).sort((a, b) => (a.date === b.date ? Number(a.id) - Number(b.id) : a.date < b.date ? -1 : 1)).map(lineRow)
+  const cuts = read('data/records/team-games.json').cuts, byTeam = teamGames(season.map((l) => ({ ...l, team: franchiseOf(l.team), opp: franchiseOf(l.opp) })))
+  return { more, teamGames: keepGames(byTeam, cuts), teamRuns: keepRuns(winRuns(byTeam), cuts), season: end, through, updatedAt: now, lines: season.length, events: events.sort((a, b) => (a.d === b.d ? b.s - a.s : a.d < b.d ? 1 : -1)), upcoming: close, streaks: runs.sort((a, b) => a.r - b.r), counts, teams, best, games, teamEvents: extra.teamEvents.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.s - a.s)) }
 }
+const lineRow = (l) => [l.id, l.end, l.final ? 2 : l.phase, l.date, l.team, l.opp, l.min, l.pts, l.trb, l.ast, l.stl, l.blk, l.tp, l.fg, l.fga, l.ft, l.fta]
 const tensOf = (l) => ['pts', 'trb', 'ast', 'stl', 'blk'].filter((k) => l[k] >= 10).length
 
 /** This season's box scores, read, checked and matched to players exactly as the daily statistics are. */
@@ -153,6 +158,18 @@ async function pastRare(log) {
   write('data/records/rare.json', `{"through":${H.LAST},"since":2002,"mem":${JSON.stringify(mem)},"events":${lines(all)},"teams":${lines(teams)}}\n`)
   const n = {}; for (const e of [...all, ...teams]) n[e.k + (e.c ?? e.g ?? '')] = (n[e.k + (e.c ?? e.g ?? '')] ?? 0) + 1; console.log(n)
 }
+/** Every listed game and team record since 2001–02, through the last finished season: --lists /tmp/log.csv (seconds). Refuses to write if a count differs from counts.json. */
+async function pastLists(log) {
+  const C = await context(), text = new Set(['id', 'date', 'game_id', 'team', 'opp']), by = new Map(), [head, ...body] = readFileSync(log, 'utf8').trim().split('\n'), keys = head.split(',')
+  for (const row of body) { const c = row.split(','), l = {}; keys.forEach((k, i) => { l[k] = text.has(k) ? c[i] : Number(c[i]) }); l.team = franchiseOf(l.team); l.opp = franchiseOf(l.opp); const y = by.get(l.end); if (y) y.push(l); else by.set(l.end, [l]) }
+  const all = [...by.keys()].sort((a, b) => a - b).flatMap((end) => flagFinals(C, end, by.get(end))), listed = all.filter(isListed)
+  const saved = read('data/records/counts.json'), at = saved.keys, sum = (k, i) => saved.rows.reduce((t, r) => t + (r[i] ? r[i][at.indexOf(k)] : 0), 0)
+  for (const [k, f] of Object.entries({ p30: (l) => l.pts >= 30, p40: (l) => l.pts >= 40, p50: (l) => l.pts >= 50, td: (l) => tensOf(l) >= 3, r20: (l) => l.trb >= 20, a15: (l) => l.ast >= 15, s5: (l) => l.stl >= 5, b5: (l) => l.blk >= 5, t10: (l) => l.tp >= 10 })) for (const p of [0, 1]) { const n = listed.filter((l) => (l.phase ? 1 : 0) === p && f(l)).length; if (n !== sum(k, p + 1)) throw new Error(`${k}: ${n} games listed, ${sum(k, p + 1)} counted`) }
+  const rows = listed.filter((l) => !isNotable(l)).sort((a, b) => (a.date === b.date ? Number(a.id) - Number(b.id) : a.date < b.date ? -1 : 1)).map(lineRow)
+  write('data/records/performances.json', `{"since":2002,"through":${C.H.LAST},"rows":${lines(rows)}}\n`)
+  const team = [...by.values()].flatMap(teamGames).sort((a, b) => (a[3] < b[3] ? -1 : 1)), runs = winRuns(team), cuts = cutsOf(team, runs)
+  write('data/records/team-games.json', `{"since":2002,"through":${C.H.LAST},"cuts":${JSON.stringify(cuts)},"games":${lines(keepGames(team, cuts))},"runs":${lines(keepRuns(runs, cuts))}}\n`)
+}
 export function rareNow(C, season) {
   const { H } = C, saved = read('data/records/rare.json'), firsts = firstSeasons(H), end = H.LAST + 1
   if (saved.through !== H.LAST) throw new Error('rare feats are built through another season: run --rare first')
@@ -173,12 +190,12 @@ async function daily(file) {
   const out = buildNow(C, list, new Date().toISOString()), old = existsSync(path('data/records/now.json')) ? read('data/records/now.json') : null
   if (old && old.season === out.season && out.lines < old.lines * 0.99) throw new Error(`only ${out.lines} box score lines, had ${old.lines}`)
   if (old && Object.keys(out).every((k) => k === 'updatedAt' || JSON.stringify(old[k]) === JSON.stringify(out[k]))) { console.log('Nothing new.'); return }
-  const { events, upcoming: near, games, counts, ...rest } = out
-  const s = JSON.stringify(rest); write('data/records/now.json', `${s.slice(0, -1)},"events":${lines(events)},"upcoming":${lines(near)},"games":${lines(games)},"counts":${lines(counts)}}\n`)
+  const { events, upcoming: near, games, more, counts, ...rest } = out
+  const s = JSON.stringify(rest); write('data/records/now.json', `${s.slice(0, -1)},"events":${lines(events)},"upcoming":${lines(near)},"games":${lines(games)},"more":${lines(more)},"counts":${lines(counts)}}\n`)
   write('data/records/summary.json', JSON.stringify({ season: out.season, through: out.through, events: events.length, near: near.length, players: new Set(C.H.ROWS.map((r) => r.id)).size }) + '\n')
   console.log(`${events.length} events through ${out.through}, ${near.length} within reach.${lost.length ? ` No player ID: ${lost.join(', ')}` : ''}`)
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1] }
-  if (arg('--rare')) await pastRare(arg('--rare')); else if (arg('--past')) await past(arg('--past'), arg('--archive')); else await daily(arg('--file'))
+  if (arg('--lists')) await pastLists(arg('--lists')); else if (arg('--rare')) await pastRare(arg('--rare')); else if (arg('--past')) await past(arg('--past'), arg('--archive')); else await daily(arg('--file'))
 }

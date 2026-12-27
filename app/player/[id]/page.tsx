@@ -84,7 +84,7 @@ export default async function PlayerPage({ params }: Props) {
 
       {gamesOf(p.id) && <section className={panel} aria-labelledby="highs-h">
         <h2 id="highs-h" className="text-xl font-semibold md:text-2xl" style={{ color: 'var(--team-accent)' }}>Game highs</h2>
-        <GameHighs games={gamesOf(p.id)!} earlier={(rowsOf(p.id, 0)[0]?.end ?? 9999) < GAMES_SINCE} through={GAMES_THROUGH} />
+        <GameHighs id={p.id} games={gamesOf(p.id)!} earlier={(rowsOf(p.id, 0)[0]?.end ?? 9999) < GAMES_SINCE} through={GAMES_THROUGH} />
       </section>}
 
       {rowsOf(p.id, 0).length > 0 && <section className={panel} aria-labelledby="adv-h">

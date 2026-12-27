@@ -31,6 +31,8 @@ const RULES: Rule[] = [
   { id: 'rod', title: '14 rebounds, under six points', what: 'averaged at least 14 rebounds and fewer than six points', test: (s) => s.rpg >= 14 && s.ppg < 6, show: (s) => [REB(s), PTS(s), MIN(s)], since: '1950–51' },
   { id: 'small10', title: 'Ten assists a game at 5 feet 3', what: 'averaged ten assists at 5 feet 5 or shorter', test: (s) => s.h <= 65 && s.apg >= 10, show: (s) => [[`${Math.floor(s.h / 12)}′${s.h % 12}″`, 'tall'], AST(s), STL(s)] },
 ]
+/** The rule behind one entry, for its list. */
+export function uniqueRule(id: string) { const r = RULES.find((x) => x.id === id); return r ? { title: r.title, what: r.what, since: r.since, seasons: () => [...ROWS, ...LIVE_ROWS].filter(r.test) } : null }
 export type Unique = { id: string; title: string; text: string; pid: string; name: string; team: string; where: string; season: string; live: boolean; stats: [string, string][]; more: string[]; note: string }
 let made: Unique[] | null = null
 export function uniques(): Unique[] {

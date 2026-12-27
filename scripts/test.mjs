@@ -1399,6 +1399,41 @@ test('records: triple-doubles counted by ABO agree with the season files', () =>
   const at = (name) => recStore.count(recId(name), 'td', 0); ok(at('Russell Westbrook') >= 209 && at('Rajon Rondo') === 32, `${at('Russell Westbrook')} ${at('Rajon Rondo')}`)
   for (const [id, r] of recStore.COUNTS) if (r[1]) { const g = histLib.rowsOf(id, 0).filter((x) => x.end >= 2002).reduce((t, x) => t + x.g, 0) + (histLib.LIVE_ROWS.find((x) => x.id === id)?.g ?? 0); if (g >= 700 && Math.abs(g - r[1][0]) > g * 0.03) throw new Error(`${histLib.nameOf(id)}: ${r[1][0]} counted, ${g} on file`) }
 })
+// ——— Every historical statement opens its list ———
+const linkLib = await import('../lib/records/links.ts'), focusLib = await import('../lib/records/focus.ts'), featLib = await import('../lib/records/feats.ts')
+const followed = new Map(), follow = (h) => { if (!followed.has(h)) followed.set(h, focusLib.broken(h)); return followed.get(h) }
+/** Everything wrong with a statement's links: a phrase that is not in it, a list that does not exist, or a list he is not on. */
+const wrong = (where, text, href, marks = []) => [follow(href), ...marks.flatMap(([p, h]) => [text.some((t) => linkLib.pieces(t, marks).some((x) => x.t === p && x.href)) ? null : `“${p}” is not in: ${text.join(' ')}`, follow(h)])].filter(Boolean).map((x) => `${where}: ${x}`)
+test('history links: every statement this season, and one in thirty since 2001–02, opens its list at the right player and game', () => {
+  const all = recStore.EVENTS.filter((e, i) => e.y === recStore.NOW.season || i % 30 === 0 || ['record', 'tierecord', 'rook', 'rseason', 'age', 'perf', 'season', 'streak'].includes(e.k)).map(recStore.eventCard)
+  const cards = [...all, ...recStore.NEAR.map(recStore.nearCard), ...['01-22', '03-02', '04-13', '12-30'].flatMap((d) => recStore.onThisDay(`2026-${d}`, 40))]
+  const l = cards.flatMap((c) => wrong(c.title, [c.title, c.text, c.why], c.href, c.marks).concat(follow(c.board) ? [`${c.title}: ${follow(c.board)}`] : [])); eq(l.slice(0, 5), []); ok(cards.length > 900, `${cards.length} cards`)
+})
+test('history links: stories, team records, greatness, profiles and races open real lists too', async () => {
+  const stories = await import('../lib/records/stories.ts'), port = await import('../lib/records/portfolio.ts'), races = await import('../lib/records/races.ts'), post = await import('../lib/records/posters.ts'), one = await import('../lib/records/unique.ts'), bad = []
+  for (const s of [...stories.featured(), ...recStore.TEAM_EVENTS.map(stories.teamStory)]) { bad.push(...wrong(s.headline, [s.text, ...s.why], s.list), ...s.stats.flatMap((x) => (x.href ? wrong(s.headline, [], x.href) : []))); for (const [, h] of s.marks) if (follow(h)) bad.push(follow(h)) }
+  for (const g of port.greatness()) bad.push(...wrong(g.name, [], g.href), ...wrong(g.name, [], g.nextHref), ...[...g.marks, ...g.pmarks].map(([, h]) => follow(h)).filter(Boolean)), ok(g.points.every((p) => p.startsWith('In the playoffs') || linkLib.pieces(p, g.marks).some((x) => x.href)), g.points.join(' '))
+  for (const r of races.recordRaces()) bad.push(...wrong(r.question, [], r.href))
+  for (const v of post.POSTER_VIEWS) for (const p of post.posters(v.id)) bad.push(...wrong(p.title, [], p.at))
+  for (const u of one.uniques()) bad.push(...wrong(u.title, [], `/record-books?board=one-${u.id}&focus=${u.pid}`))
+  const who = ['2544', '201939', '1641705', '201144', '76375', '893', '600013', '1630591', ...histLib.INDEX.filter((_, i) => i % 97 === 0).map((p) => p.id)]
+  for (const id of who) { const p = port.portfolio(id); if (!p) continue; for (const x of [...p.ranks, ...p.team, ...p.held, ...p.former]) if (follow(x.href)) bad.push(follow(x.href)); for (const y of port.timeline(id)) for (const i of y.items) if (i.href && follow(i.href)) bad.push(`${i.text}: ${follow(i.href)}`); for (const f of histLib.factsFor(id)) if (f.href && follow(f.href)) bad.push(`${f.title}: ${follow(f.href)}`) }
+  eq(bad.slice(0, 5), [])
+})
+test('history lists: “n games, by u players” is exactly the list it opens', () => {
+  let n = 0
+  for (const e of recStore.EVENTS) if (e.k === 'game' && e.n !== undefined && (e.y === recStore.NOW.season || n % 5 === 0 || e.n < 3)) { const l = featLib.gamesWith({ min: e.f, kind: '', rookie: false }, 3), before = l.filter((g) => g.date < e.d).length, day = l.filter((g) => g.date <= e.d); n++; ok(e.n >= before && e.n < day.length, `${e.d} ${e.id}: ${e.n + 1} said, ${before} to ${day.length} listed`); ok(l.some((g) => g.id === e.id && g.date === e.d)); if (day.length === e.n + 1) eq(new Set(day.map((g) => g.id)).size, e.u + (e.mine ? 0 : 1), `${e.d} players`) } else n++
+  for (const [k, f] of [['p30', { pts: 30 }], ['p40', { pts: 40 }], ['a15', { ast: 15 }], ['r20', { trb: 20 }], ['b5', { blk: 5 }], ['s5', { stl: 5 }]]) for (const p of [0, 1]) eq(featLib.gamesWith({ min: f, kind: '', rookie: false }, p).length, [...recStore.COUNTS.keys()].reduce((t, id) => t + recStore.count(id, k, p), 0), `${k} ${p}`)
+  eq(featLib.gamesWith({ min: {}, kind: 'td', rookie: false }, 0).length, [...recStore.COUNTS.keys()].reduce((t, id) => t + recStore.count(id, 'td', 0), 0))
+})
+test('history lists: the player above, the gap and a mark not reached yet', () => {
+  const at = (h) => { const u = new URL(h, 'https://x'), a = focusLib.read((k) => u.searchParams.get(k) ?? undefined), rows = focusLib.rowsFor(a); return focusLib.around(a, rows) }
+  const c = at('/record-books?board=pts&focus=76003'); eq(c.next.row.id, '2544'); eq(c.next.need, c.next.row.value - c.row.value + 1); eq(c.ahead, 1); eq(c.behind.row.id, '252')
+  const lb = recStore.rankOf('2544', 'pts').value, s = at('/record-books?board=over-pts-99999&focus=2544'); eq([s.row, s.short.need], [null, 99999 - lb])
+  eq(focusLib.read((k) => ({ board: 'feat-pts12', focus: '1' })[k]).b.id, 'pts', 'no list is offered when some of its games are not on file'); eq(focusLib.read((k) => ({ board: 'nonsense' })[k]).b.id, 'pts')
+  eq(linkLib.pieces('He has 1,239 games and 239 more', [['239', '/a'], ['1,239', '/b']]).filter((x) => x.href), [{ t: '1,239', href: '/b' }, { t: '239', href: '/a' }])
+  ok(!/href="\/record-books\?board=[a-z]/.test(readFileSync(resolve(ROOT, 'components/records/record-card.tsx'), 'utf8')), 'cards never carry a hand-made list link')
+})
 test('records: every player has a place in history and a year-by-year story', () => {
   for (const p of histLib.INDEX) { const t = recPort.timeline(p.id), f = recPort.portfolio(p.id); if (histLib.rowsOf(p.id, 0).length && (!t.length || !f)) throw new Error(p.name); for (const y of t) for (const i of y.items) if (/undefined|NaN/.test(i.text)) throw new Error(`${p.name} ${y.season}: ${i.text}`) }
 })

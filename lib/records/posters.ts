@@ -3,10 +3,11 @@ import correctionsJson from '@/data/careers/corrections.json'
 import publishedJson from '@/data/careers/playoff-published.json'
 import { THROUGH, bioOf, nameOf, playerOf, rowsOf } from '@/lib/history/store'
 import { franchiseAbbr } from '@/lib/media'
+import { listHref } from '@/lib/records/links'
 import { boardOf, gapNote, table, type BoardRow } from '@/lib/records/books'
 
 export type PosterRow = { id: string; end: number | null; rank: number; name: string; value: string; sub: string; active: boolean }
-export type Poster = { id: string; label: string; title: string; band: string; rows: PosterRow[]; more: PosterRow[]; star: PosterRow & { team: string; note: string }; rule: string; notes: string[]; moreNotes: string[]; href: string }
+export type Poster = { id: string; label: string; title: string; band: string; rows: PosterRow[]; more: PosterRow[]; star: PosterRow & { team: string; note: string }; rule: string; notes: string[]; moreNotes: string[]; href: string; /** The full list, opened at the player on the poster. */ at: string }
 export type PosterView = 'career' | 'averages' | 'season' | 'playoffs'
 type Def = [board: string, label: string, title: string]
 
@@ -26,7 +27,7 @@ const WORD: Record<string, string> = { pts: 'points', ast: 'assists', trb: 'rebo
 const OPEN = [...correctionsJson.open, ...publishedJson.open].map((t) => { const m = /^(.+?), (playoff )?([a-z-]+) ([\d,]+) \((?:published )?([\d,]+)\)$/.exec(t); if (!m) throw new Error(`Not readable: ${t}`); return { name: m[1], phase: m[2] ? 1 : 0, word: m[3], published: m[5] } })
 
 /** The franchise a retired player gave the most games, so Olajuwon is a Rocket and not a Raptor. */
-function homeTeam(id: string) {
+export function homeTeam(id: string) {
   const n = new Map<string, number>()
   for (const r of rowsOf(id, 0)) if (r.team !== 'TOT') { const t = franchiseAbbr(r.team); if (t) n.set(t, (n.get(t) ?? 0) + r.g) }
   return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? bioOf(id)?.teams.at(-1) ?? ''
@@ -48,6 +49,6 @@ export function posters(view: PosterView, only?: string[]): Poster[] {
     const team = pick.team && pick.team !== 'TOT' ? pick.team : (active(pick) && playerOf(pick.id)!.team) || homeTeam(pick.id)
     const open = (l: BoardRow[]) => OPEN.filter((o) => o.phase === v.phase && o.word === WORD[id] && l.some((r) => nameOf(r.id) === o.name)).map((o) => `The published total for ${o.name} is ${o.published}.`)
     const end = 10 + rest.length, stop = end >= DEEP ? '' : id === 'td' ? `The list stops at ${end} because published counts for older players stop there.` : depth(id, v.phase) < DEEP ? `The list stops at ${end}, the part that could be checked against published totals.` : ''
-    return { id, label, title, band: v.band, rows: top.map(row), more: rest.map(row), star: { ...row(pick), team: franchiseAbbr(team) ?? '', note: (pick.move ?? 0) > 0 ? `Up ${pick.move} ${pick.move === 1 ? 'place' : 'places'} this season` : active(pick) ? 'Active' : '' }, rule: b.rule && !b.season ? (v.phase ? '25 playoff games' : id.startsWith('avg') ? '400 games' : b.rule.split(' in a career')[0]) : '', notes: [id === 'td' ? '' : b.season ? '' : b.note ?? '', gapNote(id, v.phase), ...open(top)].filter(Boolean), moreNotes: [stop, ...open(rest)].filter(Boolean), href: `/record-books?board=${id}${v.phase ? '&games=playoffs' : ''}` }
+    return { id, label, title, band: v.band, rows: top.map(row), more: rest.map(row), star: { ...row(pick), team: franchiseAbbr(team) ?? '', note: (pick.move ?? 0) > 0 ? `Up ${pick.move} ${pick.move === 1 ? 'place' : 'places'} this season` : active(pick) ? 'Active' : '' }, rule: b.rule && !b.season ? (v.phase ? '25 playoff games' : id.startsWith('avg') ? '400 games' : b.rule.split(' in a career')[0]) : '', notes: [id === 'td' ? '' : b.season ? '' : b.note ?? '', gapNote(id, v.phase), ...open(top)].filter(Boolean), moreNotes: [stop, ...open(rest)].filter(Boolean), href: listHref({ board: id, games: v.phase || undefined }), at: listHref({ board: id, games: v.phase || undefined, focus: pick.id, y: pick.end }) }
   })
 }
