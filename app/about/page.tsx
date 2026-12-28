@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'About | A Basketball Omnia',
-  description: 'Arafat Norman, founder and developer of A Basketball Omnia, accounting student with a finance minor at Lehman College.',
+  description: 'What A Basketball Omnia (ABO) is about, and who built it: Arafat Norman, founder, developer, accounting student and huge basketball fan.',
 }
 
 const skills = [
@@ -17,21 +17,26 @@ export default function AboutPage() {
     <main className="mx-auto w-full max-w-4xl px-4 py-10 md:px-8 md:py-14">
       <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">About A Basketball Omnia</h1>
       <section className="mt-6 space-y-4 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
-        <p>Omnia means “everything.” ABO brings NBA statistics, player achievements, news, championship history and the business of basketball together in one place.</p>
-        <p>Explore the game through both performance and finance: player contracts, payroll, personnel costs, revenue, operating income, luxury tax and franchise value alongside statistics and historical records.</p>
+        <p>Omnia means “everything,” and that’s the idea behind ABO: everything basketball, in one place.</p>
+        <p>
+          Follow live scores, stats, news, rumors and trades. Build deals in the trade simulator, look up player salaries
+          and team payrolls, and explore advanced analytics, award races, all-time records and championship history. ABO
+          also covers the business side of the game, from the salary cap to what each franchise is worth.
+        </p>
       </section>
-      <h2 className="mt-12 text-2xl font-semibold tracking-tight md:text-3xl">Arafat Norman</h2>
-      <p className="mt-2 text-lg text-slate-300">Founder and Developer, A Basketball Omnia</p>
 
-      <section className="mt-8 space-y-4 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
+      <h2 className="mt-12 text-2xl font-semibold tracking-tight md:text-3xl">About Me</h2>
+      <section className="mt-6 space-y-4 text-pretty text-base leading-relaxed text-slate-200 md:text-lg">
         <p>
-          I am an accounting student with a minor in finance at Lehman College. I created A Basketball Omnia to combine my
-          interests in basketball, accounting, financial analysis, business operations, and technology.
+          Hi, my name is Arafat Norman, and I am the founder and developer of A Basketball Omnia. I am a sophomore
+          currently studying accounting, and a huge basketball fan.
         </p>
         <p>
-          The purpose of this project is to make sports finance more accessible while demonstrating how accounting and
-          financial analysis can be applied to real-world organizations.
+          I noticed that basketball fans do not have one website with all of the analytics, stats, trades, trade machines,
+          rumors, news and salaries that we look for across many different basketball websites. But what if there were a
+          website that had all of it?
         </p>
+        <p className="text-xl font-semibold text-white md:text-2xl">Introducing ABO.</p>
       </section>
 
       <section className="mt-10 rounded-2xl border border-white/15 bg-slate-950/80 p-5 md:p-6">
