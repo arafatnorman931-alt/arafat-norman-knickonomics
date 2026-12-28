@@ -14,8 +14,8 @@
   },
   "player-stats": {
    "ok": true,
-   "lastSuccess": "2026-12-28T04:40:21.653Z",
-   "lastAttempt": "2026-12-28T04:40:21.653Z",
+   "lastSuccess": "2026-12-28T08:17:55.622Z",
+   "lastAttempt": "2026-12-28T08:17:55.622Z",
    "source": {
     "label": "SportsDataverse hoopR box scores (CC BY 4.0)",
     "url": "https://github.com/sportsdataverse/hoopR-nba-data"
@@ -27,6 +27,12 @@
   }
  },
  "log": [
+  {
+   "at": "2026-12-28T08:17:55.622Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "505 players from 476 box scores"
+  },
   {
    "at": "2026-12-28T04:40:21.653Z",
    "feed": "player-stats",
