@@ -1,6 +1,6 @@
 {
  "season": "2026–27",
- "updatedAt": "2026-12-28T12:36:33.288Z",
+ "updatedAt": "2026-12-28T19:33:14.181Z",
  "coverage": "full",
  "coverageNote": "Every player with a 2026–27 regular-season game, added up from open box scores each morning.",
  "source": {
@@ -9721,7 +9721,8 @@
    "stl": 0,
    "blk": 0,
    "tov": 0,
-   "min": 4
+   "min": 4,
+   "nbaId": 1643572
   },
   {
    "playerId": "keyty01",
