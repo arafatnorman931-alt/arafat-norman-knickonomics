@@ -20,16 +20,16 @@ export const teamOf = (s: Situation) => (get(s.ids[0]) as Asset | undefined)?.te
 /** A player who could be released may have joined his new team as a free agent, so ABO does not call it a trade by itself. */
 export const movedNote = (s: Situation): string | null => {
   const t = teamOf(s), last = s.timeline.filter((m) => m.status).at(-1)!.status!
-  if (['Officially traded', 'Contract buyout'].includes(last) || t === s.team) return null
+  if (['Officially traded', 'Contract buyout', 'Released'].includes(last) || t === s.team) return null
   return t && clubs.has(t) ? `Rosters now list him with the ${teamText(t)}. ABO has not written up the move yet.` : 'He is no longer on a team in ABO’s salary file. ABO has not written up the move yet.'
 }
 /** Still a question for his team: nothing below is worked out once he is gone. */
-export const live = (s: Situation) => teamOf(s) === s.team && !['Officially traded', 'Contract buyout', 'Reconciled', 'Rumor denied'].includes(statusNow(s).status)
+export const live = (s: Situation) => teamOf(s) === s.team && !['Officially traded', 'Contract buyout', 'Released', 'Reconciled', 'Rumor denied'].includes(statusNow(s).status)
 /** Official moves are read from the rosters, so a finished trade shows even before anyone edits the story. */
 export function statusNow(s: Situation): { status: Status; date: string; auto: boolean } {
   const steps = s.timeline.filter((m): m is Moment & { status: Status } => !!m.status), last = steps.at(-1)!
   const at = s.ids.map((id) => LEAGUE_BY_ID.get(id)).find((r) => r && (franchiseAbbr(r.team) ?? r.team) !== s.team)
-  if (at && !s.minimum && !s.buyout && clubs.has(teamOf(s)!) && last.status !== 'Officially traded' && last.status !== 'Contract buyout') return { status: 'Officially traded', date: at.last ?? last.date, auto: true }
+  if (at && !s.minimum && !s.buyout && clubs.has(teamOf(s)!) && last.status !== 'Officially traded' && last.status !== 'Contract buyout' && last.status !== 'Released') return { status: 'Officially traded', date: at.last ?? last.date, auto: true }
   return { status: last.status, date: last.date, auto: false }
 }
 export const updated = (s: Situation) => [s.timeline.at(-1)!.date, ...headsFor(s).map((h) => etDay(h.at))].sort().at(-1)!

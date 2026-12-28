@@ -2,7 +2,7 @@
 //   Official  the player, the team or the league said it on the record.
 //   Reported  a named reporter or outlet said it, usually from unnamed sources.
 // ABO's own analysis is never written here. It is worked out from the data files.
-export const STATUSES = ['Monitoring', 'Reported dissatisfaction', 'Trade interest reported', 'Trade requested', 'Trade discussions reported', 'Potential agreement', 'Officially traded', 'Contract buyout', 'Reconciled', 'Rumor denied'] as const
+export const STATUSES = ['Monitoring', 'Reported dissatisfaction', 'Trade interest reported', 'Trade requested', 'Trade discussions reported', 'Potential agreement', 'Officially traded', 'Contract buyout', 'Released', 'Reconciled', 'Rumor denied'] as const
 export type Status = (typeof STATUSES)[number]
 export type Kind = 'Official' | 'Reported'
 export type Src = { label: string; url: string }
@@ -20,11 +20,11 @@ const BR_AD: Src = { label: 'Bleacher Report, on Jake Fischer’s report', url: 
 
 export const SITUATIONS: Situation[] = [
   {
-    slug: 'demar-derozan-nuggets', players: ['201942'], ids: ['derozde01'], team: 'DEN', minimum: true, minor: true, reviewed: '2026-12-24',
-    headline: 'DeRozan and the Nuggets are working toward a split', short: 'He took himself out of Wednesday’s game and left the arena. Denver is looking at a trade or a release.',
+    slug: 'demar-derozan-nuggets', players: ['201942'], ids: ['derozde01'], team: 'DEN', minimum: true, minor: true, reviewed: '2026-12-28',
+    headline: 'The Nuggets are releasing DeRozan after 26 games', short: 'ESPN reported it on December 28. He can sign with any team if he clears waivers.',
     why: ['He signed for the veteran minimum in September, expecting to come off the bench for the first time since he was a rookie.', 'He told the team more than once that he was unhappy with his role and the style of play, according to ESPN.', 'Denver traded Aaron Gordon for Rui Hachimura, Kris Dunn and Derrick Jones Jr. on December 16. All three moved ahead of him in the rotation.'],
     role: 'He started every game he played for 16 straight seasons. In Denver he has been a reserve in all 26 of his games.',
-    player: { text: 'He has not spoken since leaving the game. Earlier this season he said the adjustment to the bench was hard.', quote: 'I’d be lying if I told you it wasn’t tough.', source: DD }, org: { text: 'The team has made no public statement that ABO could find. ESPN reports that Denver has left the next step up to him.', source: DD },
+    player: { text: 'ABO found no statement from him since he left the game. Earlier this season he said the adjustment to the bench was hard.', quote: 'I’d be lying if I told you it wasn’t tough.', source: DD }, org: { text: 'ABO found no team announcement when this was written. The Athletic reports that both sides agreed to part.', source: { label: 'Yahoo Sports, on The Athletic’s report', url: 'https://sports.yahoo.com/nba/articles/nuggets-demar-derozan-agree-part-191944623.html' } },
     timeline: [
       { date: '2026-07-06', kind: 'Official', text: 'Sacramento waives DeRozan. Only part of his $25.7 million salary was guaranteed.', source: { label: 'Spotrac transactions', url: 'https://www.spotrac.com/nba/player/transactions/_/id/6327/demar-derozan' } },
       { date: '2026-09-08', kind: 'Official', text: 'He signs a one-year minimum contract with Denver, worth $3.9 million to him and $2.4 million against the cap.', source: { label: 'Spotrac transactions', url: 'https://www.spotrac.com/nba/player/transactions/_/id/6327/demar-derozan' }, status: 'Monitoring' },
@@ -32,8 +32,9 @@ export const SITUATIONS: Situation[] = [
       { date: '2026-12-16', kind: 'Reported', text: 'Denver trades Aaron Gordon and Zeke Nnaji to the Clippers for Hachimura, Dunn and Jones.', source: BUZZ },
       { date: '2026-12-23', kind: 'Reported', text: 'He plays six minutes against the Lakers, takes himself out before halftime and leaves the arena early.', source: DD, status: 'Reported dissatisfaction' },
       { date: '2026-12-24', kind: 'Reported', text: 'Chris Haynes reports that his future in Denver is in question. Hours later Charania reports he will stay away while both sides work toward a separation.', source: DD, status: 'Trade discussions reported' },
+      { date: '2026-12-28', kind: 'Reported', text: 'Charania reports that Denver is releasing him from his contract. He becomes a free agent if no team claims him off waivers.', source: { label: 'TSN, on Shams Charania’s report', url: 'https://www.tsn.ca/nba/article/report-nuggets-derozan-part-ways-via-contract-release/' }, status: 'Released' },
     ],
-    interest: {}, history: ['melo-rockets', 'iverson-grizzlies', 'westbrook-lakers', 'love-cavaliers'], buyout: 'A release costs Denver little. His full $3.9 million is guaranteed, and the $2.4 million cap charge stays unless he gives money back. He earned less than the $15 million limit that keeps bought-out players away from teams over the aprons, so all 29 other teams could sign him.',
+    interest: {}, history: ['melo-rockets', 'iverson-grizzlies', 'westbrook-lakers', 'love-cavaliers'], buyout: 'The release costs Denver little. The $2.4 million cap charge stays unless another team claims him off waivers. He earned less than the $15 million limit that keeps bought-out players away from teams over the aprons, so all 29 other teams could sign him.',
   },
   {
     slug: 'anthony-davis-wizards', players: ['203076'], ids: ['davisan02'], team: 'WAS', reviewed: '2026-12-24',

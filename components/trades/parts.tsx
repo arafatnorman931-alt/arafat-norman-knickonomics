@@ -12,7 +12,7 @@ export const mil = (n: number) => `$${(n / 1e6).toFixed(1)}M`
 export const Source = ({ s }: { s: Src }) => <a href={s.url} target="_blank" rel="noreferrer" className="underline decoration-white/40 underline-offset-2 hover:decoration-white">{s.label}</a>
 const KIND: Record<Kind | 'ABO', string> = { Official: 'border-emerald-300/60 text-emerald-200', Reported: 'border-sky-300/60 text-sky-200', ABO: 'border-[var(--team-accent)] text-[var(--team-accent)]' }
 export const Tag = ({ k }: { k: Kind | 'ABO' }) => <span className={`inline-block rounded border px-1.5 text-sm font-semibold leading-snug ${KIND[k]}`}>{k === 'ABO' ? 'ABO analysis' : k}</span>
-const DONE: Status[] = ['Officially traded', 'Contract buyout', 'Reconciled', 'Rumor denied']
+const DONE: Status[] = ['Officially traded', 'Contract buyout', 'Released', 'Reconciled', 'Rumor denied']
 export const StatusPill = ({ s }: { s: Status }) => <span className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-base font-semibold leading-snug ${DONE.includes(s) ? 'bg-white/15 text-white' : 'bg-[var(--team-accent)] text-slate-950'}`}>{s}</span>
 export const Button = ({ href, children, solid = false }: { href: string; children: React.ReactNode; solid?: boolean }) => <Link href={href} className={`inline-flex min-h-11 items-center rounded px-4 text-lg font-semibold ${solid ? 'bg-[var(--team-accent)] text-slate-950 hover:brightness-110' : 'border border-white/35 hover:border-white'}`}>{children}</Link>
 /** A 0–100 score, with the reason for each part one tap away. */
