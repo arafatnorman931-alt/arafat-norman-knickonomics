@@ -2,15 +2,15 @@
  "feeds": {
   "results": {
    "ok": true,
-   "lastSuccess": "2026-12-28T01:48:44.131Z",
-   "lastAttempt": "2026-12-28T01:48:44.131Z",
+   "lastSuccess": "2026-12-28T02:20:21.247Z",
+   "lastAttempt": "2026-12-28T02:20:21.247Z",
    "source": {
     "label": "BALLDONTLIE NBA API",
     "url": "https://nba.balldontlie.io/"
    },
-   "records": 471,
+   "records": 472,
    "teams": 30,
-   "note": "471 finished games (2 new)"
+   "note": "472 finished games (1 new)"
   },
   "player-stats": {
    "ok": true,
@@ -27,6 +27,12 @@
   }
  },
  "log": [
+  {
+   "at": "2026-12-28T02:20:21.247Z",
+   "feed": "results",
+   "ok": true,
+   "note": "472 finished games (1 new)"
+  },
   {
    "at": "2026-12-28T01:48:46.136Z",
    "feed": "player-stats",
