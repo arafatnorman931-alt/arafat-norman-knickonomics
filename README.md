@@ -15,6 +15,7 @@ Built by **Arafat Norman**, accounting major and finance minor at Lehman College
 | `/finances` | **Team finances for all 30 franchises** — revenue dashboard with benchmarks, all-team revenue/operating-income chart, basketball vs business expenses, estimated income statement and ratios, balance-sheet availability, ownership transactions with CPI-adjusted price and implied appreciation, and a value-vs-revenue scatter with correlation (no causal claims). Deep link: `/finances?team=GSW`. |
 | `/player-salary` | **Player Salary** — salaries ranked, ABO ROI and Salary Efficiency Index, salary-versus-production chart, contract steals (`lib/salary/`). |
 | `/team-salary` | **Team Salary** — payroll and efficiency rankings, cost per win, price of the last 30 titles, salary split. |
+| `/financial-history` | **NBA Financial History** — nine parts: timeline, Jordan, luxury tax, owners, title costs, rules, calculators, records and franchise values. Data in `data/finance/` and `lib/finhist/`; notes in `docs/financial-history.md`. |
 | `/unfulfilling-salaries` | **Unfulfilling Salaries** — researched contracts ranked by the ABO Finesse Index, records, comparison, and a story page per contract (`lib/finessors/`). |
 | `/ask` | **Ask ABO** — questions in plain English, read by rules (`lib/ask/understand.ts`) and answered by calculation (`lib/ask/answer.ts`) through `POST /api/ask`. No AI service is used. |
 | `/player-worth` | **What Is This Player Worth?** — fair salary from three readings, similar players, and a fair new contract by length (`lib/worth/`). |

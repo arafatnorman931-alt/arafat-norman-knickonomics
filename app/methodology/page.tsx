@@ -165,6 +165,17 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
+      <Section id="financial-history" title="NBA Financial History">
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Luxury-tax bills from 2002–03 to 2021–22 were compared with the season and team totals Mark Deeks published in Forbes. All agree to within $0.1 million. Nine that did not fit were worked out from those totals and are marked Calculated.</li>
+          <li>The tax formula uses the rates, bracket size and repeater rule of each season. It matches all 34 bills checked from 2022–23 to 2025–26, where both the payroll and the bill were published.</li>
+          <li>Championship efficiency = (salaries + luxury tax) ÷ that season&apos;s cap ÷ wins, with short seasons scaled to 82 games.</li>
+          <li>Owner totals count only the seasons each owner ran the team. A motive is given only when someone stated or reported it.</li>
+          <li>Repeater status is counted from the bills on file: three paying seasons in the last four, or all three before 2014–15.</li>
+        </ul>
+        <p className="mt-3"><a href="/financial-history" className="underline underline-offset-4">Open NBA Financial History</a></p>
+      </Section>
+
       <Section id="payroll" title="Payroll and staff pay">
         <p>
           Player salaries are entered individually from the sources listed on each season. Where a source publishes a

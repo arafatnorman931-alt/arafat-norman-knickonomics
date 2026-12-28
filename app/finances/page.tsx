@@ -24,6 +24,7 @@ export default function FinancesPage() {
       </header>
       <DataStamp ids={['finances', 'contracts']} className="mb-6" />
       <FinancesDashboard history={PAYROLL_HISTORY.filter((r) => FORBES_SEASONS.some((s) => s === r.season))} payroll={{ payrolls: PAYROLLS, ...PAYROLL_META, taxSource: TAX_TRACKER_SOURCE, corrected: CORRECTED, lines: { cap: NOW.cap, tax: NOW.tax!, apron1: NOW.apron1!, apron2: NOW.apron2! } }} />
+      <a href="/financial-history/franchises" className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/80 px-5 py-3 hover:border-[var(--team-accent)]"><span><span className="block font-semibold">Franchise values since 2015–16</span><span className="block text-sm text-slate-300">Eleven seasons of value, revenue and profit</span></span><span aria-hidden="true">›</span></a>
     </main>
   )
 }

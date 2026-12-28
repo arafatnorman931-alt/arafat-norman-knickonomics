@@ -14,7 +14,7 @@ import { answered, overlay } from '@/lib/holiday/games'
 import { STORED, scoreboard, toLiveGame } from '@/lib/live/feed'
 import { fetchFeed } from '@/lib/live/fetch'
 import { home, homeUpdated, onThisDay } from '@/lib/records/store'
-import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem, Milestone, LibraryBig } from 'lucide-react'
+import { Truck, ArrowUpDown, ArrowUpRight, Trophy, BarChart3, Activity, Newspaper, Users, Target, Award, Calculator, DollarSign, Scale, TrendingUp, BookOpen, Info, Database, Zap, History, Wallet, Landmark, TrendingDown, ListOrdered, BookUser, Gem, Milestone, LibraryBig, HandCoins } from 'lucide-react'
 import { TradeSpotlight } from '@/components/trades/spotlight'
 import { redirect } from 'next/navigation'
 import { LegacyChampionLinks } from '@/components/legacy-champion-links'
@@ -45,6 +45,7 @@ const groups = [
     items: [
       { title: 'NBA Champions', href: '/champions', detail: '30 championship teams, rosters and payrolls', icon: Trophy },
       { title: 'Team Finances', href: '/finances', detail: 'Revenue, operating income and franchise values', icon: DollarSign },
+      { title: 'NBA Financial History', href: '/financial-history', detail: 'Owners, taxes, labor deals and the price of a title', icon: HandCoins },
       { title: 'Compare Champions', href: '/compare', detail: 'Compare championship teams across eras', icon: Scale },
       { title: 'Player Contracts & Salaries', href: '/champions#compare-players', detail: 'Compare player salaries and contract schedules', icon: Users },
       { title: 'Inflation Calculator', href: '/champions#inflation-tools', detail: 'See what any past salary is worth today', icon: History },
@@ -87,6 +88,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <HistoryHome sections={{ ...made, close, day: onThisDay(today) }} through={homeUpdated.through} day={today} />
       <Greatness list={greatness()} />
       <section aria-label="Money" className="mb-12">
+        <a href="/financial-history" className="group mb-3 flex min-h-44 flex-col justify-between gap-6 rounded-2xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-950 p-6 transition-colors hover:border-[var(--team-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--team-accent)] md:flex-row md:items-center md:p-8">
+          <span className="max-w-2xl"><span className="flex items-center gap-3"><HandCoins aria-hidden="true" className="size-8 text-[var(--team-accent)]" /><span className="text-2xl font-bold tracking-tight md:text-3xl">NBA Financial History</span></span><span className="mt-2 block text-slate-300">How owners, contracts, luxury taxes and labor deals shaped the league. With timelines, records and calculators.</span></span>
+          <span className="flex items-end justify-between gap-6"><span><span className="block text-4xl font-bold tabular-nums md:text-5xl">124%</span><span className="block text-sm text-slate-400">of the cap went to Jordan in 1996–97</span></span><ArrowUpRight aria-hidden="true" className="size-6 shrink-0 text-slate-400 transition-colors group-hover:text-white" /></span>
+        </a>
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[
             { title: 'Player Salary', href: '/player-salary', detail: 'Every salary since 1990, then and in today’s dollars', icon: Wallet },

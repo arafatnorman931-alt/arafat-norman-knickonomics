@@ -5,6 +5,9 @@ import { championSeasons } from '@/lib/champions'
 import { FRANCHISES } from '@/lib/franchises'
 import booksJson from '@/data/records/boards.json'
 import { VIEWS } from '@/lib/ratings/views'
+import { BASE, BOARDS, SECTIONS } from '@/lib/finhist/sections'
+import { EVENTS } from '@/lib/finhist/events'
+import { RULES } from '@/lib/finhist/regs'
 import { positionLabel, prepare, searchPlayers } from '@/lib/players/search.mjs'
 
 export type Result = { title: string; subtitle: string; href: string; kind: 'Season' | 'Team' | 'Player' | 'Page' | 'Ask'; playerId?:string; team?:string }
@@ -35,6 +38,11 @@ const PAGES: Result[] = [
   { title: 'Player Salary', subtitle: 'Salaries ranked, value for money, contract steals', href: '/player-salary', kind: 'Page' },
   { title: 'Team Salary', subtitle: 'Payrolls, cost per win, price of a championship', href: '/team-salary', kind: 'Page' },
   { title: 'Payrolls since 1990', subtitle: 'Every team’s payroll then and in today’s dollars', href: '/team-salary?view=history', kind: 'Page' },
+  { title: 'NBA Financial History', subtitle: 'Salary cap, luxury tax, owners, lockouts, title costs and calculators', href: BASE, kind: 'Page' },
+  ...SECTIONS.map((s): Result => ({ title: s.name, subtitle: s.detail, href: `${BASE}/${s.id}`, kind: 'Page' })),
+  ...BOARDS.map((b): Result => ({ title: b.title, subtitle: 'NBA financial records', href: `${BASE}/records?board=${b.id}`, kind: 'Page' })),
+  ...RULES.map((r): Result => ({ title: r.name, subtitle: 'NBA money rules, explained', href: `${BASE}/rules#${r.id}`, kind: 'Page' })),
+  ...EVENTS.map((e): Result => ({ title: e.title, subtitle: `Financial history, ${e.year}`, href: `${BASE}/timeline#${e.slug}`, kind: 'Page' })),
   { title: 'Salary Dumps', subtitle: 'Trades made to move salary, and what they cost in picks', href: '/salary-dumps', kind: 'Page' },
   { title: 'Unfulfilling Salaries', subtitle: 'Worst contract returns, Finesse Index, player stories', href: '/unfulfilling-salaries', kind: 'Page' },
   { title: 'What Is This Player Worth?', subtitle: 'Estimated fair salary and a fair new contract', href: '/player-worth', kind: 'Page' },

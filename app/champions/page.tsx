@@ -22,6 +22,7 @@ export default function ChampionsPage() {
       </header>
 
       <ChampionsDashboard />
+      <a href="/financial-history/champions" className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/80 px-5 py-3 hover:border-[var(--team-accent)]"><span><span className="block font-semibold">The price of a title</span><span className="block text-sm text-slate-300">What the last 30 champions spent, ranked</span></span><span aria-hidden="true">›</span></a>
     </main>
   )
 }

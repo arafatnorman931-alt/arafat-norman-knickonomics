@@ -40,6 +40,7 @@ export default function ContractsPage() {
       </header>
       <DataStamp ids={['contract-values', 'contracts']} className="mb-6" />
       <ContractsCenter ids={ids} rookies={rookies} presets={presets} asOf={LEAGUE.salaries.asOf} earned={earned} />
+      <a href="/financial-history/rules" className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/80 px-5 py-3 hover:border-[var(--team-accent)]"><span><span className="block font-semibold">The money rules, explained</span><span className="block text-sm text-slate-300">Cap, tax, aprons and exceptions, with real examples</span></span><span aria-hidden="true">›</span></a>
     </main>
   )
 }

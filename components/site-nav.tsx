@@ -21,6 +21,7 @@ export const NAV_LINKS = [
   { href: '/awards', label: 'Awards', desktop: true },
   { href: '/fifty-forty-ninety', label: '50-40-90', desktop: true },
   { href: '/finances', label: 'Finances', desktop: true },
+  { href: '/financial-history', label: 'NBA Financial History', desktop: false },
   { href: '/ask', label: 'Ask ABO', desktop: false },
   { href: '/player-salary', label: 'Player Salary', desktop: false },
   { href: '/team-salary', label: 'Team Salary', desktop: false },

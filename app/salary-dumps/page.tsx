@@ -31,6 +31,7 @@ export default function Page() {
         </ul>
         <p className="mt-3"><a href="/unfulfilling-salaries" className="underline underline-offset-4">Unfulfilling Salaries</a> covers contracts that returned less than they cost.</p>
       </section>
+      <a href="/financial-history/owners" className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/80 px-5 py-3 hover:border-[var(--team-accent)]"><span><span className="block font-semibold">Owners and the bill</span><span className="block text-sm text-slate-300">What owners spent, and who they let go</span></span><span aria-hidden="true">›</span></a>
     </main>
   )
 }
