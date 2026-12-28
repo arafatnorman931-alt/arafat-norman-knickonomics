@@ -2,20 +2,20 @@
  "feeds": {
   "results": {
    "ok": true,
-   "lastSuccess": "2026-12-28T04:27:44.766Z",
-   "lastAttempt": "2026-12-28T04:27:44.766Z",
+   "lastSuccess": "2026-12-28T04:40:19.455Z",
+   "lastAttempt": "2026-12-28T04:40:19.455Z",
    "source": {
     "label": "BALLDONTLIE NBA API",
     "url": "https://nba.balldontlie.io/"
    },
-   "records": 476,
+   "records": 477,
    "teams": 30,
-   "note": "476 finished games (1 new)"
+   "note": "477 finished games (1 new)"
   },
   "player-stats": {
    "ok": true,
-   "lastSuccess": "2026-12-28T04:27:47.037Z",
-   "lastAttempt": "2026-12-28T04:27:47.037Z",
+   "lastSuccess": "2026-12-28T04:40:21.653Z",
+   "lastAttempt": "2026-12-28T04:40:21.653Z",
    "source": {
     "label": "SportsDataverse hoopR box scores (CC BY 4.0)",
     "url": "https://github.com/sportsdataverse/hoopR-nba-data"
@@ -23,10 +23,22 @@
    "records": 505,
    "players": 505,
    "teams": 30,
-   "note": "505 players from 475 box scores, the newest from Highlightly"
+   "note": "505 players from 476 box scores, the newest from Highlightly"
   }
  },
  "log": [
+  {
+   "at": "2026-12-28T04:40:21.653Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "505 players from 476 box scores"
+  },
+  {
+   "at": "2026-12-28T04:40:19.455Z",
+   "feed": "results",
+   "ok": true,
+   "note": "477 finished games (1 new)"
+  },
   {
    "at": "2026-12-28T04:27:47.037Z",
    "feed": "player-stats",
