@@ -1704,6 +1704,39 @@ test('highlights: every game shows the best player of each team who is there tha
   eq(hlLib.hlLineup({ away: { lineup: [{ player: 'A B' }] }, home: {} }), { away: ['A B'], home: [] })
 })
 
+const { championSeasons: titleSeasons } = await import('@/lib/champions')
+const FH = { rules: await import('@/lib/finhist/rules'), tax: await import('@/lib/finhist/tax'), champs: await import('@/lib/finhist/champions'), jordan: await import('@/lib/finhist/jordan'), money: await import('@/lib/finhist/money'), records: await import('@/lib/finhist/records'), owners: await import('@/lib/finhist/owners'), events: await import('@/lib/finhist/events'), regs: await import('@/lib/finhist/regs'), sections: await import('@/lib/finhist/sections') }
+test('financial history: tax bills add up to the published season and team totals', () => {
+  for (const [y, n] of Object.entries(FH.tax.PUBLISHED.seasons)) ok(Math.abs(FH.tax.TAX_TOTALS.find((t) => t.end === Number(y)).total - n) < 7e4, `season ${y}`)
+  for (const [a, n] of Object.entries(FH.tax.PUBLISHED.teams)) ok(Math.abs(FH.tax.TAX_ROWS.filter((r) => r.abbr === a && r.end <= 2022).reduce((t, r) => t + r.tax, 0) - n) < 7e4, a)
+  ok(Math.abs(FH.tax.TAX_ALL - 4.03e9) < 5e6, 'Spotrac total'); eq(FH.tax.TAX_ROWS.length, 29 * 2 + 30 * 22); eq(FH.tax.TAX_TOTALS.find((t) => t.end === 2005).payers, 0)
+  for (const r of FH.tax.TAX_ROWS) if (r.tax) ok(r.payroll >= r.line, `${r.abbr} ${r.season} paid tax below the line`)
+})
+test('financial history: the tax formula gives the real bill in every season checked', () => {
+  // [season, team, over the line, bill], both printed by Sports Business Classroom
+  const real = [[2023, 'BOS', 26465455, 69978184], [2023, 'BKN', 8103057, 12930350], [2023, 'DAL', 23118738, 56695268], [2023, 'DEN', 10421004, 17302510], [2023, 'GSW', 38104492, 163153075], [2023, 'LAC', 40922228, 140302811], [2023, 'LAL', 17210836, 35935217], [2023, 'MIL', 29739727, 83893840], [2023, 'PHX', 22249841, 53436904], [2024, 'BOS', 18182284, 39092423], [2024, 'DEN', 11596198, 20240495], [2024, 'GSW', 40278662, 176880968], [2024, 'LAC', 34766815, 142409186], [2024, 'LAL', 2761984, 6904960], [2024, 'MIA', 9675385, 15681924], [2024, 'MIL', 17050527, 52464740], [2024, 'PHX', 26037329, 68158648], [2025, 'BOS', 22284445, 52558669], [2025, 'DAL', 3429724, 5144586], [2025, 'DEN', 11760315, 20356788], [2025, 'GSW', 6073433, 15409941], [2025, 'LAL', 17446871, 53477202], [2025, 'MIA', 2785367, 4178051], [2025, 'MIL', 10977983, 29378941], [2025, 'MIN', 31545194, 90407672], [2025, 'NYK', 18063650, 38034863], [2025, 'PHX', 43557340, 152262705], [2026, 'CLE', 24450289, 68671517], [2026, 'GSW', 16849987, 65671178], [2026, 'HOU', 6794411, 7071764], [2026, 'LAC', 2221914, 6665742], [2026, 'LAL', 7407470, 22653028], [2026, 'MIN', 5926377, 5986721], [2026, 'NYK', 19528230, 44436592]]
+  eq(real.length, 34)
+  for (const [y, t, over, bill] of real) { const rep = FH.tax.repeaterIn(t, y), n = FH.rules.taxOnOver(over, y, rep); ok(Math.abs(n - bill) < 50, `${t} ${y}: ${n}`); ok(Math.abs(FH.rules.overFromTax(bill, y, rep) - over) < 50, `${t} ${y} back`); ok(Math.abs(FH.rules.slices(over, y, rep).reduce((s, x) => s + x.tax, 0) - n) < 1, 'steps add up') }
+  eq(FH.rules.taxOnOver(5e6, 2010), 5e6); eq(FH.rules.taxOnOver(5e6, 2005), 0); eq(FH.rules.taxOnOver(-1, 2024), 0); eq(FH.rules.taxOnOver(1e6, 2014, true), 1.5e6, 'no repeater rate yet'); eq(FH.rules.taxOnOver(1e6, 2015, true), 2.5e6); eq(FH.rules.taxOnOver(1e6, 2026, true), 3e6)
+  eq([2024, 2025, 2026, 2027].map(FH.rules.bracketOf), [5000000, 5168000, 5685000, 6064000])
+})
+test('financial history: standing, trades and cost per win', () => {
+  eq(FH.rules.standing(230e6, 2027), 'Over the second apron'); eq(FH.rules.standing(210e6, 2027), 'Over the first apron'); eq(FH.rules.standing(201e6, 2027), 'Luxury tax'); eq(FH.rules.standing(56e6, 2005), 'Over the cap'); eq(FH.rules.standing(100e6, 2027), 'Under the cap')
+  eq(FH.rules.matching(10e6, 'Over the first apron').max, 10e6); eq(FH.rules.matching(10e6, 'Luxury tax').max, 12.5e6); eq(FH.rules.matching(10e6, 'Under the cap'), null)
+  eq(FH.rules.perWin(82e6, 41, 82, 2016), { each: 2e6, capShare: 82 / 70 / 41 }); eq(FH.rules.perWin(1, 0, 82, 2016), null)
+  eq(FH.champs.TITLE_COSTS.length, 30); for (const t of FH.champs.TITLE_COSTS) { ok(t.combined === t.payroll + t.tax && t.rank >= 1 && t.now >= t.combined, t.season); const f = business.seasonBusiness(titleSeasons.find((c) => c.season === t.season)).luxuryTax.value; ok(Math.abs(f - t.tax) < 1e5, `${t.season} tax differs from the Champions page`) }
+})
+test('financial history: Jordan, valuations, records and links', () => {
+  const j = FH.jordan.JORDAN; eq(FH.jordan.JORDAN_TOTAL, 93_877_500, 'Spotrac career total'); eq(j.find((r) => r.end === 1997).below, 21); ok(j.find((r) => r.end === 1998).share > 1.2, 'above the cap')
+  for (const [t, l] of Object.entries(FH.money.FORBES)) { eq(l.map((r) => r.end), [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], t); const f = FRANCHISES.find((x) => x.abbr === t).forbes['2024–25'], m = l.find((r) => r.end === 2025); ok(Math.abs(m.value - f.value) < 1e6 && Math.abs(m.revenue - f.revenue) <= 1.01e6 && Math.abs(m.operating - f.operatingIncome) <= 1.01e6, `${t} Forbes 2025`) }
+  eq(FH.records.BOARD_DATA.length, 8); for (const b of FH.records.BOARD_DATA) { ok(b.rows.length >= 20 && b.coverage, b.id); b.rows.forEach((r, i) => { ok(Number.isFinite(r.value) && r.source.url.startsWith('http') && r.name, `${b.id} ${i}`); if (i) ok(b.id === 'efficient' ? r.value >= b.rows[i - 1].value : r.value <= b.rows[i - 1].value, `${b.id} order`) }) }
+  ok(!FH.records.BOARD_DATA.find((b) => b.id === 'sales').rows.some((r) => r.value === 12.5e9), 'a sale waiting for approval is not ranked')
+  const all = [...FH.events.EVENTS.flatMap((e) => { ok(e.facts.length && e.why && e.who && e.sources.length && Object.values(e.effects).every(Boolean), e.slug); return e.links ?? [] }).map((l) => l[1]), ...FH.regs.RULES.flatMap((r) => { ok(r.sources.length && r.example && r.changed, r.id); return r.link ? [r.link[1]] : [] })].filter((h) => h.startsWith('/financial-history/'))
+  for (const h of all) ok(FH.sections.SECTIONS.some((s) => h.replace(/[?#].*/, '') === `/financial-history/${s.id}`), h)
+  eq(FH.regs.RULES.length, 14); eq(new Set(FH.events.EVENTS.map((e) => e.slug)).size, FH.events.EVENTS.length); eq(FH.events.EVENTS.map((e) => e.year), [...FH.events.EVENTS.map((e) => e.year)].sort((a, b) => a - b))
+  for (const o of FH.owners.OWNERS) ok(o.stats.seasons > 5 && o.stats.rank >= 1 && o.stats.rank <= 30 && o.moves.length, o.slug)
+})
+
 const { execSync: shell } = await import('node:child_process')
 test('the old site name is gone from pages, data and scripts', () => {
   const old = ['champo', 'nomics'].join('')

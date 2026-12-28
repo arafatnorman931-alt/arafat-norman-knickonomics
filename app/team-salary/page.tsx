@@ -15,6 +15,7 @@ export default function Page() {
       <header className="mb-6"><p className="text-sm font-medium text-[var(--team-accent)]">A Basketball Omnia</p><h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight md:text-5xl">Team Salary</h1><p className="mt-3 max-w-2xl text-pretty text-slate-300 md:text-lg">Which teams spend the most, and which get the most wins for their money.</p></header>
       <DataStamp ids={['contracts', 'cpi', 'standings', 'salary-value']} className="mb-6" />
       <TeamSalary teams={TEAMS} titles={TITLES} names={names} colors={colors} meta={{ ...META, taxSource: TAX_TRACKER_SOURCE, standingsAt: STANDINGS_AT }} />
+      <a href="/financial-history/luxury-tax" className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/80 px-5 py-3 hover:border-[var(--team-accent)]"><span><span className="block font-semibold">Every luxury-tax bill</span><span className="block text-sm text-slate-300">All teams, every season since 2002–03</span></span><span aria-hidden="true">›</span></a>
     </main>
   )
 }

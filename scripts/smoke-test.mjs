@@ -46,6 +46,21 @@ const PAGES = [
   { path: '/player/406', text: 'Rankings and team highs counted by ABO are listed above.' },
   { path: '/salary-dumps', text: 'Aaron Gordon' },
   { path: '/salary-dumps', text: 'Over the luxury tax now' },
+  { path: '/financial-history', text: 'Slide through the money' },
+  { path: '/financial-history/timeline', text: 'The modern salary cap' },
+  { path: '/financial-history/timeline#cap-spike-2016', text: 'Silver said the league had not planned' },
+  { path: '/financial-history/jordan', text: 'One player against whole teams' },
+  { path: '/financial-history/luxury-tax', text: 'Where the money goes' },
+  { path: '/financial-history/luxury-tax?season=2021-22', text: '7 teams' },
+  { path: '/financial-history/luxury-tax?team=NOP', text: 'Has never paid the luxury tax.' },
+  { path: '/financial-history/owners', text: 'Jerry Reinsdorf' },
+  { path: '/financial-history/champions', text: 'Put two champions side by side' },
+  { path: '/financial-history/rules', text: 'Basketball-related income (BRI)' },
+  { path: '/financial-history/calculators', text: 'Luxury tax bill' },
+  { path: '/financial-history/calculators?tool=trade', text: 'Salary matching' },
+  { path: '/financial-history/records', text: 'Largest franchise sales' },
+  { path: '/financial-history/records?board=sales', text: 'Not ranked yet' },
+  { path: '/financial-history/franchises?team=LAL', text: 'Not final' },
   { path: '/net-rating', text: 'How to read these numbers' },
   { path: '/net-rating/current-season', text: 'ranked by on-court net rating' },
   { path: '/net-rating/current-season?kind=teams', text: 'San Antonio Spurs' },
@@ -121,6 +136,24 @@ const browser = await chromium.launch()
 try {
   for (const vp of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch })
+    { // NBA Financial History: calculators, filters, lists and links between parts
+      const page = await ctx.newPage(), F = BASE + '/financial-history', bad = (m) => fail(`Financial history (${vp.name}): ${m}`), says = async (t) => { try { await page.locator('main').getByText(t).first().waitFor({ timeout: 8000 }); return true } catch { return false } }
+      page.on('pageerror', (e) => bad(e.message))
+      await page.goto(F + '/calculators'); if (!await says('$176.9M')) bad('the tax calculator does not start with the real Warriors bill')
+      await page.getByRole('button', { name: 'Repeater team' }).click(); if (!await says('$136.6M')) bad('turning off the repeater rate changes nothing')
+      await page.getByLabel('Payroll, in $ millions').fill('170'); if (!await says('$7.1M')) bad('a new payroll does not change the bill')
+      await page.goto(F + '/calculators?tool=tax&season=2025&payroll=214371340&repeater=0'); if (!await says('$152.3M')) bad('a linked tax bill is wrong')
+      for (const [name, want] of [['Trade impact', /The team (saves|pays more by)/], ['Roster cost', 'Roster and tax'], ['Inflation', 'In today’s dollars'], ['Compare contracts', 'took the bigger share'], ['Cost per win', 'champions were more efficient']]) { await page.getByRole('button', { name, exact: true }).click(); if (!await says(want)) bad(`${name} is empty`) }
+      await page.goto(F + '/luxury-tax'); await page.waitForTimeout(500); await page.locator('main select').first().selectOption('2004–05'); if (!await says('No team paid.')) bad('2004–05 should have no payers')
+      await page.getByRole('button', { name: 'All-time ranking' }).click(); if (!await says('$761.2M')) bad('the all-time tax ranking is wrong')
+      await page.goto(F + '/records'); await page.getByRole('button', { name: /Largest luxury-tax payments/ }).click(); await page.getByLabel('Find a name or season').fill('Nets'); if (!await says('$97.7M')) bad('searching a record list does not work')
+      await page.goBack(); if (!await says('Largest franchise sales')) bad('Back does not return to all records')
+      await page.goto(F + '/champions'); await page.waitForTimeout(500); await page.getByRole('button', { name: 'Most efficient' }).click(); if (!(await page.locator('main ol li').first().innerText()).includes('2016–17')) bad('the most efficient champion is wrong')
+      await page.goto(F + '/timeline'); await page.waitForTimeout(500); await page.getByRole('button', { name: 'Lockout', exact: true }).click(); if (await page.locator('main ol > li').count() !== 2) bad('the lockout filter should show two events')
+      const links = new Set(); for (const p of ['', '/timeline', '/jordan', '/luxury-tax', '/owners', '/champions', '/rules', '/calculators', '/records', '/franchises']) { await page.goto(F + p); if (p === '/timeline') { await page.waitForTimeout(400); await page.getByRole('button', { name: 'Open all' }).click() } for (const h of await page.locator('main a[href^="/"]').evaluateAll((a) => a.map((x) => x.getAttribute('href').split('#')[0]))) links.add(h) }
+      if (vp.name === 'desktop') for (const h of links) { const r = await page.request.get(BASE + h); if (r.status() !== 200) bad(`${h} answers ${r.status()}`) }
+      await page.close()
+    }
     for (const pg of PAGES) {
       const target = url(pg.path)
       if (!target) continue
@@ -178,7 +211,7 @@ try {
         if ((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 1) fail(`Highlights (${vp.name}): too wide`)
       }
       if (await page.locator('main article[data-situation] a:has-text("Explore the Situation")').count() !== 1) fail('Landing page: the lead trade story is missing')
-      if (await categories.count() !== 25) fail('Landing page: expected all 25 categories')
+      if (await categories.count() !== 26) fail('Landing page: expected all 26 categories')
       for (const href of new Set(await categories.evaluateAll((as) => as.map((a) => a.getAttribute('href').split('#')[0])))) { const r = await page.request.get(BASE + href); if (r.status() !== 200) fail(`Landing page: ${href} returned ${r.status()}`) }
       for (const href of ['/champions', '/stats', '/about', '/news', '/leaders', '/directory', '/value-index', '/champions#inflation-tools']) {
         if (!(await categories.filter({ has: page.locator('h3') }).evaluateAll((as) => as.map(a => a.getAttribute('href')))).includes(href)) fail('Landing page: missing ' + href)
