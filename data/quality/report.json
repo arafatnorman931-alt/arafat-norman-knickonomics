@@ -1,25 +1,25 @@
 {
- "at": "2026-12-29T01:09:56.548Z",
- "total": 659544,
- "verified": 647458,
+ "at": "2026-12-29T22:45:53.794Z",
+ "total": 659554,
+ "verified": 647468,
  "calculated": 7132,
  "estimated": 16,
  "missing": 4954,
  "notDisclosed": 674,
  "notApplicable": 44902,
  "completeness": 99.249,
- "lastSuccess": "2026-12-29T00:58:31.872Z",
+ "lastSuccess": "2026-12-29T20:47:16.761Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "results",
-   "runs": 22,
-   "ok": 22
+   "feed": "player-stats",
+   "runs": 24,
+   "ok": 24
   },
   {
-   "feed": "player-stats",
-   "runs": 19,
-   "ok": 19
+   "feed": "results",
+   "runs": 26,
+   "ok": 26
   },
   {
    "feed": "season-totals",
@@ -265,8 +265,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 17866,
-   "have": 17866,
+   "total": 17876,
+   "have": 17876,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -392,7 +392,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 0 of 107,319 points"
+   "note": "Off by 0 of 108,207 points"
   },
   {
    "id": "standings",
@@ -430,7 +430,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 17866,
+   "of": 17876,
    "examples": [],
    "note": ""
   },
@@ -440,7 +440,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 136,
+   "of": 127,
    "examples": [],
    "note": ""
   },
@@ -452,7 +452,7 @@
    "problems": 0,
    "of": 1,
    "examples": [],
-   "note": "Through 2026-12-27"
+   "note": "Through 2026-12-28"
   },
   {
    "id": "salary-history-dupes",
@@ -502,7 +502,7 @@
    "problems": 0,
    "of": null,
    "examples": [],
-   "note": "Through 2026-12-27"
+   "note": "Through 2026-12-28"
   },
   {
    "id": "fresh-salaries",
@@ -579,11 +579,18 @@
   {
    "id": "pages",
    "label": "Every page opens without broken text",
-   "ok": true,
+   "ok": false,
    "level": "error",
-   "problems": 0,
+   "problems": 213,
    "of": 213,
-   "examples": [],
+   "examples": [
+    "/ask: HTTP 402",
+    "/analytic-breakers: HTTP 402",
+    "/: HTTP 402",
+    "/about: HTTP 402",
+    "/analytics-lab: HTTP 402",
+    "/data-status: HTTP 402"
+   ],
    "note": ""
   },
   {
@@ -599,31 +606,35 @@
   {
    "id": "links",
    "label": "Source links still work",
-   "ok": false,
+   "ok": true,
    "level": "warning",
-   "problems": 2,
-   "of": 516,
-   "examples": [
-    "https://hoopshype.com/salaries/san_antonio_spurs/1998-1999/ (on /financial-history/champions)",
-    "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
-   ],
+   "problems": 0,
+   "of": 0,
+   "examples": [],
    "note": ""
   }
  ],
  "web": {
-  "at": "2026-12-29T01:09:56.548Z",
+  "at": "2026-12-29T22:45:53.794Z",
   "pages": 213,
   "photos": 506,
-  "links": 516,
+  "links": 0,
   "checks": [
    {
     "id": "pages",
     "label": "Every page opens without broken text",
-    "ok": true,
+    "ok": false,
     "level": "error",
-    "problems": 0,
+    "problems": 213,
     "of": 213,
-    "examples": [],
+    "examples": [
+     "/ask: HTTP 402",
+     "/analytic-breakers: HTTP 402",
+     "/: HTTP 402",
+     "/about: HTTP 402",
+     "/analytics-lab: HTTP 402",
+     "/data-status: HTTP 402"
+    ],
     "note": ""
    },
    {
@@ -639,14 +650,11 @@
    {
     "id": "links",
     "label": "Source links still work",
-    "ok": false,
+    "ok": true,
     "level": "warning",
-    "problems": 2,
-    "of": 516,
-    "examples": [
-     "https://hoopshype.com/salaries/san_antonio_spurs/1998-1999/ (on /financial-history/champions)",
-     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
-    ],
+    "problems": 0,
+    "of": 0,
+    "examples": [],
     "note": ""
    }
   ]
