@@ -1,25 +1,25 @@
 {
- "at": "2026-12-27T21:28:57.212Z",
- "total": 659499,
- "verified": 647427,
- "calculated": 7124,
+ "at": "2026-12-29T01:09:56.548Z",
+ "total": 659544,
+ "verified": 647458,
+ "calculated": 7132,
  "estimated": 16,
- "missing": 4948,
+ "missing": 4954,
  "notDisclosed": 674,
  "notApplicable": 44902,
- "completeness": 99.25,
- "lastSuccess": "2026-12-27T18:29:03.459Z",
+ "completeness": 99.249,
+ "lastSuccess": "2026-12-29T00:58:31.872Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "player-stats",
-   "runs": 6,
-   "ok": 6
+   "feed": "results",
+   "runs": 22,
+   "ok": 22
   },
   {
-   "feed": "results",
-   "runs": 10,
-   "ok": 10
+   "feed": "player-stats",
+   "runs": 19,
+   "ok": 19
   },
   {
    "feed": "season-totals",
@@ -73,13 +73,14 @@
    "label": "This season’s player statistics",
    "page": "/stats",
    "kind": "verified",
-   "total": 7070,
-   "have": 7069,
-   "missing": 1,
+   "total": 7084,
+   "have": 7082,
+   "missing": 2,
    "na": 0,
    "hidden": 0,
    "cause": "Not in the box score file",
    "examples": [
+    "Rafael Castro: age",
     "Tyreke Key: age"
    ]
   },
@@ -88,8 +89,8 @@
    "label": "This season’s advanced statistics",
    "page": "/analytics-lab",
    "kind": "calculated",
-   "total": 3535,
-   "have": 3526,
+   "total": 3542,
+   "have": 3533,
    "missing": 9,
    "na": 0,
    "hidden": 0,
@@ -108,9 +109,9 @@
    "label": "Player details",
    "page": "/directory",
    "kind": "verified",
-   "total": 20684,
+   "total": 20688,
    "have": 20674,
-   "missing": 10,
+   "missing": 14,
    "na": 0,
    "hidden": 0,
    "cause": "Not in either open archive",
@@ -128,15 +129,16 @@
    "label": "Details for players on this season’s rosters",
    "page": "/directory",
    "kind": "verified",
-   "total": 537,
+   "total": 538,
    "have": 535,
-   "missing": 2,
+   "missing": 3,
    "na": 0,
    "hidden": 0,
    "cause": "Signed after the last import",
    "examples": [
     "Tyreke Key",
-    "Otega Oweh"
+    "Otega Oweh",
+    "Rafael Castro"
    ]
   },
   {
@@ -144,8 +146,8 @@
    "label": "This season’s salaries",
    "page": "/player-salary",
    "kind": "verified",
-   "total": 505,
-   "have": 498,
+   "total": 506,
+   "have": 499,
    "missing": 7,
    "na": 0,
    "hidden": 0,
@@ -263,8 +265,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 17849,
-   "have": 17849,
+   "total": 17866,
+   "have": 17866,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -302,8 +304,8 @@
    "label": "Net ratings for players of the last 30 seasons",
    "page": "/net-rating",
    "kind": "calculated",
-   "total": 2851,
-   "have": 2851,
+   "total": 2852,
+   "have": 2852,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -318,7 +320,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 5202,
+   "of": 5203,
    "examples": [],
    "note": ""
   },
@@ -338,7 +340,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37619,
+   "of": 37620,
    "examples": [],
    "note": ""
   },
@@ -368,7 +370,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 37619,
+   "of": 37620,
    "examples": [],
    "note": ""
   },
@@ -378,7 +380,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 505,
+   "of": 506,
    "examples": [],
    "note": ""
   },
@@ -390,7 +392,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 0 of 104,645 points"
+   "note": "Off by 0 of 107,319 points"
   },
   {
    "id": "standings",
@@ -428,7 +430,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 17849,
+   "of": 17866,
    "examples": [],
    "note": ""
   },
@@ -438,7 +440,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 127,
+   "of": 136,
    "examples": [],
    "note": ""
   },
@@ -450,7 +452,7 @@
    "problems": 0,
    "of": 1,
    "examples": [],
-   "note": "Through 2026-12-26"
+   "note": "Through 2026-12-27"
   },
   {
    "id": "salary-history-dupes",
@@ -458,7 +460,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 15965,
+   "of": 15966,
    "examples": [],
    "note": ""
   },
@@ -500,7 +502,7 @@
    "problems": 0,
    "of": null,
    "examples": [],
-   "note": "Through 2026-12-26"
+   "note": "Through 2026-12-27"
   },
   {
    "id": "fresh-salaries",
@@ -520,7 +522,7 @@
    "problems": 1,
    "of": null,
    "examples": [
-    "7 days old"
+    "9 days old"
    ],
    "note": "Read by hand 2026-12-20"
   },
@@ -580,7 +582,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 203,
+   "of": 213,
    "examples": [],
    "note": ""
   },
@@ -590,7 +592,7 @@
    "ok": true,
    "level": "warning",
    "problems": 0,
-   "of": 505,
+   "of": 506,
    "examples": [],
    "note": "A player without one is shown with his initials"
   },
@@ -599,19 +601,20 @@
    "label": "Source links still work",
    "ok": false,
    "level": "warning",
-   "problems": 1,
-   "of": 185,
+   "problems": 2,
+   "of": 516,
    "examples": [
+    "https://hoopshype.com/salaries/san_antonio_spurs/1998-1999/ (on /financial-history/champions)",
     "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
    ],
    "note": ""
   }
  ],
  "web": {
-  "at": "2026-12-27T21:28:57.212Z",
-  "pages": 203,
-  "photos": 505,
-  "links": 185,
+  "at": "2026-12-29T01:09:56.548Z",
+  "pages": 213,
+  "photos": 506,
+  "links": 516,
   "checks": [
    {
     "id": "pages",
@@ -619,7 +622,7 @@
     "ok": true,
     "level": "error",
     "problems": 0,
-    "of": 203,
+    "of": 213,
     "examples": [],
     "note": ""
    },
@@ -629,7 +632,7 @@
     "ok": true,
     "level": "warning",
     "problems": 0,
-    "of": 505,
+    "of": 506,
     "examples": [],
     "note": "A player without one is shown with his initials"
    },
@@ -638,9 +641,10 @@
     "label": "Source links still work",
     "ok": false,
     "level": "warning",
-    "problems": 1,
-    "of": 185,
+    "problems": 2,
+    "of": 516,
     "examples": [
+     "https://hoopshype.com/salaries/san_antonio_spurs/1998-1999/ (on /financial-history/champions)",
      "https://www.shamsports.com/cbaglossary/luxurytax.htm (on /methodology)"
     ],
     "note": ""
@@ -676,6 +680,12 @@
    "2026-12-27",
    99.25,
    4948,
+   2
+  ],
+  [
+   "2026-12-29",
+   99.249,
+   4954,
    2
   ]
  ]
