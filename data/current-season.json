@@ -1,6 +1,6 @@
 {
  "season": "2026–27",
- "updatedAt": "2026-12-30T06:22:34.127Z",
+ "updatedAt": "2026-12-30T20:14:13.854Z",
  "coverage": "full",
  "coverageNote": "Every player with a 2026–27 regular-season game, added up from open box scores each morning.",
  "source": {
@@ -4193,7 +4193,7 @@
    "stl": 14,
    "blk": 3,
    "tov": 43,
-   "min": 437,
+   "min": 438,
    "nbaId": 1628370
   },
   {
@@ -6716,7 +6716,7 @@
    "stl": 4,
    "blk": 3,
    "tov": 11,
-   "min": 181,
+   "min": 182,
    "nbaId": 1642889
   },
   {
@@ -6785,18 +6785,18 @@
    "team": "SAC",
    "g": 21,
    "fg": 31,
-   "fga": 55,
+   "fga": 54,
    "tp": 0,
    "tpa": 1,
    "ft": 10,
    "fta": 26,
    "pts": 72,
    "ast": 13,
-   "trb": 96,
+   "trb": 95,
    "stl": 7,
    "blk": 13,
    "tov": 15,
-   "min": 254,
+   "min": 255,
    "nbaId": 1642928
   },
   {
@@ -6945,14 +6945,14 @@
    "team": "SAC",
    "g": 22,
    "fg": 22,
-   "fga": 58,
+   "fga": 59,
    "tp": 13,
    "tpa": 42,
    "ft": 11,
    "fta": 19,
    "pts": 68,
    "ast": 10,
-   "trb": 28,
+   "trb": 29,
    "stl": 8,
    "blk": 3,
    "tov": 5,
@@ -7336,7 +7336,7 @@
    "stl": 4,
    "blk": 1,
    "tov": 7,
-   "min": 128,
+   "min": 129,
    "nbaId": 1642348
   },
   {
@@ -7583,7 +7583,7 @@
    "playerId": "minotjo01",
    "name": "Josh Minott",
    "team": "BRK",
-   "g": 16,
+   "g": 17,
    "fg": 15,
    "fga": 39,
    "tp": 9,
