@@ -1,4 +1,4 @@
-{"season":"2026–27","updatedAt":"2026-12-30T06:10:59.003Z","source":{"label":"BALLDONTLIE NBA API","url":"https://nba.balldontlie.io/"},"rows":[
+{"season":"2026–27","updatedAt":"2026-12-30T22:44:05.172Z","source":{"label":"BALLDONTLIE NBA API","url":"https://nba.balldontlie.io/"},"rows":[
 {"team":"BOS","conference":"East","w":24,"l":8,"homeW":14,"homeL":2,"roadW":10,"roadL":6,"pf":3673,"pa":3340,"pct":0.75,"diff":10.40625,"last10":"10-0","streak":"W12","rank":1},
 {"team":"PHI","conference":"East","w":22,"l":11,"homeW":11,"homeL":6,"roadW":11,"roadL":5,"pf":3681,"pa":3677,"pct":0.6666666666666666,"diff":0.12121212121212122,"last10":"4-6","streak":"W3","rank":2},
 {"team":"MIA","conference":"East","w":20,"l":13,"homeW":13,"homeL":5,"roadW":7,"roadL":8,"pf":3862,"pa":3878,"pct":0.6060606060606061,"diff":-0.48484848484848486,"last10":"5-5","streak":"L4","rank":3},
