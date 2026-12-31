@@ -1,25 +1,25 @@
 {
- "at": "2026-12-29T22:45:53.794Z",
- "total": 659554,
- "verified": 647468,
+ "at": "2026-12-30T22:48:27.346Z",
+ "total": 659570,
+ "verified": 647484,
  "calculated": 7132,
  "estimated": 16,
  "missing": 4954,
  "notDisclosed": 674,
  "notApplicable": 44902,
  "completeness": 99.249,
- "lastSuccess": "2026-12-29T20:47:16.761Z",
+ "lastSuccess": "2026-12-30T22:44:05.172Z",
  "failedImports": 0,
  "sources": [
   {
-   "feed": "player-stats",
-   "runs": 24,
-   "ok": 24
+   "feed": "results",
+   "runs": 34,
+   "ok": 34
   },
   {
-   "feed": "results",
-   "runs": 26,
-   "ok": 26
+   "feed": "player-stats",
+   "runs": 30,
+   "ok": 30
   },
   {
    "feed": "season-totals",
@@ -154,8 +154,8 @@
    "cause": "Short deals and released players who are not on the contract or two-way lists",
    "examples": [
     "Quenton Jackson (IND)",
-    "Dylan Cardwell (SAC)",
     "Blake Wesley (IND)",
+    "Dylan Cardwell (SAC)",
     "Riley Minix (CLE)",
     "Tristan Enaruna (CLE)",
     "Dalen Terry (OKC)"
@@ -265,8 +265,8 @@
    "label": "Records and milestones",
    "page": "/records",
    "kind": "verified",
-   "total": 17876,
-   "have": 17876,
+   "total": 17892,
+   "have": 17892,
    "missing": 0,
    "na": 0,
    "hidden": 0,
@@ -392,7 +392,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 0 of 108,207 points"
+   "note": "Off by 0 of 110,217 points"
   },
   {
    "id": "standings",
@@ -430,7 +430,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 17876,
+   "of": 17892,
    "examples": [],
    "note": ""
   },
@@ -440,7 +440,7 @@
    "ok": true,
    "level": "error",
    "problems": 0,
-   "of": 127,
+   "of": 128,
    "examples": [],
    "note": ""
   },
@@ -452,7 +452,7 @@
    "problems": 0,
    "of": 1,
    "examples": [],
-   "note": "Through 2026-12-28"
+   "note": "Through 2026-12-29"
   },
   {
    "id": "salary-history-dupes",
@@ -502,7 +502,7 @@
    "problems": 0,
    "of": null,
    "examples": [],
-   "note": "Through 2026-12-28"
+   "note": "Through 2026-12-29"
   },
   {
    "id": "fresh-salaries",
@@ -522,7 +522,7 @@
    "problems": 1,
    "of": null,
    "examples": [
-    "9 days old"
+    "10 days old"
    ],
    "note": "Read by hand 2026-12-20"
   },
@@ -584,12 +584,12 @@
    "problems": 213,
    "of": 213,
    "examples": [
-    "/ask: HTTP 402",
-    "/analytic-breakers: HTTP 402",
     "/: HTTP 402",
     "/about: HTTP 402",
     "/analytics-lab: HTTP 402",
-    "/data-status: HTTP 402"
+    "/champions: HTTP 402",
+    "/analytic-breakers: HTTP 402",
+    "/contracts: HTTP 402"
    ],
    "note": ""
   },
@@ -615,7 +615,7 @@
   }
  ],
  "web": {
-  "at": "2026-12-29T22:45:53.794Z",
+  "at": "2026-12-30T22:48:27.346Z",
   "pages": 213,
   "photos": 506,
   "links": 0,
@@ -628,12 +628,12 @@
     "problems": 213,
     "of": 213,
     "examples": [
-     "/ask: HTTP 402",
-     "/analytic-breakers: HTTP 402",
      "/: HTTP 402",
      "/about: HTTP 402",
      "/analytics-lab: HTTP 402",
-     "/data-status: HTTP 402"
+     "/champions: HTTP 402",
+     "/analytic-breakers: HTTP 402",
+     "/contracts: HTTP 402"
     ],
     "note": ""
    },
@@ -692,6 +692,12 @@
   ],
   [
    "2026-12-29",
+   99.249,
+   4954,
+   2
+  ],
+  [
+   "2026-12-30",
    99.249,
    4954,
    2

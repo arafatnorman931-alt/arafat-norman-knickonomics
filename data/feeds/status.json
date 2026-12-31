@@ -2,20 +2,20 @@
  "feeds": {
   "results": {
    "ok": true,
-   "lastSuccess": "2026-12-30T06:10:59.003Z",
-   "lastAttempt": "2026-12-30T06:10:59.003Z",
+   "lastSuccess": "2026-12-31T05:35:58.911Z",
+   "lastAttempt": "2026-12-31T05:35:58.911Z",
    "source": {
     "label": "BALLDONTLIE NBA API",
     "url": "https://nba.balldontlie.io/"
    },
-   "records": 490,
+   "records": 496,
    "teams": 30,
-   "note": "490 finished games (1 new)"
+   "note": "496 finished games (1 new)"
   },
   "player-stats": {
    "ok": true,
-   "lastSuccess": "2026-12-30T06:22:34.127Z",
-   "lastAttempt": "2026-12-30T06:22:34.127Z",
+   "lastSuccess": "2026-12-31T03:28:49.002Z",
+   "lastAttempt": "2026-12-31T03:28:49.002Z",
    "source": {
     "label": "SportsDataverse hoopR box scores (CC BY 4.0)",
     "url": "https://github.com/sportsdataverse/hoopR-nba-data"
@@ -23,10 +23,76 @@
    "records": 506,
    "players": 506,
    "teams": 30,
-   "note": "506 players from 490 box scores, the newest from Highlightly"
+   "note": "506 players from 493 box scores, the newest from Highlightly"
   }
  },
  "log": [
+  {
+   "at": "2026-12-31T05:35:58.911Z",
+   "feed": "results",
+   "ok": true,
+   "note": "496 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T04:55:35.997Z",
+   "feed": "results",
+   "ok": true,
+   "note": "495 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T04:40:39.650Z",
+   "feed": "results",
+   "ok": true,
+   "note": "494 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T03:28:49.002Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "506 players from 493 box scores"
+  },
+  {
+   "at": "2026-12-31T03:28:47.297Z",
+   "feed": "results",
+   "ok": true,
+   "note": "493 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T03:17:17.019Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "506 players from 492 box scores"
+  },
+  {
+   "at": "2026-12-31T03:17:14.847Z",
+   "feed": "results",
+   "ok": true,
+   "note": "492 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T02:45:42.888Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "506 players from 491 box scores"
+  },
+  {
+   "at": "2026-12-31T02:45:40.757Z",
+   "feed": "results",
+   "ok": true,
+   "note": "491 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-30T22:44:05.172Z",
+   "feed": "results",
+   "ok": true,
+   "note": "490 finished games (0 new)"
+  },
+  {
+   "at": "2026-12-30T20:14:13.854Z",
+   "feed": "player-stats",
+   "ok": true,
+   "note": "506 players from 490 box scores"
+  },
   {
    "at": "2026-12-30T06:22:34.127Z",
    "feed": "player-stats",
