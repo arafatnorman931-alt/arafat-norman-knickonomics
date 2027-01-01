@@ -2,15 +2,15 @@
  "feeds": {
   "results": {
    "ok": true,
-   "lastSuccess": "2026-12-31T05:35:58.911Z",
-   "lastAttempt": "2026-12-31T05:35:58.911Z",
+   "lastSuccess": "2027-01-01T04:46:13.029Z",
+   "lastAttempt": "2027-01-01T04:46:13.029Z",
    "source": {
     "label": "BALLDONTLIE NBA API",
     "url": "https://nba.balldontlie.io/"
    },
-   "records": 496,
+   "records": 505,
    "teams": 30,
-   "note": "496 finished games (1 new)"
+   "note": "505 finished games (1 new)"
   },
   "player-stats": {
    "ok": true,
@@ -27,6 +27,48 @@
   }
  },
  "log": [
+  {
+   "at": "2027-01-01T04:46:13.029Z",
+   "feed": "results",
+   "ok": true,
+   "note": "505 finished games (1 new)"
+  },
+  {
+   "at": "2027-01-01T03:53:22.245Z",
+   "feed": "results",
+   "ok": true,
+   "note": "504 finished games (1 new)"
+  },
+  {
+   "at": "2027-01-01T03:39:19.586Z",
+   "feed": "results",
+   "ok": true,
+   "note": "503 finished games (1 new)"
+  },
+  {
+   "at": "2027-01-01T01:35:37.816Z",
+   "feed": "results",
+   "ok": true,
+   "note": "502 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T23:35:40.710Z",
+   "feed": "results",
+   "ok": true,
+   "note": "501 finished games (1 new)"
+  },
+  {
+   "at": "2026-12-31T22:37:08.572Z",
+   "feed": "results",
+   "ok": true,
+   "note": "500 finished games (4 new)"
+  },
+  {
+   "at": "2026-12-31T18:53:02.011Z",
+   "feed": "results",
+   "ok": true,
+   "note": "496 finished games (0 new)"
+  },
   {
    "at": "2026-12-31T05:35:58.911Z",
    "feed": "results",
@@ -464,42 +506,6 @@
    "feed": "results",
    "ok": true,
    "note": "437 finished games (437 new)"
-  },
-  {
-   "at": "2026-12-20T15:43:22.968Z",
-   "feed": "season-totals",
-   "ok": true,
-   "note": "499 players, Basketball-Reference snapshot"
-  },
-  {
-   "at": "2026-12-19T15:30:29.187Z",
-   "feed": "season-totals",
-   "ok": true,
-   "note": "499 players, Basketball-Reference snapshot"
-  },
-  {
-   "at": "2026-12-18T16:22:00.442Z",
-   "feed": "season-totals",
-   "ok": true,
-   "note": "499 players, Basketball-Reference snapshot"
-  },
-  {
-   "at": "2026-12-17T16:41:30.047Z",
-   "feed": "season-totals",
-   "ok": true,
-   "note": "499 players, Basketball-Reference snapshot"
-  },
-  {
-   "at": "2026-12-16T19:57:25.495Z",
-   "feed": "season-totals",
-   "ok": true,
-   "note": "498 players, Basketball-Reference snapshot"
-  },
-  {
-   "at": "2026-12-16T04:47:06.160Z",
-   "feed": "season-totals",
-   "ok": true,
-   "note": "498 players, Basketball-Reference snapshot"
   }
  ]
 }
