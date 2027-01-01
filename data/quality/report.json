@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T22:43:10.644Z",
+ "at": "2027-01-01T22:48:29.521Z",
  "total": 659573,
  "verified": 647487,
  "calculated": 7132,
@@ -8,23 +8,18 @@
  "notDisclosed": 674,
  "notApplicable": 44902,
  "completeness": 99.249,
- "lastSuccess": "2026-12-31T22:37:08.572Z",
+ "lastSuccess": "2027-01-01T15:46:05.582Z",
  "failedImports": 0,
  "sources": [
   {
    "feed": "results",
-   "runs": 42,
-   "ok": 42
+   "runs": 47,
+   "ok": 47
   },
   {
    "feed": "player-stats",
    "runs": 33,
    "ok": 33
-  },
-  {
-   "feed": "season-totals",
-   "runs": 5,
-   "ok": 5
   }
  ],
  "sets": [
@@ -392,7 +387,7 @@
    "problems": 0,
    "of": 30,
    "examples": [],
-   "note": "Off by 1627 of 112,484 points"
+   "note": "Off by 2771 of 113,628 points"
   },
   {
    "id": "standings",
@@ -522,7 +517,7 @@
    "problems": 1,
    "of": null,
    "examples": [
-    "11 days old"
+    "12 days old"
    ],
    "note": "Read by hand 2026-12-20"
   },
@@ -584,12 +579,12 @@
    "problems": 213,
    "of": 213,
    "examples": [
-    "/about: HTTP 402",
+    "/analytics-lab: HTTP 402",
     "/: HTTP 402",
-    "/champions: HTTP 402",
-    "/compare: HTTP 402",
-    "/contracts: HTTP 402",
-    "/data-status: HTTP 402"
+    "/about: HTTP 402",
+    "/analytic-breakers: HTTP 402",
+    "/ask: HTTP 402",
+    "/contracts: HTTP 402"
    ],
    "note": ""
   },
@@ -615,7 +610,7 @@
   }
  ],
  "web": {
-  "at": "2026-12-31T22:43:10.644Z",
+  "at": "2027-01-01T22:48:29.521Z",
   "pages": 213,
   "photos": 506,
   "links": 0,
@@ -628,12 +623,12 @@
     "problems": 213,
     "of": 213,
     "examples": [
-     "/about: HTTP 402",
+     "/analytics-lab: HTTP 402",
      "/: HTTP 402",
-     "/champions: HTTP 402",
-     "/compare: HTTP 402",
-     "/contracts: HTTP 402",
-     "/data-status: HTTP 402"
+     "/about: HTTP 402",
+     "/analytic-breakers: HTTP 402",
+     "/ask: HTTP 402",
+     "/contracts: HTTP 402"
     ],
     "note": ""
    },
@@ -704,6 +699,12 @@
   ],
   [
    "2026-12-31",
+   99.249,
+   4954,
+   2
+  ],
+  [
+   "2027-01-01",
    99.249,
    4954,
    2
